@@ -18,13 +18,13 @@ What is already useful:
 - Requirements, pin map, layout rules, component direction, and routing suggestions are documented.
 - A symbol-level schematic implementation plan is documented.
 - J1 edge-finger geometry, A/B orientation, manufacturing check, and DXF synchronization policy are now documented.
-- RT8296A first-pass BOM candidates now exist for the buck IC, inductor, input capacitors, output capacitors, bootstrap, soft-start, and compensation capacitor.
+- AX3484ESA first-pass BOM candidates now exist for the buck IC, inductor, input capacitors, output capacitors, bootstrap, soft-start, and compensation capacitor.
 - The PCB now uses larger first-pass candidate footprints for `L1`, `CIN1/CIN2`, and `COUT1/COUT2`, and the buck area remains DRC-clean with those sizes.
-- A JLC-first sourcing audit now exists, including JLC-native M.2 socket alternates and JLC-native buck regulator alternates.
-- Local JLC/EasyEDA data has now been downloaded for the main J2 socket alternates and several JLC-native buck alternates.
-- A JLC M.2 socket overlay audit now supports `C601195` as the placed JLC-native J2 candidate; its downloaded drawing supports the 4.2 mm / 67-contact / M-key identity. `C19188865` is paused because its downloaded key-gap pattern does not match the current M-key footprint.
+- A JLC-first sourcing audit now exists, supporting the selected JLC-native M.2 socket and buck regulator.
+- Local JLC/EasyEDA data has now been downloaded for the main J2 socket candidate and the selected JLC-native buck regulator.
+- A JLC M.2 socket overlay audit now supports `C601195` as the placed JLC-native J2 candidate; its downloaded drawing supports the 4.2 mm / 67-contact / M-key identity.
 - A focused J2 BOM/CPL and pin-1 check now records that the local J2 BOM/CPL rows are internally consistent and use `C601195`; the JLCPCB web preview upload is still pending.
-- A JLC-native buck screen now ranks `AX3484ESA / C211632` as the first practical regulator to evaluate against RT8296A because both page data and local EasyEDA footprint data are available.
+- A JLC-native buck screen now confirms `AX3484ESA / C211632` as the selected regulator with both page data and local EasyEDA footprint data available.
 - A non-orderable JLCDFM preview Gerber/drill package has been generated at `fabrication/jlcdfm_preview_2026-07-09/`.
 
 What prevents ordering:
@@ -34,9 +34,9 @@ What prevents ordering:
 - J1 local horizontal adjustment is allowed, but any J1 board-frame change must be synchronized with the DXF or recorded as blocked.
 - No PCIe Gen3 x4 controlled-impedance routing exists yet.
 - The buck regulator circuit is not fully footprint-verified, routed, thermally checked, or load-tested.
-- The RT8296A power budget and first-pass BOM candidates are documented, but exact footprints, BOM/CPL upload results, compensation verification, thermal copper, and substitutions are not locked.
+- The AX3484ESA power budget and first-pass BOM candidates are documented, but exact footprints, BOM/CPL upload results, compensation verification, thermal copper, and substitutions are not locked.
 - The current `J2` JLC-native socket candidate must pass JLC BOM/CPL mapping and real insertion-orientation checks before BOM lock.
-- The current `U1` RT8296A direction has an assembly-source risk; JLC-native buck alternates must be evaluated before a strict JLCPCB-assembled order.
+- The current `U1` direction now uses AX3484ESA / C211632, a JLCPCB-native part with full SMT assembly support.
 - JLCPCB stackup, impedance geometry, final gold-finger/bevel notes, BOM, CPL, Gerbers, drill files, and assembly rules are not ready.
 - JLCPCB's `5 cm x 5 cm` chamfer note may block a single-board `110 mm x 38 mm` gold-finger chamfer unless JLCDFM/support or panelization clears it. This is an ordering/manufacturing risk, not a schematic or routing blocker.
 
@@ -83,13 +83,13 @@ JLCPCB notes to keep in mind:
 
 | Function | Candidate | JLC/LCSC Status | Lock Status | Next Action |
 | --- | --- | --- | --- | --- |
-| M.2 M-key socket | Placed JLC candidate UMAX `91302-42-067RDM` / `C601195`; geometry fallback TE `1-2199230-5` / `C590854`; paused lead `C19188865` | `C601195` has JLC page, local EasyEDA data, and downloaded drawing support; `C590854` has stock risk; `C19188865` has JLC data but mismatched key-gap geometry | `C601195` footprint placed as `J2` and DRC-clean after pad-orientation/silkscreen cleanup; local BOM/CPL and pin-1/front-side precheck passes; `C19188865` paused due to key-gap mismatch | Upload the J2 preview BOM/CPL to JLCPCB and confirm auto-match, top/front side, rotation, and insertion direction before BOM lock. |
+| M.2 M-key socket | Placed JLC candidate UMAX `91302-42-067RDM` / `C601195` | `C601195` has JLC page, local EasyEDA data, and downloaded drawing support | `C601195` footprint placed as `J2` and DRC-clean after pad-orientation/silkscreen cleanup; local BOM/CPL and pin-1/front-side precheck passes | Upload the J2 preview BOM/CPL to JLCPCB and confirm auto-match, top/front side, rotation, and insertion direction before BOM lock. |
 | PCIe edge fingers | KiCad `Connector_PCBEdge:BUS_PCIexpress_x8` for x8 mechanical edge; `BUS_PCIexpress_x4` for active x4 copper span | Fabricated as PCB edge, not a placed component | Production-candidate footprint placed; local A/B orientation check passes by KiCad convention; JLC acceptance remains conditional | Export Gerbers, inspect front/back, run JLCDFM/support check for x8-mechanical / x4-active gold fingers, resolve board-size/chamfer question, and confirm dummy-span copper exclusion. |
-| Buck regulator | Electrical baseline Richtek `RT8296AHZSP`; first practical JLC alternate `AX3484ESA / C211632`; second `FR8209SPCTR / C248609`; MP2307-family lead `C6306034` | RT8296A source is open; several JLC alternates now have both JLC pages and local EasyEDA data | RT8296A preferred electrically; sourcing exception unless JLC global sourcing/consignment is accepted | Compare AX3484 pinout, footprint, compensation, and thermal behavior against RT8296A first. |
-| Buck inductor | Preferred `C3002639` / CENKER `CKST0603-10uH/M`; alternates `C2041441`, `C9185` | Candidate parts identified | Candidate-sized footprint placed, not supplier-verified/BOM locked | Verify pad geometry, height, saturation current, DCR, thermal behavior, cost, and JLC assembly class. |
+| Buck regulator | Selected `AX3484ESA / C211632` | JLCPCB-native with full SMT assembly support | Locked as primary U1 | Verify pinout, footprint, compensation, and thermal behavior. |
+| Buck inductor | Preferred `C3002639` / CENKER `CKST0603-10uH/M` | Candidate parts identified | Candidate-sized footprint placed, not supplier-verified/BOM locked | Verify pad geometry, height, saturation current, DCR, thermal behavior, cost, and JLC assembly class. |
 | Buck input capacitors | `C5449000` / `10 uF 50 V X7R 1206 x2` | Candidate part identified | Candidate-sized footprints placed, not supplier-verified/BOM locked | Verify DC-bias derating, ripple behavior, footprint, stock, and assembly class. |
 | Buck output capacitors | `C129302` / `22 uF 16 V X5R 0805 x2` | Candidate part identified | Candidate-sized footprints placed, not supplier-verified/BOM locked | Verify DC-bias derating and whether 0805 effective capacitance is enough; consider 1206/1210 or extra capacitance if testing requires it. |
-| Buck compensation/feedback/soft-start | `75 kOhm`, `24 kOhm`, `13 kOhm`, `3.3 nF`, `0.1 uF` first-pass | Capacitor candidates exist for `C14663` and `C1613`; resistors TBD during BOM upload | Values set, exact resistor C-numbers open | Use `PCIe_to_M2_RT8296A_FIRST_PASS.md`; recheck stability after exact L/C parts are chosen. |
+| Buck compensation/feedback/soft-start | `75 kOhm`, `24 kOhm`, `13 kOhm`, `3.3 nF`, `0.1 uF` first-pass | Capacitor candidates exist for `C14663` and `C1613`; resistors TBD during BOM upload | Values set, exact resistor C-numbers open | Use `PCIe_to_M2_AX3484ESA_FIRST_PASS.md`; recheck stability after exact L/C parts are chosen. |
 | Buck bootstrap/enable | `0.1 uF` CBOOT and `100 kOhm` EN pull-up | `C14663` candidate for CBOOT/CSS; resistor TBD | Candidate parts, not BOM locked | Select exact JLC/LCSC resistor part and confirm capacitor availability. |
 | M.2 local decoupling | Four local capacitors near M.2 socket | Count direction set, values not selected | Open | Likely mix of bulk-ish ceramic and HF bypass after power rail review. |
 | Activity LED | 0603/0805 green LED + resistor | Not selected | Open | Pick LED current and JLC part numbers. |
@@ -126,16 +126,15 @@ These decisions block final production direction:
 - JLCPCB PCBA capabilities: https://jlcpcb.com/capabilities/pcb-assembly-capabilities
 - JLCPCB gold fingers help: https://jlcpcb.com/help/article/jlcpcb-gold-fingers
 - JLCPCB hard gold overview: https://jlcpcb.com/blog/hard-gold-pcb-finish
-- LCSC `C590854` / TE `1-2199230-5`: https://www.lcsc.com/product-detail/C590854.html
 - TE `1-2199230-5`: https://www.te.com/en/product-1-2199230-5.html
 - JLCPCB `C601195` / UMAX `91302-42-067RDM`: https://jlcpcb.com/partdetail/UMAX-91302_42067RDM/C601195
 - Local UMAX/JLC drawing: `datasheets/umax/C601195_UMAX_91302-42-067RDM_lcsc.pdf`
-- Richtek RT8296A datasheet: https://www.richtek.com/assets/product_file/RT8296A/DS8296A-07.pdf
-- Richtek RT8296AHZSP evaluation board: https://www.richtek.com/m/Design%20Support/Reference%20Design/UG8296AHZSP?sc_lang=en
+- AX3484ESA JLCPCB page: https://jlcpcb.com/partdetail/AxeliteTech-AX3484ESA/C211632
+- AX3484 public datasheet mirror: https://www.micro-bridge.com/data/Axelite/AX3484.pdf
 - Project reference matrix: `PCIe_to_M2_REFERENCES.md`
 - Power budget interpretation: `PCIe_to_M2_POWER_BUDGET.md`
-- RT8296A first-pass power design: `PCIe_to_M2_RT8296A_FIRST_PASS.md`
-- RT8296A first-pass BOM candidates: `PCIe_to_M2_BOM_CANDIDATES.md`
+- AX3484ESA first-pass power design: `PCIe_to_M2_AX3484ESA_FIRST_PASS.md`
+- AX3484ESA first-pass BOM candidates: `PCIe_to_M2_BOM_CANDIDATES.md`
 - JLC-first sourcing audit: `PCIe_to_M2_JLC_SOURCING_AUDIT.md`
 - JLC/EasyEDA library data audit: `PCIe_to_M2_JLC_LIBRARY_DATA_AUDIT.md`
 - JLC M.2 socket alternate screen: `PCIe_to_M2_JLC_M2_SOCKET_ALTERNATE_SCREEN.md`

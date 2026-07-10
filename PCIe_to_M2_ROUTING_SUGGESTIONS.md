@@ -98,4 +98,4 @@ If the final route is difficult:
 - Whether any optional debug LEDs should exist as DNP footprints.
 - Whether the x8 mechanical edge or active x4 finger span needs the allowed 2-3 mm horizontal adjustment.
 - Whether any J1-region `Edge.Cuts` change also needs a synchronized DXF update in the same pass.
-- Whether the final RT8296AHZSP values, footprint, thermal copper, and JLC/LCSC parts remain acceptable after BOM/availability and installed-module peak-current review.
+- Whether the final AX3484ESA / C211632 values, footprint, thermal copper, and JLC/LCSC parts remain acceptable after BOM/availability and installed-module peak-current review.

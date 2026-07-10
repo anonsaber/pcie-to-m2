@@ -5,7 +5,7 @@ This document records the current +3.3 V power-budget reasoning for the first wo
 ## Current Decision
 
 - Keep the on-board +3.3 V rail target at `3 A`.
-- Keep `RT8296AHZSP` as the first-prototype buck regulator direction.
+- The selected buck regulator is `AX3484ESA` / JLCPCB `C211632`.
 - Do not reduce the design target to `2.5 A`, even if a specific M.2 MT7916 reference lists `2.5 A` as the minimum supply requirement.
 
 ## MT7916 Interpretation
@@ -38,14 +38,14 @@ That is about `9%` current headroom before considering regulator tolerance, ther
 
 - `3 A` is acceptable as the first-prototype target for the intended M.2 MT7916 direction.
 - `3 A` is still not a large-margin universal rail.
-- Full-load Wi-Fi transmit testing, startup testing, and RT8296A thermal checks remain required.
+- Full-load Wi-Fi transmit testing, startup testing, and AX3484ESA thermal checks remain required.
 - This power budget does not prove that every high-power NVMe SSD will work.
 
 ## Design Rule For This Project
 
 Use `3 A` as the first-prototype design target because it balances:
 
-- the user-tested RT8296AHZSP direction,
+- the selected AX3484ESA / C211632 direction,
 - the compact board area,
 - the M.2 MT7916 power-class reference,
 - the need to keep the PCB manufacturable and routeable.

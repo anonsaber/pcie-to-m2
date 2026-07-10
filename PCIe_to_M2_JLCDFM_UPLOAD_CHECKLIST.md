@@ -58,5 +58,5 @@ Do not use this preview package as a production order until:
 - The M.2 connector footprint is checked against the TE drawing and real connector orientation.
 - The complete schematic exists and ERC/DRC policy is upgraded from review-stage to production-stage.
 - PCIe Gen3 x4 controlled-impedance routing exists.
-- RT8296A parts, compensation, inductor, capacitors, and thermal copper are finalized.
+- AX3484ESA parts, compensation, inductor, capacitors, and thermal copper are finalized.
 - BOM/CPL and assembly-side choices are ready.

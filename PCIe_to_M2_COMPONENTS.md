@@ -12,7 +12,7 @@ Preferred part:
 - Height: 4.2 mm
 - Contact mating plating: gold
 - Relevant source: https://www.te.com/en/product-1-2199230-5.html
-- Current sourcing note: LCSC `C590854` currently has useful EasyEDA footprint data but is no longer the JLC-first production favorite if `C601195` passes the substitution and BOM/CPL checks.
+- Current sourcing note: The current PCB `J2` uses the JLC-native `C601195` candidate; the TE `1-2199230-5` remains an out-of-band option if needed.
 
 Why this part:
 
@@ -23,12 +23,11 @@ Why this part:
 Implementation note:
 
 - KiCad's bundled libraries include M.2 card-edge module outlines, but not a verified socket footprint for this exact TE part.
-- A production-candidate footprint has been generated at `Production.pretty/TE_1-2199230-5_M2_M-Key_4.2mm_LCSC_C590854.kicad_mod` from LCSC/EasyEDA package data.
+- A production-candidate footprint has been generated at `Production.pretty/TE_1-2199230-5_M2_M-Key_4.2mm.kicad_mod` from LCSC/EasyEDA package data.
 - The generated footprint is tracked in `PCIe_to_M2_M2_FOOTPRINT_AUDIT.md`.
-- This TE/C590854 candidate is now kept as a geometry fallback; the current PCB `J2` uses the JLC-native `C601195` candidate.
-- Because JLCPCB/LCSC sourcing is now preferred, evaluate JLC-native alternates before locking `J2`:
-  - UMAX `91302-42-067RDM`, JLCPCB `C601195`, preferred substitution candidate because its downloaded missing-pad pattern matches the current M-key footprint and its downloaded drawing confirms the 4.2 mm / 67-contact / M-key family.
-  - SOFNG `PCIE-67P42H`, JLCPCB `C19188865`, paused because its downloaded missing-pad pattern does not match the current M-key footprint.
+- The earlier TE candidate is kept as a geometry reference; the current PCB `J2` uses the JLC-native `C601195` candidate.
+  - Because JLCPCB/LCSC sourcing is now preferred, the JLC-native `C601195` candidate is the J2 path:
+  - UMAX `91302-42-067RDM`, JLCPCB `C601195`, preferred candidate because its downloaded missing-pad pattern matches the current M-key footprint and its downloaded drawing confirms the 4.2 mm / 67-contact / M-key family.
 
 ## 2. PCIe Edge Fingers
 
@@ -56,30 +55,35 @@ Implementation note:
 
 ## 3. Buck Regulator
 
-Preferred part for the first working prototype:
+Selected part for the first working prototype:
 
-- Manufacturer: Richtek
-- Part number: `RT8296AHZSP`
-- Description: 4.5 V to 23 V input, 3 A synchronous step-down DC/DC converter
-- Package: SOP-8 / PSOP-8 exposed pad
-- Relevant source: https://www.richtek.com/assets/product_file/RT8296A/DS8296A-07.pdf
-- Current sourcing note: no public JLCPCB `RT8296AHZSP` part page has been found in the latest sourcing pass, so this is an electrical baseline but a sourcing exception.
+- Manufacturer: Axelite
+- Part number: `AX3484ESA`
+- JLCPCB number: `C211632`
+- Description: 4.75 V to 23 V input, 3 A synchronous step-down DC/DC converter
+- Package: ESOP-8 exposed pad
+- Relevant sources:
+  - JLCPCB `C211632`: https://jlcpcb.com/partdetail/AxeliteTech-AX3484ESA/C211632
+  - AX3484 public datasheet mirror: https://www.micro-bridge.com/data/Axelite/AX3484.pdf
+  - Local EasyEDA data: `datasheets/easyeda/C211632.bettereasy.json`
+- Sourcing: JLCPCB-native, EasyEDA library available, SMT assembly supported, Economic/Standard PCBA.
 
 Why this part:
 
-- The user has tested an `RT8296AHZSP`-based 12 V to 3.3 V implementation as usable.
-- Richtek's evaluation board for `RT8296AHZSP` uses 12 V input, 3.3 V output, and 3 A max output current.
+- JLCPCB-native part with full SMT assembly support — no sourcing exception required.
+- 3 A / 4.75–23 V / ~350 kHz synchronous buck with ESOP-8 exposed-pad package.
+- Pinout confirmed compatible with the existing U1 review footprint: BS(1), IN(2), SW(3), GND(4), FB(5), COMP(6), EN(7), SS(8), EP(GND).
 - 3 A lowers the power-stage size, heat, inductor current requirement, and output capacitor burden.
-- The package family matches the compact exposed-pad SOIC-style buck island already reserved in the review PCB.
+- The package family matches the compact exposed-pad buck island already reserved in the review PCB.
 
 Implementation note:
 
-- Final buck component values should start from the Richtek RT8296A datasheet and evaluation-board 3.3 V / 3 A example, then be checked against the selected inductor and capacitors.
-- First-pass RT8296A values, ripple, peak-current, and thermal checks are now tracked in `PCIe_to_M2_RT8296A_FIRST_PASS.md`.
-- First-pass BOM candidates for the RT8296A power stage and nearby passives are tracked in `PCIe_to_M2_BOM_CANDIDATES.md` and `bom/PCIe_to_M2_first_pass_bom_candidates.csv`.
-- The current PCB shows regulator placement intent only, but U1 pad nets now follow the RT8296A pin functions:
-  - Pin 1 `BOOT` -> bootstrap network.
-  - Pin 2 `VIN` -> `+12V`.
+- Final buck component values must be verified against the AX3484 datasheet. Starting values from the earlier baseline are placeholders until confirmed.
+- AX3484ESA first-pass values are tracked in `PCIe_to_M2_AX3484ESA_FIRST_PASS.md`.
+- First-pass BOM candidates for the power stage and nearby passives are tracked in `PCIe_to_M2_BOM_CANDIDATES.md` and `bom/PCIe_to_M2_first_pass_bom_candidates.csv`.
+- U1 pad nets follow AX3484ESA pin functions:
+  - Pin 1 `BS` -> bootstrap network.
+  - Pin 2 `IN` -> `+12V`.
   - Pin 3 `SW` -> inductor switching node.
   - Pin 4 `GND` -> `GND`.
   - Pin 5 `FB` -> feedback divider.
@@ -88,7 +92,6 @@ Implementation note:
   - Pin 8 `SS` -> soft-start capacitor.
   - Exposed pad -> `GND`.
 - The buck switching node must be kept away from PCIe differential pairs and REFCLK.
-- If JLCPCB assembly is required without sourcing exceptions, evaluate JLC-native buck alternates first: Axelite `AX3484ESA` / `C211632`, then Fitipower `FR8209SPCTR` / `C248609`, with MP2307-family `C6306034` as a parallel lead. Page-only `C3040883` should not be footprint-locked unless its library data is obtained.
 
 ## 4. Passives And Indicators
 
@@ -98,7 +101,7 @@ Current direction:
 - Omit the +3.3 V power LED in the lean review layout unless it becomes useful later.
 - Use a DAS/DSS# activity LED referenced to +3.3 V through a resistor.
 - Use local decoupling near the M.2 socket, but do not overfill the connector escape area with capacitors.
-- Current review direction is four small M.2 local decoupling placeholders in a compact group, plus the RT8296 buck regulator's own local input/output, feedback, compensation, soft-start, enable, and bootstrap passives.
+- Current review direction is four small M.2 local decoupling placeholders in a compact group, plus the AX3484ESA buck regulator's own local input/output, feedback, compensation, soft-start, enable, and bootstrap passives.
 - The PCB now uses first-pass candidate footprint sizing for `L1`, `CIN1/CIN2`, and `COUT1/COUT2`, so the buck layout is closer to real physical occupancy than the earlier small review placeholders.
 - The reference adapter image is used as layout inspiration for compact small passives and LED/resistor groupings, not as a requirement to add a large can capacitor.
 
@@ -111,9 +114,9 @@ Implementation note:
 ## 5. Not Yet Locked
 
 - Exact M.2 socket land pattern: candidate placed, but not yet TE/JLC-verified or BOM-locked.
-- Exact M.2 socket sourcing: `C601195` is now placed as `J2` and has drawing support, but still needs pin-1/front-side insertion confirmation and JLC BOM/CPL acceptance; `C590854` remains a geometry fallback with stock risk; `C19188865` is paused due to key-gap mismatch.
+- Exact M.2 socket sourcing: `C601195` is now placed as `J2` and has drawing support, but still needs pin-1/front-side insertion confirmation and JLC BOM/CPL acceptance.
 - Buck power-stage candidates now exist, but exact footprints, stock, price, assembly class, and substitution behavior are not BOM-locked.
-- Exact buck sourcing: RT8296A remains the electrical baseline; JLC-native alternates need datasheet comparison before any regulator change.
+- AX3484ESA / C211632 is the selected JLC-native U1 buck regulator.
 - Preferred first-pass inductor candidate is `C3002639` / `CKST0603-10uH/M`; verify pad geometry, height, saturation current, and thermal behavior before footprint lock.
 - Preferred input capacitor candidate is `C5449000` / `10 uF 50 V X7R 1206`; verify DC-bias behavior and assembly availability.
 - Preferred output capacitor candidate is `C129302` / `22 uF 16 V X5R 0805`; verify DC-bias behavior and whether 0805 is enough for transient margin.
@@ -132,7 +135,7 @@ External connector, buck, MT7916, and manufacturing references are collected in 
 
 The current +3.3 V rail sizing discussion is tracked in `PCIe_to_M2_POWER_BUDGET.md`.
 
-First-pass RT8296A power design is tracked in `PCIe_to_M2_RT8296A_FIRST_PASS.md`.
+First-pass AX3484ESA power design is tracked in `PCIe_to_M2_AX3484ESA_FIRST_PASS.md`.
 
 First-pass BOM candidates are tracked in `PCIe_to_M2_BOM_CANDIDATES.md` and `bom/PCIe_to_M2_first_pass_bom_candidates.csv`.
 

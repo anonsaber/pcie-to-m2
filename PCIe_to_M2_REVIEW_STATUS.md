@@ -15,16 +15,16 @@ Current files:
 - `PCIe_to_M2_DRC_POLICY.md`: DRC policy for review-stage vs production-stage checks.
 - `PCIe_to_M2_COMPONENTS.md`: current component direction.
 - `PCIe_to_M2_M2_FOOTPRINT_AUDIT.md`: TE `1-2199230-5` / LCSC `C590854` M.2 socket footprint audit.
-- `PCIe_to_M2_BUCK_DECISION.md`: RT8296AHZSP / 3A first-prototype buck decision.
-- `PCIe_to_M2_RT8296A_FIRST_PASS.md`: RT8296A first-pass component values, ripple, peak-current, and thermal check.
-- `PCIe_to_M2_BOM_CANDIDATES.md`: first-pass RT8296A BOM candidates and layout consequences.
+- `PCIe_to_M2_BUCK_DECISION.md`: AX3484ESA/C211632 / 3A first-prototype buck decision.
+- `PCIe_to_M2_AX3484ESA_FIRST_PASS.md`: AX3484ESA first-pass component values, ripple, peak-current, and thermal check.
+- `PCIe_to_M2_BOM_CANDIDATES.md`: first-pass AX3484ESA BOM candidates and layout consequences.
 - `bom/PCIe_to_M2_first_pass_bom_candidates.csv`: machine-readable first-pass BOM candidate table.
 - `PCIe_to_M2_JLC_SOURCING_AUDIT.md`: JLC-first sourcing policy, exceptions, and JLC-native alternates.
 - `PCIe_to_M2_JLC_LIBRARY_DATA_AUDIT.md`: local JLC/EasyEDA library data downloaded for socket and buck candidates.
 - `PCIe_to_M2_JLC_M2_SOCKET_ALTERNATE_SCREEN.md`: first screen of JLC-native M.2 socket alternates against the current J2 candidate.
 - `PCIe_to_M2_JLC_M2_SOCKET_OVERLAY_AUDIT.md`: geometry comparison that promotes `C601195` and pauses `C19188865`.
 - `PCIe_to_M2_J2_C601195_BOM_CPL_PIN1_CHECK.md`: focused J2 check for local BOM/CPL rows, `C601195` identity, pin-1/front-side orientation, and remaining JLCPCB preview boundary.
-- `PCIe_to_M2_JLC_BUCK_ALTERNATE_SCREEN.md`: first screen of JLC-native buck regulator alternates against RT8296A.
+- `PCIe_to_M2_JLC_BUCK_ALTERNATE_SCREEN.md`: first screen of JLC-native buck regulator alternates against AX3484ESA.
 - `bom/PCIe_to_M2_jlc_sourcing_audit.csv`: machine-readable JLC-first sourcing audit.
 - `PCIe_to_M2_POWER_BUDGET.md`: +3.3 V rail sizing and MT7916 power-budget interpretation.
 - `PCIe_to_M2_REFERENCES.md`: external connector, buck, MT7916, and manufacturing reference matrix.
@@ -81,20 +81,20 @@ Current files:
 - The J1 candidate follows KiCad's A/B layer convention: A pads on `B.Cu`, B pads on `F.Cu`; this is a preliminary orientation pass, with final confirmation still required in Gerber/JLCDFM review.
 - M.2 M-key 2280 connector and module keep-clear shifted right to match the updated DXF; current review layout shows front-side placement, but requirements allow back-side placement if routing or mechanical constraints justify it.
 - M.2 2280 grounded standoff shifted right to the updated DXF position.
-- RT8296AHZSP 12V to 3.3V 3A buck regulator placement area.
-- First-pass RT8296A candidate BOM now exists: `U1` RT8296AHZSP, `L1` preferred `C3002639` 10 uH inductor, `CIN1/CIN2` preferred `C5449000`, `COUT1/COUT2` preferred `C129302`, `CBOOT/CSS` candidate `C14663`, and `CCOMP` candidate `C1613`.
-- JLC-first sourcing audit now keeps RT8296A as the electrical baseline but marks it as a sourcing exception unless JLC global sourcing/consignment/hand assembly is accepted. JLC-native buck alternates `C211632`, `C248609`, `C207641`, and `C6306034` now have local EasyEDA data for comparison.
-- First buck alternate screen currently ranks `AX3484ESA / C211632` as the first practical JLC-native regulator to evaluate, followed by `FR8209SPCTR / C248609`.
+- AX3484ESA/C211632 12V to 3.3V 3A buck regulator placement area.
+- First-pass AX3484ESA candidate BOM now exists: `U1` AX3484ESA/C211632, `L1` preferred `C3002639` 10 uH inductor, `CIN1/CIN2` preferred `C5449000`, `COUT1/COUT2` preferred `C129302`, `CBOOT/CSS` candidate `C14663`, and `CCOMP` candidate `C1613`.
+- JLC-first sourcing audit now uses AX3484ESA/C211632 as the selected buck regulator.
+- The selected buck regulator is AX3484ESA / C211632.
 - `L1`, `CIN1/CIN2`, and `COUT1/COUT2` now use larger candidate footprint sizing in the PCB drawing instead of tiny review placeholders; this gives a more realistic buck area for visual discussion while still requiring supplier drawing verification.
 - Power-budget documentation now treats the intended M.2 MT7916 direction as about 9 W maximum, 3 A recommended, and 2.5 A minimum, while keeping the board rail target at 3 A.
-- U1 review footprint pin nets aligned to RT8296A pin functions: BOOT, VIN, SW, GND, FB, COMP, EN, SS, and exposed-pad GND.
+- U1 review footprint pin nets aligned to AX3484ESA pin functions: BS, IN, SW, GND, FB, COMP, EN, SS, and exposed-pad GND.
 - Buck power island moved further left into the updated lower-left available area, increasing visual/mechanical clearance from the M.2 connector while staying inside the DXF outline.
 - Buck power island and ACT LED group raised slightly to increase clearance from the lower-left board edge.
 - Buck inductor and output capacitor placeholders moved upward into the available upper-left blank area while preserving a compact buck island.
 - Buck input-side placeholders pulled inward from the left board edge; output-side placeholders were tucked left/down so the buck island does not move closer to the M.2 connector.
 - ACT LED group shifted slightly right on its own, without moving the buck power island.
 - Buck input capacitors, inductor, output capacitors, and feedback placeholders have been tightened into a more compact reference-inspired power island while keeping DRC clean.
-- RT8296 required small passives are now represented: bootstrap capacitor, soft-start capacitor, enable pull-up, and compensation RC.
+- AX3484ESA required small passives are now represented: bootstrap capacitor, soft-start capacitor, enable pull-up, and compensation RC.
 - No large visible bulk capacitor placeholder is used in the current review layout.
 - Power LED removed from the lean review layout.
 - `ACT LED`: module activity indicator driven from the M.2 DAS/DSS# signal.
@@ -123,8 +123,8 @@ Current files:
 - J1 x8-mechanical / x4-active `Edge.Cuts` changed in KiCad in the latest pass. DXF geometry synchronization is recorded as blocked pending verified entity mapping in `PCIe_to_M2_DXF_SYNC_POLICY.md`.
 - High-speed pairs are not yet routed.
 - The buck regulator circuit is a placement/power-intent block, not a finalized compensated regulator design.
-- RT8296A first-pass values and BOM candidates are now documented, and candidate-sized power footprints are placed, but exact supplier-verified footprints, JLC/LCSC assembly availability, inductor DCR/saturation current, capacitor DC-bias derating, compensation verification, substitutions, and thermal behavior are not finalized.
-- U1 is not production-locked because RT8296A remains an electrical baseline but not yet a JLC-first sourcing solution. Several JLC-native buck candidates now have local EasyEDA data, but no regulator has passed pinout/compensation/thermal replacement review.
+- AX3484ESA first-pass values and BOM candidates are now documented, and candidate-sized power footprints are placed, but exact supplier-verified footprints, JLC/LCSC assembly availability, inductor DCR/saturation current, capacitor DC-bias derating, compensation verification, substitutions, and thermal behavior are not finalized.
+- U1 is not production-locked because AX3484ESA/C211632 is the selected regulator but pinout/compensation/thermal review is not yet complete.
 - MT7916 support is not production-ready until the exact M-key card pinout, module length/retention, full-load current, startup behavior, and thermal behavior are checked.
 - Review-stage DRC is currently clean with `unconnected_items` and `lib_footprint_mismatch` intentionally ignored per `PCIe_to_M2_DRC_POLICY.md`.
 - Production-stage DRC is not complete until final footprints are selected and all nets are routed.
@@ -137,7 +137,7 @@ Current files:
 3. Build a complete symbol-level schematic from `PCIe_to_M2_SCHEMATIC_PLAN.md`.
 4. Use `PCIe_to_M2_J1_MANUFACTURING_CHECK.md` to run the J1 Gerber/JLCDFM manufacturing check, including final A/B orientation and board-size/chamfer acceptance.
 5. Verify the J1 DXF entity mapping and synchronize `SPEC-PCIE-to-M.2.dxf`, or get explicit acceptance that KiCad is the fabrication geometry authority for this local J1 change.
-6. Compare JLC-native buck alternates against RT8296A, starting with `AX3484ESA / C211632`; only then replace the buck review footprint and placeholder passives with verified selected footprints.
+6. Finalize the AX3484ESA/C211632 buck regulator footprint and placeholder passives with verified selected component footprints.
 7. Use `PCIe_to_M2_ROUTING_SUGGESTIONS.md` as non-binding guidance while planning real routing.
 8. Route power first: +12V input, buck input/output, +3.3V distribution, GND stitching.
 9. Route sideband and LED circuits.

@@ -6,14 +6,14 @@ It is not a final BOM. Stock, assembly class, substitution, footprints, and pric
 
 ## 1. Current Direction
 
-Use `PCIe_to_M2_RT8296A_FIRST_PASS.md` as the electrical value authority, then select parts that are realistic for JLCPCB/JLC assembly.
+Use `PCIe_to_M2_AX3484ESA_FIRST_PASS.md` as the electrical value authority, then select parts that are realistic for JLCPCB/JLC assembly.
 
 Important status:
 
-- The RT8296A electrical values are now usable for schematic work.
+- AX3484ESA / C211632 is the selected buck regulator; first-pass values from the previous baseline must be verified against the AX3484 datasheet.
 - Exact JLCPCB/LCSC part choices are still candidates.
 - JLCPCB/LCSC sourcing is now preferred over Taobao, DigiKey, consignment, or hand assembly whenever the part is technically acceptable.
-- `U1` may require JLCPCB Global Sourcing, consignment, hand assembly, or a JLC-native alternate regulator if JLC cannot assemble `RT8296AHZSP`.
+- `U1` AX3484ESA / C211632 is JLCPCB-native (EasyEDA library, SMT assembly, Economic/Standard PCBA).
 - The inductor is now the most layout-sensitive power part.
 - Sourcing priority and exceptions are tracked in `PCIe_to_M2_JLC_SOURCING_AUDIT.md`.
 
@@ -21,18 +21,9 @@ Important status:
 
 | Ref | Value / Function | Candidate | Source / Part # | Status | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `J2` | M.2 M-key socket | TE `1-2199230-5` | LCSC `C590854` | Geometry reference; stock risk | Current footprint is based on LCSC/EasyEDA data, but local metadata shows stock risk. Evaluate JLC-native `C601195` before BOM lock. |
-| `J2_ALT1` | M.2 M-key socket | UMAX `91302-42-067RDM` | JLCPCB `C601195` | Preferred JLC-native substitution candidate | 4.2 mm, 67P, female M.2-M key, EasyEDA library, SMT assembly, Economic/Standard PCBA, local EasyEDA data, and downloaded drawing support. Missing-pad pattern matches current M-key footprint; the `91302-32` footprint-title mismatch is a JLC preview warning, not currently a hard blocker. |
-| `J2_ALT2` | M.2 M-key socket | SOFNG `PCIE-67P42H` | JLCPCB `C19188865` | Paused JLC-native lead | Local EasyEDA data downloaded, but missing-pad pattern does not match current M-key footprint. Do not use until key orientation and footprint are reconciled. |
-| `U1` | 12 V to 3.3 V / 3 A buck | Richtek `RT8296AHZSP` | No public JLCPCB part found in this pass | Electrical baseline; sourcing exception | User-tested and electrically preferred. Keep as baseline, but do not treat as JLC-optimized until JLC global sourcing/consignment/hand assembly is accepted or a JLC-native alternate is selected. |
-| `U1_ALT1` | 12 V to 3.3 V / 3 A buck | Axelite `AX3484ESA` | JLCPCB `C211632` | First practical JLC-native footprint-data candidate | 3 A, 4.75-23 V, about 350 kHz, exposed-pad ESOP/SOP-8 class, and local EasyEDA data downloaded. Needs pinout, compensation, and thermal comparison. |
-| `U1_ALT2` | 12 V to 3.3 V / 3 A buck | Fitipower `FR8209SPCTR` | JLCPCB `C248609` | JLC-native footprint-data candidate | ESOP-8, 3 A, 4.5-23 V, 650 kHz, and local EasyEDA data downloaded. Needs a new regulator-specific value check. |
-| `U1_ALT3` | 12 V to 3.3 V / 3 A buck | MPS `MP2307DN-LF-P` | JLCPCB `C6306034` | MP2307-family JLC data candidate | Related MP2307 family 3 A / 23 V-class part with local EasyEDA data downloaded. Use if the MP2307 path remains attractive. |
-| `U1_ALT4` | 12 V to 3.3 V / 3 A buck | MPS `MP2307DN-Z` | JLCPCB `C3040883` | Page-level sourcing lead | JLCPCB page exists, but the EasyEDA download tool did not find this C-number in this pass. Do not footprint-lock from this entry alone. |
-| `U1_ALT5` | 12 V to 3.3 V / 3 A buck | Silergy `SY8253AIC` | JLCPCB `C207641` | Low-priority JLC-native footprint-data candidate | TSOT-23-8, 3 A, 4.5-23 V, local EasyEDA data downloaded. Smaller package is less comfortable thermally. |
-| `L1` | `10 uH` power inductor | CENKER `CKST0603-10uH/M` | JLCPCB `C3002639` | Preferred layout candidate | `10 uH`, `4 A / 5 A`, `68 mOhm`, molded, `7.4 x 6.6 mm`. Better fit than larger 10 mm-class inductors while staying above the calculated `3.35 A` peak. |
-| `L1_ALT1` | `10 uH` power inductor | Bourns `SRP7050TA-100M` | JLCPCB `C2041441` | Higher-quality alternate | `10 uH`, `4 A`, `60 mOhm`, `7.5 A`, AEC-Q200, `7.3 x 6.6 mm`. Prefer if availability/cost is acceptable. |
-| `L1_ALT2` | `10 uH` power inductor | SXN `SMDRH105R-100MT` | JLCPCB `C9185` | Larger fallback | `10 uH`, `25 mOhm`, `3.45 A / 5.1 A`, shielded, `10.4 x 10.3 mm`. Electrically attractive, but probably too physically large for the compact layout unless the buck island is expanded. |
+| `J2` | M.2 M-key socket | UMAX `91302-42-067RDM` | JLCPCB `C601195` | Placed as PCB J2; DRC-clean | 4.2 mm, 67P, female M.2-M key, EasyEDA library, SMT assembly, Economic/Standard PCBA, local EasyEDA data, and downloaded drawing support. Still needs JLC BOM/CPL acceptance and pin-1/front-side insertion confirmation before BOM lock. |
+| `U1` | 12 V to 3.3 V / 3 A buck | Axelite `AX3484ESA` | JLCPCB `C211632` | **Selected.** JLCPCB-native, EasyEDA library, SMT assembly, Economic/Standard PCBA. Local EasyEDA data downloaded. | ESOP-8 exposed-pad, 3 A, 4.75-23 V, ~350 kHz. Pinout confirmed compatible. Values must be verified against AX3484 datasheet before production lock. |
+| `L1` | `10 uH` power inductor | CENKER `CKST0603-10uH/M` | JLCPCB `C3002639` | Preferred layout candidate | `10 uH`, `4 A / 5 A`, `68 mOhm`, molded, `7.4 x 6.6 mm`. Better fit than larger 10 mm-class inductors while staying above the calculated `3.34 A` peak. |
 | `CIN1`, `CIN2` | `10 uF / 50 V` input caps | CCTC `TCC1206X7R106K500HT` | LCSC `C5449000` | Preferred first-pass | `1206`, `10 uF`, `50 V`, X7R, in stock in the checked LCSC page. Higher voltage is appropriate for the 12 V input rail and DC-bias margin. |
 | `COUT1`, `COUT2` | `22 uF` output caps | FH `0805X226M160NT` | LCSC `C129302` | Preferred first-pass | `0805`, `22 uF`, `16 V`, X5R, in stock in the checked LCSC page. Must account for DC-bias derating; add more capacitance if transient/stability testing requires it. |
 | `CBOOT`, `CSS` | `0.1 uF` small caps | YAGEO `CC0603KRX7R9BB104` | JLCPCB/LCSC `C14663` | Candidate | `0603`, `100 nF`, `50 V`, X7R. If stock is low during BOM upload, use an equivalent 0603/0805 100 nF X7R part. |
@@ -64,8 +55,7 @@ The next PCB pass should:
 
 ## 4. Risk Notes
 
-- `RT8296AHZSP` source is the biggest assembly uncertainty. It may not be directly available in the public JLCPCB parts library.
-- The JLC-native buck alternates are not drop-in design decisions. Each one requires datasheet, footprint, compensation, thermal, and layout review before replacing RT8296A.
+- AX3484ESA / C211632 is the selected buck IC and is JLCPCB-native. Stock and assembly class must be rechecked during BOM/CPL upload.
 - The current TE `C590854` M.2 connector footprint is useful, but production sourcing currently favors substituting JLC-native `C601195`; `C19188865` is paused due to key-gap mismatch.
 - Local JLC/EasyEDA library data is now tracked in `PCIe_to_M2_JLC_LIBRARY_DATA_AUDIT.md`; do not treat live stock as locked until BOM/CPL upload.
 - The compact `C3002639` inductor is a better layout fit, but exact height, pad geometry, and thermal current rating must be checked before footprint lock.
@@ -75,9 +65,9 @@ The next PCB pass should:
 
 ## 5. References
 
-- RT8296A first-pass power design: `PCIe_to_M2_RT8296A_FIRST_PASS.md`
-- Richtek official datasheet: https://www.richtek.com/assets/product_file/RT8296A/DS8296A-07.pdf
-- DigiKey `RT8296AHZSP`: https://www.digikey.ca/en/products/detail/richtek-usa-inc/RT8296AHZSP/6676721
+- AX3484ESA first-pass power design: `PCIe_to_M2_AX3484ESA_FIRST_PASS.md`
+- JLCPCB `C211632` / Axelite `AX3484ESA`: https://jlcpcb.com/partdetail/AxeliteTech-AX3484ESA/C211632
+- AX3484 public datasheet mirror: https://www.micro-bridge.com/data/Axelite/AX3484.pdf
 - JLCPCB `C3002639` inductor: https://jlcpcb.com/partdetail/Cenker-CKST0603_10uHM/C3002639
 - JLCPCB `C2041441` inductor alternate: https://jlcpcb.com/partdetail/BOURNS-SRP7050TA100M/C2041441
 - JLCPCB power-inductor library entry for `C9185`: https://jlcpcb.com/parts/2nd/Inductors_Coils_Chokes/Power_Inductors_3050

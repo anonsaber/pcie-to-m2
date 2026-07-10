@@ -26,20 +26,14 @@ These references are evidence for engineering direction, not automatic approval 
 
 | Topic | Reference | What It Supports | How To Use It |
 | --- | --- | --- | --- |
-| Buck IC datasheet | Richtek RT8296A datasheet: https://www.richtek.com/assets/product_file/RT8296A/DS8296A-07.pdf | RT8296A is a 3 A synchronous step-down converter family with required external compensation and passives. | Primary source for pinout, compensation, layout, current limit, thermal, and value calculations. |
-| Buck IC local datasheet copy | `datasheets/richtek/RT8296A_DS8296A-07.pdf` | Local copy of the official Richtek RT8296A datasheet used for first-pass calculations. | Use for offline review and schematic-value checks. |
-| Buck EVB | Richtek RT8296AHZSP evaluation board: https://www.richtek.com/m/Design%20Support/Reference%20Design/UG8296AHZSP?sc_lang=en | Richtek's 12 V to 3.3 V / 3 A example direction. | Use as a starting point for first-prototype values; still recalculate for our layout and parts. |
-| Buck BOM candidates | `PCIe_to_M2_BOM_CANDIDATES.md` and `bom/PCIe_to_M2_first_pass_bom_candidates.csv` | First-pass RT8296A part candidates for schematic/layout work. | Use for footprint replacement and BOM-upload preparation; not final ordering authority. |
+| Buck IC datasheet | AX3484 public datasheet mirror: https://www.micro-bridge.com/data/Axelite/AX3484.pdf | AX3484ESA is a 3 A synchronous step-down converter with external compensation. | Primary source for pinout, compensation, layout, current limit, thermal, and value calculations. |
+| Buck IC local datasheet copy | `datasheets/easyeda/C211632.raweasy.json`, `datasheets/easyeda/C211632.bettereasy.json` | Local EasyEDA data for AX3484ESA used for footprint and symbol checks. | Use for offline review and schematic-value checks. |
+| Buck BOM candidates | `PCIe_to_M2_BOM_CANDIDATES.md` and `bom/PCIe_to_M2_first_pass_bom_candidates.csv` | First-pass AX3484ESA part candidates for schematic/layout work. | Use for footprint replacement and BOM-upload preparation; not final ordering authority. |
 | JLC-first sourcing audit | `PCIe_to_M2_JLC_SOURCING_AUDIT.md` and `bom/PCIe_to_M2_jlc_sourcing_audit.csv` | JLC/LCSC-preferred sourcing policy and exception tracking. | Use before locking any part that can affect assembly. |
 | JLC/EasyEDA local library data audit | `PCIe_to_M2_JLC_LIBRARY_DATA_AUDIT.md` | Local downloaded EasyEDA data for J2 socket and buck candidates. | Use as the local evidence source before footprint overlay or regulator replacement. |
-| JLC buck alternate screen | `PCIe_to_M2_JLC_BUCK_ALTERNATE_SCREEN.md` | First-pass ranking of JLC-native buck options against RT8296A. | Use before spending footprint time on lower-priority buck alternatives. |
-| Buck IC sourcing candidate | DigiKey `RT8296AHZSP`: https://www.digikey.ca/en/products/detail/richtek-usa-inc/RT8296AHZSP/6676721 | Independent sourcing path for the RT8296A buck IC. | JLC assembly source is still open; use only as a sourcing candidate. |
-| JLC buck alternate | JLCPCB `C211632` / Axelite `AX3484ESA`: https://jlcpcb.com/partdetail/AxeliteTech-AX3484ESA/C211632 | JLC-native 3 A / 23 V-class buck option with downloaded local EasyEDA data. | First practical JLC-native buck to compare against RT8296A. |
-| JLC buck alternate | JLCPCB `C248609` / Fitipower `FR8209SPCTR`: https://jlcpcb.com/partdetail/245222-FR8209SPCTR/C248609 | JLC-native 3 A / 23 V-class buck option with downloaded local EasyEDA data. | Compare after AX3484; likely needs a different external-value check. |
-| JLC buck alternate | JLCPCB `C6306034` / MPS `MP2307DN-LF-P`: https://jlcpcb.com/partdetail/7253335-MP2307DN_LFP/C6306034 | MP2307-family 3 A / 23 V-class buck option with downloaded local EasyEDA data. | Use as MP2307-family data candidate if this path remains attractive. |
-| JLC buck alternate | JLCPCB `C3040883` / MPS `MP2307DN-Z`: https://jlcpcb.com/partdetail/Monolithic_PowerSystems-MP2307DNZ/C3040883 | JLC page-level 3 A / 23 V-class buck lead. | Do not footprint-lock from this C-number alone; the EasyEDA download tool did not find it in this pass. |
-| JLC buck alternate | JLCPCB `C207641` / Silergy `SY8253AIC`: https://jlcpcb.com/partdetail/SilergyCorp-SY8253AIC/C207641 | JLC-native 3 A / 23 V-class buck option with downloaded local EasyEDA data. | Lower priority because TSOT-23-8 is less comfortable thermally. |
-| Preferred buck inductor candidate | JLCPCB `C3002639`: https://jlcpcb.com/partdetail/Cenker-CKST0603_10uHM/C3002639 | Compact 10 uH inductor candidate for the RT8296A power stage. | Verify footprint, height, current, DCR, and assembly class before locking. |
+| JLC buck alternate screen | `PCIe_to_M2_JLC_BUCK_ALTERNATE_SCREEN.md` | Documents the selection of AX3484ESA as the primary buck IC with C211632. | Use before spending footprint time on lower-priority buck alternatives. |
+| JLC buck selected | JLCPCB `C211632` / Axelite `AX3484ESA`: https://jlcpcb.com/partdetail/AxeliteTech-AX3484ESA/C211632 | JLC-native 3 A / 23 V-class buck with downloaded local EasyEDA data. | Selected U1 buck regulator. |
+| Preferred buck inductor candidate | JLCPCB `C3002639`: https://jlcpcb.com/partdetail/Cenker-CKST0603_10uHM/C3002639 | Compact 10 uH inductor candidate for the power stage. | Verify footprint, height, current, DCR, and assembly class before locking. |
 | Alternate buck inductor candidate | JLCPCB `C2041441`: https://jlcpcb.com/partdetail/BOURNS-SRP7050TA100M/C2041441 | Higher-quality 10 uH inductor alternate. | Use if cost/availability/layout are acceptable. |
 | Buck input capacitor candidate | LCSC `C5449000`: https://www.lcsc.com/product-detail/C5449000.html | `10 uF 50 V X7R 1206` input capacitor candidate. | Verify DC-bias derating and stock during BOM upload. |
 | Buck output capacitor candidate | LCSC `C129302`: https://www.lcsc.com/product-detail/C129302.html | `22 uF 16 V X5R 0805` output capacitor candidate. | Verify effective capacitance and transient margin. |
@@ -59,7 +53,7 @@ These references are evidence for engineering direction, not automatic approval 
 ## 4. Current Interpretation
 
 - The board remains a full PCIe Gen3 x4 to M-key design.
-- The RT8296AHZSP / 3 A direction is a reasonable first-prototype power design for the intended M.2 MT7916 direction, but not a large-margin universal rail.
+- The AX3484ESA / C211632 / 3 A direction is a reasonable first-prototype power design for the intended M.2 MT7916 direction, but not a large-margin universal rail.
 - The user-confirmed M-key MT7916 module is a compatibility target, but production confidence depends on exact card pinout, non-PCIe signal needs, retention, startup, full-load current, and thermal behavior.
 - References that come from module manuals or mirrors are evidence for risk sizing, not a replacement for the exact module datasheet.
 - J1 is conditionally acceptable as x8-mechanical / x4-active by local KiCad geometry, but final JLCPCB/JLC acceptance depends on Gerber/JLCDFM review, gold-finger/chamfer notes, and the board-size/chamfer rule.

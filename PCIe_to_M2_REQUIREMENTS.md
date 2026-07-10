@@ -77,7 +77,7 @@ Do not add SMBus management, redriver, retimer, hot-swap controller, or PCIe bif
 - Input power comes from the PCIe slot +12V pins.
 - Generate +3.3V on board with a buck regulator.
 - M.2 module +3.3V power budget is 3A for the first working prototype.
-- The 3A target is based on the user-tested `RT8296AHZSP` buck approach and is intended to lower design difficulty.
+- The 3A target uses the selected `AX3484ESA` / JLCPCB `C211632` buck regulator and is intended to lower design difficulty.
 - Treat this as a lean prototype target, not a guarantee for every high-power NVMe SSD or every high-power wireless module.
 - The intended M.2 MT7916 direction is currently treated as about `9W` maximum, with `3A` recommended and `2.5A` minimum supply guidance from M.2-class references. Keep the board design target at `3A`; see `PCIe_to_M2_POWER_BUDGET.md`.
 - Full-load Wi-Fi transmit and thermal testing are required before treating MT7916 use as production-ready.

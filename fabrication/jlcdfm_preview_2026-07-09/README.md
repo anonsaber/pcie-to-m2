@@ -47,4 +47,4 @@ Ask JLCPCB/JLC:
 - J2 M.2 connector footprint is not TE/JLC/BOM locked.
 - The complete production schematic does not exist yet.
 - PCIe Gen3 x4 controlled-impedance routing does not exist yet.
-- RT8296A power stage values and exact JLC/LCSC part numbers are not finalized.
+- AX3484ESA power stage values and exact JLC/LCSC part numbers are not finalized.
