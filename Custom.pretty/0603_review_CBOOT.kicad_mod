@@ -1,0 +1,10 @@
+(footprint "0603_review_CBOOT"
+		(layer "F.Cu")
+		(uuid "90a59be8-1c4f-4c2f-aa8a-9630ef4b4422")
+		(at 5.0 10.6 90)
+		(property "Reference" "CBOOT" (at 0 -1.1 90) (layer "F.SilkS") (hide yes) (uuid "a8e615fb-536a-4e08-b79d-5c022dfb46fc") (effects (font (size 0.8 0.8) (thickness 0.1))))
+		(property "Value" "0.1uF" (at 0 1.1 90) (layer "F.Fab") (hide yes) (uuid "cefbb38d-6b6e-4797-8504-016f718a0629") (effects (font (size 0.8 0.8) (thickness 0.1))))
+		(pad "1" smd roundrect (at -0.8 0 90) (size 1 0.6) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.2) (net 33 "BOOT") (uuid "4e9e5d85-514c-4810-9a67-58e9a7f89daa"))
+		(pad "2" smd roundrect (at 0.8 0 90) (size 1 0.6) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.2) (net 31 "SW") (uuid "5ea409f7-95d8-4c66-bd1f-625b33e22027"))
+		(embedded_fonts no)
+	)

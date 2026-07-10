@@ -1,0 +1,12 @@
+(footprint "L_CKST0603_7p4x6p6_candidate"
+	(layer "F.Cu")
+	(descr "Candidate footprint for CENKER CKST0603 7.4x6.6mm molded power inductor; verify against JLC/LCSC drawing before BOM lock")
+	(tags "power inductor 10uH C3002639 candidate")
+	(property "Reference" "L?" (at 0 -4.1 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.1))))
+	(property "Value" "10uH" (at 0 4.1 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.1))))
+	(fp_rect (start -3.7 -3.3) (end 3.7 3.3) (stroke (width 0.1) (type default)) (fill no) (layer "F.Fab") (uuid "8068203d-67ce-4f1d-9da4-145437e3b901"))
+	(fp_rect (start -4.0 -3.6) (end 4.0 3.6) (stroke (width 0.05) (type default)) (fill no) (layer "F.CrtYd") (uuid "46e9b877-8f52-48e7-9198-d7cdce5d9de4"))
+	(pad "1" smd roundrect (at -2.25 0 0) (size 2.4 4.6) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.08) (uuid "ccfc1855-f065-4af9-8784-675ee86848b7"))
+	(pad "2" smd roundrect (at 2.25 0 0) (size 2.4 4.6) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.08) (uuid "86441fd7-5803-4d80-83b9-b9f0fbcff61b"))
+	(embedded_fonts no)
+)

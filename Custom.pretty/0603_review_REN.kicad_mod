@@ -1,0 +1,10 @@
+(footprint "0603_review_REN"
+		(layer "F.Cu")
+		(uuid "b6eceafa-2ab1-47f0-9af4-6946ef6ee86a")
+		(at 12.0 13.4 90)
+		(property "Reference" "REN" (at 0 -1.1 90) (layer "F.SilkS") (hide yes) (uuid "394426c3-1e99-4f0e-b865-c63ef3636ec4") (effects (font (size 0.8 0.8) (thickness 0.1))))
+		(property "Value" "100k" (at 0 1.1 90) (layer "F.Fab") (hide yes) (uuid "57c1a9a4-7f60-4c69-9b39-dadcf681c88d") (effects (font (size 0.8 0.8) (thickness 0.1))))
+		(pad "1" smd roundrect (at -0.8 0 90) (size 1 0.6) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.2) (net 2 "+12V") (uuid "23f45ed9-5dc7-4c87-b93c-3fad373e4d8c"))
+		(pad "2" smd roundrect (at 0.8 0 90) (size 1 0.6) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.2) (net 34 "EN") (uuid "92789d18-5ef9-4897-90f2-2dd61ead13a4"))
+		(embedded_fonts no)
+	)

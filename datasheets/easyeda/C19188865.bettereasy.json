@@ -1,0 +1,5727 @@
+{
+  "uuid": "b5b1ac44f0834f4cac6aec9d6ac3c716",
+  "title": "PCIE-67P42H",
+  "description": "",
+  "docType": 2,
+  "type": 3,
+  "szlcsc": {
+    "id": 20412613,
+    "number": "C19188865"
+  },
+  "lcsc": {
+    "id": 20412613,
+    "number": "C19188865"
+  },
+  "owner": {
+    "uuid": "0819f05c4eef4c71ace90d822a990e87",
+    "username": "lcsc",
+    "nickname": "LCSC",
+    "avatar": "//image.lceda.cn/avatars/2018/6/kFlrasi7W06gTdBLAqW3fkrqbDhbowynuSzkjqso.png"
+  },
+  "tags": [],
+  "updateTime": 1734411002,
+  "updated_at": "2024-12-17 04:55:06",
+  "dataStr": {
+    "head": {
+      "docType": "2",
+      "editorVersion": "6.5.47",
+      "c_para": {
+        "pre": "U?",
+        "name": "PCIE-67P42H",
+        "package": "PCIE-SMD_75P-P0.50_HYC01B-05NGFF-420",
+        "Supplier": "LCSC",
+        "Supplier Part": "C19188865",
+        "Manufacturer": "SOFNG(硕方)",
+        "Manufacturer Part": "PCIE-67P42H",
+        "JLCPCB Part Class": "Extended Part",
+        "Contributor": "lcsc"
+      },
+      "x": 400,
+      "y": 300,
+      "puuid": "3da0e81fbf594a4faeb0840e3289d8b3",
+      "uuid": "b5b1ac44f0834f4cac6aec9d6ac3c716",
+      "utime": 1733446629,
+      "importFlag": 0,
+      "c_spiceCmd": null,
+      "hasIdFlag": true
+    },
+    "canvas": "CA~1000~1000~#FFFFFF~yes~#CCCCCC~5~1000~1000~line~5~pixel~5~400~300",
+    "shape": [
+      {
+        "type": "RECTANGLE",
+        "position": {
+          "x": 380,
+          "y": 105
+        },
+        "width": 40,
+        "height": 390,
+        "color": "#880000",
+        "lineWidth": 1,
+        "id": "gge1"
+      },
+      {
+        "type": "ELLIPSE",
+        "center": {
+          "x": 385,
+          "y": 110
+        },
+        "radiusX": 1.5,
+        "radiusY": 1.5,
+        "color": "#880000",
+        "lineWidth": 1,
+        "id": "gge2"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 1,
+        "x": 370,
+        "y": 115,
+        "rotation": 180,
+        "id": "gge41",
+        "label": "1",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~115^^0~M 380 118 L 383 115 L 380 112"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 74,
+        "x": 430,
+        "y": 480,
+        "rotation": 0,
+        "id": "gge474",
+        "label": "74",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~480^^0~M 420 477 L 417 480 L 420 483"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 3,
+        "x": 370,
+        "y": 125,
+        "rotation": 180,
+        "id": "gge43",
+        "label": "3",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~125^^0~M 380 128 L 383 125 L 380 122"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 72,
+        "x": 430,
+        "y": 470,
+        "rotation": 0,
+        "id": "gge472",
+        "label": "72",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~470^^0~M 420 467 L 417 470 L 420 473"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 5,
+        "x": 370,
+        "y": 135,
+        "rotation": 180,
+        "id": "gge45",
+        "label": "5",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~135^^0~M 380 138 L 383 135 L 380 132"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 70,
+        "x": 430,
+        "y": 460,
+        "rotation": 0,
+        "id": "gge470",
+        "label": "70",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~460^^0~M 420 457 L 417 460 L 420 463"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 7,
+        "x": 370,
+        "y": 145,
+        "rotation": 180,
+        "id": "gge47",
+        "label": "7",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~145^^0~M 380 148 L 383 145 L 380 142"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 68,
+        "x": 430,
+        "y": 450,
+        "rotation": 0,
+        "id": "gge468",
+        "label": "68",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~450^^0~M 420 447 L 417 450 L 420 453"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 9,
+        "x": 370,
+        "y": 155,
+        "rotation": 180,
+        "id": "gge49",
+        "label": "9",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~155^^0~M 380 158 L 383 155 L 380 152"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 66,
+        "x": 430,
+        "y": 440,
+        "rotation": 0,
+        "id": "gge466",
+        "label": "66",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~440^^0~M 420 437 L 417 440 L 420 443"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 11,
+        "x": 370,
+        "y": 165,
+        "rotation": 180,
+        "id": "gge411",
+        "label": "11",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~165^^0~M 380 168 L 383 165 L 380 162"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 64,
+        "x": 430,
+        "y": 430,
+        "rotation": 0,
+        "id": "gge464",
+        "label": "64",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~430^^0~M 420 427 L 417 430 L 420 433"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 62,
+        "x": 430,
+        "y": 420,
+        "rotation": 0,
+        "id": "gge462",
+        "label": "62",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~420^^0~M 420 417 L 417 420 L 420 423"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 60,
+        "x": 430,
+        "y": 410,
+        "rotation": 0,
+        "id": "gge460",
+        "label": "60",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~410^^0~M 420 407 L 417 410 L 420 413"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 58,
+        "x": 430,
+        "y": 400,
+        "rotation": 0,
+        "id": "gge458",
+        "label": "58",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~400^^0~M 420 397 L 417 400 L 420 403"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 56,
+        "x": 430,
+        "y": 390,
+        "rotation": 0,
+        "id": "gge456",
+        "label": "56",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~390^^0~M 420 387 L 417 390 L 420 393"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 21,
+        "x": 370,
+        "y": 215,
+        "rotation": 180,
+        "id": "gge421",
+        "label": "21",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~215^^0~M 380 218 L 383 215 L 380 212"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 54,
+        "x": 430,
+        "y": 380,
+        "rotation": 0,
+        "id": "gge454",
+        "label": "54",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~380^^0~M 420 377 L 417 380 L 420 383"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 23,
+        "x": 370,
+        "y": 225,
+        "rotation": 180,
+        "id": "gge423",
+        "label": "23",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~225^^0~M 380 228 L 383 225 L 380 222"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 52,
+        "x": 430,
+        "y": 370,
+        "rotation": 0,
+        "id": "gge452",
+        "label": "52",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~370^^0~M 420 367 L 417 370 L 420 373"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 25,
+        "x": 370,
+        "y": 235,
+        "rotation": 180,
+        "id": "gge425",
+        "label": "25",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~235^^0~M 380 238 L 383 235 L 380 232"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 50,
+        "x": 430,
+        "y": 360,
+        "rotation": 0,
+        "id": "gge450",
+        "label": "50",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~360^^0~M 420 357 L 417 360 L 420 363"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 27,
+        "x": 370,
+        "y": 245,
+        "rotation": 180,
+        "id": "gge427",
+        "label": "27",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~245^^0~M 380 248 L 383 245 L 380 242"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 48,
+        "x": 430,
+        "y": 350,
+        "rotation": 0,
+        "id": "gge448",
+        "label": "48",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~350^^0~M 420 347 L 417 350 L 420 353"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 29,
+        "x": 370,
+        "y": 255,
+        "rotation": 180,
+        "id": "gge429",
+        "label": "29",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~255^^0~M 380 258 L 383 255 L 380 252"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 46,
+        "x": 430,
+        "y": 340,
+        "rotation": 0,
+        "id": "gge446",
+        "label": "46",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~340^^0~M 420 337 L 417 340 L 420 343"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 31,
+        "x": 370,
+        "y": 265,
+        "rotation": 180,
+        "id": "gge431",
+        "label": "31",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~265^^0~M 380 268 L 383 265 L 380 262"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 44,
+        "x": 430,
+        "y": 330,
+        "rotation": 0,
+        "id": "gge444",
+        "label": "44",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~330^^0~M 420 327 L 417 330 L 420 333"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 33,
+        "x": 370,
+        "y": 275,
+        "rotation": 180,
+        "id": "gge433",
+        "label": "33",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~275^^0~M 380 278 L 383 275 L 380 272"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 42,
+        "x": 430,
+        "y": 320,
+        "rotation": 0,
+        "id": "gge442",
+        "label": "42",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~320^^0~M 420 317 L 417 320 L 420 323"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 35,
+        "x": 370,
+        "y": 285,
+        "rotation": 180,
+        "id": "gge435",
+        "label": "35",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~285^^0~M 380 288 L 383 285 L 380 282"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 40,
+        "x": 430,
+        "y": 310,
+        "rotation": 0,
+        "id": "gge440",
+        "label": "40",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~310^^0~M 420 307 L 417 310 L 420 313"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 37,
+        "x": 370,
+        "y": 295,
+        "rotation": 180,
+        "id": "gge437",
+        "label": "37",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~295^^0~M 380 298 L 383 295 L 380 292"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 38,
+        "x": 430,
+        "y": 300,
+        "rotation": 0,
+        "id": "gge438",
+        "label": "38",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~300^^0~M 420 297 L 417 300 L 420 303"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 39,
+        "x": 370,
+        "y": 305,
+        "rotation": 180,
+        "id": "gge439",
+        "label": "39",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~305^^0~M 380 308 L 383 305 L 380 302"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 36,
+        "x": 430,
+        "y": 290,
+        "rotation": 0,
+        "id": "gge436",
+        "label": "36",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~290^^0~M 420 287 L 417 290 L 420 293"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 41,
+        "x": 370,
+        "y": 315,
+        "rotation": 180,
+        "id": "gge441",
+        "label": "41",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~315^^0~M 380 318 L 383 315 L 380 312"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 34,
+        "x": 430,
+        "y": 280,
+        "rotation": 0,
+        "id": "gge434",
+        "label": "34",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~280^^0~M 420 277 L 417 280 L 420 283"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 43,
+        "x": 370,
+        "y": 325,
+        "rotation": 180,
+        "id": "gge443",
+        "label": "43",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~325^^0~M 380 328 L 383 325 L 380 322"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 32,
+        "x": 430,
+        "y": 270,
+        "rotation": 0,
+        "id": "gge432",
+        "label": "32",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~270^^0~M 420 267 L 417 270 L 420 273"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 45,
+        "x": 370,
+        "y": 335,
+        "rotation": 180,
+        "id": "gge445",
+        "label": "45",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~335^^0~M 380 338 L 383 335 L 380 332"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 30,
+        "x": 430,
+        "y": 260,
+        "rotation": 0,
+        "id": "gge430",
+        "label": "30",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~260^^0~M 420 257 L 417 260 L 420 263"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 47,
+        "x": 370,
+        "y": 345,
+        "rotation": 180,
+        "id": "gge447",
+        "label": "47",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~345^^0~M 380 348 L 383 345 L 380 342"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 28,
+        "x": 430,
+        "y": 250,
+        "rotation": 0,
+        "id": "gge428",
+        "label": "28",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~250^^0~M 420 247 L 417 250 L 420 253"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 49,
+        "x": 370,
+        "y": 355,
+        "rotation": 180,
+        "id": "gge449",
+        "label": "49",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~355^^0~M 380 358 L 383 355 L 380 352"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 26,
+        "x": 430,
+        "y": 240,
+        "rotation": 0,
+        "id": "gge426",
+        "label": "26",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~240^^0~M 420 237 L 417 240 L 420 243"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 51,
+        "x": 370,
+        "y": 365,
+        "rotation": 180,
+        "id": "gge451",
+        "label": "51",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~365^^0~M 380 368 L 383 365 L 380 362"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 24,
+        "x": 430,
+        "y": 230,
+        "rotation": 0,
+        "id": "gge424",
+        "label": "24",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~230^^0~M 420 227 L 417 230 L 420 233"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 53,
+        "x": 370,
+        "y": 375,
+        "rotation": 180,
+        "id": "gge453",
+        "label": "53",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~375^^0~M 380 378 L 383 375 L 380 372"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 22,
+        "x": 430,
+        "y": 220,
+        "rotation": 0,
+        "id": "gge422",
+        "label": "22",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~220^^0~M 420 217 L 417 220 L 420 223"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 55,
+        "x": 370,
+        "y": 385,
+        "rotation": 180,
+        "id": "gge455",
+        "label": "55",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~385^^0~M 380 388 L 383 385 L 380 382"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 20,
+        "x": 430,
+        "y": 210,
+        "rotation": 0,
+        "id": "gge420",
+        "label": "20",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~210^^0~M 420 207 L 417 210 L 420 213"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 57,
+        "x": 370,
+        "y": 395,
+        "rotation": 180,
+        "id": "gge457",
+        "label": "57",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~395^^0~M 380 398 L 383 395 L 380 392"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 59,
+        "x": 370,
+        "y": 405,
+        "rotation": 180,
+        "id": "gge459",
+        "label": "59",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~405^^0~M 380 408 L 383 405 L 380 402"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 61,
+        "x": 370,
+        "y": 415,
+        "rotation": 180,
+        "id": "gge461",
+        "label": "61",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~415^^0~M 380 418 L 383 415 L 380 412"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 63,
+        "x": 370,
+        "y": 425,
+        "rotation": 180,
+        "id": "gge463",
+        "label": "63",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~425^^0~M 380 428 L 383 425 L 380 422"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 65,
+        "x": 370,
+        "y": 435,
+        "rotation": 180,
+        "id": "gge465",
+        "label": "65",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~435^^0~M 380 438 L 383 435 L 380 432"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 10,
+        "x": 430,
+        "y": 160,
+        "rotation": 0,
+        "id": "gge410",
+        "label": "10",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~160^^0~M 420 157 L 417 160 L 420 163"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 67,
+        "x": 370,
+        "y": 445,
+        "rotation": 180,
+        "id": "gge467",
+        "label": "67",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~445^^0~M 380 448 L 383 445 L 380 442"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 8,
+        "x": 430,
+        "y": 150,
+        "rotation": 0,
+        "id": "gge48",
+        "label": "8",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~150^^0~M 420 147 L 417 150 L 420 153"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 69,
+        "x": 370,
+        "y": 455,
+        "rotation": 180,
+        "id": "gge469",
+        "label": "69",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~455^^0~M 380 458 L 383 455 L 380 452"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 6,
+        "x": 430,
+        "y": 140,
+        "rotation": 0,
+        "id": "gge46",
+        "label": "6",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~140^^0~M 420 137 L 417 140 L 420 143"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 71,
+        "x": 370,
+        "y": 465,
+        "rotation": 180,
+        "id": "gge471",
+        "label": "71",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~465^^0~M 380 468 L 383 465 L 380 462"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 4,
+        "x": 430,
+        "y": 130,
+        "rotation": 0,
+        "id": "gge44",
+        "label": "4",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~130^^0~M 420 127 L 417 130 L 420 133"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 73,
+        "x": 370,
+        "y": 475,
+        "rotation": 180,
+        "id": "gge473",
+        "label": "73",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~475^^0~M 380 478 L 383 475 L 380 472"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 2,
+        "x": 430,
+        "y": 120,
+        "rotation": 0,
+        "id": "gge42",
+        "label": "2",
+        "labelColor": "#880000",
+        "path": "430",
+        "arrow": "423~120^^0~M 420 117 L 417 120 L 420 123"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 75,
+        "x": 370,
+        "y": 485,
+        "rotation": 180,
+        "id": "gge475",
+        "label": "75",
+        "labelColor": "#880000",
+        "path": "370",
+        "arrow": "377~485^^0~M 380 488 L 383 485 L 380 482"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 76,
+        "x": 400,
+        "y": 95,
+        "rotation": 90,
+        "id": "gge482",
+        "label": "76",
+        "labelColor": "#880000",
+        "path": "400",
+        "arrow": "400~102^^0~M 397 105 L 400 108 L 403 105"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 77,
+        "x": 400,
+        "y": 505,
+        "rotation": 270,
+        "id": "gge506",
+        "label": "77",
+        "labelColor": "#880000",
+        "path": "400",
+        "arrow": "400~498^^0~M 403 495 L 400 492 L 397 495"
+      }
+    ],
+    "BBox": {
+      "x": 367.6,
+      "y": 92.6,
+      "width": 64.7,
+      "height": 414.7
+    },
+    "colors": []
+  },
+  "verify": true,
+  "SMT": true,
+  "datastrid": "eedbfb9b94024dc5ab7725f4f03794a7",
+  "jlcOnSale": 1,
+  "writable": false,
+  "isFavorite": false,
+  "packageDetail": {
+    "uuid": "3da0e81fbf594a4faeb0840e3289d8b3",
+    "title": "PCIE-SMD_75P-P0.50_HYC01B-05NGFF-420",
+    "docType": 4,
+    "updateTime": 1677903031,
+    "owner": {
+      "uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "username": "lcsc",
+      "nickname": "LCSC",
+      "avatar": "//image.lceda.cn/avatars/2018/6/kFlrasi7W06gTdBLAqW3fkrqbDhbowynuSzkjqso.png"
+    },
+    "datastrid": "e49643ca6cad495d9f3bc9ad3b4e6957",
+    "writable": false,
+    "dataStr": {
+      "head": {
+        "docType": "4",
+        "editorVersion": "6.5.23",
+        "c_para": {
+          "package": "PCIE-SMD_75P-P0.50_HYC01B-05NGFF-420",
+          "pre": "U?",
+          "Contributor": "LCSC",
+          "link": "https://img.alicdn.com/imgextra/i4/3372253073/O1CN01xoHAre1YZTmYkqER2_!!3372253073.png"
+        },
+        "x": 4029.5276,
+        "y": 3001.9685,
+        "uuid": "3da0e81fbf594a4faeb0840e3289d8b3",
+        "utime": 1677902997,
+        "hasIdFlag": true
+      },
+      "canvas": "CA~1000~1000~#000000~yes~#FFFFFF~10~1000~1000~line~0.19685~mm~1~45~~0.5~4029.5276~3001.9685~0~none",
+      "shape": [
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2101",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4064.6653,
+              "y": 3015.3544
+            },
+            {
+              "x": 4065.2559,
+              "y": 3015.3544
+            },
+            {
+              "x": 4065.2559,
+              "y": 3017.9134
+            },
+            {
+              "x": 4064.6653,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2104",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4062.6968,
+              "y": 3015.3544
+            },
+            {
+              "x": 4063.2874,
+              "y": 3015.3544
+            },
+            {
+              "x": 4063.2874,
+              "y": 3017.9134
+            },
+            {
+              "x": 4062.6968,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2107",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4060.7283,
+              "y": 3015.3544
+            },
+            {
+              "x": 4061.3189,
+              "y": 3015.3544
+            },
+            {
+              "x": 4061.3189,
+              "y": 3017.9134
+            },
+            {
+              "x": 4060.7283,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2110",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4058.7598,
+              "y": 3015.3544
+            },
+            {
+              "x": 4059.3504,
+              "y": 3015.3544
+            },
+            {
+              "x": 4059.3504,
+              "y": 3017.9134
+            },
+            {
+              "x": 4058.7598,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2113",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4056.7913,
+              "y": 3015.3544
+            },
+            {
+              "x": 4057.3819,
+              "y": 3015.3544
+            },
+            {
+              "x": 4057.3819,
+              "y": 3017.9134
+            },
+            {
+              "x": 4056.7913,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2116",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4054.8228,
+              "y": 3015.3544
+            },
+            {
+              "x": 4055.4134,
+              "y": 3015.3544
+            },
+            {
+              "x": 4055.4134,
+              "y": 3017.9134
+            },
+            {
+              "x": 4054.8228,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2119",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4052.8543,
+              "y": 3015.3544
+            },
+            {
+              "x": 4053.4449,
+              "y": 3015.3544
+            },
+            {
+              "x": 4053.4449,
+              "y": 3017.9134
+            },
+            {
+              "x": 4052.8543,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2122",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4050.8858,
+              "y": 3015.3544
+            },
+            {
+              "x": 4051.4764,
+              "y": 3015.3544
+            },
+            {
+              "x": 4051.4764,
+              "y": 3017.9134
+            },
+            {
+              "x": 4050.8858,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2125",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4048.9173,
+              "y": 3015.3544
+            },
+            {
+              "x": 4049.5079,
+              "y": 3015.3544
+            },
+            {
+              "x": 4049.5079,
+              "y": 3017.9134
+            },
+            {
+              "x": 4048.9173,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2128",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4046.9488,
+              "y": 3015.3544
+            },
+            {
+              "x": 4047.5394,
+              "y": 3015.3544
+            },
+            {
+              "x": 4047.5394,
+              "y": 3017.9134
+            },
+            {
+              "x": 4046.9488,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2131",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4044.9803,
+              "y": 3015.3544
+            },
+            {
+              "x": 4045.5709,
+              "y": 3015.3544
+            },
+            {
+              "x": 4045.5709,
+              "y": 3017.9134
+            },
+            {
+              "x": 4044.9803,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2134",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4043.0118,
+              "y": 3015.3544
+            },
+            {
+              "x": 4043.6024,
+              "y": 3015.3544
+            },
+            {
+              "x": 4043.6024,
+              "y": 3017.9134
+            },
+            {
+              "x": 4043.0118,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2137",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4041.0433,
+              "y": 3015.3544
+            },
+            {
+              "x": 4041.6339,
+              "y": 3015.3544
+            },
+            {
+              "x": 4041.6339,
+              "y": 3017.9134
+            },
+            {
+              "x": 4041.0433,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2140",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4039.0748,
+              "y": 3015.3544
+            },
+            {
+              "x": 4039.6654,
+              "y": 3015.3544
+            },
+            {
+              "x": 4039.6654,
+              "y": 3017.9134
+            },
+            {
+              "x": 4039.0748,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2143",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4037.1063,
+              "y": 3015.3544
+            },
+            {
+              "x": 4037.6969,
+              "y": 3015.3544
+            },
+            {
+              "x": 4037.6969,
+              "y": 3017.9134
+            },
+            {
+              "x": 4037.1063,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2146",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4035.1378,
+              "y": 3015.3544
+            },
+            {
+              "x": 4035.7284,
+              "y": 3015.3544
+            },
+            {
+              "x": 4035.7284,
+              "y": 3017.9134
+            },
+            {
+              "x": 4035.1378,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2149",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4033.1693,
+              "y": 3015.3544
+            },
+            {
+              "x": 4033.7599,
+              "y": 3015.3544
+            },
+            {
+              "x": 4033.7599,
+              "y": 3017.9134
+            },
+            {
+              "x": 4033.1693,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2152",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4031.2008,
+              "y": 3015.3544
+            },
+            {
+              "x": 4031.7914,
+              "y": 3015.3544
+            },
+            {
+              "x": 4031.7914,
+              "y": 3017.9134
+            },
+            {
+              "x": 4031.2008,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2155",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4029.2323,
+              "y": 3015.3544
+            },
+            {
+              "x": 4029.8229,
+              "y": 3015.3544
+            },
+            {
+              "x": 4029.8229,
+              "y": 3017.9134
+            },
+            {
+              "x": 4029.2323,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2158",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4027.2638,
+              "y": 3015.3544
+            },
+            {
+              "x": 4027.8544,
+              "y": 3015.3544
+            },
+            {
+              "x": 4027.8544,
+              "y": 3017.9134
+            },
+            {
+              "x": 4027.2638,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2161",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4025.2953,
+              "y": 3015.3544
+            },
+            {
+              "x": 4025.8859,
+              "y": 3015.3544
+            },
+            {
+              "x": 4025.8859,
+              "y": 3017.9134
+            },
+            {
+              "x": 4025.2953,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2164",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4023.3268,
+              "y": 3015.3544
+            },
+            {
+              "x": 4023.9174,
+              "y": 3015.3544
+            },
+            {
+              "x": 4023.9174,
+              "y": 3017.9134
+            },
+            {
+              "x": 4023.3268,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2167",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4021.3583,
+              "y": 3015.3544
+            },
+            {
+              "x": 4021.9489,
+              "y": 3015.3544
+            },
+            {
+              "x": 4021.9489,
+              "y": 3017.9134
+            },
+            {
+              "x": 4021.3583,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2170",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4019.3898,
+              "y": 3015.3544
+            },
+            {
+              "x": 4019.9804,
+              "y": 3015.3544
+            },
+            {
+              "x": 4019.9804,
+              "y": 3017.9134
+            },
+            {
+              "x": 4019.3898,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2173",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4017.4213,
+              "y": 3015.3544
+            },
+            {
+              "x": 4018.0119,
+              "y": 3015.3544
+            },
+            {
+              "x": 4018.0119,
+              "y": 3017.9134
+            },
+            {
+              "x": 4017.4213,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2176",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4015.4528,
+              "y": 3015.3544
+            },
+            {
+              "x": 4016.0434,
+              "y": 3015.3544
+            },
+            {
+              "x": 4016.0434,
+              "y": 3017.9134
+            },
+            {
+              "x": 4015.4528,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2179",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4013.4843,
+              "y": 3015.3544
+            },
+            {
+              "x": 4014.0749,
+              "y": 3015.3544
+            },
+            {
+              "x": 4014.0749,
+              "y": 3017.9134
+            },
+            {
+              "x": 4013.4843,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2182",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4011.5158,
+              "y": 3015.3544
+            },
+            {
+              "x": 4012.1064,
+              "y": 3015.3544
+            },
+            {
+              "x": 4012.1064,
+              "y": 3017.9134
+            },
+            {
+              "x": 4011.5158,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2185",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4001.6733,
+              "y": 3015.3544
+            },
+            {
+              "x": 4002.2639,
+              "y": 3015.3544
+            },
+            {
+              "x": 4002.2639,
+              "y": 3017.9134
+            },
+            {
+              "x": 4001.6733,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2188",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 3999.7048,
+              "y": 3015.3544
+            },
+            {
+              "x": 4000.2954,
+              "y": 3015.3544
+            },
+            {
+              "x": 4000.2954,
+              "y": 3017.9134
+            },
+            {
+              "x": 3999.7048,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2191",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 3997.7363,
+              "y": 3015.3544
+            },
+            {
+              "x": 3998.3269,
+              "y": 3015.3544
+            },
+            {
+              "x": 3998.3269,
+              "y": 3017.9134
+            },
+            {
+              "x": 3997.7363,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2194",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 3995.7678,
+              "y": 3015.3544
+            },
+            {
+              "x": 3996.3584,
+              "y": 3015.3544
+            },
+            {
+              "x": 3996.3584,
+              "y": 3017.9134
+            },
+            {
+              "x": 3995.7678,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2197",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 3993.7993,
+              "y": 3015.3544
+            },
+            {
+              "x": 3994.3899,
+              "y": 3015.3544
+            },
+            {
+              "x": 3994.3899,
+              "y": 3017.9134
+            },
+            {
+              "x": 3993.7993,
+              "y": 3017.9134
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2200",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4065.6495,
+              "y": 2985.8268
+            },
+            {
+              "x": 4066.2401,
+              "y": 2985.8268
+            },
+            {
+              "x": 4066.2401,
+              "y": 2988.189
+            },
+            {
+              "x": 4065.6495,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2203",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4063.681,
+              "y": 2985.8268
+            },
+            {
+              "x": 4064.2716,
+              "y": 2985.8268
+            },
+            {
+              "x": 4064.2716,
+              "y": 2988.189
+            },
+            {
+              "x": 4063.681,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2206",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4061.7125,
+              "y": 2985.8268
+            },
+            {
+              "x": 4062.3031,
+              "y": 2985.8268
+            },
+            {
+              "x": 4062.3031,
+              "y": 2988.189
+            },
+            {
+              "x": 4061.7125,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2209",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4059.744,
+              "y": 2985.8268
+            },
+            {
+              "x": 4060.3346,
+              "y": 2985.8268
+            },
+            {
+              "x": 4060.3346,
+              "y": 2988.189
+            },
+            {
+              "x": 4059.744,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2212",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4057.7755,
+              "y": 2985.8268
+            },
+            {
+              "x": 4058.3661,
+              "y": 2985.8268
+            },
+            {
+              "x": 4058.3661,
+              "y": 2988.189
+            },
+            {
+              "x": 4057.7755,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2215",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4055.807,
+              "y": 2985.8268
+            },
+            {
+              "x": 4056.3976,
+              "y": 2985.8268
+            },
+            {
+              "x": 4056.3976,
+              "y": 2988.189
+            },
+            {
+              "x": 4055.807,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2218",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4053.8385,
+              "y": 2985.8268
+            },
+            {
+              "x": 4054.4291,
+              "y": 2985.8268
+            },
+            {
+              "x": 4054.4291,
+              "y": 2988.189
+            },
+            {
+              "x": 4053.8385,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2221",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4051.87,
+              "y": 2985.8268
+            },
+            {
+              "x": 4052.4606,
+              "y": 2985.8268
+            },
+            {
+              "x": 4052.4606,
+              "y": 2988.189
+            },
+            {
+              "x": 4051.87,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2224",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4049.9015,
+              "y": 2985.8268
+            },
+            {
+              "x": 4050.4921,
+              "y": 2985.8268
+            },
+            {
+              "x": 4050.4921,
+              "y": 2988.189
+            },
+            {
+              "x": 4049.9015,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2227",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4047.933,
+              "y": 2985.8268
+            },
+            {
+              "x": 4048.5236,
+              "y": 2985.8268
+            },
+            {
+              "x": 4048.5236,
+              "y": 2988.189
+            },
+            {
+              "x": 4047.933,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2230",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4045.9645,
+              "y": 2985.8268
+            },
+            {
+              "x": 4046.5551,
+              "y": 2985.8268
+            },
+            {
+              "x": 4046.5551,
+              "y": 2988.189
+            },
+            {
+              "x": 4045.9645,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2233",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4043.996,
+              "y": 2985.8268
+            },
+            {
+              "x": 4044.5866,
+              "y": 2985.8268
+            },
+            {
+              "x": 4044.5866,
+              "y": 2988.189
+            },
+            {
+              "x": 4043.996,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2236",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4042.0275,
+              "y": 2985.8268
+            },
+            {
+              "x": 4042.6181,
+              "y": 2985.8268
+            },
+            {
+              "x": 4042.6181,
+              "y": 2988.189
+            },
+            {
+              "x": 4042.0275,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2239",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4040.059,
+              "y": 2985.8268
+            },
+            {
+              "x": 4040.6496,
+              "y": 2985.8268
+            },
+            {
+              "x": 4040.6496,
+              "y": 2988.189
+            },
+            {
+              "x": 4040.059,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2242",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4038.0905,
+              "y": 2985.8268
+            },
+            {
+              "x": 4038.6811,
+              "y": 2985.8268
+            },
+            {
+              "x": 4038.6811,
+              "y": 2988.189
+            },
+            {
+              "x": 4038.0905,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2245",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4036.122,
+              "y": 2985.8268
+            },
+            {
+              "x": 4036.7126,
+              "y": 2985.8268
+            },
+            {
+              "x": 4036.7126,
+              "y": 2988.189
+            },
+            {
+              "x": 4036.122,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2248",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4034.1535,
+              "y": 2985.8268
+            },
+            {
+              "x": 4034.7441,
+              "y": 2985.8268
+            },
+            {
+              "x": 4034.7441,
+              "y": 2988.189
+            },
+            {
+              "x": 4034.1535,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2251",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4032.185,
+              "y": 2985.8268
+            },
+            {
+              "x": 4032.7756,
+              "y": 2985.8268
+            },
+            {
+              "x": 4032.7756,
+              "y": 2988.189
+            },
+            {
+              "x": 4032.185,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2254",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4030.2165,
+              "y": 2985.8268
+            },
+            {
+              "x": 4030.8071,
+              "y": 2985.8268
+            },
+            {
+              "x": 4030.8071,
+              "y": 2988.189
+            },
+            {
+              "x": 4030.2165,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2257",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4028.248,
+              "y": 2985.8268
+            },
+            {
+              "x": 4028.8386,
+              "y": 2985.8268
+            },
+            {
+              "x": 4028.8386,
+              "y": 2988.189
+            },
+            {
+              "x": 4028.248,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2260",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4026.2795,
+              "y": 2985.8268
+            },
+            {
+              "x": 4026.8701,
+              "y": 2985.8268
+            },
+            {
+              "x": 4026.8701,
+              "y": 2988.189
+            },
+            {
+              "x": 4026.2795,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2263",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4024.311,
+              "y": 2985.8268
+            },
+            {
+              "x": 4024.9016,
+              "y": 2985.8268
+            },
+            {
+              "x": 4024.9016,
+              "y": 2988.189
+            },
+            {
+              "x": 4024.311,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2266",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4022.3425,
+              "y": 2985.8268
+            },
+            {
+              "x": 4022.9331,
+              "y": 2985.8268
+            },
+            {
+              "x": 4022.9331,
+              "y": 2988.189
+            },
+            {
+              "x": 4022.3425,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2269",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4020.374,
+              "y": 2985.8268
+            },
+            {
+              "x": 4020.9646,
+              "y": 2985.8268
+            },
+            {
+              "x": 4020.9646,
+              "y": 2988.189
+            },
+            {
+              "x": 4020.374,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2272",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4018.4055,
+              "y": 2985.8268
+            },
+            {
+              "x": 4018.9961,
+              "y": 2985.8268
+            },
+            {
+              "x": 4018.9961,
+              "y": 2988.189
+            },
+            {
+              "x": 4018.4055,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2275",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4016.437,
+              "y": 2985.8268
+            },
+            {
+              "x": 4017.0276,
+              "y": 2985.8268
+            },
+            {
+              "x": 4017.0276,
+              "y": 2988.189
+            },
+            {
+              "x": 4016.437,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2278",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4014.4685,
+              "y": 2985.8268
+            },
+            {
+              "x": 4015.0591,
+              "y": 2985.8268
+            },
+            {
+              "x": 4015.0591,
+              "y": 2988.189
+            },
+            {
+              "x": 4014.4685,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2281",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4012.5,
+              "y": 2985.8268
+            },
+            {
+              "x": 4013.0906,
+              "y": 2985.8268
+            },
+            {
+              "x": 4013.0906,
+              "y": 2988.189
+            },
+            {
+              "x": 4012.5,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2284",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4002.6575,
+              "y": 2985.8268
+            },
+            {
+              "x": 4003.2481,
+              "y": 2985.8268
+            },
+            {
+              "x": 4003.2481,
+              "y": 2988.189
+            },
+            {
+              "x": 4002.6575,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2287",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4000.689,
+              "y": 2985.8268
+            },
+            {
+              "x": 4001.2796,
+              "y": 2985.8268
+            },
+            {
+              "x": 4001.2796,
+              "y": 2988.189
+            },
+            {
+              "x": 4000.689,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2290",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 3998.7205,
+              "y": 2985.8268
+            },
+            {
+              "x": 3999.3111,
+              "y": 2985.8268
+            },
+            {
+              "x": 3999.3111,
+              "y": 2988.189
+            },
+            {
+              "x": 3998.7205,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2293",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 3996.752,
+              "y": 2985.8268
+            },
+            {
+              "x": 3997.3426,
+              "y": 2985.8268
+            },
+            {
+              "x": 3997.3426,
+              "y": 2988.189
+            },
+            {
+              "x": 3996.752,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2296",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 3994.7835,
+              "y": 2985.8268
+            },
+            {
+              "x": 3995.3741,
+              "y": 2985.8268
+            },
+            {
+              "x": 3995.3741,
+              "y": 2988.189
+            },
+            {
+              "x": 3994.7835,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2299",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 3992.815,
+              "y": 2985.8268
+            },
+            {
+              "x": 3993.4056,
+              "y": 2985.8268
+            },
+            {
+              "x": 3993.4056,
+              "y": 2988.189
+            },
+            {
+              "x": 3992.815,
+              "y": 2988.189
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2302",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4069.8818,
+              "y": 2985.8269
+            },
+            {
+              "x": 4070.6692,
+              "y": 2985.8269
+            },
+            {
+              "x": 4070.6692,
+              "y": 2993.7009
+            },
+            {
+              "x": 4069.8818,
+              "y": 2993.7009
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2305",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 3988.3859,
+              "y": 2985.8269
+            },
+            {
+              "x": 3989.1733,
+              "y": 2985.8269
+            },
+            {
+              "x": 3989.1733,
+              "y": 2993.7009
+            },
+            {
+              "x": 3988.3859,
+              "y": 2993.7009
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge2098",
+          "layermask": 99,
+          "points": [
+            {
+              "x": 3986.5157,
+              "y": 3015.945
+            },
+            {
+              "x": 3986.5157,
+              "y": 2987.7953
+            },
+            {
+              "x": 4072.5392,
+              "y": 2987.7953
+            },
+            {
+              "x": 4072.5392,
+              "y": 3015.945
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "CIRCLE",
+          "id": "gge2358",
+          "layer": 101,
+          "center": {
+            "x": 3986.5157,
+            "y": 2985.8268
+          },
+          "radius": 0.1181,
+          "width": 0.2362
+        },
+        {
+          "type": "CIRCLE",
+          "id": "gge2315",
+          "layer": 12,
+          "center": {
+            "x": 4068.8975,
+            "y": 3007.874
+          },
+          "radius": 1.378,
+          "width": 2.7559
+        },
+        {
+          "type": "CIRCLE",
+          "id": "gge2321",
+          "layer": 12,
+          "center": {
+            "x": 3990.1575,
+            "y": 3007.874
+          },
+          "radius": 0.9843,
+          "width": 1.9685
+        },
+        {
+          "type": "CIRCLE",
+          "id": "gge2355",
+          "layer": 12,
+          "center": {
+            "x": 3992.9135,
+            "y": 2982.0866
+          },
+          "radius": 0.7874,
+          "width": 1.5748
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "39931.102999999996mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 1,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 3992.5198,
+              "y": 2984.0551
+            },
+            {
+              "x": 3993.7009,
+              "y": 2984.0551
+            },
+            {
+              "x": 3993.7009,
+              "y": 2990.1575
+            },
+            {
+              "x": 3992.5198,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "39940.945999999996mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 2,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 3993.5041,
+              "y": 3013.7795
+            },
+            {
+              "x": 3994.6852,
+              "y": 3013.7795
+            },
+            {
+              "x": 3994.6852,
+              "y": 3019.8819
+            },
+            {
+              "x": 3993.5041,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "39950.788mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 3,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 3994.4883,
+              "y": 2984.0551
+            },
+            {
+              "x": 3995.6694,
+              "y": 2984.0551
+            },
+            {
+              "x": 3995.6694,
+              "y": 2990.1575
+            },
+            {
+              "x": 3994.4883,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "39960.631mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 4,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 3995.4726,
+              "y": 3013.7795
+            },
+            {
+              "x": 3996.6537,
+              "y": 3013.7795
+            },
+            {
+              "x": 3996.6537,
+              "y": 3019.8819
+            },
+            {
+              "x": 3995.4726,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "39970.473mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 5,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 3996.4568,
+              "y": 2984.0551
+            },
+            {
+              "x": 3997.6379,
+              "y": 2984.0551
+            },
+            {
+              "x": 3997.6379,
+              "y": 2990.1575
+            },
+            {
+              "x": 3996.4568,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "39980.316mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 6,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 3997.4411,
+              "y": 3013.7795
+            },
+            {
+              "x": 3998.6222,
+              "y": 3013.7795
+            },
+            {
+              "x": 3998.6222,
+              "y": 3019.8819
+            },
+            {
+              "x": 3997.4411,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "39990.158mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 7,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 3998.4253,
+              "y": 2984.0551
+            },
+            {
+              "x": 3999.6064,
+              "y": 2984.0551
+            },
+            {
+              "x": 3999.6064,
+              "y": 2990.1575
+            },
+            {
+              "x": 3998.4253,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40000.001000000004mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 8,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 3999.4096,
+              "y": 3013.7795
+            },
+            {
+              "x": 4000.5907,
+              "y": 3013.7795
+            },
+            {
+              "x": 4000.5907,
+              "y": 3019.8819
+            },
+            {
+              "x": 3999.4096,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40009.843mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 9,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4000.3938,
+              "y": 2984.0551
+            },
+            {
+              "x": 4001.5749,
+              "y": 2984.0551
+            },
+            {
+              "x": 4001.5749,
+              "y": 2990.1575
+            },
+            {
+              "x": 4000.3938,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40019.686mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 10,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4001.3781,
+              "y": 3013.7795
+            },
+            {
+              "x": 4002.5592,
+              "y": 3013.7795
+            },
+            {
+              "x": 4002.5592,
+              "y": 3019.8819
+            },
+            {
+              "x": 4001.3781,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40029.528mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 11,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4002.3623,
+              "y": 2984.0551
+            },
+            {
+              "x": 4003.5434,
+              "y": 2984.0551
+            },
+            {
+              "x": 4003.5434,
+              "y": 2990.1575
+            },
+            {
+              "x": 4002.3623,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40118.111mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 20,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4011.2206,
+              "y": 3013.7795
+            },
+            {
+              "x": 4012.4017,
+              "y": 3013.7795
+            },
+            {
+              "x": 4012.4017,
+              "y": 3019.8819
+            },
+            {
+              "x": 4011.2206,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40127.953mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 21,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4012.2048,
+              "y": 2984.0551
+            },
+            {
+              "x": 4013.3859,
+              "y": 2984.0551
+            },
+            {
+              "x": 4013.3859,
+              "y": 2990.1575
+            },
+            {
+              "x": 4012.2048,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40137.796mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 22,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4013.1891,
+              "y": 3013.7795
+            },
+            {
+              "x": 4014.3702,
+              "y": 3013.7795
+            },
+            {
+              "x": 4014.3702,
+              "y": 3019.8819
+            },
+            {
+              "x": 4013.1891,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40147.638mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 23,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4014.1733,
+              "y": 2984.0551
+            },
+            {
+              "x": 4015.3544,
+              "y": 2984.0551
+            },
+            {
+              "x": 4015.3544,
+              "y": 2990.1575
+            },
+            {
+              "x": 4014.1733,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40157.481mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 24,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4015.1576,
+              "y": 3013.7795
+            },
+            {
+              "x": 4016.3387,
+              "y": 3013.7795
+            },
+            {
+              "x": 4016.3387,
+              "y": 3019.8819
+            },
+            {
+              "x": 4015.1576,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40167.323000000004mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 25,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4016.1418,
+              "y": 2984.0551
+            },
+            {
+              "x": 4017.3229,
+              "y": 2984.0551
+            },
+            {
+              "x": 4017.3229,
+              "y": 2990.1575
+            },
+            {
+              "x": 4016.1418,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40177.166000000005mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 26,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4017.1261,
+              "y": 3013.7795
+            },
+            {
+              "x": 4018.3072,
+              "y": 3013.7795
+            },
+            {
+              "x": 4018.3072,
+              "y": 3019.8819
+            },
+            {
+              "x": 4017.1261,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40187.008mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 27,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4018.1103,
+              "y": 2984.0551
+            },
+            {
+              "x": 4019.2914,
+              "y": 2984.0551
+            },
+            {
+              "x": 4019.2914,
+              "y": 2990.1575
+            },
+            {
+              "x": 4018.1103,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40196.851mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 28,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4019.0946,
+              "y": 3013.7795
+            },
+            {
+              "x": 4020.2757,
+              "y": 3013.7795
+            },
+            {
+              "x": 4020.2757,
+              "y": 3019.8819
+            },
+            {
+              "x": 4019.0946,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40206.693mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 29,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4020.0788,
+              "y": 2984.0551
+            },
+            {
+              "x": 4021.2599,
+              "y": 2984.0551
+            },
+            {
+              "x": 4021.2599,
+              "y": 2990.1575
+            },
+            {
+              "x": 4020.0788,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40216.536mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 30,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4021.0631,
+              "y": 3013.7795
+            },
+            {
+              "x": 4022.2442,
+              "y": 3013.7795
+            },
+            {
+              "x": 4022.2442,
+              "y": 3019.8819
+            },
+            {
+              "x": 4021.0631,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40226.378mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 31,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4022.0473,
+              "y": 2984.0551
+            },
+            {
+              "x": 4023.2284,
+              "y": 2984.0551
+            },
+            {
+              "x": 4023.2284,
+              "y": 2990.1575
+            },
+            {
+              "x": 4022.0473,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40236.221mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 32,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4023.0316,
+              "y": 3013.7795
+            },
+            {
+              "x": 4024.2127,
+              "y": 3013.7795
+            },
+            {
+              "x": 4024.2127,
+              "y": 3019.8819
+            },
+            {
+              "x": 4023.0316,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40246.063mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 33,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4024.0158,
+              "y": 2984.0551
+            },
+            {
+              "x": 4025.1969,
+              "y": 2984.0551
+            },
+            {
+              "x": 4025.1969,
+              "y": 2990.1575
+            },
+            {
+              "x": 4024.0158,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40255.906mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 34,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4025.0001,
+              "y": 3013.7795
+            },
+            {
+              "x": 4026.1812,
+              "y": 3013.7795
+            },
+            {
+              "x": 4026.1812,
+              "y": 3019.8819
+            },
+            {
+              "x": 4025.0001,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40265.748mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 35,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4025.9843,
+              "y": 2984.0551
+            },
+            {
+              "x": 4027.1654,
+              "y": 2984.0551
+            },
+            {
+              "x": 4027.1654,
+              "y": 2990.1575
+            },
+            {
+              "x": 4025.9843,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40275.591mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 36,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4026.9686,
+              "y": 3013.7795
+            },
+            {
+              "x": 4028.1497,
+              "y": 3013.7795
+            },
+            {
+              "x": 4028.1497,
+              "y": 3019.8819
+            },
+            {
+              "x": 4026.9686,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40285.433mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 37,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4027.9528,
+              "y": 2984.0551
+            },
+            {
+              "x": 4029.1339,
+              "y": 2984.0551
+            },
+            {
+              "x": 4029.1339,
+              "y": 2990.1575
+            },
+            {
+              "x": 4027.9528,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40295.276mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 38,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4028.9371,
+              "y": 3013.7795
+            },
+            {
+              "x": 4030.1182,
+              "y": 3013.7795
+            },
+            {
+              "x": 4030.1182,
+              "y": 3019.8819
+            },
+            {
+              "x": 4028.9371,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40305.118mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 39,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4029.9213,
+              "y": 2984.0551
+            },
+            {
+              "x": 4031.1024,
+              "y": 2984.0551
+            },
+            {
+              "x": 4031.1024,
+              "y": 2990.1575
+            },
+            {
+              "x": 4029.9213,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40314.960999999996mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 40,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4030.9056,
+              "y": 3013.7795
+            },
+            {
+              "x": 4032.0867,
+              "y": 3013.7795
+            },
+            {
+              "x": 4032.0867,
+              "y": 3019.8819
+            },
+            {
+              "x": 4030.9056,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40324.803mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 41,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4031.8898,
+              "y": 2984.0551
+            },
+            {
+              "x": 4033.0709,
+              "y": 2984.0551
+            },
+            {
+              "x": 4033.0709,
+              "y": 2990.1575
+            },
+            {
+              "x": 4031.8898,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40334.646mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 42,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4032.8741,
+              "y": 3013.7795
+            },
+            {
+              "x": 4034.0552,
+              "y": 3013.7795
+            },
+            {
+              "x": 4034.0552,
+              "y": 3019.8819
+            },
+            {
+              "x": 4032.8741,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40344.488mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 43,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4033.8583,
+              "y": 2984.0551
+            },
+            {
+              "x": 4035.0394,
+              "y": 2984.0551
+            },
+            {
+              "x": 4035.0394,
+              "y": 2990.1575
+            },
+            {
+              "x": 4033.8583,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40354.331000000006mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 44,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4034.8426,
+              "y": 3013.7795
+            },
+            {
+              "x": 4036.0237,
+              "y": 3013.7795
+            },
+            {
+              "x": 4036.0237,
+              "y": 3019.8819
+            },
+            {
+              "x": 4034.8426,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40364.173mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 45,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4035.8268,
+              "y": 2984.0551
+            },
+            {
+              "x": 4037.0079,
+              "y": 2984.0551
+            },
+            {
+              "x": 4037.0079,
+              "y": 2990.1575
+            },
+            {
+              "x": 4035.8268,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40374.016mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 46,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4036.8111,
+              "y": 3013.7795
+            },
+            {
+              "x": 4037.9922,
+              "y": 3013.7795
+            },
+            {
+              "x": 4037.9922,
+              "y": 3019.8819
+            },
+            {
+              "x": 4036.8111,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40383.858mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 47,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4037.7953,
+              "y": 2984.0551
+            },
+            {
+              "x": 4038.9764,
+              "y": 2984.0551
+            },
+            {
+              "x": 4038.9764,
+              "y": 2990.1575
+            },
+            {
+              "x": 4037.7953,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40393.701mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 48,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4038.7796,
+              "y": 3013.7795
+            },
+            {
+              "x": 4039.9607,
+              "y": 3013.7795
+            },
+            {
+              "x": 4039.9607,
+              "y": 3019.8819
+            },
+            {
+              "x": 4038.7796,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40403.543mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 49,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4039.7638,
+              "y": 2984.0551
+            },
+            {
+              "x": 4040.9449,
+              "y": 2984.0551
+            },
+            {
+              "x": 4040.9449,
+              "y": 2990.1575
+            },
+            {
+              "x": 4039.7638,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40413.386mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 50,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4040.7481,
+              "y": 3013.7795
+            },
+            {
+              "x": 4041.9292,
+              "y": 3013.7795
+            },
+            {
+              "x": 4041.9292,
+              "y": 3019.8819
+            },
+            {
+              "x": 4040.7481,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40423.228mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 51,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4041.7323,
+              "y": 2984.0551
+            },
+            {
+              "x": 4042.9134,
+              "y": 2984.0551
+            },
+            {
+              "x": 4042.9134,
+              "y": 2990.1575
+            },
+            {
+              "x": 4041.7323,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40433.070999999996mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 52,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4042.7166,
+              "y": 3013.7795
+            },
+            {
+              "x": 4043.8977,
+              "y": 3013.7795
+            },
+            {
+              "x": 4043.8977,
+              "y": 3019.8819
+            },
+            {
+              "x": 4042.7166,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40442.913mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 53,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4043.7008,
+              "y": 2984.0551
+            },
+            {
+              "x": 4044.8819,
+              "y": 2984.0551
+            },
+            {
+              "x": 4044.8819,
+              "y": 2990.1575
+            },
+            {
+              "x": 4043.7008,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40452.756mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 54,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4044.6851,
+              "y": 3013.7795
+            },
+            {
+              "x": 4045.8662,
+              "y": 3013.7795
+            },
+            {
+              "x": 4045.8662,
+              "y": 3019.8819
+            },
+            {
+              "x": 4044.6851,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40462.598mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 55,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4045.6693,
+              "y": 2984.0551
+            },
+            {
+              "x": 4046.8504,
+              "y": 2984.0551
+            },
+            {
+              "x": 4046.8504,
+              "y": 2990.1575
+            },
+            {
+              "x": 4045.6693,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40472.441mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 56,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4046.6536,
+              "y": 3013.7795
+            },
+            {
+              "x": 4047.8347,
+              "y": 3013.7795
+            },
+            {
+              "x": 4047.8347,
+              "y": 3019.8819
+            },
+            {
+              "x": 4046.6536,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40482.283mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 57,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4047.6378,
+              "y": 2984.0551
+            },
+            {
+              "x": 4048.8189,
+              "y": 2984.0551
+            },
+            {
+              "x": 4048.8189,
+              "y": 2990.1575
+            },
+            {
+              "x": 4047.6378,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40492.126mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 58,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4048.6221,
+              "y": 3013.7795
+            },
+            {
+              "x": 4049.8032,
+              "y": 3013.7795
+            },
+            {
+              "x": 4049.8032,
+              "y": 3019.8819
+            },
+            {
+              "x": 4048.6221,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40501.968mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 59,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4049.6063,
+              "y": 2984.0551
+            },
+            {
+              "x": 4050.7874,
+              "y": 2984.0551
+            },
+            {
+              "x": 4050.7874,
+              "y": 2990.1575
+            },
+            {
+              "x": 4049.6063,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40511.811mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 60,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4050.5906,
+              "y": 3013.7795
+            },
+            {
+              "x": 4051.7717,
+              "y": 3013.7795
+            },
+            {
+              "x": 4051.7717,
+              "y": 3019.8819
+            },
+            {
+              "x": 4050.5906,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40521.653mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 61,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4051.5748,
+              "y": 2984.0551
+            },
+            {
+              "x": 4052.7559,
+              "y": 2984.0551
+            },
+            {
+              "x": 4052.7559,
+              "y": 2990.1575
+            },
+            {
+              "x": 4051.5748,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40531.496mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 62,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4052.5591,
+              "y": 3013.7795
+            },
+            {
+              "x": 4053.7402,
+              "y": 3013.7795
+            },
+            {
+              "x": 4053.7402,
+              "y": 3019.8819
+            },
+            {
+              "x": 4052.5591,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40541.338mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 63,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4053.5433,
+              "y": 2984.0551
+            },
+            {
+              "x": 4054.7244,
+              "y": 2984.0551
+            },
+            {
+              "x": 4054.7244,
+              "y": 2990.1575
+            },
+            {
+              "x": 4053.5433,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40551.181000000004mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 64,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4054.5276,
+              "y": 3013.7795
+            },
+            {
+              "x": 4055.7087,
+              "y": 3013.7795
+            },
+            {
+              "x": 4055.7087,
+              "y": 3019.8819
+            },
+            {
+              "x": 4054.5276,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40561.023mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 65,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4055.5118,
+              "y": 2984.0551
+            },
+            {
+              "x": 4056.6929,
+              "y": 2984.0551
+            },
+            {
+              "x": 4056.6929,
+              "y": 2990.1575
+            },
+            {
+              "x": 4055.5118,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40570.866mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 66,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4056.4961,
+              "y": 3013.7795
+            },
+            {
+              "x": 4057.6772,
+              "y": 3013.7795
+            },
+            {
+              "x": 4057.6772,
+              "y": 3019.8819
+            },
+            {
+              "x": 4056.4961,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40580.708mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 67,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4057.4803,
+              "y": 2984.0551
+            },
+            {
+              "x": 4058.6614,
+              "y": 2984.0551
+            },
+            {
+              "x": 4058.6614,
+              "y": 2990.1575
+            },
+            {
+              "x": 4057.4803,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40590.551mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 68,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4058.4646,
+              "y": 3013.7795
+            },
+            {
+              "x": 4059.6457,
+              "y": 3013.7795
+            },
+            {
+              "x": 4059.6457,
+              "y": 3019.8819
+            },
+            {
+              "x": 4058.4646,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40600.393mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 69,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4059.4488,
+              "y": 2984.0551
+            },
+            {
+              "x": 4060.6299,
+              "y": 2984.0551
+            },
+            {
+              "x": 4060.6299,
+              "y": 2990.1575
+            },
+            {
+              "x": 4059.4488,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40610.236mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 70,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4060.4331,
+              "y": 3013.7795
+            },
+            {
+              "x": 4061.6142,
+              "y": 3013.7795
+            },
+            {
+              "x": 4061.6142,
+              "y": 3019.8819
+            },
+            {
+              "x": 4060.4331,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40620.078mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 71,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4061.4173,
+              "y": 2984.0551
+            },
+            {
+              "x": 4062.5984,
+              "y": 2984.0551
+            },
+            {
+              "x": 4062.5984,
+              "y": 2990.1575
+            },
+            {
+              "x": 4061.4173,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40629.921mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 72,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4062.4016,
+              "y": 3013.7795
+            },
+            {
+              "x": 4063.5827,
+              "y": 3013.7795
+            },
+            {
+              "x": 4063.5827,
+              "y": 3019.8819
+            },
+            {
+              "x": 4062.4016,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40639.763mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 73,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4063.3858,
+              "y": 2984.0551
+            },
+            {
+              "x": 4064.5669,
+              "y": 2984.0551
+            },
+            {
+              "x": 4064.5669,
+              "y": 2990.1575
+            },
+            {
+              "x": 4063.3858,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40649.606mil",
+            "y": "30168.307mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 74,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4064.3701,
+              "y": 3013.7795
+            },
+            {
+              "x": 4065.5512,
+              "y": 3013.7795
+            },
+            {
+              "x": 4065.5512,
+              "y": 3019.8819
+            },
+            {
+              "x": 4064.3701,
+              "y": 3019.8819
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40659.448000000004mil",
+            "y": "29871.063mil"
+          },
+          "width": "11.811mil",
+          "height": "61.024mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 75,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4065.3543,
+              "y": 2984.0551
+            },
+            {
+              "x": 4066.5354,
+              "y": 2984.0551
+            },
+            {
+              "x": 4066.5354,
+              "y": 2990.1575
+            },
+            {
+              "x": 4065.3543,
+              "y": 2990.1575
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "39887.796mil",
+            "y": "29901.574999999997mil"
+          },
+          "width": "47.244mil",
+          "height": "108.268mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 76,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 3986.4174,
+              "y": 2984.7441
+            },
+            {
+              "x": 3991.1418,
+              "y": 2984.7441
+            },
+            {
+              "x": 3991.1418,
+              "y": 2995.5709
+            },
+            {
+              "x": 3986.4174,
+              "y": 2995.5709
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40702.755000000005mil",
+            "y": "29901.574999999997mil"
+          },
+          "width": "47.244mil",
+          "height": "108.268mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 77,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 4067.9133,
+              "y": 2984.7441
+            },
+            {
+              "x": 4072.6377,
+              "y": 2984.7441
+            },
+            {
+              "x": 4072.6377,
+              "y": 2995.5709
+            },
+            {
+              "x": 4067.9133,
+              "y": 2995.5709
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "TRACK",
+          "id": "gge2345",
+          "layer": 3,
+          "width": 1,
+          "points": [
+            {
+              "x": 4072.6378,
+              "y": 3006.7608
+            },
+            {
+              "x": 4072.6378,
+              "y": 2996.4809
+            }
+          ]
+        },
+        {
+          "type": "TRACK",
+          "id": "gge2342",
+          "layer": 3,
+          "width": 1,
+          "points": [
+            {
+              "x": 4066.4612,
+              "y": 3016.1417
+            },
+            {
+              "x": 4072.6378,
+              "y": 3016.1417
+            },
+            {
+              "x": 4072.6378,
+              "y": 3008.9872
+            }
+          ]
+        },
+        {
+          "type": "TRACK",
+          "id": "gge2336",
+          "layer": 3,
+          "width": 1,
+          "points": [
+            {
+              "x": 4003.4692,
+              "y": 3016.1417
+            },
+            {
+              "x": 4010.3106,
+              "y": 3016.1417
+            }
+          ]
+        },
+        {
+          "type": "TRACK",
+          "id": "gge2333",
+          "layer": 3,
+          "width": 1,
+          "points": [
+            {
+              "x": 3986.4175,
+              "y": 2996.4809
+            },
+            {
+              "x": 3986.4175,
+              "y": 3016.1417
+            },
+            {
+              "x": 3992.5941,
+              "y": 3016.1417
+            }
+          ]
+        },
+        {
+          "type": "TRACK",
+          "id": "gge2327",
+          "layer": 3,
+          "width": 1,
+          "points": [
+            {
+              "x": 4004.4534,
+              "y": 2987.7953
+            },
+            {
+              "x": 4011.2948,
+              "y": 2987.7953
+            }
+          ]
+        },
+        {
+          "type": "CIRCLE",
+          "id": "gge2348",
+          "layer": 3,
+          "center": {
+            "x": 3992.9135,
+            "y": 2982.0866
+          },
+          "radius": 0.7874,
+          "width": 1.5748
+        },
+        {
+          "type": "HOLE",
+          "id": "gge1945",
+          "center": {
+            "x": 3990.1575,
+            "y": 3007.874
+          },
+          "radius": 2.1654
+        },
+        {
+          "type": "HOLE",
+          "id": "gge1960",
+          "center": {
+            "x": 4068.8975,
+            "y": 3007.874
+          },
+          "radius": 3.1496
+        }
+      ],
+      "layers": [
+        {
+          "name": "1",
+          "color": "TopLayer",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "2",
+          "color": "BottomLayer",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "3",
+          "color": "TopSilkLayer",
+          "visible": false,
+          "active": true,
+          "config": true,
+          "transparency": true
+        },
+        {
+          "name": "4",
+          "color": "BottomSilkLayer",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "5",
+          "color": "TopPasteMaskLayer",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "6",
+          "color": "BottomPasteMaskLayer",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "7",
+          "color": "TopSolderMaskLayer",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "8",
+          "color": "BottomSolderMaskLayer",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "9",
+          "color": "Ratlines",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "10",
+          "color": "BoardOutLine",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "11",
+          "color": "Multi-Layer",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "12",
+          "color": "Document",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "13",
+          "color": "TopAssembly",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "14",
+          "color": "BottomAssembly",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "15",
+          "color": "Mechanical",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "19",
+          "color": "3DModel",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "21",
+          "color": "Inner1",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "22",
+          "color": "Inner2",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "23",
+          "color": "Inner3",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "24",
+          "color": "Inner4",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "25",
+          "color": "Inner5",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "26",
+          "color": "Inner6",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "27",
+          "color": "Inner7",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "28",
+          "color": "Inner8",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "29",
+          "color": "Inner9",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "30",
+          "color": "Inner10",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "31",
+          "color": "Inner11",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "32",
+          "color": "Inner12",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "33",
+          "color": "Inner13",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "34",
+          "color": "Inner14",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "35",
+          "color": "Inner15",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "36",
+          "color": "Inner16",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "37",
+          "color": "Inner17",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "38",
+          "color": "Inner18",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "39",
+          "color": "Inner19",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "40",
+          "color": "Inner20",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "41",
+          "color": "Inner21",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "42",
+          "color": "Inner22",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "43",
+          "color": "Inner23",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "44",
+          "color": "Inner24",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "45",
+          "color": "Inner25",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "46",
+          "color": "Inner26",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "47",
+          "color": "Inner27",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "48",
+          "color": "Inner28",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "49",
+          "color": "Inner29",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "50",
+          "color": "Inner30",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "51",
+          "color": "Inner31",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "52",
+          "color": "Inner32",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "99",
+          "color": "ComponentShapeLayer",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "100",
+          "color": "LeadShapeLayer",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "101",
+          "color": "ComponentMarkingLayer",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "Hole",
+          "color": "Hole",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "DRCError",
+          "color": "DRCError",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": true
+        }
+      ],
+      "objects": [
+        {
+          "name": "All",
+          "visible": true,
+          "locked": false
+        },
+        {
+          "name": "Component",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Prefix",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Name",
+          "visible": true,
+          "locked": false
+        },
+        {
+          "name": "Track",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Pad",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Via",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Hole",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Copper_Area",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Circle",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Arc",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Solid_Region",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Text",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Image",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Rect",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Dimension",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Protractor",
+          "visible": true,
+          "locked": true
+        }
+      ],
+      "BBox": {
+        "x": 3986.4,
+        "y": 2981.3,
+        "width": 86.6,
+        "height": 38.6
+      },
+      "netColors": []
+    }
+  }
+}

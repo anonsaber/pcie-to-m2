@@ -1,0 +1,1464 @@
+{
+  "uuid": "de71979f98724f669612607784a30a4c",
+  "title": "MP2307DN-LF-P",
+  "description": "",
+  "docType": 2,
+  "type": 3,
+  "szlcsc": {
+    "id": 7253335,
+    "number": "C6306034"
+  },
+  "lcsc": {
+    "id": 7253335,
+    "number": "C6306034"
+  },
+  "owner": {
+    "uuid": "0819f05c4eef4c71ace90d822a990e87",
+    "username": "lcsc",
+    "nickname": "LCSC",
+    "avatar": "//image.lceda.cn/avatars/2018/6/kFlrasi7W06gTdBLAqW3fkrqbDhbowynuSzkjqso.png"
+  },
+  "tags": [],
+  "updateTime": 1742838407,
+  "updated_at": "2025-03-24 18:38:06",
+  "dataStr": {
+    "head": {
+      "docType": "2",
+      "editorVersion": "6.5.48",
+      "c_para": {
+        "pre": "U?",
+        "name": "MP2307DN-LF-P",
+        "package": "ESOP-8_L4.9-W3.9-P1.27-LS6.0-BL-EP-1",
+        "Supplier": "LCSC",
+        "Supplier Part": "C6306034",
+        "Manufacturer": "MPS(芯源)",
+        "Manufacturer Part": "MP2307DN-LF-P",
+        "Contributor": "lcsc",
+        "JLCPCB Part Class": "Extended Part"
+      },
+      "x": 400,
+      "y": 300,
+      "puuid": "46255a69ab0c4191b12059fb5cd094b8",
+      "uuid": "de71979f98724f669612607784a30a4c",
+      "utime": 1742714972,
+      "importFlag": 0,
+      "c_spiceCmd": null,
+      "hasIdFlag": true
+    },
+    "canvas": "CA~1000~1000~#FFFFFF~yes~#CCCCCC~5~1000~1000~line~5~pixel~5~400~300",
+    "shape": [
+      {
+        "type": "RECTANGLE",
+        "position": {
+          "x": 370,
+          "y": 270
+        },
+        "width": 60,
+        "height": 60,
+        "color": "#880000",
+        "lineWidth": 1,
+        "id": "gge1"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 1,
+        "x": 440,
+        "y": 280,
+        "rotation": 0,
+        "id": "gge41",
+        "label": "BS",
+        "labelColor": "#880000",
+        "path": "440",
+        "arrow": "433~280^^0~M 430 277 L 427 280 L 430 283"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 2,
+        "x": 360,
+        "y": 280,
+        "rotation": 180,
+        "id": "gge42",
+        "label": "IN",
+        "labelColor": "#880000",
+        "path": "360",
+        "arrow": "367~280^^0~M 370 283 L 373 280 L 370 277"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 3,
+        "x": 440,
+        "y": 290,
+        "rotation": 0,
+        "id": "gge43",
+        "label": "SW",
+        "labelColor": "#880000",
+        "path": "440",
+        "arrow": "433~290^^0~M 430 287 L 427 290 L 430 293"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 4,
+        "x": 360,
+        "y": 310,
+        "rotation": 180,
+        "id": "gge44",
+        "label": "GND",
+        "labelColor": "#000000",
+        "path": "360",
+        "arrow": "367~310^^0~M 370 313 L 373 310 L 370 307"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 5,
+        "x": 440,
+        "y": 300,
+        "rotation": 0,
+        "id": "gge45",
+        "label": "FB",
+        "labelColor": "#880000",
+        "path": "440",
+        "arrow": "433~300^^0~M 430 297 L 427 300 L 430 303"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 6,
+        "x": 440,
+        "y": 310,
+        "rotation": 0,
+        "id": "gge46",
+        "label": "COMP",
+        "labelColor": "#880000",
+        "path": "440",
+        "arrow": "433~310^^0~M 430 307 L 427 310 L 430 313"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 7,
+        "x": 360,
+        "y": 290,
+        "rotation": 180,
+        "id": "gge47",
+        "label": "EN",
+        "labelColor": "#880000",
+        "path": "360",
+        "arrow": "367~290^^0~M 370 293 L 373 290 L 370 287"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 8,
+        "x": 360,
+        "y": 300,
+        "rotation": 180,
+        "id": "gge48",
+        "label": "SS",
+        "labelColor": "#880000",
+        "path": "360",
+        "arrow": "367~300^^0~M 370 303 L 373 300 L 370 297"
+      },
+      {
+        "type": "PIN",
+        "visibility": "show",
+        "pinNumber": 9,
+        "x": 440,
+        "y": 320,
+        "rotation": 0,
+        "id": "gge49",
+        "label": "EP",
+        "labelColor": "#880000",
+        "path": "440",
+        "arrow": "433~320^^0~M 430 317 L 427 320 L 430 323"
+      }
+    ],
+    "BBox": {
+      "x": 359,
+      "y": 269.7,
+      "width": 82,
+      "height": 60.3
+    },
+    "colors": []
+  },
+  "verify": true,
+  "SMT": true,
+  "datastrid": "d3adeb8c86ac4b6c9026b28f4bf22567",
+  "jlcOnSale": 1,
+  "writable": false,
+  "isFavorite": false,
+  "packageDetail": {
+    "uuid": "46255a69ab0c4191b12059fb5cd094b8",
+    "title": "ESOP-8_L4.9-W3.9-P1.27-LS6.0-BL-EP-1",
+    "docType": 4,
+    "updateTime": 1649478230,
+    "owner": {
+      "uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "username": "lcsc",
+      "nickname": "LCSC",
+      "avatar": "//image.lceda.cn/avatars/2018/6/kFlrasi7W06gTdBLAqW3fkrqbDhbowynuSzkjqso.png"
+    },
+    "datastrid": "2f59227724b9417490b5792c4cede0f4",
+    "writable": false,
+    "dataStr": {
+      "head": {
+        "docType": "4",
+        "editorVersion": "6.4.23",
+        "c_para": {
+          "package": "ESOP-8_L4.9-W3.9-P1.27-LS6.0-BL-EP-1",
+          "pre": "U?",
+          "Contributor": "lcsc",
+          "link": "https://img.jlc.com/pdf/applyPasteComponent/2021-07-02/730442A/8a2407745be24269a6ba532e0a02a666/TMI88221.pdf",
+          "3DModel": "ESOP-8_L4.9-W3.9-P1.27-LS6.0-BL-EP-1"
+        },
+        "x": 4000,
+        "y": 3000,
+        "uuid": "46255a69ab0c4191b12059fb5cd094b8",
+        "utime": 1631177226,
+        "importFlag": 0,
+        "hasIdFlag": true
+      },
+      "canvas": "CA~1000~1000~#000000~yes~#FFFFFF~10~1000~1000~line~0.5~mm~1~45~visible~0.5~4000~3000~0~none",
+      "shape": [
+        {
+          "type": "CIRCLE",
+          "id": "gge1166",
+          "layer": 101,
+          "center": {
+            "x": 3990.158,
+            "y": 3011.811
+          },
+          "radius": 0.197,
+          "width": 0.3937
+        },
+        {
+          "type": "CIRCLE",
+          "id": "gge1137",
+          "layer": 12,
+          "center": {
+            "x": 3992.5,
+            "y": 3013.386
+          },
+          "radius": 0.591,
+          "width": 1.1811
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge1149",
+          "layermask": 99,
+          "points": [
+            {
+              "x": 3990.1575,
+              "y": 3007.6772
+            },
+            {
+              "x": 3990.1575,
+              "y": 2992.3228
+            },
+            {
+              "x": 4009.8425,
+              "y": 2992.3228
+            },
+            {
+              "x": 4009.8425,
+              "y": 3007.6772
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "PAD",
+          "shape": "OVAL",
+          "center": {
+            "x": "40075mil",
+            "y": "29894.39mil"
+          },
+          "width": "24.803mil",
+          "height": "73.425mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 5,
+          "holeRadius": "0mil",
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "OVAL",
+          "center": {
+            "x": "40025mil",
+            "y": "29894.39mil"
+          },
+          "width": "24.803mil",
+          "height": "73.425mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 6,
+          "holeRadius": "0mil",
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "OVAL",
+          "center": {
+            "x": "39975mil",
+            "y": "29894.39mil"
+          },
+          "width": "24.803mil",
+          "height": "73.425mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 7,
+          "holeRadius": "0mil",
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "OVAL",
+          "center": {
+            "x": "39925mil",
+            "y": "29894.39mil"
+          },
+          "width": "24.803mil",
+          "height": "73.425mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 8,
+          "holeRadius": "0mil",
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "OVAL",
+          "center": {
+            "x": "40075mil",
+            "y": "30105.61mil"
+          },
+          "width": "24.803mil",
+          "height": "73.425mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 4,
+          "holeRadius": "0mil",
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "OVAL",
+          "center": {
+            "x": "40025mil",
+            "y": "30105.61mil"
+          },
+          "width": "24.803mil",
+          "height": "73.425mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 3,
+          "holeRadius": "0mil",
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "OVAL",
+          "center": {
+            "x": "39975mil",
+            "y": "30105.61mil"
+          },
+          "width": "24.803mil",
+          "height": "73.425mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 2,
+          "holeRadius": "0mil",
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "OVAL",
+          "center": {
+            "x": "39925mil",
+            "y": "30105.61mil"
+          },
+          "width": "24.803mil",
+          "height": "73.425mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 1,
+          "holeRadius": "0mil",
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "PAD",
+          "shape": "RECT",
+          "center": {
+            "x": "40000mil",
+            "y": "30000mil"
+          },
+          "width": "129.921mil",
+          "height": "94.488mil",
+          "layermask": 1,
+          "net": 0,
+          "number": 9,
+          "holeRadius": "0mil",
+          "points": [
+            {
+              "x": 3993.5039,
+              "y": 2995.2756
+            },
+            {
+              "x": 4006.4961,
+              "y": 2995.2756
+            },
+            {
+              "x": 4006.4961,
+              "y": 3004.7244
+            },
+            {
+              "x": 3993.5039,
+              "y": 3004.7244
+            }
+          ],
+          "rotation": 0,
+          "plated": true
+        },
+        {
+          "type": "TRACK",
+          "id": "gge1148",
+          "layer": 3,
+          "width": 0.6,
+          "points": [
+            {
+              "x": 3989.8575,
+              "y": 3005.9898
+            },
+            {
+              "x": 3989.8575,
+              "y": 2994.0102
+            },
+            {
+              "x": 4010.1425,
+              "y": 2994.0102
+            },
+            {
+              "x": 4010.1425,
+              "y": 3005.9898
+            },
+            {
+              "x": 3989.8575,
+              "y": 3005.9898
+            }
+          ]
+        },
+        {
+          "type": "CIRCLE",
+          "id": "gge1146",
+          "layer": 3,
+          "center": {
+            "x": 3989.479,
+            "y": 3010.561
+          },
+          "radius": 0.591,
+          "width": 1.1811
+        },
+        {
+          "type": "CIRCLE",
+          "id": "gge1147",
+          "layer": 3,
+          "center": {
+            "x": 3991.5,
+            "y": 3004
+          },
+          "radius": 0.591,
+          "width": 1.1811
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge1150",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 3991.6732,
+              "y": 3011.811
+            },
+            {
+              "x": 3991.6732,
+              "y": 3008.5236
+            },
+            {
+              "x": 3993.3268,
+              "y": 3008.5236
+            },
+            {
+              "x": 3993.3268,
+              "y": 3011.811
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge1151",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 3991.6732,
+              "y": 3008.563
+            },
+            {
+              "x": 3991.6732,
+              "y": 3007.6378
+            },
+            {
+              "x": 3993.3268,
+              "y": 3007.6378
+            },
+            {
+              "x": 3993.3268,
+              "y": 3008.563
+            }
+          ],
+          "fillStyle": "cutout"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge1152",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 3996.6732,
+              "y": 3011.811
+            },
+            {
+              "x": 3996.6732,
+              "y": 3008.5236
+            },
+            {
+              "x": 3998.3268,
+              "y": 3008.5236
+            },
+            {
+              "x": 3998.3268,
+              "y": 3011.811
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge1153",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 3996.6732,
+              "y": 3008.563
+            },
+            {
+              "x": 3996.6732,
+              "y": 3007.6378
+            },
+            {
+              "x": 3998.3268,
+              "y": 3007.6378
+            },
+            {
+              "x": 3998.3268,
+              "y": 3008.563
+            }
+          ],
+          "fillStyle": "cutout"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge1154",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4001.6732,
+              "y": 3011.811
+            },
+            {
+              "x": 4001.6732,
+              "y": 3008.5236
+            },
+            {
+              "x": 4003.3268,
+              "y": 3008.5236
+            },
+            {
+              "x": 4003.3268,
+              "y": 3011.811
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge1155",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4001.6732,
+              "y": 3008.563
+            },
+            {
+              "x": 4001.6732,
+              "y": 3007.6378
+            },
+            {
+              "x": 4003.3268,
+              "y": 3007.6378
+            },
+            {
+              "x": 4003.3268,
+              "y": 3008.563
+            }
+          ],
+          "fillStyle": "cutout"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge1156",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4006.6732,
+              "y": 3011.811
+            },
+            {
+              "x": 4006.6732,
+              "y": 3008.5236
+            },
+            {
+              "x": 4008.3268,
+              "y": 3008.5236
+            },
+            {
+              "x": 4008.3268,
+              "y": 3011.811
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge1157",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4006.6732,
+              "y": 3008.563
+            },
+            {
+              "x": 4006.6732,
+              "y": 3007.6378
+            },
+            {
+              "x": 4008.3268,
+              "y": 3007.6378
+            },
+            {
+              "x": 4008.3268,
+              "y": 3008.563
+            }
+          ],
+          "fillStyle": "cutout"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge1158",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 3991.6732,
+              "y": 2991.4764
+            },
+            {
+              "x": 3991.6732,
+              "y": 2988.189
+            },
+            {
+              "x": 3993.3268,
+              "y": 2988.189
+            },
+            {
+              "x": 3993.3268,
+              "y": 2991.4764
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge1159",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 3991.6732,
+              "y": 2992.3622
+            },
+            {
+              "x": 3991.6732,
+              "y": 2991.437
+            },
+            {
+              "x": 3993.3268,
+              "y": 2991.437
+            },
+            {
+              "x": 3993.3268,
+              "y": 2992.3622
+            }
+          ],
+          "fillStyle": "cutout"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge1160",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 3996.6732,
+              "y": 2991.4764
+            },
+            {
+              "x": 3996.6732,
+              "y": 2988.189
+            },
+            {
+              "x": 3998.3268,
+              "y": 2988.189
+            },
+            {
+              "x": 3998.3268,
+              "y": 2991.4764
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge1161",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 3996.6732,
+              "y": 2992.3622
+            },
+            {
+              "x": 3996.6732,
+              "y": 2991.437
+            },
+            {
+              "x": 3998.3268,
+              "y": 2991.437
+            },
+            {
+              "x": 3998.3268,
+              "y": 2992.3622
+            }
+          ],
+          "fillStyle": "cutout"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge1162",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4001.6732,
+              "y": 2991.4764
+            },
+            {
+              "x": 4001.6732,
+              "y": 2988.189
+            },
+            {
+              "x": 4003.3268,
+              "y": 2988.189
+            },
+            {
+              "x": 4003.3268,
+              "y": 2991.4764
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge1163",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4001.6732,
+              "y": 2992.3622
+            },
+            {
+              "x": 4001.6732,
+              "y": 2991.437
+            },
+            {
+              "x": 4003.3268,
+              "y": 2991.437
+            },
+            {
+              "x": 4003.3268,
+              "y": 2992.3622
+            }
+          ],
+          "fillStyle": "cutout"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge1164",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4006.6732,
+              "y": 2991.4764
+            },
+            {
+              "x": 4006.6732,
+              "y": 2988.189
+            },
+            {
+              "x": 4008.3268,
+              "y": 2988.189
+            },
+            {
+              "x": 4008.3268,
+              "y": 2991.4764
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge1165",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 4006.6732,
+              "y": 2992.3622
+            },
+            {
+              "x": 4006.6732,
+              "y": 2991.437
+            },
+            {
+              "x": 4008.3268,
+              "y": 2991.437
+            },
+            {
+              "x": 4008.3268,
+              "y": 2992.3622
+            }
+          ],
+          "fillStyle": "cutout"
+        },
+        {
+          "type": "SOLIDREGION",
+          "id": "gge1179",
+          "layermask": 100,
+          "points": [
+            {
+              "x": 3993.5039,
+              "y": 2995.2756
+            },
+            {
+              "x": 4006.4961,
+              "y": 2995.2756
+            },
+            {
+              "x": 4006.4961,
+              "y": 3004.7244
+            },
+            {
+              "x": 3993.5039,
+              "y": 3004.7244
+            }
+          ],
+          "fillStyle": "solid"
+        },
+        {
+          "type": "SVGNODE",
+          "svgData": {
+            "gId": "g1_outline",
+            "nodeName": "g",
+            "nodeType": 1,
+            "layerid": "19",
+            "attrs": {
+              "c_width": "19.2913",
+              "c_height": "23.622",
+              "c_rotation": "0,0,0",
+              "z": "0",
+              "c_origin": "4000,3000",
+              "uuid": "a91aaa08b02848fb94ffac0ac2190ec6",
+              "c_etype": "outline3D",
+              "id": "g1_outline",
+              "title": "ESOP-8_L4.9-W3.9-P1.27-LS6.0-BL-EP-1",
+              "layerid": "19",
+              "transform": "scale(1) translate(0, 0)"
+            },
+            "childNodes": [
+              {
+                "gId": "g1_outline_line0",
+                "nodeName": "polyline",
+                "nodeType": 1,
+                "attrs": {
+                  "fill": "none",
+                  "id": "g1_outline_line0",
+                  "c_shapetype": "line",
+                  "points": "3990.3543 2992.3229 3990.3543 3007.6772 3991.6535 3007.6772 3991.6535 3008.0709 3991.6535 3008.1496 3991.6535 3008.189 3991.6535 3008.2677 3991.6535 3008.504 3991.6535 3008.5827 3991.6535 3008.7008 3991.6535 3008.8583 3991.6535 3008.9764 3991.6535 3009.0551 3991.6535 3009.252 3991.6535 3009.3701 3991.6535 3009.4488 3991.6535 3009.4882 3991.6535 3011.811 3993.3464 3011.811 3993.3464 3009.4882 3993.3464 3009.4095 3993.3464 3009.3701 3993.3464 3009.252 3993.3464 3009.0551 3993.3464 3008.9764 3993.3464 3008.8583 3993.3464 3008.7008 3993.3464 3008.5827 3993.3464 3008.504 3993.3464 3008.2677 3993.3464 3008.189 3993.3464 3008.1103 3993.3464 3008.0315 3993.3464 3007.6772 3996.6535 3007.6772 3996.6535 3008.0709 3996.6535 3008.1496 3996.6535 3008.189 3996.6535 3008.2677 3996.6535 3008.504 3996.6535 3008.5827 3996.6535 3008.7008 3996.6535 3008.8583 3996.6535 3008.9764 3996.6535 3009.0551 3996.6535 3009.252 3996.6535 3009.3701 3996.6535 3009.4488 3996.6535 3009.4882 3996.6535 3011.811 3998.3464 3011.811 3998.3464 3009.4882 3998.3464 3009.4095 3998.3464 3009.3701 3998.3464 3009.252 3998.3464 3009.0551 3998.3464 3008.9764 3998.3464 3008.8583 3998.3464 3008.7008 3998.3464 3008.5827 3998.3464 3008.504 3998.3464 3008.2677 3998.3464 3008.189 3998.3464 3008.1103 3998.3464 3008.0315 3998.3464 3007.6772 4001.6535 3007.6772 4001.6535 3008.0709 4001.6535 3008.1496 4001.6535 3008.189 4001.6535 3008.2677 4001.6535 3008.504 4001.6535 3008.5827 4001.6535 3008.7008 4001.6535 3008.8583 4001.6535 3008.9764 4001.6535 3009.0551 4001.6535 3009.252 4001.6535 3009.3701 4001.6535 3009.4488 4001.6535 3009.4882 4001.6535 3011.811 4003.3464 3011.811 4003.3464 3009.4882 4003.3464 3009.4095 4003.3464 3009.3701 4003.3464 3009.252 4003.3464 3009.0551 4003.3464 3008.9764 4003.3464 3008.8583 4003.3464 3008.7008 4003.3464 3008.5827 4003.3464 3008.504 4003.3464 3008.2677 4003.3464 3008.189 4003.3464 3008.1103 4003.3464 3008.0315 4003.3464 3007.6772 4006.6535 3007.6772 4006.6535 3008.0709 4006.6535 3008.1496 4006.6535 3008.189 4006.6535 3008.2677 4006.6535 3008.504 4006.6535 3008.5827 4006.6535 3008.7008 4006.6535 3008.8583 4006.6535 3008.9764 4006.6535 3009.0551 4006.6535 3009.252 4006.6535 3009.3701 4006.6535 3009.4488 4006.6535 3009.4882 4006.6535 3011.811 4008.3464 3011.811 4008.3464 3009.4882 4008.3464 3009.4095 4008.3464 3009.3701 4008.3464 3009.252 4008.3464 3009.0551 4008.3464 3008.9764 4008.3464 3008.8583 4008.3464 3008.7008 4008.3464 3008.5827 4008.3464 3008.504 4008.3464 3008.2677 4008.3464 3008.189 4008.3464 3008.1103 4008.3464 3008.0315 4008.3464 3007.6772 4009.6456 3007.6772 4009.6456 2992.3229 4008.3464 2992.3229 4008.3464 2991.9292 4008.3464 2991.8505 4008.3464 2991.8111 4008.3464 2991.7323 4008.3464 2991.4961 4008.3464 2991.4174 4008.3464 2991.2993 4008.3464 2991.1418 4008.3464 2991.0237 4008.3464 2990.9449 4008.3464 2990.7481 4008.3464 2990.63 4008.3464 2990.5512 4008.3464 2990.5119 4008.3464 2988.189 4006.6535 2988.189 4006.6535 2990.5119 4006.6535 2990.5906 4006.6535 2990.63 4006.6535 2990.7481 4006.6535 2990.9449 4006.6535 2991.0237 4006.6535 2991.1418 4006.6535 2991.2993 4006.6535 2991.4174 4006.6535 2991.4961 4006.6535 2991.7323 4006.6535 2991.8111 4006.6535 2991.8898 4006.6535 2991.9686 4006.6535 2992.3229 4003.3464 2992.3229 4003.3464 2991.9292 4003.3464 2991.8505 4003.3464 2991.8111 4003.3464 2991.7323 4003.3464 2991.4961 4003.3464 2991.4174 4003.3464 2991.2993 4003.3464 2991.1418 4003.3464 2991.0237 4003.3464 2990.9449 4003.3464 2990.7481 4003.3464 2990.63 4003.3464 2990.5512 4003.3464 2990.5119 4003.3464 2988.189 4001.6535 2988.189 4001.6535 2990.5119 4001.6535 2990.5906 4001.6535 2990.63 4001.6535 2990.7481 4001.6535 2990.9449 4001.6535 2991.0237 4001.6535 2991.1418 4001.6535 2991.2993 4001.6535 2991.4174 4001.6535 2991.4961 4001.6535 2991.7323 4001.6535 2991.8111 4001.6535 2991.8898 4001.6535 2991.9686 4001.6535 2992.3229 3998.3464 2992.3229 3998.3464 2991.9292 3998.3464 2991.8505 3998.3464 2991.8111 3998.3464 2991.7323 3998.3464 2991.4961 3998.3464 2991.4174 3998.3464 2991.2993 3998.3464 2991.1418 3998.3464 2991.0237 3998.3464 2990.9449 3998.3464 2990.7481 3998.3464 2990.63 3998.3464 2990.5512 3998.3464 2990.5119 3998.3464 2988.189 3996.6535 2988.189 3996.6535 2990.5119 3996.6535 2990.5906 3996.6535 2990.63 3996.6535 2990.7481 3996.6535 2990.9449 3996.6535 2991.0237 3996.6535 2991.1418 3996.6535 2991.2993 3996.6535 2991.4174 3996.6535 2991.4961 3996.6535 2991.7323 3996.6535 2991.8111 3996.6535 2991.8898 3996.6535 2991.9686 3996.6535 2992.3229 3993.3464 2992.3229 3993.3464 2991.9292 3993.3464 2991.8505 3993.3464 2991.8111 3993.3464 2991.7323 3993.3464 2991.4961 3993.3464 2991.4174 3993.3464 2991.2993 3993.3464 2991.1418 3993.3464 2991.0237 3993.3464 2990.9449 3993.3464 2990.7481 3993.3464 2990.63 3993.3464 2990.5512 3993.3464 2990.5119 3993.3464 2988.189 3991.6535 2988.189 3991.6535 2990.5119 3991.6535 2990.5906 3991.6535 2990.63 3991.6535 2990.7481 3991.6535 2990.9449 3991.6535 2991.0237 3991.6535 2991.1418 3991.6535 2991.2993 3991.6535 2991.4174 3991.6535 2991.4961 3991.6535 2991.7323 3991.6535 2991.8111 3991.6535 2991.8898 3991.6535 2991.9686 3991.6535 2992.3229 3990.3543 2992.3229 3990.3543 2992.3229"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "layers": [
+        {
+          "name": "1",
+          "color": "TopLayer",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "2",
+          "color": "BottomLayer",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "3",
+          "color": "TopSilkLayer",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "4",
+          "color": "BottomSilkLayer",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "5",
+          "color": "TopPasteMaskLayer",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "6",
+          "color": "BottomPasteMaskLayer",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "7",
+          "color": "TopSolderMaskLayer",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "8",
+          "color": "BottomSolderMaskLayer",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "9",
+          "color": "Ratlines",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "10",
+          "color": "BoardOutLine",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "11",
+          "color": "Multi-Layer",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "12",
+          "color": "Document",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "13",
+          "color": "TopAssembly",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "14",
+          "color": "BottomAssembly",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "15",
+          "color": "Mechanical",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "19",
+          "color": "3DModel",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "21",
+          "color": "Inner1",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "22",
+          "color": "Inner2",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "23",
+          "color": "Inner3",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "24",
+          "color": "Inner4",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "25",
+          "color": "Inner5",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "26",
+          "color": "Inner6",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "27",
+          "color": "Inner7",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "28",
+          "color": "Inner8",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "29",
+          "color": "Inner9",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "30",
+          "color": "Inner10",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "31",
+          "color": "Inner11",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "32",
+          "color": "Inner12",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "33",
+          "color": "Inner13",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "34",
+          "color": "Inner14",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "35",
+          "color": "Inner15",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "36",
+          "color": "Inner16",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "37",
+          "color": "Inner17",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "38",
+          "color": "Inner18",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "39",
+          "color": "Inner19",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "40",
+          "color": "Inner20",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "41",
+          "color": "Inner21",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "42",
+          "color": "Inner22",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "43",
+          "color": "Inner23",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "44",
+          "color": "Inner24",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "45",
+          "color": "Inner25",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "46",
+          "color": "Inner26",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "47",
+          "color": "Inner27",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "48",
+          "color": "Inner28",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "49",
+          "color": "Inner29",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "50",
+          "color": "Inner30",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "51",
+          "color": "Inner31",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "52",
+          "color": "Inner32",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": false
+        },
+        {
+          "name": "99",
+          "color": "ComponentShapeLayer",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "100",
+          "color": "LeadShapeLayer",
+          "visible": false,
+          "active": true,
+          "config": true,
+          "transparency": true
+        },
+        {
+          "name": "101",
+          "color": "ComponentMarkingLayer",
+          "visible": false,
+          "active": true,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "Hole",
+          "color": "Hole",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": true
+        },
+        {
+          "name": "DRCError",
+          "color": "DRCError",
+          "visible": false,
+          "active": false,
+          "config": false,
+          "transparency": true
+        }
+      ],
+      "objects": [
+        {
+          "name": "All",
+          "visible": true,
+          "locked": false
+        },
+        {
+          "name": "Component",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Prefix",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Name",
+          "visible": true,
+          "locked": false
+        },
+        {
+          "name": "Track",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Pad",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Via",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Hole",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Copper_Area",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Circle",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Arc",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Solid_Region",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Text",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Image",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Rect",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Dimension",
+          "visible": true,
+          "locked": true
+        },
+        {
+          "name": "Protractor",
+          "visible": true,
+          "locked": true
+        }
+      ],
+      "BBox": {
+        "x": 3988.9,
+        "y": 2987,
+        "width": 21.3,
+        "height": 27
+      }
+    }
+  },
+  "_objMetadata": {
+    "bounds": {
+      "min": {
+        "x": -2.45,
+        "y": -3,
+        "z": -0.8
+      },
+      "max": {
+        "x": 2.45,
+        "y": 3,
+        "z": 0.7
+      }
+    }
+  }
+}

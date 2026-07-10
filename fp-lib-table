@@ -1,0 +1,4 @@
+(fp_lib_table
+  (lib (name "Custom")(type "KiCad")(uri "${KIPRJMOD}/Custom.pretty")(options "")(descr "Project-local review placeholders for PCIe_to_M2"))
+  (lib (name "Production")(type "KiCad")(uri "${KIPRJMOD}/Production.pretty")(options "")(descr "Project-local production candidate footprints for PCIe_to_M2"))
+)
