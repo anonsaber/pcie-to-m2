@@ -1,10 +1,6 @@
-# PCIe x4 to M.2 M-Key JLCPCB Production Plan
+# PCIe x4 to M.2 M-Key — Production Plan
 
-This document tracks the path from the current review PCB toward a JLCPCB/JLC production order.
-
-It is not a final fabrication package. It is a lock-list and decision checklist for the next engineering pass.
-
-## 1. Current Production Readiness
+## 1. Production Readiness
 
 Current estimate for a working JLCPCB-orderable board: about 33%.
 
@@ -39,8 +35,14 @@ What prevents ordering:
 - The current `U1` direction now uses AX3484ESA / C211632, a JLCPCB-native part with full SMT assembly support.
 - JLCPCB stackup, impedance geometry, final gold-finger/bevel notes, BOM, CPL, Gerbers, drill files, and assembly rules are not ready.
 - JLCPCB's `5 cm x 5 cm` chamfer note may block a single-board `110 mm x 38 mm` gold-finger chamfer unless JLCDFM/support or panelization clears it. This is an ordering/manufacturing risk, not a schematic or routing blocker.
+- J1 manufacturing acceptance is not confirmed.
+- The KiCad/DXF J1 outline delta must be synchronized or explicitly accepted.
+- The M.2 connector footprint must be checked against the TE drawing and real connector orientation.
+- PCIe Gen3 x4 controlled-impedance routing does not exist yet.
+- AX3484ESA parts, compensation, inductor, capacitors, and thermal copper are not finalized.
+- BOM/CPL and assembly-side choices are not ready.
 
-## 2. Recommended JLCPCB Order Strategy
+## 2. JLCPCB Order Strategy
 
 Recommended first prototype path:
 
@@ -56,7 +58,7 @@ Reasoning:
 - JLCPCB's public PCBA capability table shows gold fingers / castellated holes / edge plating are not supported in one assembly class and supported in another, so the final PCBA class must be checked before ordering.
 - The M.2 connector is a fine-pitch mechanical connector; it should be assembled only with a verified footprint and confirmed part availability.
 
-## 3. JLCPCB Manufacturing Assumptions To Verify
+## 3. Manufacturing Assumptions
 
 | Item | Current Direction | Status |
 | --- | --- | --- |
@@ -85,33 +87,74 @@ JLCPCB notes to keep in mind:
 | --- | --- | --- | --- | --- |
 | M.2 M-key socket | Placed JLC candidate UMAX `91302-42-067RDM` / `C601195` | `C601195` has JLC page, local EasyEDA data, and downloaded drawing support | `C601195` footprint placed as `J2` and DRC-clean after pad-orientation/silkscreen cleanup; local BOM/CPL and pin-1/front-side precheck passes | Upload the J2 preview BOM/CPL to JLCPCB and confirm auto-match, top/front side, rotation, and insertion direction before BOM lock. |
 | PCIe edge fingers | KiCad `Connector_PCBEdge:BUS_PCIexpress_x8` for x8 mechanical edge; `BUS_PCIexpress_x4` for active x4 copper span | Fabricated as PCB edge, not a placed component | Production-candidate footprint placed; local A/B orientation check passes by KiCad convention; JLC acceptance remains conditional | Export Gerbers, inspect front/back, run JLCDFM/support check for x8-mechanical / x4-active gold fingers, resolve board-size/chamfer question, and confirm dummy-span copper exclusion. |
-| Buck regulator | Selected `AX3484ESA / C211632` | JLCPCB-native with full SMT assembly support | Locked as primary U1 | Verify pinout, footprint, compensation, and thermal behavior. |
+| Buck regulator | Selected `AX3484ESA / C211632` | JLCPCB-native with full SMT assembly support | Part selection locked; footprint and passives not yet supplier-verified | Verify pinout, footprint, compensation, and thermal behavior from AX3484 datasheet. |
 | Buck inductor | Preferred `C3002639` / CENKER `CKST0603-10uH/M` | Candidate parts identified | Candidate-sized footprint placed, not supplier-verified/BOM locked | Verify pad geometry, height, saturation current, DCR, thermal behavior, cost, and JLC assembly class. |
 | Buck input capacitors | `C5449000` / `10 uF 50 V X7R 1206 x2` | Candidate part identified | Candidate-sized footprints placed, not supplier-verified/BOM locked | Verify DC-bias derating, ripple behavior, footprint, stock, and assembly class. |
 | Buck output capacitors | `C129302` / `22 uF 16 V X5R 0805 x2` | Candidate part identified | Candidate-sized footprints placed, not supplier-verified/BOM locked | Verify DC-bias derating and whether 0805 effective capacitance is enough; consider 1206/1210 or extra capacitance if testing requires it. |
-| Buck compensation/feedback/soft-start | `75 kOhm`, `24 kOhm`, `13 kOhm`, `3.3 nF`, `0.1 uF` first-pass | Capacitor candidates exist for `C14663` and `C1613`; resistors TBD during BOM upload | Values set, exact resistor C-numbers open | Use `PCIe_to_M2_AX3484ESA_FIRST_PASS.md`; recheck stability after exact L/C parts are chosen. |
+| Buck compensation/feedback/soft-start | `75 kOhm`, `24 kOhm`, `13 kOhm`, `3.3 nF`, `0.1 uF` first-pass | Capacitor candidates exist for `C14663` and `C1613`; resistors TBD during BOM upload | Values set, exact resistor C-numbers open | Recheck stability after exact L/C parts are chosen. |
 | Buck bootstrap/enable | `0.1 uF` CBOOT and `100 kOhm` EN pull-up | `C14663` candidate for CBOOT/CSS; resistor TBD | Candidate parts, not BOM locked | Select exact JLC/LCSC resistor part and confirm capacitor availability. |
 | M.2 local decoupling | Four local capacitors near M.2 socket | Count direction set, values not selected | Open | Likely mix of bulk-ish ceramic and HF bypass after power rail review. |
 | Activity LED | 0603/0805 green LED + resistor | Not selected | Open | Pick LED current and JLC part numbers. |
 | M.2 standoff | M2 screw/standoff, grounded pad | Mechanical part, not SMT | Open | Confirm actual screw/standoff hardware and keepout. |
 
-## 5. Immediate Next Work
+## 5. Pre-Order Checklist
 
-The next concrete engineering pass should be:
+### 5.1 Preview Package Contents
 
-1. Use `PCIe_to_M2_J2_C601195_BOM_CPL_PIN1_CHECK.md` and `bom/jlc_preview_j2/` to verify the placed `C601195` J2 footprint in JLCPCB BOM/CPL preview, then confirm pin-1/front-side insertion against an actual connector or assembly preview.
-2. Use `PCIe_to_M2_J1_MANUFACTURING_CHECK.md` to drive the J1 Gerber/JLCDFM check for A/B orientation, x8-mechanical / x4-active gold fingers, and board-size/chamfer acceptance.
-3. Continue the schematic and power pass because chamfer acceptance does not affect routing topology.
-4. Upload or send the non-orderable preview package under `fabrication/jlcdfm_preview_2026-07-09/` for J1 manufacturability feedback when convenient.
-5. Verify and synchronize `SPEC-PCIE-to-M.2.dxf` for the J1 x8-mechanical / x4-active Edge.Cuts change, or get explicit acceptance that KiCad is the local fabrication geometry authority for this mismatch.
-6. Create the complete production schematic.
-7. Convert the schematic from block diagram to symbol-level schematic using `PCIe_to_M2_PINMAP.md` and `PCIe_to_M2_POWER_BUDGET.md`.
-8. Use `PCIe_to_M2_JLC_SOURCING_AUDIT.md`, `PCIe_to_M2_JLC_LIBRARY_DATA_AUDIT.md`, and `PCIe_to_M2_JLC_M2_SOCKET_ALTERNATE_SCREEN.md` to resolve the remaining J2 BOM/CPL risk and U1 buck sourcing risk before locking footprints.
-9. Use `PCIe_to_M2_BOM_CANDIDATES.md` to turn the selected JLC-first candidates into verified footprints and BOM/CPL entries.
-10. Confirm exact M-key MT7916 card pinout and mechanical retention if that module is part of the first prototype test.
-11. Generate a first BOM candidate and run a JLCPCB/JLCDFM/BOM upload check.
+A non-orderable JLCDFM preview package is at `fabrication/jlcdfm_preview_2026-07-09/`:
 
-## 6. Decisions Needed From User
+- Gerbers: `fabrication/jlcdfm_preview_2026-07-09/gerbers/`
+- Drill files and report: `fabrication/jlcdfm_preview_2026-07-09/drill/`
+
+Local sanity checks:
+
+- Edge.Cuts envelope reads as about `110 mm x 38 mm`.
+- Front copper Gerber has `32` J1 active connector pads in the active x4 span.
+- Back copper Gerber has `32` J1 active connector pads in the active x4 span.
+- The x8 dummy span check found `0` connector-pad flashes in the dummy span on front copper.
+- The x8 dummy span check found `0` connector-pad flashes in the dummy span on back copper.
+- Drill report contains `1` plated hole and `4` NPTH holes.
+
+### 5.2 Must-Ask JLC Questions
+
+Ask JLCPCB/JLC these questions before treating this as orderable:
+
+1. Can this `110 mm x 38 mm` board receive a gold-finger bevel/chamfer, or does the `5 cm x 5 cm` chamfer rule require panelization?
+2. Can they accept an x8-mechanical PCIe edge where only the active x4 span has gold-finger copper and the remaining x4-length dummy span has no copper?
+3. If their bevel process is applied along the whole J1 insertion edge, can the dummy span stay soldermask-covered and copper-free?
+4. What order option should be selected for repeated insertion: hard gold / gold-finger process versus ENIG-only prototype finish?
+5. Can they keep tooling tabs, mouse bites, and V-cut features away from the J1 gold-finger/contact edge?
+6. Do they need a separate fabrication drawing or order note to define the active x4 gold-finger area and dummy no-copper area?
+
+### 5.3 Draft Upload Note for JLC Support
+
+Use wording like this when asking for support review:
+
+```text
+This is a JLCDFM/manufacturing-feasibility preview, not a final order release.
+
+J1 is a PCIe board edge:
+- Mechanical length follows PCIe x8-style edge geometry.
+- Only the active x4 span has copper/gold-finger contacts.
+- The remaining x4-length dummy span must stay copper-free, soldermask-covered, and must not be plated as gold fingers.
+- Board outline is about 110 mm x 38 mm.
+- Please confirm whether gold fingers and bevel/chamfer are manufacturable on this board size, or whether panelization is required because of the 5 cm x 5 cm chamfer rule.
+- If the bevel is applied along the full J1 insertion edge, that is acceptable only if the dummy span remains copper-free and unplated.
+```
+
+### 5.4 Pre-Order Gates
+
+Do not order until:
+
+- J1 manufacturing acceptance is confirmed.
+- The KiCad/DXF J1 outline delta is synchronized or explicitly accepted.
+- The M.2 connector footprint is checked against the TE drawing and real connector orientation.
+- The complete schematic exists and ERC/DRC policy is upgraded from review-stage to production-stage.
+- PCIe Gen3 x4 controlled-impedance routing exists.
+- AX3484ESA parts, compensation, inductor, capacitors, and thermal copper are finalized.
+- BOM/CPL and assembly-side choices are ready.
+
+## 6. Remaining Decisions
 
 These decisions block final production direction:
 
@@ -120,7 +163,20 @@ These decisions block final production direction:
 - Is a higher first-prototype cost acceptable if it reduces hand-soldering risk?
 - Should the first prototype prioritize "most likely to work electrically" over "cheapest possible order"?
 
-## 7. Sources Checked
+Next engineering steps:
+
+1. Verify the placed `C601195` J2 footprint in JLCPCB BOM/CPL preview, then confirm pin-1/front-side insertion against an actual connector or assembly preview.
+2. Run the J1 Gerber/JLCDFM check for A/B orientation, x8-mechanical / x4-active gold fingers, and board-size/chamfer acceptance.
+3. Continue the schematic and power pass because chamfer acceptance does not affect routing topology.
+4. Upload or send the non-orderable preview package under `fabrication/jlcdfm_preview_2026-07-09/` for J1 manufacturability feedback when convenient.
+5. Verify and synchronize `SPEC-PCIE-to-M.2.dxf` for the J1 x8-mechanical / x4-active Edge.Cuts change, or get explicit acceptance that KiCad is the local fabrication geometry authority for this mismatch.
+6. Create the complete production schematic.
+7. Turn the selected JLC-first candidates into verified footprints and BOM/CPL entries.
+8. Resolve the remaining J2 BOM/CPL risk and U1 buck sourcing risk before locking footprints.
+9. Confirm exact M-key MT7916 card pinout and mechanical retention if that module is part of the first prototype test.
+10. Generate a first BOM candidate and run a JLCPCB/JLCDFM/BOM upload check.
+
+### Key References
 
 - JLCPCB PCB capabilities: https://jlcpcb.com/capabilities/pcb-capabilities
 - JLCPCB PCBA capabilities: https://jlcpcb.com/capabilities/pcb-assembly-capabilities
@@ -131,17 +187,3 @@ These decisions block final production direction:
 - Local UMAX/JLC drawing: `datasheets/umax/C601195_UMAX_91302-42-067RDM_lcsc.pdf`
 - AX3484ESA JLCPCB page: https://jlcpcb.com/partdetail/AxeliteTech-AX3484ESA/C211632
 - AX3484 public datasheet mirror: https://www.micro-bridge.com/data/Axelite/AX3484.pdf
-- Project reference matrix: `PCIe_to_M2_REFERENCES.md`
-- Power budget interpretation: `PCIe_to_M2_POWER_BUDGET.md`
-- AX3484ESA first-pass power design: `PCIe_to_M2_AX3484ESA_FIRST_PASS.md`
-- AX3484ESA first-pass BOM candidates: `PCIe_to_M2_BOM_CANDIDATES.md`
-- JLC-first sourcing audit: `PCIe_to_M2_JLC_SOURCING_AUDIT.md`
-- JLC/EasyEDA library data audit: `PCIe_to_M2_JLC_LIBRARY_DATA_AUDIT.md`
-- JLC M.2 socket alternate screen: `PCIe_to_M2_JLC_M2_SOCKET_ALTERNATE_SCREEN.md`
-- JLC M.2 socket overlay audit: `PCIe_to_M2_JLC_M2_SOCKET_OVERLAY_AUDIT.md`
-- JLC-native buck alternate screen: `PCIe_to_M2_JLC_BUCK_ALTERNATE_SCREEN.md`
-- Symbol-level schematic plan: `PCIe_to_M2_SCHEMATIC_PLAN.md`
-- J1 edge-finger audit: `PCIe_to_M2_J1_EDGE_FINGER_AUDIT.md`
-- J1 manufacturing check: `PCIe_to_M2_J1_MANUFACTURING_CHECK.md`
-- JLCDFM upload checklist: `PCIe_to_M2_JLCDFM_UPLOAD_CHECKLIST.md`
-- DXF synchronization policy: `PCIe_to_M2_DXF_SYNC_POLICY.md`
