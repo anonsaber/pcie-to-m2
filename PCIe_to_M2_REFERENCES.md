@@ -25,8 +25,8 @@ External datasheets, standards, and manufacturing references.
 | Inductor L1 | `C3002639` / CKST0603-10uH/M: https://jlcpcb.com/partdetail/Cenker-CKST0603_10uHM/C3002639 | 10uH, 4A/5A, 68mΩ. |
 | Input caps CIN1/2 | `C5449000` / 10uF 50V 1206 X7R: https://www.lcsc.com/product-detail/C5449000.html | Verify DC bias. |
 | Output caps COUT1/2 | `C129302` / 22uF 16V 0805 X5R: https://www.lcsc.com/product-detail/C129302.html | Verify effective capacitance. |
-| Bootstrap/soft-start cap | `C14663` / 100nF 50V 0603 X7R: https://jlcpcb.com/partdetail/Yageo-CC0603KRX7R9BB104/C14663 | CBS, CSS. |
-| Compensation cap | `C1613` / 3.3nF 50V 0603 X7R: https://jlcpcb.com/partdetail/1965-CL10B332KB8NNNC/C1613 | CCOMP. |
+| Bootstrap/soft-start cap | `C14663` / 100nF 50V 0603 X7R: https://jlcpcb.com/partdetail/Yageo-CC0603KRX7R9BB104/C14663 | `CBOOT1`, `CSS1`. |
+| Compensation cap | `C1613` / 3.3nF 50V 0603 X7R: https://jlcpcb.com/partdetail/1965-CL10B332KB8NNNC/C1613 | `CCOMP1`. |
 | MT7916 power ref | AsiaRF AW7916-AED: https://asiarf.com/product/wi-fi-6e-m-2-ae-key-module-mt7916-aw7916-aed/ | ~9W max, 3A recommended, 2.5A min. AE-key reference, not user-confirmed M-key card. |
 
 ## 3. Manufacturing References

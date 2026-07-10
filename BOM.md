@@ -6,37 +6,37 @@ This document is the merged authority combining component selection, power desig
 
 | Ref | Value / Function | Manufacturer | MPN | JLC / LCSC Part # | Footprint | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `J1` | PCIe x4 edge (x8 mech outline) | — | — | — | `Connector_PCBEdge:BUS_PCIexpress_x4` | Placed; JLC gold-finger acceptance conditional (board ≤110×38mm, chamfer rule) |
+| `J1` | PCIe x8-mechanical / x4-active edge | — | — | — | PCB-local modified `Connector_PCBEdge:BUS_PCIexpress_x4` active pads with x8 mechanical outline/no-copper dummy span | Placed; JLC gold-finger acceptance conditional (board ≤110×38mm, chamfer rule) |
 | `J2` | M.2 M-key socket, 67P, 0.5 mm pitch, right-angle SMT, 4.2 mm | UMAX | `91302-42-067RDM` | `C601195` | `Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195` | Placed; DRC-clean; needs pin-1/front-side insertion & JLC BOM/CPL acceptance before lock |
 | `U1` | 4.75–23 V in, 3 A sync buck, ESOP-8 exposed pad, ~350 kHz | Axelite | `AX3484ESA` | `C211632` | ESOP-8 exposed-pad (EasyEDA) | **Selected.** JLCPCB-native, SMT assembly, Economic/Standard PCBA. Pinout confirmed compatible. |
 | `L1` | `10 uH` power inductor, 4 A / 5 A sat, 68 mΩ, molded, 7.4×6.6 mm | CENKER | `CKST0603-10uH/M` | `C3002639` | 7.4×6.6 mm (EasyEDA) | Preferred candidate; verify pad geometry, height, and thermal rating before lock |
 | `CIN1`, `CIN2` | `10 uF / 50 V` input caps, 1206, X7R | CCTC | `TCC1206X7R106K500HT` | `C5449000` | 1206 | Preferred candidate; verify DC bias |
 | `COUT1`, `COUT2` | `22 uF` output caps, 0805, 16 V, X5R | FH | `0805X226M160NT` | `C129302` | 0805 | Preferred candidate; verify DC bias & transient margin |
-| `CBS` (`CBOOT`) | `0.1 uF` bootstrap cap, 0603, 50 V, X7R | YAGEO | `CC0603KRX7R9BB104` | `C14663` | 0603 | JLCPCB-native; if stock low use equivalent 0603/0805 X7R |
-| `CSS` | `0.1 uF` soft-start cap, 0603, 50 V, X7R | YAGEO | `CC0603KRX7R9BB104` | `C14663` | 0603 | JLCPCB-native |
-| `CCOMP` | `3.3 nF` compensation cap, 0603, 50 V, X7R | Samsung | `CL10B332KB8NNNC` | `C1613` | 0603 | JLCPCB-native |
+| `CBOOT1` | `0.1 uF` bootstrap cap, 0603, 50 V, X7R | YAGEO | `CC0603KRX7R9BB104` | `C14663` | 0603 | JLCPCB-native; if stock low use equivalent 0603/0805 X7R |
+| `CSS1` | `0.1 uF` soft-start cap, 0603, 50 V, X7R | YAGEO | `CC0603KRX7R9BB104` | `C14663` | 0603 | JLCPCB-native |
+| `CCOMP1` | `3.3 nF` compensation cap, 0603, 50 V, X7R | Samsung | `CL10B332KB8NNNC` | `C1613` | 0603 | JLCPCB-native |
 | `CP` | DNP / open | — | — | — | 0603 placeholder | Optional COMP-to-GND; not placed unless stability review needs it |
-| `RFB1` | `75 kOhm` feedback top, 0603, 1% | TBD | TBD | TBD (JLC Basic/Extended) | 0603 | Value set; exact part open for BOM upload |
+| `RFB1` | `61.9 kOhm` feedback top, 0603, 1% | TBD | TBD | TBD (JLC Basic/Extended) | 0603 | First-pass AX3484 value; exact part open for BOM upload |
 | `RFB2` | `24 kOhm` feedback bottom, 0603, 1% | TBD | TBD | TBD (JLC Basic/Extended) | 0603 | Value set; exact part open |
-| `RCOMP` | `13 kOhm` compensation resistor, 0603, 1% | TBD | TBD | TBD (JLC Basic/Extended) | 0603 | Must stay physically close to `COMP` |
-| `REN` | `100 kOhm` enable pull-up, 0603, 1% | TBD | TBD | TBD (JLC Basic/Extended) | 0603 | VIN to EN for automatic startup |
-| `R_ACT` | Activity LED resistor, `2.2 kOhm` first-pass | TBD | TBD | TBD (JLC Basic/Extended) | 0603 | Adjust after LED color/current choice |
-| `D_ACT` | Activity LED, green, 0603/0805 | TBD | TBD | TBD (JLC Basic/Extended) | 0603/0805 | Choose visible but low-current LED |
+| `RCOMP1` | `13 kOhm` compensation resistor, 0603, 1% | TBD | TBD | TBD (JLC Basic/Extended) | 0603 | Must stay physically close to `COMP` |
+| `REN1` | `100 kOhm` enable pull-up, 0603, 1% | TBD | TBD | TBD (JLC Basic/Extended) | 0603 | VIN to EN for automatic startup |
+| `RACT1` | Activity LED resistor, `2.2 kOhm` first-pass | TBD | TBD | TBD (JLC Basic/Extended) | 0603 | Adjust after LED color/current choice |
+| `DACT1` | Activity LED, green, 0603/0805 | TBD | TBD | TBD (JLC Basic/Extended) | 0603/0805 | Choose visible but low-current LED |
 | `C_M2_1..4` | M.2 local decoupling | TBD | TBD | TBD (JLC Basic/Extended) | TBD | Four placeholders; final values depend on rail layout and module current |
 
 ### Schematic Plan — Symbol-to-Footprint Mapping
 
 | Ref | KiCad Symbol | Footprint Library Reference |
 | --- | --- | --- |
-| `J1` | PCIe x4 edge | `Connector_PCBEdge:BUS_PCIexpress_x4` (active pads) + DXF-derived x8-mechanical Edge.Cuts |
+| `J1` | PCIe x8-mechanical / x4-active edge | Schematic uses x4 active pads; PCB uses a local modified edge footprint with x8 mechanical outline and copper-free dummy span |
 | `J2` | M.2 M-key | `Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195` |
 | `U1` | AX3484ESA | ESOP-8 exposed-pad (EasyEDA / local data: `datasheets/easyeda/C211632.bettereasy.json`) |
 | `L1` | 10 uH | 7.4×6.6 mm molded inductor (EasyEDA / C3002639) |
 | `CIN1`, `CIN2` | 10 uF / 50 V | 1206 ceramic |
 | `COUT1`, `COUT2` | 22 uF | 0805 ceramic |
-| `CBS`, `CSS`, `CCOMP`, `CP` | 0.1 uF / 3.3 nF / DNP | 0603 ceramic |
-| `RFB1`, `RFB2`, `RCOMP`, `REN`, `R_ACT` | Resistors | 0603 |
-| `D_ACT` | LED | 0603 or 0805 |
+| `CBOOT1`, `CSS1`, `CCOMP1`, `CP` | 0.1 uF / 3.3 nF / DNP | 0603 ceramic |
+| `RFB1`, `RFB2`, `RCOMP1`, `REN1`, `RACT1` | Resistors | 0603 |
+| `DACT1` | LED | 0603 or 0805 |
 | `C_M2_1..4` | Decoupling | TBD |
 
 ## 2. Buck Regulator — AX3484ESA / C211632
@@ -91,14 +91,14 @@ Design target: `VIN = 12 V` (PCIe slot), `VOUT = 3.3 V`, `IOUT = 3 A`, `fSW ~ 35
 | `L1` | `10 uH` | Shielded; saturation current should be comfortably above peak current. Prefer ≥4.5 A saturation for margin. Prefer lower DCR. |
 | `CIN1`, `CIN2` | `10 uF / 50 V` each | Ceramic, close to IN/GND |
 | `COUT1`, `COUT2` | `22 uF` each | Ceramic; voltage/package/DC-bias must be verified |
-| `RFB1` | `75 kOhm` | Top feedback resistor; verify V_REF from AX3484 datasheet |
+| `RFB1` | `61.9 kOhm` | Top feedback resistor. With AX3484's published `0.925 V` feedback/output-voltage floor and `RFB2 = 24 kOhm`, this gives about `3.31 V`; verify against the final AX3484 datasheet copy before production lock. |
 | `RFB2` | `24 kOhm` | Bottom feedback resistor; verify V_REF from AX3484 datasheet |
-| `RCOMP` | `13 kOhm` | Compensation resistor; verify from AX3484 datasheet |
-| `CCOMP` | `3.3 nF` | Compensation capacitor; verify from AX3484 datasheet |
+| `RCOMP1` | `13 kOhm` | Compensation resistor; verify from AX3484 datasheet |
+| `CCOMP1` | `3.3 nF` | Compensation capacitor; verify from AX3484 datasheet |
 | `CP` | DNP / open | Optional COMP-to-GND capacitor |
-| `CBS` | `0.1 uF` | BS to SW bootstrap capacitor |
-| `CSS` | `0.1 uF` | Soft-start capacitor; verify from AX3484 datasheet |
-| `REN` | `100 kOhm` | IN to EN for automatic startup; verify EN threshold from AX3484 datasheet |
+| `CBOOT1` | `0.1 uF` | BS to SW bootstrap capacitor |
+| `CSS1` | `0.1 uF` | Soft-start capacitor; verify from AX3484 datasheet |
+| `REN1` | `100 kOhm` | IN to EN for automatic startup; verify EN threshold from AX3484 datasheet |
 
 ### 3.2 Ripple & Peak Current Calculations
 
@@ -138,7 +138,7 @@ ESOP-8 exposed-pad thermal performance depends heavily on layout copper. The AX3
 ### 3.4 What Remains Open
 
 - Exact AX3484ESA footprint must be verified against the Axelite package drawing and JLC/EasyEDA data.
-- Feedback reference voltage must be read from AX3484 datasheet; current `75 kOhm / 24 kOhm` divider is from a previous baseline and may need adjustment.
+- Feedback divider was corrected away from the previous baseline: `61.9 kOhm / 24 kOhm` targets about `3.31 V` using AX3484's published `0.925 V` feedback/output-voltage floor. Recheck exact values against the final AX3484 datasheet copy before production lock.
 - Compensation values must be recalculated from the AX3484 datasheet.
 - EN threshold must be checked from AX3484 datasheet; `100 kOhm` pull-up to `IN` may need adjustment.
 - Soft-start capacitance must be verified against AX3484 SS pin behavior.
@@ -151,7 +151,7 @@ ESOP-8 exposed-pad thermal performance depends heavily on layout copper. The AX3
 
 ### 4.1 J1 — PCIe Edge Fingers
 
-- **KiCad footprint:** `Connector_PCBEdge:BUS_PCIexpress_x4` for active x4 pad span. Board outline provides x8-length mechanical edge from DXF.
+- **PCB footprint:** local modified PCIe edge footprint based on KiCad `Connector_PCBEdge:BUS_PCIexpress_x4` active pads, with x8-length mechanical edge and copper-free dummy span.
 - **Pad convention:** A pads on `B.Cu`, B pads on `F.Cu` (KiCad standard). A/B orientation passes by KiCad convention.
 - **Board outline:** Follows `SPEC-PCIE-to-M.2.dxf` mechanical intent, with allowance for J1-region horizontal micro-adjustment.
 - **x8 dummy span:** The design keeps only x4 electrical copper while preserving x8 mechanical length. Remaining x4-length span is dummy mechanical and copper-free. The middle relief cutout between active x4 and dummy span is retained for x4-slot physical compatibility. The x8 dummy span must not gain exposed copper.
@@ -194,28 +194,28 @@ ESOP-8 exposed-pad thermal performance depends heavily on layout copper. The AX3
 - **Before lock:** Verify DC-bias derating. Confirm whether 0805 is enough for transient margin or whether 1206/1210 is needed. Add more capacitance if transient/stability testing requires it.
 - **LCSC page:** https://www.lcsc.com/product-detail/C129302.html
 
-### 5.4 Bootstrap & Soft-Start Capacitors — CBS, CSS
+### 5.4 Bootstrap & Soft-Start Capacitors — CBOOT1, CSS1
 
 - **Candidate:** YAGEO `CC0603KRX7R9BB104`, JLCPCB/LCSC `C14663`.
 - **Specs:** 0603, 100 nF, 50 V, X7R.
 - **Status:** JLCPCB-native — Basic, EasyEDA library, SMT assembly, Economic/Standard PCBA. If stock is low during BOM upload, use an equivalent 0603/0805 100 nF X7R part.
 
-### 5.5 Compensation Capacitor — CCOMP
+### 5.5 Compensation Capacitor — CCOMP1
 
 - **Candidate:** Samsung `CL10B332KB8NNNC`, JLCPCB `C1613`.
 - **Specs:** 0603, 3.3 nF, 50 V, X7R.
 - **Status:** JLCPCB-native. Use the same package family as the review footprint unless compensation recheck changes it.
 
-### 5.6 Resistors — RFB1, RFB2, RCOMP, REN, R_ACT
+### 5.6 Resistors — RFB1, RFB2, RCOMP1, REN1, RACT1
 
 - All resistors are 0603 1% (or better). Feedback accuracy affects output voltage.
 - Exact JLC Basic or Extended part numbers will be selected during BOM upload since they do not drive layout as strongly as the buck IC, inductor, and power capacitors.
-- `RCOMP` must be placed physically close to `COMP`.
-- `R_ACT` (2.2 kΩ first-pass) adjusts after LED color/current selection.
+- `RCOMP1` must be placed physically close to `COMP`.
+- `RACT1` (2.2 kΩ first-pass) adjusts after LED color/current selection.
 
-### 5.7 Activity LED — D_ACT
+### 5.7 Activity LED — DACT1
 
-- Green 0603 or 0805 LED, referenced to +3.3 V through `R_ACT`.
+- Green 0603 or 0805 LED, referenced to +3.3 V through `RACT1`.
 - Choose a visible but low-current LED. Exact part from JLC Basic or Extended during BOM upload.
 - The +3.3 V power LED is omitted in the lean review layout unless it becomes useful later.
 
@@ -245,7 +245,7 @@ ESOP-8 exposed-pad thermal performance depends heavily on layout copper. The AX3
 | Buck inductor `L1` | CENKER `CKST0603-10uH/M`, `C3002639` | JLCPCB page: Tier 1 (EasyEDA library, SMT assembly, Economic/Standard PCBA). | Preferred JLC-native candidate. |
 | Input caps `CIN1/CIN2` | CCTC `TCC1206X7R106K500HT`, `C5449000` | LCSC page: Tier 2 (EasyEDA model, in stock). | Preferred candidate, still verify DC bias. |
 | Output caps `COUT1/COUT2` | FH `0805X226M160NT`, `C129302` | LCSC page: Tier 2 (EasyEDA model, in stock). | Preferred candidate, still verify DC bias and transient behavior. |
-| Small caps `CBS`, `CSS`, `CCOMP` | `C14663`, `C1613` | JLCPCB pages: Tier 1 (Basic, EasyEDA libraries, SMT assembly). | Good JLC-native/default choices. |
+| Small caps `CBOOT1`, `CSS1`, `CCOMP1` | `C14663`, `C1613` | JLCPCB pages: Tier 1 (Basic, EasyEDA libraries, SMT assembly). | Good JLC-native/default choices. |
 | Small resistors and LED | TBD | TBD | Open. Pick from JLC Basic or Extended parts during BOM upload; use JLC parts first. |
 
 ### 6.3 Rules
@@ -262,7 +262,7 @@ ESOP-8 exposed-pad thermal performance depends heavily on layout copper. The AX3
 1. Place `CIN1/CIN2` tight between `IN` and `GND`.
 2. Keep `U1` exposed pad strongly tied to GND.
 3. Keep `SW` copper compact: `U1 SW -> L1` only.
-4. Place `CBS` directly between `BS` and `SW`.
+4. Place `CBOOT1` directly between `BS` and `SW`.
 5. Place `COUT1/COUT2` after `L1`, close to the output return.
 6. Route feedback from the quiet +3.3 V output node, not from noisy SW copper.
 7. Keep `FB`, `COMP`, and `SS` away from `SW`.

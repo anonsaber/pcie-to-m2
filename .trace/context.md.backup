@@ -1,0 +1,13 @@
+# PCIe to M.2 Design Context
+
+## 2025-07-07 -- U1 器件替换：RT8296AHZSP → AX3484ESA (JLCPCB C211632)
+
+- 所有 RT8296 / RT8296AHZSP 引用已从 PCB 和原理图中全面清除
+- 替换为 AX3484ESA，JLCPCB 料号 C211632，封装 SOP-8-EP
+- 引脚映射完全一致：BS=pin1, IN=pin2, SW=pin3, GND=pin4, FB=pin5, COMP=pin6, EN=pin7, SS=pin8, EP=GND
+- PCB pad-to-net 分配无需变更
+- 修改文件清单：
+  - `PCIe_to_M2.trace_pcb`：Dwgs.User 标注 + Cmts.User 标注各 1 处
+  - `PCIe_to_M2.trace_sch`：CONTROL DOCUMENTS、POWER、NEXT WORK 三处文字块
+  - `PCIe_to_M2.kicad_pcb`：U1 Value 属性 → AX3484ESA_C211632
+- 外围元件参数（10uH 电感、75k/24k 反馈、13k/3.3nF 补偿）与 AX3484ESA 数据手册兼容，保持不变

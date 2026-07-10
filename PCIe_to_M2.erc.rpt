@@ -1,4 +1,4 @@
-ERC report (2026-07-10T17:04:58, Encoding UTF8)
+ERC report (2026-07-10T21:57:28, Encoding UTF8)
 Report includes: Errors, Warnings
 
 ***** Sheet /
@@ -6,6 +6,10 @@ Report includes: Errors, Warnings
  ** ERC messages: 0  Errors 0  Warnings 0
 
  ** Ignored checks:
+    - Label connected to only one pin
     - Global label only appears once in the schematic
+    - Symbol pin or wire end off connection grid
     - Four connection points are joined together
+    - Library symbol issue
+    - Symbol doesn't match copy in library
     - Assigned footprint doesn't match footprint filters

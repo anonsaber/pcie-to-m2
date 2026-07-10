@@ -1,0 +1,337 @@
+file_uid e38d2ff3-0f10-43d8-8fdb-aa088b9cef85
+paper "A4"
+title_block title "PCIe x4 to M.2 M-Key" date "2026-07-06" rev "B" comment 1 "PCIe Gen3 x4 only — standard slot input" comment 2 "Mechanical authority: SPEC-PCIE-to-M.2.dxf" comment 3 "Pin map authority: PCIe_to_M2_PINMAP.md"
+
+# ─── POWER SYMBOLS ────────────────────────────────────────────────────
+symbol PWR_FLAG ~ @ 30,30 unit 1 uid 32ed85ff-33a5-4f07-beb3-10a38e863696
+  pin 1 = +12V
+symbol PWR_FLAG ~ @ 30,35 unit 1 uid ece3adeb-5487-4626-8f2a-99f328400913
+  pin 1 = +3V3
+symbol PWR_FLAG ~ @ 30,40 unit 1 uid 4ddd6aa0-0116-4661-9e47-bc0b39f02aa1
+  pin 1 = GND
+
+# ─── J1: PCIe x4 EDGE FINGERS (金手指，A/B 两排，每排 32 pin) ─────────
+symbol Connector_Generic:Conn_02x32_Odd_Even J1 @ 60,80 unit 1 uid c110f0dc-106f-44dc-a166-cf464593c471
+  property Reference "J1" @ 60,50
+  property Value "PCIe_x4_Edge_Fingers" @ 60,51
+  property Footprint "Production:PCIe_x8_mech_x4_active_edge" @ 60,52
+  # A 侧 (odd pins = left side)
+  pin 1  = PRSNT#
+  pin 3  = +12V
+  pin 5  = +12V
+  pin 7  = +12V
+  pin 9  = GND
+  pin 11 = PCIE_3V3_SLOT
+  pin 13 = PCIE_3V3_SLOT
+  pin 15 = PERST#
+  pin 17 = GND
+  pin 19 = REFCLK_P
+  pin 21 = REFCLK_N
+  pin 23 = GND
+  pin 25 = GND
+  pin 27 = GND
+  pin 29 = PET0_N
+  pin 31 = PET0_P
+  pin 33 = GND
+  pin 35 = GND
+  pin 37 = GND
+  pin 39 = PET1_N
+  pin 41 = PET1_P
+  pin 43 = GND
+  pin 45 = GND
+  pin 47 = PET2_N
+  pin 49 = PET2_P
+  pin 51 = GND
+  pin 53 = GND
+  pin 55 = PET3_N
+  pin 57 = PET3_P
+  pin 59 = GND
+  pin 61 = GND
+  pin 63 = GND
+  # B 侧 (even pins = right side)
+  pin 2  = +12V
+  pin 4  = +12V
+  pin 6  = +12V
+  pin 8  = GND
+  pin 10 = GND
+  pin 12 = PCIE_3V3_SLOT
+  pin 14 = PCIE_3V3_SLOT
+  pin 16 = PEWAKE#
+  pin 18 = GND
+  pin 20 = REFCLK_P
+  pin 22 = REFCLK_N
+  pin 24 = GND
+  pin 26 = PRSNT#
+  pin 28 = PER0_N
+  pin 30 = PER0_P
+  pin 32 = GND
+  pin 34 = GND
+  pin 36 = GND
+  pin 38 = PER1_N
+  pin 40 = PER1_P
+  pin 42 = GND
+  pin 44 = GND
+  pin 46 = PER2_N
+  pin 48 = PER2_P
+  pin 50 = GND
+  pin 52 = GND
+  pin 54 = PER3_N
+  pin 56 = PER3_P
+  pin 58 = GND
+  pin 60 = GND
+  pin 62 = GND
+  pin 64 = GND
+
+# ─── J2: M.2 M-Key Socket ─────────────────────────────────────────────
+symbol Connector_Generic:Conn_02x39_Odd_Even J2 @ 160,80 unit 1 uid f341cba8-9b2a-4300-a043-d7acba5523d2
+  property Reference "J2" @ 160,50
+  property Value "M.2_M-Key_2280" @ 160,51
+  property Footprint "Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195" @ 160,52
+  pin 1  = GND
+  pin 2  = +3V3
+  pin 3  = GND
+  pin 4  = +3V3
+  pin 5  = PER3_N
+  pin 7  = PER3_P
+  pin 9  = GND
+  pin 10 = DAS_DSS#
+  pin 11 = PET3_N
+  pin 12 = +3V3
+  pin 13 = PET3_P
+  pin 15 = GND
+  pin 17 = PER2_N
+  pin 18 = +3V3
+  pin 19 = PER2_P
+  pin 21 = GND
+  pin 23 = PET2_N
+  pin 25 = PET2_P
+  pin 27 = GND
+  pin 29 = PER1_N
+  pin 31 = PER1_P
+  pin 33 = GND
+  pin 35 = PET1_N
+  pin 37 = PET1_P
+  pin 39 = GND
+  pin 41 = PER0_N
+  pin 43 = PER0_P
+  pin 45 = GND
+  pin 47 = PET0_N
+  pin 49 = PET0_P
+  pin 50 = PERST#
+  pin 51 = GND
+  pin 52 = CLKREQ#
+  pin 53 = REFCLK_N
+  pin 54 = PEWAKE#
+  pin 55 = REFCLK_P
+  pin 57 = GND
+  pin 69 = PEDET
+  pin 70 = +3V3
+  pin 71 = GND
+  pin 72 = +3V3
+  pin 73 = GND
+  pin 74 = +3V3
+  pin 75 = GND
+  pin 76 = GND
+  pin 77 = GND
+
+# ─── U1: AX3484ESA 3A Buck (SOP-8-EP, 引脚兼容 RT8296) ───────────────
+symbol Regulator_Switching:TPS54331DR U1 @ 100,160 unit 1 uid 5079ac96-c42f-473e-a42f-10cd41d4c254
+  property Reference "U1" @ 100,148
+  property Value "AX3484ESA" @ 100,149
+  property Footprint "Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.71x3.4mm" @ 100,150
+  property MPN "AX3484ESA" @ 100,151
+  property LCSC "C211632" @ 100,152
+  pin 1 = BOOT
+  pin 2 = +12V
+  pin 3 = SW
+  pin 4 = GND
+  pin 5 = FB
+  pin 6 = COMP
+  pin 7 = EN
+  pin 8 = SS
+  pin 9 = GND
+
+# ─── L1: 10uH 3A Inductor ─────────────────────────────────────────────
+symbol Device:L L1 @ 118,160 unit 1 uid 4b25960e-c5b5-48b1-a7fb-c203f8ce5a61
+  property Reference "L1" @ 118,155
+  property Value "10uH_3A" @ 118,156
+  property Footprint "Inductor_SMD:L_Bourns_SRR1260" @ 118,157
+  pin 1 = SW
+  pin 2 = +3V3
+
+# ─── CIN1: 10uF/50V 1206 Input Cap ───────────────────────────────────
+symbol Device:C CIN1 @ 84,175 unit 1 uid edbc1309-7cd4-4b34-bfc0-acc5ef506429
+  property Reference "CIN1" @ 84,170
+  property Value "10uF/50V" @ 84,171
+  property Footprint "Capacitor_SMD:C_1206_3216Metric" @ 84,172
+  pin 1 = +12V
+  pin 2 = GND
+
+# ─── CIN2: 10uF/50V 1206 Input Cap ───────────────────────────────────
+symbol Device:C CIN2 @ 84,185 unit 1 uid 803ad694-05ad-47ae-939f-1c1096c4b0d7
+  property Reference "CIN2" @ 84,180
+  property Value "10uF/50V" @ 84,181
+  property Footprint "Capacitor_SMD:C_1206_3216Metric" @ 84,182
+  pin 1 = +12V
+  pin 2 = GND
+
+# ─── COUT1: 22uF/10V 0805 Output Cap ─────────────────────────────────
+symbol Device:C COUT1 @ 132,175 unit 1 uid e59d30d7-ef90-4e9d-87ec-5ac95f738523
+  property Reference "COUT1" @ 132,170
+  property Value "22uF/10V" @ 132,171
+  property Footprint "Capacitor_SMD:C_0805_2012Metric" @ 132,172
+  pin 1 = +3V3
+  pin 2 = GND
+
+# ─── COUT2: 22uF/10V 0805 Output Cap ─────────────────────────────────
+symbol Device:C COUT2 @ 132,185 unit 1 uid 1eac2b3c-a09a-47cb-9160-05f14639f920
+  property Reference "COUT2" @ 132,180
+  property Value "22uF/10V" @ 132,181
+  property Footprint "Capacitor_SMD:C_0805_2012Metric" @ 132,182
+  pin 1 = +3V3
+  pin 2 = GND
+
+# ─── RFB1: 75k 反馈上分压 ─────────────────────────────────────────────
+symbol Device:R RFB1 @ 100,185 unit 1 uid 6b6e2c4f-444a-42c4-9eed-35f7f406349d
+  property Reference "RFB1" @ 100,182
+  property Value "75k" @ 100,183
+  property Footprint "Resistor_SMD:R_0603_1608Metric" @ 100,184
+  pin 1 = +3V3
+  pin 2 = FB
+
+# ─── RFB2: 24k 反馈下分压 ─────────────────────────────────────────────
+symbol Device:R RFB2 @ 100,195 unit 1 uid ef5d2975-c517-4905-b309-ba3be244b09d
+  property Reference "RFB2" @ 100,192
+  property Value "24k" @ 100,193
+  property Footprint "Resistor_SMD:R_0603_1608Metric" @ 100,194
+  pin 1 = FB
+  pin 2 = GND
+
+# ─── CBOOT: 100nF Bootstrap Cap ──────────────────────────────────────
+symbol Device:C CBOOT @ 84,160 unit 1 uid 905c2eba-4fcf-44a7-bafc-397afc36624e
+  property Reference "CBOOT" @ 84,156
+  property Value "100nF" @ 84,157
+  property Footprint "Capacitor_SMD:C_0603_1608Metric" @ 84,158
+  pin 1 = BOOT
+  pin 2 = SW
+
+# ─── CSS: 47nF Soft-Start Cap ─────────────────────────────────────────
+symbol Device:C CSS @ 116,185 unit 1 uid 08c3b601-ade8-4200-ad2a-644c13b331cf
+  property Reference "CSS" @ 116,181
+  property Value "47nF" @ 116,182
+  property Footprint "Capacitor_SMD:C_0603_1608Metric" @ 116,183
+  pin 1 = SS
+  pin 2 = GND
+
+# ─── REN: 13k Enable 分压上 ──────────────────────────────────────────
+symbol Device:R REN @ 116,160 unit 1 uid 376a7ef1-b6d3-47b5-ab26-3ec45fdd1009
+  property Reference "REN" @ 116,157
+  property Value "13k" @ 116,158
+  property Footprint "Resistor_SMD:R_0603_1608Metric" @ 116,159
+  pin 1 = +12V
+  pin 2 = EN
+
+# ─── RCOMP: 3.3k Comp 串联电阻 ────────────────────────────────────────
+symbol Device:R RCOMP @ 84,205 unit 1 uid 755f1880-70ac-4212-846c-72b0ecffdcc1
+  property Reference "RCOMP" @ 84,202
+  property Value "3.3k" @ 84,203
+  property Footprint "Resistor_SMD:R_0603_1608Metric" @ 84,204
+  pin 1 = COMP
+  pin 2 = COMP_RC
+
+# ─── CCOMP: 3.3nF Comp 电容 ───────────────────────────────────────────
+symbol Device:C CCOMP @ 84,215 unit 1 uid 8d600687-4248-4aed-a7c0-27903f19f9a7
+  property Reference "CCOMP" @ 84,211
+  property Value "3.3nF" @ 84,212
+  property Footprint "Capacitor_SMD:C_0603_1608Metric" @ 84,213
+  pin 1 = COMP_RC
+  pin 2 = GND
+
+# ─── R_ACT: 330R 活动 LED 限流 ────────────────────────────────────────
+symbol Device:R R_ACT @ 160,200 unit 1 uid a648dc01-be0a-47bf-8047-1cee66246672
+  property Reference "R_ACT" @ 160,197
+  property Value "330R" @ 160,198
+  property Footprint "Resistor_SMD:R_0603_1608Metric" @ 160,199
+  pin 1 = +3V3
+  pin 2 = ACT_LED_A
+
+# ─── D_ACT: Activity LED ──────────────────────────────────────────────
+symbol Device:LED D_ACT @ 160,210 unit 1 uid 99ad92c9-d85b-4be6-b4e6-1a4bc9545405
+  property Reference "D_ACT" @ 160,207
+  property Value "LED_Green" @ 160,208
+  property Footprint "LED_SMD:LED_0603_1608Metric" @ 160,209
+  pin 1 = ACT_LED_A
+  pin 2 = DAS_DSS#
+
+# ─── R_PEDET: 10k PEDET 上拉 ─────────────────────────────────────────
+symbol Device:R R_PEDET @ 180,200 unit 1 uid 4ce82da5-19da-4efc-8975-bf77d2b33fd9
+  property Reference "R_PEDET" @ 180,197
+  property Value "10k" @ 180,198
+  property Footprint "Resistor_SMD:R_0603_1608Metric" @ 180,199
+  pin 1 = +3V3
+  pin 2 = PEDET
+
+# ─── M.2 +3V3 旁路电容 ────────────────────────────────────────────────
+symbol Device:C C_M2_1 @ 148,200 unit 1 uid 494cedd2-72cb-4829-bd58-c624e8e45eb6
+  property Reference "C_M2_1" @ 148,196
+  property Value "100nF" @ 148,197
+  property Footprint "Capacitor_SMD:C_0603_1608Metric" @ 148,198
+  pin 1 = +3V3
+  pin 2 = GND
+
+symbol Device:C C_M2_2 @ 148,210 unit 1 uid d14ee062-e7ff-4874-9127-16d3bea400a7
+  property Reference "C_M2_2" @ 148,206
+  property Value "100nF" @ 148,207
+  property Footprint "Capacitor_SMD:C_0603_1608Metric" @ 148,208
+  pin 1 = +3V3
+  pin 2 = GND
+
+symbol Device:C C_M2_3 @ 148,220 unit 1 uid da69ef99-8c85-4225-88a4-0340fb39bd4e
+  property Reference "C_M2_3" @ 148,216
+  property Value "100nF" @ 148,217
+  property Footprint "Capacitor_SMD:C_0603_1608Metric" @ 148,218
+  pin 1 = +3V3
+  pin 2 = GND
+
+symbol Device:C C_M2_4 @ 148,230 unit 1 uid aadc797b-d648-4954-91c4-ea8e7072077f
+  property Reference "C_M2_4" @ 148,226
+  property Value "100nF" @ 148,227
+  property Footprint "Capacitor_SMD:C_0603_1608Metric" @ 148,228
+  pin 1 = +3V3
+  pin 2 = GND
+
+# ─── NET LABELS (信号连接) ─────────────────────────────────────────────
+# 电源网络
+netlabel +12V @ 84,160
+netlabel +3V3 @ 132,170
+netlabel GND @ 84,177
+
+# PCIe 差分对 (J1 -> J2 直通)
+netlabel PET0_P @ 65,110
+netlabel PET0_N @ 65,112
+netlabel PET1_P @ 65,114
+netlabel PET1_N @ 65,116
+netlabel PET2_P @ 65,118
+netlabel PET2_N @ 65,120
+netlabel PET3_P @ 65,122
+netlabel PET3_N @ 65,124
+netlabel PER0_P @ 65,126
+netlabel PER0_N @ 65,128
+netlabel PER1_P @ 65,130
+netlabel PER1_N @ 65,132
+netlabel PER2_P @ 65,134
+netlabel PER2_N @ 65,136
+netlabel PER3_P @ 65,138
+netlabel PER3_N @ 65,140
+
+# 时钟
+netlabel REFCLK_P @ 65,142
+netlabel REFCLK_N @ 65,144
+
+# 控制信号
+netlabel PERST# @ 65,146
+netlabel PEWAKE# @ 65,148
+netlabel PRSNT# @ 65,150
+netlabel CLKREQ# @ 165,148
+netlabel DAS_DSS# @ 165,210
+netlabel PEDET @ 185,200

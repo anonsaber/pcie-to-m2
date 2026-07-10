@@ -1,0 +1,85 @@
+footprint H3 Custom:M2_2280_standoff_GND_H3 @ 101,13 layer "F.Cu" pads (""=GND) uid 019e77f7-a1a9-4327-a183-506a4c3ac2bb
+footprint CSS Custom:0603_review_CSS @ 10.9,11.4 layer "F.Cu" pads (1=SS, 2=GND) uid 02826df2-e3c3-4278-88a6-5fa50d12f379
+footprint R_ACT Custom:0603_review_R_ACT @ 5,24.7 layer "F.Cu" pads (1=+3V3, 2=ACT_LED_A) uid 099dff65-fe3d-4e48-ad88-260e791e5a56
+footprint D_ACT Custom:0603_review_D_ACT @ 7.5,24.7 layer "F.Cu" pads (1=ACT_LED_A, 2=DAS_DSS#) uid 1d9a3316-baf3-4311-a92b-25df290ef1c6
+footprint L1 Production:L_CKST0603_7p4x6p6_candidate @ 12.6,7.8 layer "F.Cu" pads (1=SW, 2=+3V3) uid 3b681981-8c21-4e28-9ed7-8537f6bd7a6b
+footprint R_PEDET Custom:0603_review_R_PEDET @ 25.5,32.2 layer "F.Cu" pads (1=+3V3, 2=PEDET) uid 43f1644c-d06a-4833-b440-f1092a603846
+footprint J1 Production:PCIe_x8_mech_x4_active_edge_candidate @ 48.65,34.55 layer "F.Cu" pads (A1=PRSNT#, A2=+12V, A3=+12V, A4=GND, A9=PCIE_3V3_SLOT, A10=PCIE_3V3_SLOT, A11=PERST#, A12=GND, A13=REFCLK_P, A14=REFCLK_N, A15=GND, A16=PET0_N, A17=PET0_P, A18=GND, A19=GND, A20=GND, A21=PET1_N, A22=PET1_P, A23=GND, A24=GND, A25=PET2_N, A26=PET2_P, A27=GND, A28=GND, A29=PET3_N, A30=PET3_P, A31=GND, A32=GND, B1=+12V, B2=+12V, B3=+12V, B4=GND, B7=GND, B8=PCIE_3V3_SLOT, B10=PCIE_3V3_SLOT, B11=PEWAKE#, B13=GND, B14=REFCLK_P, B15=REFCLK_N, B16=GND, B17=PRSNT#, B18=PER0_N, B19=PER0_P, B20=GND, B21=GND, B22=GND, B23=PER1_N, B24=PER1_P, B25=GND, B26=GND, B27=PER2_N, B28=PER2_P, B29=GND, B30=GND, B31=PER3_N, B32=PER3_P) uid 44593574-3bbb-4074-87cd-587f847cb8df
+footprint U1 Custom:SOIC-8-EP_buck_review @ 7.7,14.4 layer "F.Cu" pads (1=BOOT, 2=+12V, 3=SW, 4=GND, 5=FB, 6=COMP, 7=EN, 8=SS, 9=GND) uid 45318e8d-f894-46e1-8ed2-5b68186fab64
+footprint CIN1 Production:C_1206_candidate @ 3.4,18 layer "F.Cu" pads (1=+12V, 2=GND) uid 5123ba51-8164-4bc8-a772-7ff42fa2662c
+footprint C_M2_4 Custom:0603_review_C_M2_4 @ 34.2,30 rot 90 layer "F.Cu" pads (1=+3V3, 2=GND) uid 58e58d3d-5c55-4f3d-b100-d2b328c22dba
+footprint C_M2_2 Custom:0603_review_C_M2_2 @ 34.2,26.8 rot 90 layer "F.Cu" pads (1=+3V3, 2=GND) uid 5bec99e6-f68c-4476-9421-d09925aab3c0
+footprint CIN2 Production:C_1206_candidate @ 3.4,20.4 layer "F.Cu" pads (1=+12V, 2=GND) uid 6c7b8025-df1f-4848-ad89-5a53892c3286
+footprint RFB1 Custom:0603_review_RFB1 @ 7.2,19.2 layer "F.Cu" pads (1=+3V3, 2=FB) uid 780458f0-5508-4c67-9d8b-42d457bd2e11
+footprint H1 Custom:DXF_NPTH_3mm_H1 @ 5,5 layer "F.Cu" pads () uid 8018d20d-620f-4a70-bda3-ea746e173b1c
+footprint CCOMP Custom:0603_review_CCOMP @ 15.2,18.1 layer "F.Cu" pads (1=COMP_RC, 2=GND) uid 8619d9f6-fd76-4d9b-827b-10e8c019451e
+footprint CBOOT Custom:0603_review_CBOOT @ 5,10.6 rot 90 layer "F.Cu" pads (1=BOOT, 2=SW) uid 90a59be8-1c4f-4c2f-aa8a-9630ef4b4422
+footprint H2 Custom:DXF_NPTH_3mm_H2 @ 105,5 layer "F.Cu" pads () uid b03b07bc-dc2f-4149-b1f5-626ae505e8b7
+footprint RCOMP Custom:0603_review_RCOMP @ 12.8,18.1 layer "F.Cu" pads (1=COMP, 2=COMP_RC) uid b31411da-d081-49ed-ac40-92cf1df8dc92
+footprint C_M2_1 Custom:0603_review_C_M2_1 @ 31.8,26.8 rot 90 layer "F.Cu" pads (1=+3V3, 2=GND) uid b3a2ba4c-d06b-4851-a621-840c124953c1
+footprint REN Custom:0603_review_REN @ 12,13.4 rot 90 layer "F.Cu" pads (1=+12V, 2=EN) uid b6eceafa-2ab1-47f0-9af4-6946ef6ee86a
+footprint COUT2 Production:C_0805_candidate @ 14.1,16.3 layer "F.Cu" pads (1=+3V3, 2=GND) uid dd3fedce-7227-40c2-ad16-874fc43ee6bb
+footprint C_M2_3 Custom:0603_review_C_M2_3 @ 31.8,30 rot 90 layer "F.Cu" pads (1=+3V3, 2=GND) uid df01015f-a1dc-4bec-87b4-6393571df945
+footprint J2 Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195 @ 22.35,14 rot 90 layer "F.Cu" pads (1=GND, 2=+3V3, 3=GND, 4=+3V3, 5=PER3_N, 7=PER3_P, 9=GND, 10=DAS_DSS#, 11=PET3_N, 12=+3V3, 13=PET3_P, 15=GND, 17=PER2_N, 18=+3V3, 19=PER2_P, 21=GND, 23=PET2_N, 25=PET2_P, 27=GND, 29=PER1_N, 31=PER1_P, 33=GND, 35=PET1_N, 37=PET1_P, 39=GND, 41=PER0_N, 43=PER0_P, 45=GND, 47=PET0_N, 49=PET0_P, 50=PERST#, 51=GND, 52=CLKREQ#, 53=REFCLK_N, 54=PEWAKE#, 55=REFCLK_P, 57=GND, 69=PEDET, 70=+3V3, 71=GND, 72=+3V3, 73=GND, 74=+3V3, 75=GND, 76=GND, 77=GND) uid e0b85cb3-684b-4d11-b04e-440c8ad44dc9
+footprint RFB2 Custom:0603_review_RFB2 @ 9.8,19.2 layer "F.Cu" pads (1=FB, 2=GND) uid e269a88a-02f5-4f2f-b2a2-07fabb06b800
+footprint COUT1 Production:C_0805_candidate @ 14.1,14.5 layer "F.Cu" pads (1=+3V3, 2=GND) uid f7f512e2-7570-4db8-ad40-358b8352d4e0
+line 0,0 -> 110,0 layer "Edge.Cuts" width 0.05 stroke default uid d5db8e27-5b85-44ac-9f32-a510cc860a73
+line 0,28 -> 0,0 layer "Edge.Cuts" width 0.05 stroke default uid 1db8bcfd-0b30-470f-b503-cbb54536be60
+line 8.349976,28 -> 0,28 layer "Edge.Cuts" width 0.05 stroke default uid dcf77516-8990-4d90-8d6a-1a6845a0e40a
+line 8.349976,34.5 -> 8.349976,28 layer "Edge.Cuts" width 0.05 stroke default uid 01e435a7-3ad2-41be-9e1d-0c40ae19b4cb
+line 43.849976,35 -> 8.849976,35 layer "Edge.Cuts" width 0.05 stroke default uid c764e7fa-7514-42ac-915a-3d78aa5ef837
+line 44.349976,27.075 -> 44.349976,34.5 layer "Edge.Cuts" width 0.05 stroke default uid ff807f63-c3be-4213-9234-b83abdda22be
+line 48,29.6 -> 47.999976,27.075 layer "Edge.Cuts" width 0.05 stroke default uid ba32807f-a5a3-4670-bf3b-744cf491ef18
+line 48,37.5 -> 48,29.6 layer "Edge.Cuts" width 0.05 stroke default uid 1aecf8bd-f709-4ca9-9de2-55aca072bf91
+line 48.5,38 -> 48,37.5 layer "Edge.Cuts" width 0.05 stroke default uid 0ed80bc8-07d3-46d9-86b8-079451093a9d
+line 58.7,38 -> 48.5,38 layer "Edge.Cuts" width 0.05 stroke default uid bd13986d-7c3d-4c6c-87b7-ec4f527ee39f
+line 59.2,30.55 -> 59.2,37.5 layer "Edge.Cuts" width 0.05 stroke default uid 29211f72-46d0-48d3-9014-70e1e21d6ef7
+line 59.2,37.5 -> 58.7,38 layer "Edge.Cuts" width 0.05 stroke default uid cf7beaba-7c22-44e5-a7ae-423d90f39f49
+line 61.1,37.5 -> 61.1,30.55 layer "Edge.Cuts" width 0.05 stroke default uid 459c9e33-d91d-4ca2-8b37-a5f690069473
+line 61.6,38 -> 61.1,37.5 layer "Edge.Cuts" width 0.05 stroke default uid f5668864-6318-45a4-869e-2ed02c5bf04a
+line 81.8,38 -> 61.6,38 layer "Edge.Cuts" width 0.05 stroke default uid dc176bd0-9a9b-408b-8cfc-b10476f1d511
+line 82.3,30.55 -> 82.3,37.5 layer "Edge.Cuts" width 0.05 stroke default uid 6906a8ab-582c-4d1c-9625-f086134b7b26
+line 82.3,37.5 -> 81.8,38 layer "Edge.Cuts" width 0.05 stroke default uid 14dfd3aa-fa20-469f-abc5-ff69fd5df75c
+line 84.149976,36.7 -> 84.149976,30.55 layer "Edge.Cuts" width 0.05 stroke default uid bb8f4ef5-d0c9-4431-9d77-9ce4c4991cbb
+line 84.158341,37.501569 -> 84.149976,36.7 layer "Edge.Cuts" width 0.05 stroke default uid 878dd9f5-464c-40e8-aa14-467027e459b3
+line 84.540584,37.883812 -> 84.158341,37.501569 layer "Edge.Cuts" width 0.05 stroke default uid 1f6940cf-8173-4399-be2a-c94a430cd185
+line 84.656772,38 -> 84.540584,37.883812 layer "Edge.Cuts" width 0.05 stroke default uid 4ed4dfd8-9a6c-4397-b832-45ad7b62eef5
+line 98.799976,38 -> 84.656772,38 layer "Edge.Cuts" width 0.05 stroke default uid 2b1d2c13-bf00-4ff0-b756-e4a4bc9b94fb
+line 98.916164,37.883812 -> 98.799976,38 layer "Edge.Cuts" width 0.05 stroke default uid 8149277f-a85c-4c6a-859e-88f726ee22b6
+line 99.299976,26.00002 -> 99.299976,36.7 layer "Edge.Cuts" width 0.05 stroke default uid 66e5aa3b-73f6-427d-8205-0787af800e32
+line 99.299976,36.7 -> 99.299976,37.5 layer "Edge.Cuts" width 0.05 stroke default uid ba89d52f-9307-4880-8ea2-ea4215695011
+line 99.299976,37.5 -> 98.916164,37.883812 layer "Edge.Cuts" width 0.05 stroke default uid b0d52b78-26c7-4271-bb37-710c9490f656
+line 110,0 -> 110,26.00002 layer "Edge.Cuts" width 0.05 stroke default uid 2180560b-e9c8-4d3d-9118-b777fe149137
+line 110,26.00002 -> 99.299976,26.00002 layer "Edge.Cuts" width 0.05 stroke default uid 14320e8d-d2ce-4af2-8b84-94c79fcfc982
+arc start 8.849976,35 mid 8.496423,34.853553 end 8.349976,34.5 layer "Edge.Cuts" width 0.05 stroke default uid 1b1cabbe-8aa0-4476-b191-292d358bc76e
+arc start 44.349976,27.075 mid 46.174976,25.25 end 47.999976,27.075 layer "Edge.Cuts" width 0.05 stroke default uid 5314ae2b-8e3c-4ac2-acfa-b4855bf4a455
+arc start 44.349976,34.5 mid 44.203529,34.853553 end 43.849976,35 layer "Edge.Cuts" width 0.05 stroke default uid b033e1df-da9d-4ce1-8dbe-51507bc101e7
+arc start 59.2,30.55 mid 60.15,29.6 end 61.1,30.55 layer "Edge.Cuts" width 0.05 stroke default uid c77041e8-3cd0-4429-9825-319033dd61b6
+arc start 82.3,30.55 mid 83.224988,29.599662 end 84.149976,30.55 layer "Edge.Cuts" width 0.05 stroke default uid 1ee11b51-0785-4fca-890b-5a99fe00cc8e
+rect start 0,0 end 110,38 layer "Dwgs.User" width 0.05 stroke default fill no uid 41d50186-414e-43f1-b02c-bd508cd901a1
+rect start 48.3,32.4 end 82,36.8 layer "Cmts.User" width 0.12 stroke default fill no uid 9c2bc17e-13fa-4f09-b395-e70501b29f39
+rect start 84.65,33.4 end 98.8,38 layer "Cmts.User" width 0.12 stroke default fill no uid b82899f0-c3f4-44dc-ab1a-fdc8b1811c66
+rect start 2.3,9.6 end 16.3,20.9 layer "F.Fab" width 0.1 stroke default fill no uid 24101da2-f706-40eb-9b46-64565786872f
+rect start 21,2 end 101,24 layer "F.Fab" width 0.08 stroke default fill no uid b02785a9-886d-4dd6-8e4a-dc80d17e2b89
+text "RT8296 3A BUCK" @ 12,3 layer "Dwgs.User" rot 0 font_size 0.68,0.68 font_thickness 0.082 uid b0a57f72-f53d-4db1-9a9e-9002e9781003
+text "M.2 CAPS" @ 37.6,29.4 layer "Dwgs.User" rot 0 font_size 0.7,0.7 font_thickness 0.084 uid b0a57f72-f53d-4db1-9a9e-9002e9781004
+text "ACT LED" @ 11.5,25.2 layer "Dwgs.User" rot 0 font_size 0.8,0.8 font_thickness 0.096 uid e319dcd5-d906-4ae5-ad6f-f535c036f075
+text "M.2 STANDOFF" @ 96,10 layer "Dwgs.User" rot 0 font_size 0.8,0.8 font_thickness 0.096 uid b0a57f72-f53d-4db1-9a9e-9002e9781005
+text "J1 x8 MECH / x4 ACTIVE" @ 69,31.8 layer "Dwgs.User" rot 0 font_size 0.85,0.85 font_thickness 0.102 uid b0a57f72-f53d-4db1-9a9e-9002e9781002
+text "J2 M.2 SOCKET" @ 26.5,2.2 layer "Dwgs.User" rot 0 font_size 0.9,0.9 font_thickness 0.108 uid b0a57f72-f53d-4db1-9a9e-9002e9781001
+text "RT8296AHZSP 3A buck zone" @ 8.5,10.8 layer "Cmts.User" rot 0 font_size 0.6,0.6 font_thickness 0.072 uid 4e80875c-c9a4-4bbb-a064-af45b5efec5b
+text "x8 dummy span intentionally has no copper pads" @ 84.8,36.8 layer "Cmts.User" rot 0 font_size 0.65,0.65 font_thickness 0.078 uid da284fcb-63af-41c5-95e6-0ccfa7422651
+text "DXF NPTH" @ 9.2,8.8 layer "Cmts.User" rot 0 font_size 0.7,0.7 font_thickness 0.084 uid 253c02c0-f1d5-4def-9cc1-469b2150cf12
+text "No visual routing lines in this review: final traces require controlled-impedance layout" @ 52,6.4 layer "Cmts.User" rot 0 font_size 0.7,0.7 font_thickness 0.084 uid b88d6a95-a1de-4ec8-b642-c374793009da
+text "DXF NPTH" @ 101,9.2 layer "Cmts.User" rot 0 font_size 0.7,0.7 font_thickness 0.084 uid 2229770c-cc04-4a91-9373-234200e634a2
+text "ACTIVE PCIe x4 EDGE FINGERS" @ 49.4,32.2 layer "Cmts.User" rot 0 font_size 0.75,0.75 font_thickness 0.09 uid 8d6b4cae-b7d2-40e2-b62a-5d3737daadd9
+text "ENIG + bevel on active x4 only" @ 69,29.5 layer "Cmts.User" rot 0 font_size 0.75,0.75 font_thickness 0.09 uid cc7a5386-9197-440a-8c29-f86546262a5d
+text "L2 intended as continuous GND reference" @ 70,9 layer "Cmts.User" rot 0 font_size 0.75,0.75 font_thickness 0.09 uid dfc5b533-83aa-47ea-b9ab-627efd6ebb5b
+text "L3 intended as 3.3V power distribution" @ 70,10.5 layer "Cmts.User" rot 0 font_size 0.75,0.75 font_thickness 0.09 uid d03147d8-064e-4cf5-bfe1-b8f3ac3930fc
+text "M2 2280 standoff" @ 93,8.7 layer "Cmts.User" rot 0 font_size 0.75,0.75 font_thickness 0.09 uid cbba047a-135b-4f60-ba0c-1c080bcc4d3b
+text "x8 MECH DUMMY - NO COPPER" @ 85.2,35.25 layer "Cmts.User" rot 0 font_size 0.8,0.8 font_thickness 0.096 uid b4955ce5-9237-4529-b611-7cc1bcd26538
+text "No Gen4/Gen5 target" @ 73,6 layer "Cmts.User" rot 0 font_size 0.85,0.85 font_thickness 0.102 uid 52e37704-b603-4850-b36e-41f2d1eb06af
+text "DXF outline intent: SPEC-PCIE-to-M.2.dxf; J1 horizontal adjustment documented" @ 18,2.3 layer "Cmts.User" rot 0 font_size 1,1 font_thickness 0.12 uid 1d2b1f74-24ea-428b-b637-abe397b26b3c
+text "PCIe Gen3 x4 only" @ 12,8.5 layer "Cmts.User" rot 0 font_size 1.1,1.1 font_thickness 0.132 uid bb9a5e0d-49e0-4fc5-8ab6-190ca7a869eb
+text "M.2 M-key 2280 front preferred" @ 43,4.2 layer "Cmts.User" rot 0 font_size 1.1,1.1 font_thickness 0.132 uid 4bc4eec7-c395-4fce-b1e2-e24d00dd061f
+text "2280 SSD body keep-clear" @ 48,23.2 layer "F.Fab" rot 0 font_size 0.8,0.8 font_thickness 0.096 uid 529d70b9-7deb-45aa-8908-b97e6a286715

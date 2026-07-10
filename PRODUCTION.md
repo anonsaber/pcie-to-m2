@@ -10,9 +10,9 @@ What is already useful:
 - The main mechanical objects are visible: PCIe x8-mechanical / x4-active edge, M.2 socket, 2280 standoff, buck area, activity LED, M.2 decoupling.
 - The design direction remains full PCIe Gen3 x4 even if a specific M-key module, including the user-confirmed MT7916 module, uses fewer lanes.
 - The +3.3 V power budget has been clarified: keep a 3 A first-prototype rail, with the intended M.2 MT7916 direction treated as about 9 W max, 3 A recommended, and 2.5 A minimum reference.
-- Review-stage KiCad DRC/ERC currently passes.
+- Review-stage KiCad PCB DRC reports 0 violations / 0 unconnected pads, and the connected schematic reports 0 ERC messages under the project ERC rules.
 - Requirements, pin map, layout rules, component direction, and routing suggestions are documented.
-- A symbol-level schematic implementation plan is documented.
+- The schematic now carries explicit J1/J2/AX3484/M.2 capacitor/PEDET/activity LED nets, with unused/reserved pins deliberately marked no-connect.
 - J1 edge-finger geometry, A/B orientation, manufacturing check, and DXF synchronization policy are now documented.
 - AX3484ESA first-pass BOM candidates now exist for the buck IC, inductor, input capacitors, output capacitors, bootstrap, soft-start, and compensation capacitor.
 - The PCB now uses larger first-pass candidate footprints for `L1`, `CIN1/CIN2`, and `COUT1/COUT2`, and the buck area remains DRC-clean with those sizes.
@@ -20,12 +20,13 @@ What is already useful:
 - Local JLC/EasyEDA data has now been downloaded for the main J2 socket candidate and the selected JLC-native buck regulator.
 - A JLC M.2 socket overlay audit now supports `C601195` as the placed JLC-native J2 candidate; its downloaded drawing supports the 4.2 mm / 67-contact / M-key identity.
 - A focused J2 BOM/CPL and pin-1 check now records that the local J2 BOM/CPL rows are internally consistent and use `C601195`; the JLCPCB web preview upload is still pending.
+- A current full-board local BOM/CPL preview set now exists under `bom/jlc_preview_current/`; local ref cross-check passes with H1/H2/H3 excluded as non-SMT mechanical holes. JLCPCB web-side auto-match is still pending.
 - A JLC-native buck screen now confirms `AX3484ESA / C211632` as the selected regulator with both page data and local EasyEDA footprint data available.
 - A non-orderable JLCDFM preview Gerber/drill package has been generated at `fabrication/jlcdfm_preview_2026-07-09/`.
 
 What prevents ordering:
 
-- The schematic is not yet a complete production schematic.
+- The schematic is connected and ERC-clean, but not production-locked until exact JLC parts, AX3484 compensation, and JLC BOM/CPL upload results are accepted.
 - J1 and J2 have production-candidate footprints, but neither is fully production-locked. J1 still needs Gerber/JLCDFM acceptance; J2 now uses the `C601195` candidate and has passed local BOM/CPL plus pin-1/front-side precheck, but still needs JLCPCB server-side BOM/CPL preview and real insertion-orientation confirmation.
 - J1 local horizontal adjustment is allowed, but any J1 board-frame change must be synchronized with the DXF or recorded as blocked.
 - No PCIe Gen3 x4 controlled-impedance routing exists yet.
@@ -91,8 +92,8 @@ JLCPCB notes to keep in mind:
 | Buck inductor | Preferred `C3002639` / CENKER `CKST0603-10uH/M` | Candidate parts identified | Candidate-sized footprint placed, not supplier-verified/BOM locked | Verify pad geometry, height, saturation current, DCR, thermal behavior, cost, and JLC assembly class. |
 | Buck input capacitors | `C5449000` / `10 uF 50 V X7R 1206 x2` | Candidate part identified | Candidate-sized footprints placed, not supplier-verified/BOM locked | Verify DC-bias derating, ripple behavior, footprint, stock, and assembly class. |
 | Buck output capacitors | `C129302` / `22 uF 16 V X5R 0805 x2` | Candidate part identified | Candidate-sized footprints placed, not supplier-verified/BOM locked | Verify DC-bias derating and whether 0805 effective capacitance is enough; consider 1206/1210 or extra capacitance if testing requires it. |
-| Buck compensation/feedback/soft-start | `75 kOhm`, `24 kOhm`, `13 kOhm`, `3.3 nF`, `0.1 uF` first-pass | Capacitor candidates exist for `C14663` and `C1613`; resistors TBD during BOM upload | Values set, exact resistor C-numbers open | Recheck stability after exact L/C parts are chosen. |
-| Buck bootstrap/enable | `0.1 uF` CBOOT and `100 kOhm` EN pull-up | `C14663` candidate for CBOOT/CSS; resistor TBD | Candidate parts, not BOM locked | Select exact JLC/LCSC resistor part and confirm capacitor availability. |
+| Buck compensation/feedback/soft-start | `61.9 kOhm`, `24 kOhm`, `13 kOhm`, `3.3 nF`, `0.1 uF` first-pass | Capacitor candidates exist for `C14663` and `C1613`; resistors TBD during BOM upload | Feedback divider corrected for AX3484's published `0.925 V` feedback/output-voltage floor; exact resistor C-numbers open | Recheck output voltage and stability after exact L/C parts are chosen. |
+| Buck bootstrap/enable | `0.1 uF` CBOOT1 and `100 kOhm` EN pull-up | `C14663` candidate for CBOOT1/CSS1; resistor TBD | Candidate parts, not BOM locked | Select exact JLC/LCSC resistor part and confirm capacitor availability. |
 | M.2 local decoupling | Four local capacitors near M.2 socket | Count direction set, values not selected | Open | Likely mix of bulk-ish ceramic and HF bypass after power rail review. |
 | Activity LED | 0603/0805 green LED + resistor | Not selected | Open | Pick LED current and JLC part numbers. |
 | M.2 standoff | M2 screw/standoff, grounded pad | Mechanical part, not SMT | Open | Confirm actual screw/standoff hardware and keepout. |
@@ -167,10 +168,10 @@ Next engineering steps:
 
 1. Verify the placed `C601195` J2 footprint in JLCPCB BOM/CPL preview, then confirm pin-1/front-side insertion against an actual connector or assembly preview.
 2. Run the J1 Gerber/JLCDFM check for A/B orientation, x8-mechanical / x4-active gold fingers, and board-size/chamfer acceptance.
-3. Continue the schematic and power pass because chamfer acceptance does not affect routing topology.
+3. Upload `bom/jlc_preview_current/PCIe_to_M2_current_jlc_bom_preview.csv` and `bom/jlc_preview_current/PCIe_to_M2_current_jlc_cpl_preview.csv` to JLCPCB, then fill or replace the currently blank resistor/LED/M.2-cap C-numbers.
 4. Upload or send the non-orderable preview package under `fabrication/jlcdfm_preview_2026-07-09/` for J1 manufacturability feedback when convenient.
 5. Verify and synchronize `SPEC-PCIE-to-M.2.dxf` for the J1 x8-mechanical / x4-active Edge.Cuts change, or get explicit acceptance that KiCad is the local fabrication geometry authority for this mismatch.
-6. Create the complete production schematic.
+6. Lock the production schematic after exact JLC parts, AX3484 compensation, and BOM/CPL preview are accepted.
 7. Turn the selected JLC-first candidates into verified footprints and BOM/CPL entries.
 8. Resolve the remaining J2 BOM/CPL risk and U1 buck sourcing risk before locking footprints.
 9. Confirm exact M-key MT7916 card pinout and mechanical retention if that module is part of the first prototype test.

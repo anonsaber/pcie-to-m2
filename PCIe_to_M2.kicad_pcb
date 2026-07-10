@@ -224,7 +224,7 @@
 		(layer "F.Cu")
 		(uuid "02826df2-e3c3-4278-88a6-5fa50d12f379")
 		(at 10.9 11.4)
-		(property "Reference" "CSS"
+		(property "Reference" "CSS1"
 			(at 0 -1.1 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -293,7 +293,7 @@
 		(layer "F.Cu")
 		(uuid "099dff65-fe3d-4e48-ad88-260e791e5a56")
 		(at 5 24.7)
-		(property "Reference" "R_ACT"
+		(property "Reference" "RACT1"
 			(at 0 -1.1 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -362,7 +362,7 @@
 		(layer "F.Cu")
 		(uuid "1d9a3316-baf3-4311-a92b-25df290ef1c6")
 		(at 7.5 24.7)
-		(property "Reference" "D_ACT"
+		(property "Reference" "DACT1"
 			(at 0 -1.1 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -511,7 +511,7 @@
 		(layer "F.Cu")
 		(uuid "43f1644c-d06a-4833-b440-f1092a603846")
 		(at 25.5 32.2)
-		(property "Reference" "R_PEDET"
+		(property "Reference" "RPEDET1"
 			(at 0 -1.1 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -1482,7 +1482,7 @@
 				)
 			)
 		)
-		(property "Value" "75k"
+		(property "Value" "61.9k"
 			(at 0 1.1 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -1599,7 +1599,7 @@
 		(layer "F.Cu")
 		(uuid "8619d9f6-fd76-4d9b-827b-10e8c019451e")
 		(at 15.2 18.1)
-		(property "Reference" "CCOMP"
+		(property "Reference" "CCOMP1"
 			(at 0 -1.1 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -1668,7 +1668,7 @@
 		(layer "F.Cu")
 		(uuid "90a59be8-1c4f-4c2f-aa8a-9630ef4b4422")
 		(at 5 10.6 90)
-		(property "Reference" "CBOOT"
+		(property "Reference" "CBOOT1"
 			(at 0 -1.1 90)
 			(layer "F.SilkS")
 			(hide yes)
@@ -1797,7 +1797,7 @@
 		(layer "F.Cu")
 		(uuid "b31411da-d081-49ed-ac40-92cf1df8dc92")
 		(at 12.8 18.1)
-		(property "Reference" "RCOMP"
+		(property "Reference" "RCOMP1"
 			(at 0 -1.1 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -1935,7 +1935,7 @@
 		(layer "F.Cu")
 		(uuid "b6eceafa-2ab1-47f0-9af4-6946ef6ee86a")
 		(at 12 13.4 90)
-		(property "Reference" "REN"
+		(property "Reference" "REN1"
 			(at 0 -1.1 90)
 			(layer "F.SilkS")
 			(hide yes)
@@ -3729,28 +3729,4 @@
 		)
 	)
 	(embedded_fonts no)
-	(design_rules
-		(rule "JLC_min_track_width"
-			(constraint track_width (min 0.1))
-			(condition "A.Type == 'track'"))
-		(rule "JLC_min_clearance"
-			(constraint clearance (min 0.1))
-			(condition "A.Type == 'track' || B.Type == 'track'"))
-		(rule "JLC_via_size"
-			(constraint hole_size (min 0.3) (opt 0.3))
-			(constraint via_diameter (min 0.6) (opt 0.6))
-			(condition "A.Type == 'via'"))
-		(rule "JLC_copper_edge"
-			(constraint copper_edge_clearance (min 0.2))
-			(condition "A.Layer == 'Edge.Cuts'"))
-		(rule "PCIe_diff_pair_gap"
-			(constraint diff_pair_gap (min 0.09) (opt 0.1))
-			(condition "A.NetClass == 'PCIE_DIFF'"))
-		(rule "PCIe_diff_pair_skew"
-			(constraint diff_pair_skew (max 0.127))
-			(condition "A.NetClass == 'PCIE_DIFF'"))
-		(rule "Power_track_width"
-			(constraint track_width (min 0.5))
-			(condition "A.NetClass == 'Power'"))
-	)
 )

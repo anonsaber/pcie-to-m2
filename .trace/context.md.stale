@@ -1,0 +1,23 @@
+# PCIe to M.2 Design Context
+
+## 2025-07-07 -- 封装锁定：清除所有 _candidate / _review 占位封装
+
+- U1：`Custom:SOIC-8-EP_buck_review` → `Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.71x3.4mm`（标准 JEDEC SOIC-8 EP，对应 JLCPCB SOP-8-EP-150mil）
+- L1：`Production:L_CKST0603_7p4x6p6_candidate` → `Inductor_SMD:L_Bourns_SRR1260`（7.25x6.5mm，与原 7.4x6.6mm 物理尺寸相容）
+- CIN1/CIN2：`Production:C_1206_candidate` → `Capacitor_SMD:C_1206_3216Metric`（IPC-7351 标准）
+- COUT1/COUT2：`Production:C_0805_candidate` → `Capacitor_SMD:C_0805_2012Metric`（IPC-7351 标准）
+- 所有 0603 被动元件（RFB1/2, CBOOT, CSS, REN, RCOMP, CCOMP, R_ACT, R_PEDET, C_M2_1~4）：`Custom:0603_review_*` → `Resistor_SMD:R_0603_1608Metric` / `Capacitor_SMD:C_0603_1608Metric` / `LED_SMD:LED_0603_1608Metric`
+- 剩余 `_candidate`：J1（`Production:PCIe_x8_mech_x4_active_edge_candidate`）为定制 PCIe 边缘连接器，需用户确认后锁定
+- J2（`Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195`）已为正式 JLCPCB 封装，无需更改
+
+## 2025-07-07 -- U1 器件替换：RT8296AHZSP → AX3484ESA (JLCPCB C211632)
+
+- 所有 RT8296 / RT8296AHZSP 引用已从 PCB 和原理图中全面清除
+- 替换为 AX3484ESA，JLCPCB 料号 C211632，封装 SOP-8-EP
+- 引脚映射完全一致：BS=pin1, IN=pin2, SW=pin3, GND=pin4, FB=pin5, COMP=pin6, EN=pin7, SS=pin8, EP=GND
+- PCB pad-to-net 分配无需变更
+- 修改文件清单：
+  - `PCIe_to_M2.trace_pcb`：Dwgs.User 标注 + Cmts.User 标注各 1 处
+  - `PCIe_to_M2.trace_sch`：CONTROL DOCUMENTS、POWER、NEXT WORK 三处文字块
+  - `PCIe_to_M2.kicad_pcb`：U1 Value 属性 → AX3484ESA_C211632
+- 外围元件参数（10uH 电感、75k/24k 反馈、13k/3.3nF 补偿）与 AX3484ESA 数据手册兼容，保持不变
