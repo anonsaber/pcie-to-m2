@@ -1,152 +1,156 @@
-# PCIe x4 to M.2 M-Key — Layout & Routing Rules
+# PCIe x4 转 M.2 M-Key — 布局与布线规则
 
-## 1. Stackup
+## 1. 层叠
 
-- 4 layers, ordered as 1.6 mm nominal thickness.
-- Selected impedance candidate: JLCPCB `JLC04161H-1080`, whose published finished thickness is about 1.52 mm (±10%) for the 1.6 mm order option, with 1 oz outer copper, 0.5 oz inner copper, 0.0764 mm 1080 prepreg from L1-to-L2 and L3-to-L4, and a 1.265 mm center core.
-- Continuous GND reference layer directly under high-speed routing whenever practical.
-- Target PCIe differential impedance: 85 Ω differential.
-- JLCPCB's impedance calculator gives `4.86 mil` (0.1234 mm) trace width with `6 mil` (0.1524 mm) copper gap for an 85 Ω non-coplanar differential pair on L1/L4 against L2/L3 using `JLC04161H-1080`. The project rule uses `0.123 mm / 0.1524 mm` as the routing value; preserve this stackup selection when ordering.
+- 4 层，按标称 1.6 mm 厚度排列。
+- 选定的阻抗设计方向为 JLCPCB `JLC04161H-1080`：对于 1.6 mm 下单选项，其公布的成品厚度约为 1.52 mm（±10%），外层铜 1 oz、内层铜 0.5 oz，L1 至 L2 和 L3 至 L4 使用 0.0764 mm 的 1080 半固化片（prepreg），中心芯板为 1.265 mm。最终下单选型仍属于制造确认事项。
+- 在实际可行时，在高速布线正下方设置连续的 GND 参考层。
+- PCIe 差分阻抗目标：85 Ω 差分。
+- 对于使用 `JLC04161H-1080` 的 L1/L4 相对于 L2/L3 的 85 Ω 非共面差分对，JLCPCB 的阻抗计算器给出的线宽为 `4.86 mil`（0.1234 mm），铜间距为 `6 mil`（0.1524 mm）。项目规则采用 `0.123 mm / 0.1524 mm` 作为布线值；下单时保留该层叠选型。
 
-### Layer Assignments
+### 层分配
 
-| Layer | Purpose |
+| 层 | 用途 |
 |---|---|
-| `F.Cu` | Component side — PCIe pair breakout, M.2 breakout, buck regulator, LEDs. |
-| `In1.Cu` | Primary GND reference plane. PERST#/PEWAKE#, the short PRSNT# transition, DAS/DSS#, and the local 3.3 V activity-LED branch pass the automated adjacent-layer screen. |
-| `In2.Cu` | Secondary GND reference plane. The 12 V trunk changes between In1/In2 only through screened corridors and passes the adjacent-layer reference audit. |
-| `B.Cu` | Secondary routing only where it improves escape/routing; maintain reference continuity when changing layers. |
+| `F.Cu` | 器件面：PCIe 差分对扇出、M.2 扇出、降压稳压器（buck regulator）、LED。 |
+| `In1.Cu` | 主 GND 参考平面。PERST#/PEWAKE#、较短的 PRSNT# 转接、DAS/DSS# 以及本地 3.3 V 活动指示灯支路通过了自动相邻层检查。 |
+| `In2.Cu` | 次级 GND 参考平面。12 V 主干仅通过经过检查的走廊在 In1/In2 之间换层，并通过相邻层参考审计。 |
+| `B.Cu` | 仅在有助于逃线/布线时进行次级布线；换层时保持参考连续性。 |
 
-The formal PCB now contains filled `GND_L2` and `GND_L3` zones on `In1.Cu` and `In2.Cu`. GND return vias are placed around validated high-speed transition corridors, and M.2/J1 ground fanout is connected. PERST#/PEWAKE# descend before the REFCLK tuning area; the short PRSNT# In1 drop is left of every long F.Cu trunk. DAS/DSS# and its 3.3 V LED feed use quiet perimeter corridors. The 0.8 mm 12 V trunk uses three screened In1/In2 transitions to avoid both outer-layer PCIe reference regions. The complete formal board passes `tools/audit_reference_continuity.py` with zero findings.
+当前正式 PCB 在 `In1.Cu` 和 `In2.Cu` 上包含已填充的 `GND_L2` 和 `GND_L3` 覆铜区。经过验证的高速换层走廊周围放置了 GND 回流过孔，并已连接 M.2/J1 的 GND 扇出。PERST#/PEWAKE# 在 REFCLK 调谐区域之前下降换层；较短的 PRSNT# In1 下行线位于所有较长 F.Cu 主干的左侧。DAS/DSS# 及其 3.3 V LED 供电使用安静的外围走廊。0.8 mm 的 12 V 主干使用三个经过检查的 In1/In2 换层，以避开两个外层 PCIe 参考区域。完整正式电路板通过了 `tools/audit_reference_continuity.py`，无任何发现。
 
-## 2. Routing Rules
+## 2. 布线规则
 
-### PCIe Differential Pairs
+### PCIe 差分对
 
-- Follow `DESIGN.md` Section 5 (Pin Map) for lane numbers and P/N polarity.
-- Keep each differential pair together from connector breakout to connector breakout.
-- Avoid unnecessary vias. If a pair changes layers, both members of the pair change layers together.
-- Add nearby GND stitching vias around layer transitions and connector breakouts.
-- Keep pair spacing consistent except where fanout geometry forces short local changes.
-- Keep REFCLK away from the buck regulator switching node and from noisy power loops.
-- Match P/N length within each pair during final routing. Do not over-focus on lane-to-lane matching before the physical route exists.
-- The formal nine-pair route uses `0.123 mm` copper width with approximately `0.1524 mm` long-run copper gap for `PER0/1/2/3_P/N`, `PET0/1/2/3_P/N`, and `REFCLK_P/N`, based on the selected JLCPCB stackup. Short connector, via, and corner fanouts may open the pair locally, but may not reduce the project clearance.
-- Layer changes are paired and symmetric within each P/N pair. The current `PER0/1` candidates use two through-via transitions per conductor; `PER2/3` remain on F.Cu and use no vias.
-- The RX x4 candidate currently measures `0.000 mm`, `0.093 mm`, `0.000 mm`, and `0.001 mm` P/N copper-length skew for `PER0`, `PER1`, `PER2`, and `PER3`, respectively. These are routing-stage measurements, not a waiver of the final complete-board skew review.
-- The jointly validated TX/REFCLK candidate moves J2, its locating features, the 2280 standoff, and all four M.2 decoupling capacitors 3.0 mm right as one mechanical group. The formal PCB remains at the prior placement until the complete nine-pair route passes.
-- J2-to-J1 pair ordering is reversed around the board boundary, so a single-layer TX/REFCLK route necessarily crosses. The candidate resolves this with symmetric, staggered layer transitions in the central routing area while keeping both inner layers solid GND.
-- Candidate P/N copper-length skew is `0.000 mm` for REFCLK, `0.081 mm` for each of `PET0/1/2`, and `0.000 mm` for `PET3`. The seven candidate DRC messages are footprint-library availability warnings, not route geometry violations.
-- The 3.0 mm right shift leaves the 2280 standoff outer edge about 3.0 mm inside the current right board edge. If later routing or assembly clearance needs more room, the M.2 group may move farther right and the board may extend only to the right; maximum height and the PCIe insertion profile remain locked.
-- The first nine-pair overlay is not an accepted route. It proves the RX and TX candidates cannot simply be superimposed: the narrow neck must have an explicit per-layer corridor assignment before local tuning.
-- The four-layer route uses a separate `RX_COMBINED` topology: nested F.Cu escapes below J2, staggered paired transitions, and target-ordered B.Cu trunks. The complete nine-pair route is now imported into the formal PCB and has `0` route geometry DRC violations.
-- Joint-candidate RX P/N skew is `0.028 mm`, `0.010 mm`, `0.019 mm`, and `0.011 mm` for `PER0` through `PER3`. The existing TX/REFCLK values remain `0.000 mm` for REFCLK, `0.081 mm` for `PET0/1/2`, and `0.000 mm` for `PET3`.
-- Long high-speed runs are `0.123 mm` wide. RX uses `0.100 mm` only in the short B.Cu via-to-coupled-pair taper. JLCPCB lists 0.10/0.10 mm as a supported 1 oz process limit and 0.09/0.09 mm for multilayer boards, but the 0.100 mm neck is deliberately kept short and is not treated as a uniform 85 Ω section.
-- In this candidate only, `COUT1/COUT2` move to the upper buck area at `(14.0, 3.0)` and `(18.0, 3.0)` mm to clear the J2-to-neck route. The existing TX/REFCLK candidate remains geometry-clean with that placement. Final power-loop placement still requires the complete buck routing review.
-- For the next combined pass, F.Cu is reserved through the neck for the four reordered REFCLK/`PET0/1/2` bundles. B.Cu is the proposed neck corridor for the four RX bundles plus `PET3`; all five must be packed above the neck edge with project clearance intact.
-- A 12.0 mm M.2-group shift with a 9.0 mm right-edge extension was tested and rejected. TX/REFCLK lost its clean DRC result before RX was added, so increasing board length is not currently justified.
-- A six-layer alternative may be evaluated only after approval. Its purpose would be to preserve two uninterrupted GND reference layers while separating RX and TX routing; it is not permission to route PCIe signals across split power planes.
-- J2's lower shell pad and locating hole block a straight F.Cu escape below the socket. Remaining pair breakouts should use staggered vias immediately left of J2 where needed; do not force traces through the shell pad, locating hole, or the raised lower-board edge near the J1 transition.
+- 通道编号和 P/N 极性遵循 `DESIGN.md` 第 5 节（引脚映射）。
+- 从连接器扇出到连接器扇出，让每组差分对保持在一起。
+- 避免不必要的过孔。如果差分对换层，差分对的两个成员必须一起换层。
+- 在换层和连接器扇出周围增加附近的 GND 接地缝合过孔（stitching vias）。
+- 除非扇出几何迫使其短距离变化，否则保持差分对间距一致。
+- 让 REFCLK 远离降压稳压器（buck regulator）开关节点和噪声电源回路。
+- 在最终布线时匹配每组差分对内部的 P/N 长度。物理布线尚未形成之前，不要过度关注通道之间的匹配。
+- 根据选定的 JLCPCB 层叠，正式的九组差分对布线对 `PER0/1/2/3_P/N`、`PET0/1/2/3_P/N` 和 `REFCLK_P/N` 使用 `0.123 mm` 铜宽和约 `0.1524 mm` 的长距离铜间距。短的连接器、过孔和转角扇出可以局部放大间距，但不得降低项目间距规则。
+- 每组 P/N 差分对内的换层成对且对称。正式的 `PER0/1` 布线每根导体使用两个贯穿过孔换层；`PER2/3` 保持在 F.Cu，不使用过孔。
+- 历史 RX 布线测量记录的 `PER0`、`PER1`、`PER2` 和 `PER3` P/N 铜长偏差分别为 `0.000 mm`、`0.093 mm`、`0.000 mm` 和 `0.001 mm`。这些是布线阶段的测量结果，并不豁免最终完整电路板的偏差审查。
+- 历史 TX/REFCLK 实验将 J2、其定位特征、2280 支柱以及全部四个 M.2 去耦电容作为一个机械组整体向右移动了 3.0 mm。该布局不是正式 PCB 的布局。
+- J2 到 J1 的差分对顺序在板边界附近反向，因此单层 TX/REFCLK 布线必然交叉。已接受的正式布线通过中央布线区域中对称、交错的换层解决这一问题，同时保持两层内层为完整 GND。
+- 已记录的 TX/REFCLK 实验测得 REFCLK 的 P/N 铜长偏差为 `0.000 mm`，`PET0/1/2` 各为 `0.081 mm`，`PET3` 为 `0.000 mm`。关联的七条 DRC 消息是封装库可用性警告，不是布线几何违规；该记录不是生产豁免。
+- 右移 3.0 mm 后，2280 支柱外边缘位于当前右侧板边内约 3.0 mm。如果后续布线或组装净空需要更多空间，M.2 组可以进一步向右移动，且电路板只能向右延伸；最大高度和 PCIe 插入轮廓仍保持锁定。
+- 第一版九组差分对叠加图是已拒绝的布线方案。它证明历史 RX 和 TX 实验不能简单叠加：狭窄颈部要求在局部调谐之前明确分配各层走廊。
+- 四层布线采用独立的 `RX_COMBINED` 拓扑：J2 下方的嵌套 F.Cu 逃线、交错的成对换层以及按目标顺序排列的 B.Cu 主干。完整九组差分对布线现已导入正式 PCB，并且有 `0` 个布线几何 DRC 违规。
+- 已接受的组合布线 RX P/N 偏差从 `PER0` 到 `PER3` 分别为 `0.028 mm`、`0.010 mm`、`0.019 mm` 和 `0.011 mm`。已记录的 TX/REFCLK 数值仍为 REFCLK `0.000 mm`、`PET0/1/2` 各 `0.081 mm`、`PET3` `0.000 mm`；最终发布仍需完整的锁定铜箔报告（locked-copper report）。
+- 长距离高速走线宽度为 `0.123 mm`。RX 仅在短的 B.Cu 过孔到耦合差分对渐缩段使用 `0.100 mm`。JLCPCB 列出的 1 oz 工艺支持极限为 0.10/0.10 mm，多层板为 0.09/0.09 mm，但该 0.100 mm 颈部被有意保持为短段，不能视为均匀的 85 Ω 走线段。
+- 历史布局实验将 `COUT1/COUT2` 移到上方降压（buck）区域的 `(14.0, 3.0)` 和 `(18.0, 3.0)` mm 位置，以避让 J2 到颈部的布线。该实验不改变正式 PCB 和当前电源回路审查。
+- 对于下一轮组合布线，F.Cu 预留颈部区域，用于四组重新排序的 REFCLK/`PET0/1/2` 捆束。B.Cu 是四组 RX 捆束加 `PET3` 的建议颈部走廊；这五组必须在保持项目间距的前提下，布置在颈部边缘上方。
+- 已测试并拒绝将 M.2 组右移 12.0 mm、并将右侧板边延长 9.0 mm 的方案。在加入 RX 之前，TX/REFCLK 就失去了整洁的 DRC 结果，因此目前没有理由增加板长。
+- 只有在获得批准后，才可评估六层替代方案。其目的应是保持两层不间断的 GND 参考层，同时分离 RX 和 TX 布线；这不等于允许 PCIe 信号跨越分割的电源平面布线。
+- J2 的下方外壳焊盘和定位孔阻挡了插座下方的直线 F.Cu 逃线。剩余的差分对扇出应在需要时立即在 J2 左侧使用交错过孔；不要强行让走线穿过外壳焊盘、定位孔或 J1 转接附近抬高的下方板边。
 
-### Coupling and Series Components
+### 耦合和串联器件
 
-- Do not add PCIe data AC-coupling capacitors on this adapter unless the final schematic review proves they are required for the connector-to-connector topology.
-- If any series components are added later, place them in symmetric pairs and document the reason in `DESIGN.md`.
-- Do not add AC coupling on REFCLK.
+- 除非最终原理图审查证明连接器到连接器的拓扑确实需要，否则不要在该适配器上增加 PCIe 数据 AC 耦合电容。
+- 如果后续增加任何串联器件，将其成对对称放置，并在 `DESIGN.md` 中记录原因。
+- 不要在 REFCLK 上增加 AC 耦合。
 
-### Power Routing
+### 电源布线
 
-- Keep the +12 V input loop, buck IC, input capacitors, diode/boot parts if used, inductor, and output capacitors compact.
-- Keep the `SW` copper area small and away from PCIe pairs and REFCLK.
-- Stitch the buck PowerPAD to GND with thermal vias in the final footprint.
-- Route +3.3 V to the M.2 power pins with enough copper width/area for the 3 A first-prototype budget.
-- Place M.2 local decoupling close to the socket power pins.
+- 让 +12 V 输入回路、降压 IC（buck IC）、输入电容、使用时的二极管/BOOT 器件、电感和输出电容保持紧凑。
+- 让 `SW` 铜箔区域保持较小，并远离 PCIe 差分对和 REFCLK。
+- 在最终封装中使用热过孔将降压 PowerPAD 连接到 GND。
+- 使用足够的铜宽/铜面积将 +3.3 V 布线至 M.2 电源引脚，以满足第一原型的 3 A 预算。
+- 将 M.2 本地去耦靠近插座电源引脚放置。
 
-## 3. Copper & Exclusion Zones
+## 3. 铜箔和排除区域
 
-- The PCIe lower edge follows a standard KiCad/JLC `Connector_PCBEdge` mechanical template, currently x8-length mechanically with active x4 copper only.
-- Only the active PCIe x4 contact span may expose edge fingers.
-- The x8 dummy span must remain mechanical-only with no exposed copper or mask openings.
-- The middle relief cutout between active x4 and dummy span is a mechanical compatibility feature, not a copper or signal area.
-- The x8 mechanical edge and active x4 edge-finger span may be shifted or resized horizontally by about 2–3 mm if needed for standard PCIe contact alignment or cleaner layout.
-- Edge-finger optimization must be horizontal-only. Do not change the edge-finger height, vertical location, insertion-edge height, maximum board height, or overall board profile.
-- Active edge fingers require a confirmed JLCPCB/JLC gold-finger process and bevel/chamfer handling in the final fabrication notes. Hard gold is preferred for repeated insertion; ENIG-only is a low-cycle prototype option only if explicitly accepted.
-- M.2 SSD placement should remain front-side whenever practical; back-side placement is allowed only if routing or mechanical constraints justify it.
+- PCIe 下边缘遵循标准 KiCad/JLC `Connector_PCBEdge` 机械模板，目前在机械上为 x8 长度，但仅有有效 x4 铜箔。
+- 只有有效 PCIe x4 接触跨度可以露出板边金手指。
+- x8 虚拟跨度必须保持仅作机械用途，不得有裸露铜箔或阻焊开窗。
+- 有效 x4 和虚拟跨度之间的中间释放缺口是机械兼容特征，不是铜箔或信号区域。
+- 如标准 PCIe 接触对齐或布局更整洁有需要，x8 机械板边和有效 x4 金手指跨度可以沿水平方向移动或调整约 2–3 mm。
+- 金手指优化只能沿水平方向进行。不得改变金手指高度、垂直位置、插入边高度、最大板高或整体板形。
+- 有效金手指需要在最终制造说明中确认 JLCPCB/JLC 金手指工艺和斜边/倒角处理。对于重复插拔，优选硬金；只有明确接受时，仅 ENIG（ENIG-only）才是低插拔次数原型选项。
+- 在实际可行时，M.2 SSD 应保持正面放置；只有布线或机械约束能够证明其合理时，才允许背面放置。
 
-## 4. J1 Mechanical Rules
+## 4. J1 机械规则
 
-### DXF Sync Policy
+### DXF 同步策略
 
-- `SPEC-PCIE-to-M.2.dxf` is the mechanical source of intent, not a blind constraint.
-- Hard constraints:
-  - Maximum board height must not change.
-  - Overall board shape/profile remains locked to the current intent.
-  - No PCIe bracket geometry is added.
-- The J1 PCIe edge region may be adjusted horizontally by about 2–3 mm. This includes the x8 mechanical edge, active x4 finger span, PCIe key, middle x4-slot relief cutout, and nearby board-frame details when needed for contact alignment or manufacturability.
-- Adjustment must be horizontal-only; no vertical insertion-edge or board-height change is allowed.
-- The DXF is an ASCII AutoCAD 2010 DXF and is editable as text.
-- Initial coordinate transform: KiCad X = DXF X − 98.5, KiCad Y = DXF Y − 104.0.
-- No automatic DXF geometry edit may be made until the DXF-to-KiCad entity mapping is verified by overlay or re-import.
+- `SPEC-PCIE-to-M.2.dxf` 是机械设计意图的来源，不是盲目服从的约束。
+- 硬性约束：
+  - 最大板高不得改变。
+  - 整体板形/轮廓保持当前设计意图并锁定。
+  - 不增加 PCIe 挡板几何。
+- J1 PCIe 板边区域可以沿水平方向调整约 2–3 mm。这包括 x8 机械板边、有效 x4 金手指跨度、PCIe 键位、中间 x4 插槽释放缺口以及需要用于接触对齐或可制造性的附近板框细节。
+- 调整只能沿水平方向进行；不允许改变垂直插入边或板高。
+- DXF 是 ASCII AutoCAD 2010 DXF，可作为文本编辑。
+- 初始坐标变换：KiCad X = DXF X − 98.5，KiCad Y = DXF Y − 104.0。
+- 在通过叠加或重新导入验证 DXF 到 KiCad 的实体映射之前，不得自动编辑 DXF 几何。
 
-### Workflow for J1 Board-Frame Changes
+### J1 板框变更工作流
 
-- If a future pass changes only J1 copper pads or mask openings: no DXF update required. Record the change in project notes.
-- If a future pass changes `Edge.Cuts` or any board-frame geometry near J1:
-  1. Make KiCad and DXF changes in the same implementation pass when mapping is verified.
-  2. Keep the adjustment horizontal and within about 2–3 mm.
-  3. Preserve maximum board height.
-  4. Preserve the overall board profile.
-  5. Re-import or overlay the DXF against KiCad `Edge.Cuts`.
-  6. Run DRC.
-  7. Update this document with the exact changed coordinates and delta.
-- If the DXF cannot be safely edited in that pass: do not claim synchronization. Record the exact KiCad-side change, reason sync was blocked, and required future DXF action. Treat fabrication output as blocked until the mismatch is resolved or explicitly accepted.
+- 如果未来一轮只改变 J1 铜箔焊盘或阻焊开窗：不需要更新 DXF。在项目说明中记录该变更。
+- 如果未来一轮改变 `Edge.Cuts` 或 J1 附近的任何板框几何：
+  1. 在映射已验证时，于同一实现轮次修改 KiCad 和 DXF。
+  2. 保持调整沿水平方向，并控制在约 2–3 mm 以内。
+  3. 保持最大板高。
+  4. 保持整体板形。
+  5. 将 DXF 重新导入 KiCad，或将 DXF 与 KiCad `Edge.Cuts` 叠加比较。
+  6. 运行 DRC。
+  7. 使用确切的变更坐标和差值更新本文档。
+- 如果本轮无法安全编辑 DXF：不要声称已同步。记录确切的 KiCad 侧变更、同步受阻原因以及未来需要执行的 DXF 操作。在差异解决或获得明确接受之前，将制造输出视为受阻。
 
-### Current Sync Status
+### 当前同步状态
 
-- J1 x8 mechanical `Edge.Cuts` aligned to KiCad `Connector_PCBEdge:BUS_PCIexpress_x8` geometry in `PCIe_to_M2.kicad_pcb`, with active x4 copper only.
-- Transform used for the copied x8 mechanical reference: footprint X + 48.65 mm, footprint Y + 34.55 mm.
-- Board maximum height: 38.00 mm. The copied footprint bottom edge maps to the existing insertion edge.
-- Right-side x8 dummy span follows the x8 mechanical template and remains copper-free.
-- Middle relief cutout between active x4 and dummy mechanical span is retained as a project-specific x4-slot compatibility feature.
-- J1 active x4 pads use standard `Connector_PCBEdge:BUS_PCIexpress_x4`; this pad-only change does not require additional DXF geometry edits.
-- `SPEC-PCIE-to-M.2.dxf` has not been geometry-synchronized in this pass (detailed J1 DXF entities were not safely mapped one-for-one to KiCad Edge.Cuts yet).
-- Fabrication output remains blocked until either the DXF is synchronized by verified overlay/re-import or the KiCad/DXF mismatch is explicitly accepted.
-- DRC was rerun after the KiCad geometry change.
+- J1 x8 机械 `Edge.Cuts` 已与 `PCIe_to_M2.kicad_pcb` 中 KiCad `Connector_PCBEdge:BUS_PCIexpress_x8` 的几何对齐，且仅有有效 x4 铜箔。
+- 复制的 x8 机械参考所使用的变换为：封装（footprint）X + 48.65 mm，封装（footprint）Y + 34.55 mm。
+- 电路板最大高度：38.00 mm。复制封装的下边缘映射到现有插入边。
+- 右侧 x8 虚拟跨度遵循 x8 机械模板，并保持无铜。
+- 有效 x4 和机械虚拟跨度之间的中间释放缺口保留为项目特有的 x4 插槽兼容特征。
+- J1 有效 x4 焊盘使用标准 `Connector_PCBEdge:BUS_PCIexpress_x4`；这项仅涉及焊盘的变更不需要额外的 DXF 几何编辑。
+- `SPEC-PCIE-to-M.2.dxf` 在本轮尚未进行几何同步（详细的 J1 DXF 实体尚未能与 KiCad `Edge.Cuts` 安全地一一映射）。
+- 在通过已验证的叠加/重新导入同步 DXF，或明确接受 KiCad/DXF 差异之前，制造输出仍受阻。
+- KiCad 几何变更后已重新运行 DRC。
 
-## 5. DRC Policy
+## 5. DRC 策略
 
-DRC (Design Rule Check) in KiCad verifies: copper-to-copper clearance, solder-mask bridges, copper-to-board-edge clearance, shorts between nets, text and silkscreen manufacturability, footprint/library consistency, and unconnected pads and nets.
+KiCad 中的 DRC（Design Rule Check，设计规则检查）用于验证：铜箔到铜箔间距、阻焊桥、铜箔到板边间距、网络之间的短路、文字和丝印的可制造性、封装/库一致性，以及未连接的焊盘和网络。
 
-### Routing-Stage (Current)
+### 当前正式 PCB 检查
 
-The current stage is a production-oriented placement/mechanical baseline with an ERC-clean schematic. It is not yet a routed production PCB.
+当前正式 PCB 已完成布线，是生产审查唯一使用的 PCB 来源。它仍是第一原型设计，而不是量产发布版本。
 
-**Enabled checks:**
-- Shorts
-- Copper clearance
-- Solder-mask bridge
-- Copper-to-board-edge clearance
-- Board outline validity
-- Text/silkscreen manufacturing checks
-- Hole and pad geometry checks
+**启用的检查：**
+- 短路
+- 铜箔间距
+- 阻焊桥
+- 铜箔到板边间距
+- 板框有效性
+- 文字/丝印制造检查
+- 孔和焊盘几何检查
 
-**Current result:**
-- `0` geometry/clearance violations.
-- `4` unconnected items after routing the high-speed pairs, primary power, grounds, activity LED, PEDET, and most buck support nets. DRC therefore does **not** pass yet.
-- `unconnected_items` is enabled as an error so unfinished routing cannot be mistaken for production-ready status.
+**当前记录的结果：**
+- 本地报告 `PCIe_to_M2.drc.rpt`（2026-08-18，针对正式 `PCIe_to_M2.kicad_pcb` 生成）记录 `0` 个几何/间距违规。
+- 同一报告记录 `0` 个未连接焊盘（unconnected pads）。
+- 同一报告记录 `0` 个封装错误（footprint errors）。
+- `unconnected_items` 仍作为错误启用，因此未来未完成的布线不能被误认为已达到生产就绪状态。
 
-### Production-Stage (Before Fabrication)
+当前环境没有 `kicad-cli`、`pcbnew` 或 `eeschema`，本次未能重新运行 KiCad DRC/ERC；因此以上是正式报告的记录，不是本次独立复算结果。任何 PCB 变更后必须使用 KiCad 重新生成报告。该报告不等于 J1 制造接受、一致性警告（parity warning）复核、器件资料确认或原型测试通过。
 
-- Re-enable or resolve `lib_footprint_mismatch`.
-- Replace review placeholders with final verified footprints.
-- Route all nets.
-- Run DRC and reach 0 errors / 0 warnings, except any explicitly documented fabrication-approved edge-finger rule exceptions.
+### 生产发布门槛
 
-## 6. Manufacturing Notes
+- 解决或记录所有 `--schematic-parity` 警告，包括 145 条 `net_conflict`、22 条 `footprint_symbol_field_mismatch`、12 条 `footprint_symbol_mismatch` 和 1 条 `extra_footprint` 记录。
+- 从供应商或 JLC 设计数据确认 J1/J2/U1 以及所有电源器件的焊盘图。
+- 与 JLC 确认 J1 金手指、虚拟跨度、斜边/倒角和拼板处理。
+- 在已安装 KiCad 的环境中重新运行当前 DRC/ERC，并将最新报告作为本地证据保存。
+- 在作出量产声明之前，通过原型测量完成 `../production/POWER_VALIDATION.md`。
 
-- Active edge fingers require a confirmed JLCPCB/JLC gold-finger process.
-- Hard gold finish is preferred for repeated insertion cycles.
-- ENIG-only finish is acceptable as a low-cycle prototype option only if explicitly accepted.
-- Edge-finger bevel/chamfer remains the preferred production treatment. JLCPCB specifies a default 30° bevel and at least 0.6 mm copper-free bevel depth for a 1.6 mm board; this board's 38 mm short dimension still needs JLC acceptance or panelization under their 50 mm x 50 mm chamfer note.
-- Before fabrication: confirm vendor stackup, 85 Ω differential geometry, gold-finger/bevel capability, and all DRC exclusions.
-- Before ordering: generate and review Gerbers, drill files, impedance/fab notes, BOM, and assembly data.
-- Component placement, M.2 placement side, and power/LED placement may be optimized inside the locked outline.
+## 6. 制造说明
+
+- 有效金手指需要确认 JLCPCB/JLC 金手指工艺。
+- 对于重复插拔周期，优选硬金表面处理。
+- 只有明确接受时，仅 ENIG（ENIG-only）表面处理才可作为低插拔次数原型选项。
+- 根据 2026-08-19 访问的 JLCPCB 官方金手指帮助页（页面标注最后更新 2025-04-24），ENIG 选项下金手指会有金层，HASL 会被锡覆盖；小于 5 cm x 5 cm 的板不提供倒角；带 V-cut 拼板且金手指位于板内时不能做倒角。该页面还列出 0.4-1.6 mm 板的常规倒角高度 0.50 mm、CAM 切铜单侧 0.60 mm，以及金手指远离成型边时的生产倒角高度 `0.90 +/- 0.10 mm` 单侧。以上是官方公开资料，不是对本板订单的人工批准；本板 38 mm 短边仍需人工确认或拼板方案。
+- 制造前：确认供应商层叠、85 Ω 差分几何、金手指/斜边能力以及所有 DRC 排除项。
+- 下单前：生成并审查 Gerber、钻孔文件、阻抗/制造说明、BOM 和组装数据。
+- 在锁定的板框内，可以优化器件布局、M.2 放置面以及电源/LED 放置。

@@ -2,7 +2,7 @@
 
 这是一个将 PCIe Gen3 x4 接口转换为 M.2 M-Key 接口的 NVMe 适配器板项目，目标制造工艺为 JLCPCB 四层标准工艺。
 
-项目当前以 KiCad 正式原理图和 PCB 为设计依据；BOM、制造、布局、电气约束和待办事项分别由项目文档维护。审查图、候选 PCB、BOM/CPL、Gerber 和报告均属于可重新生成的辅助产物，不替代正式设计文件。
+项目当前以 KiCad 正式原理图和 PCB 为设计依据；BOM、制造、布局、电气约束和待办事项分别由项目文档维护。审查图、历史 PCB、BOM/CPL、Gerber 和报告均属于可重新生成的辅助产物，不替代正式设计文件。
 
 ## 项目规格
 
@@ -48,9 +48,12 @@
 | `README.md` | 项目简介、规格、主要器件、正式文件入口、仓库结构和维护规则。 |
 | `docs/design/DESIGN.md` | 电气设计规格、机械约束、PCIe/M.2 引脚映射、供电预算和验收条件。 |
 | `docs/design/LAYOUT.md` | 层叠、阻抗、差分对、回流路径、布线、DRC 和 J1/DXF 同步规则。 |
-| `docs/production/BOM.md` | 元器件清单、Buck 电源设计、封装候选、JLC/LCSC 采购策略和风险。 |
+| `docs/production/BOM.md` | 当前正式 BOM、Buck 电源设计、封装核对、JLC/LCSC 采购策略和风险。 |
 | `docs/production/PRODUCTION.md` | JLCPCB 制造方案、生产就绪度、BOM/CPL、Gerber、金手指和下单前检查。 |
+| `docs/production/POWER_VALIDATION.md` | 电源架构、理论计算、原型测试计划、实测数据和电源验证结论。 |
 | `docs/tracking/OPEN_ITEMS.md` | 下单前未完成事项、阻塞项、风险和验证进度的单一清单。 |
+| `docs/tracking/REJECTED_OPTIONS.md` | 已淘汰、替换、拒绝和未进入正式设计的历史方案及其影响。 |
+| `docs/tracking/SCHEMATIC_PARITY_REVIEW.md` | `--schematic-parity` warning 分类、关键网络人工复核和 waiver 记录。 |
 | `docs/references/PCIe_to_M2_REFERENCES.md` | 外部标准、数据手册、连接器、器件和制造资料的参考矩阵。 |
 
 ## 仓库结构
@@ -80,7 +83,18 @@
 - 当前可编辑设计以 `PCIe_to_M2.kicad_sch` 和 `PCIe_to_M2.kicad_pcb` 为准。
 - 设计意图和约束以 `docs/design/DESIGN.md`、`docs/design/LAYOUT.md`、`docs/production/BOM.md`、`docs/production/PRODUCTION.md` 和 `docs/tracking/OPEN_ITEMS.md` 为准。
 - `libraries/` 中的封装变更必须同步检查 `fp-lib-table`、原理图/PCB 引用以及 BOM/CPL。
-- 审查目录中的候选文件不能替代正式 KiCad 设计或项目文档。
+- 审查目录中的历史或实验文件不能替代正式 KiCad 设计或项目文档。
+
+## 当前总体结论
+
+当前项目只能进行嘉立创预审，不能直接下单。正式 PCB、原理图和本地报告记录了主要连接、布线和规则检查结果；本次环境未安装 KiCad CLI，未重新运行 DRC/ERC，因此以下记录不能冒充本次独立复核。以下问题仍阻塞下单：
+
+- J1 的 110 mm x 38 mm 金手指倒角/硬金/ENIG、x8 机械长度、有效 x4 金手指和 dummy x4 无铜区域尚未获得明确人工制造确认。
+- `--schematic-parity` 的 180 条 warning 尚未完成逐类和关键网络人工复核。
+- RT8296AHZSP 电源尚未完成原型启动、纹波、瞬态、温升、压降、电感饱和和持续满载实测。
+- 关键功率器件、连接器和扩展库装配条件仍需在下单前使用最新嘉立创国内站资料重新确认。
+
+当前保留完整的输入滤波、输出滤波、补偿、软启动、反馈、使能和 M.2 去耦网络，不以减少元件数量作为优化目标。
 
 ### 本地状态和历史文件
 

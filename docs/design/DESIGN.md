@@ -1,269 +1,274 @@
-# PCIe x4 to M.2 M-Key — Design Specification
+# PCIe x4 转 M.2 M-Key — 设计规范
 
-## 1. Overview
+本文档仅描述当前正式设计。历史布线、布局、器件和层方案记录在 `../tracking/REJECTED_OPTIONS.md` 中；电源理论、测试条件和测量结果记录在 `../production/POWER_VALIDATION.md` 中。
 
-Create a reviewable KiCad PCB design for a PCIe Gen3 x4 to M.2 M-key adapter.
+## 1. 概述
 
-The board plugs into a standard PCIe slot electrically. The unusual board shape is only due to space constraints, so the PCB outline follows the mechanical intent of `SPEC-PCIE-to-M.2.dxf`, with only the documented J1-region horizontal adjustment allowance.
+创建一份可审查的 KiCad PCB 设计，用于实现 PCIe Gen3 x4 转 M.2 M-key 适配器。
 
-This design targets PCIe Gen3 x4 only. PCIe Gen4, Gen5, and higher-speed design targets are out of scope.
+该板在电气上插入标准 PCIe 插槽。异常的板形仅由空间限制造成，因此 PCB 外形遵循 `SPEC-PCIE-to-M.2.dxf` 的机械设计意图，仅允许对文档所述的 J1 区域进行水平调整。
 
-The board must still be designed as a full PCIe x4 adapter even when a particular installed M.2 module uses fewer lanes internally. Lane reduction is module behavior; it must not reduce the board-edge finger span, M.2 lane connections, x4 routing plan, or x4 review criteria.
+本设计仅面向 PCIe Gen3 x4。PCIe Gen4、Gen5 以及更高速的设计目标不在范围内。
 
-The primary target is an M-key 2280 NVMe SSD. A user-confirmed M-key MT7916 module is also a compatibility target, provided its exact card pinout uses the M-key PCIe pins and does not require unsupported extra interfaces.
+即使某个实际安装的 M.2 模块在内部使用的通道数更少，电路板仍必须按完整 PCIe x4 适配器进行设计。通道数减少属于模块行为；不得因此减少板边金手指跨度、M.2 通道连接、x4 布线方案或 x4 审查标准。
 
-The first deliverable is a reviewable PCB drawing, not a final production package. Gerbers, drill files, BOM, CPL, and final fabrication notes are not part of this first stage.
+主要目标是 M-key 2280 NVMe SSD。经用户确认的 M-key MT7916 模块也是兼容性目标，但前提是其确切卡引脚定义使用 M-key PCIe 引脚，且不要求不受支持的额外接口。
 
-Every PCB review pass must include a user-facing discussion image that is easy to inspect in chat: high-contrast line/text colors, visible key component labels, centered board framing, minimal whitespace, no long internal annotation clutter, and no non-PCB reference frames or outside construction lines.
+第一阶段交付物是可审查的 PCB 图，而不是最终生产文件包。Gerber、钻孔文件、BOM、CPL 和最终加工说明不属于第一阶段范围。
 
-### Sourcing
+每次 PCB 审查都必须包含一张面向用户的讨论图片，便于在聊天中检查：线条和文字应具有高对比度，关键器件标签可见，电路板居中，空白区域最少，不应有冗长的内部标注杂乱，也不得包含非 PCB 参考框或外部构造线。
 
-- Prefer JLCPCB/LCSC parts with public JLCPCB/LCSC pages, EasyEDA symbol/footprint data, datasheets, SMT assembly support, and a clear PCBA class.
-- If a JLCPCB/LCSC-supported part is available and technically acceptable, use it before considering Taobao, independent distributors, consignment, or hand assembly.
-- Use Taobao, JLC global sourcing, consignment, DigiKey, or hand assembly only as an explicit exception for critical parts that do not have a suitable JLCPCB/LCSC path.
-- Current sourcing policy and exceptions are tracked in `../production/BOM.md`.
+### 采购
 
-## 2. Mechanical Requirements
+- 优先选择具有公开 JLCPCB/LCSC 页面、EasyEDA 符号/封装数据、数据手册、SMT 贴装支持和明确 PCBA 类别的 JLCPCB/LCSC 器件。
+- 如果存在技术上可接受且受 JLCPCB/LCSC 支持的器件，应先使用该器件，再考虑 Taobao、独立分销商、寄售或手工装配。
+- 仅当关键器件没有合适的 JLCPCB/LCSC 采购路径时，才可明确例外使用 Taobao、JLC 全球采购、寄售、DigiKey 或手工装配。
+- 当前采购策略和例外记录在 `../production/BOM.md` 中。
 
-- Board outline must follow the mechanical intent of `SPEC-PCIE-to-M.2.dxf`.
-- The DXF-derived overall board silhouette/profile is a hard constraint.
-- The maximum board height from the DXF is locked and must not be increased or reduced to make routing easier.
-- The J1 PCIe edge-finger region is allowed local horizontal adjustment by about `2-3 mm` when needed for contact alignment or manufacturability.
-- J1-region adjustment may include nearby PCIe key/notch board-frame details, but it must not change maximum height, insertion-edge height, or the overall board profile.
-- If KiCad `Edge.Cuts` is changed around J1, `SPEC-PCIE-to-M.2.dxf` must be synchronized in the same pass when safe; if not safe, the unsynchronized delta must be recorded in project notes.
-- The synchronized DXF is a manufacturing outline exchange file: it contains only the current `Edge.Cuts` line/arc geometry, without dimensions, notes, construction geometry, or mounting-hole entities. Run `tools/verify_outline_sync.py` after either outline representation changes; it must pass both PCB-to-DXF and DXF-to-PCB comparisons.
-- No PCIe bracket is required.
-- M.2 module should install on the front/component side whenever practical; if routing or mechanical constraints make that difficult, placing the M.2 module on the back side is allowed.
-- M.2 target modules are M-key. The main mechanical target is 2280 NVMe; the user-confirmed M-key MT7916 module must be checked against its own length, retention, and keep-clear needs.
-- M.2 connector target is a common 4.2 mm-height M-key socket.
-- M.2 retention uses an M2 screw and grounded standoff.
-- The two optional general-purpose 3 mm mounting holes formerly shown at the upper-left and upper-right corners are removed. Do not restore them; only the M.2 module retention structure is required.
-- M.2 connector and 2280 mounting hole may be adjusted slightly to meet standard 2280 mechanical fit. Non-2280 M-key modules may need a separate retention decision before fabrication.
-- No heatsink structure is required.
+## 2. 机械要求
 
-## 3. PCIe Edge Requirements
+- 板框必须遵循 `SPEC-PCIE-to-M.2.dxf` 的机械设计意图。
+- 从 DXF 导出的整体板形/轮廓是硬性约束。
+- DXF 所定义的最大板高已锁定，不得为了便于布线而增加或减少。
+- J1 PCIe 金手指区域允许在需要接触对齐或满足可制造性时进行约 `2-3 mm` 的局部水平调整。
+- J1 区域的调整可以包含附近的 PCIe 键位/缺口板框细节，但不得改变最大高度、插入边高度或整体板形。
+- 如果 KiCad 的 `Edge.Cuts` 在 J1 附近发生改变，应在安全的情况下于同一轮次同步更新 `SPEC-PCIE-to-M.2.dxf`；如果不安全，必须在项目说明中记录未同步的差异。
+- 已同步的 DXF 是用于制造外形交换的文件：仅包含当前 `Edge.Cuts` 的线段/圆弧几何，不包含尺寸、注释、构造几何或安装孔实体。在任一外形表示发生变化后运行 `tools/verify_outline_sync.py`；PCB 到 DXF 和 DXF 到 PCB 比较都必须通过。
+- 不需要 PCIe 挡板。
+- 在实际可行时，M.2 模块应安装在正面/器件面；如果布线或机械约束使其困难，则允许将 M.2 模块放在背面。
+- M.2 目标模块为 M-key。主要机械目标是 2280 NVMe；经用户确认的 M-key MT7916 模块必须根据其自身的长度、固定和净空需求进行检查。
+- M.2 连接器目标为常见的 4.2 mm 高 M-key 插座。
+- M.2 使用 M2 螺钉和接地支柱固定。
+- 之前显示在左上角和右上角的两个可选通用 3 mm 安装孔已移除。不要恢复它们；只需要 M.2 模块固定结构。
+- M.2 连接器和 2280 安装孔可以略作调整以满足标准 2280 机械安装。非 2280 M-key 模块在制造前可能需要单独确定固定方案。
+- 不需要散热片结构。
 
-- The acceptable PCIe edge geometry source is a standard `Connector_PCBEdge` template from KiCad or JLCPCB/JLC, not an arbitrary hand-drawn edge.
-- Mechanically, the lower edge is treated as an x8-length PCIe edge so it can align with x8 slot mechanics.
-- Electrically, only the active PCIe x4 contact span gets edge fingers and copper.
-- The remaining x4-length span is dummy mechanical material only and must not have edge fingers, exposed copper, or gold-finger plating.
-- The x8 mechanical edge may include the project-specific middle relief cutout needed for x4-slot physical compatibility, while still following the standard x8 template for overall length, insertion edge, bevel/key conventions, and right-end position.
-- The PCIe edge-finger vertical position and finger height are fixed by the connector template and must not change.
-- If required for standard PCIe contact alignment or layout cleanup, the x8 mechanical edge and active x4 finger span may be optimized left/right by about 2-3 mm.
-- Any PCIe edge adjustment is horizontal-only; it must not change the board height, edge-finger height, insertion-edge height, or overall board profile.
-- Edge finger finish target is a JLCPCB/JLC gold-finger process with plating on the active x4 span only; hard gold is preferred for repeated insertion, while ENIG-only is acceptable only if explicitly accepted as a low-cycle prototype finish.
-- In this document, bevel/chamfer means a sloped cut through the PCB thickness at the J1 insertion edge; it is not a top-view board-outline change or PCIe key/notch change.
-- The active x4 span is the critical bevel/contact area. If the vendor bevels more of the J1 insertion edge mechanically, the x8 dummy span must still remain copper-free, soldermask-covered, and unplated.
-- Edge-finger copper, mask opening, and keepout must be obvious in the PCB drawing.
+## 3. PCIe 板边要求
 
-## 4. Electrical Requirements
+- 可接受的 PCIe 板边几何来源是 KiCad 或 JLCPCB/JLC 的标准 `Connector_PCBEdge` 模板，不得使用任意手绘的板边。
+- 从机械角度，下边缘按 x8 长度的 PCIe 板边处理，以便与 x8 插槽机械结构对齐。
+- 从电气角度，只有有效的 PCIe x4 接触跨度配置板边金手指和铜箔。
+- 剩余的 x4 长度跨度仅为机械虚拟材料，不得有板边金手指、裸露铜箔或金手指镀层。
+- x8 机械板边可以包含项目特有的中间释放缺口，以实现与 x4 插槽的物理兼容；同时仍须遵循 x8 标准模板的整体长度、插入边、斜边/键位约定和右端位置。
+- PCIe 板边金手指的垂直位置和金手指高度由连接器模板固定，不得改变。
+- 如果标准 PCIe 接触对齐或布局清理有需要，x8 机械板边和有效 x4 金手指跨度可以在左右方向优化约 2-3 mm。
+- 任何 PCIe 板边调整都只能沿水平方向进行；不得改变板高、金手指高度、插入边高度或整体板形。
+- 金手指表面处理目标是 JLCPCB/JLC 的金手指工艺，并且只在有效 x4 跨度上电镀；对于重复插拔，优选硬金；只有在明确接受低插拔次数原型表面处理的情况下，才可仅使用 ENIG。
+- 本文档中的斜边/倒角（bevel/chamfer）是指在 J1 插入边沿 PCB 厚度方向切出斜面；它不是顶视图中的板框变化，也不是 PCIe 键位/缺口变化。
+- 有效 x4 跨度是关键的斜边/接触区域。如果供应商在机械上对 J1 插入边进行更大范围的斜切，x8 虚拟跨度仍必须保持无铜、覆盖阻焊且无镀层。
+- 在 PCB 图中，金手指铜箔、阻焊开窗和禁布区必须清晰可见。
 
-### Signals In Scope
+## 4. 电气要求
 
-Connect the standard PCIe slot signals needed for one M-key PCIe endpoint module, while preserving a full x4 design:
+### 范围内信号
 
-- PCIe lane 0 differential TX/RX pairs.
-- PCIe lane 1 differential TX/RX pairs.
-- PCIe lane 2 differential TX/RX pairs.
-- PCIe lane 3 differential TX/RX pairs.
-- PCIe reference clock pair.
-- PERST# reset.
-- CLKREQ# / PEWAKE# sideband signals as needed by the M.2 socket.
-- PEDET for PCIe mode.
-- DAS/DSS# for the activity LED.
-- GND.
-- +12V from the PCIe slot.
-- +3.3V generated on board for the M.2 module.
+连接一个 M-key PCIe 端点模块所需的标准 PCIe 插槽信号，同时保持完整的 x4 设计：
 
-### Signals Out Of Scope
+- PCIe 通道 0 差分 TX/RX 对。
+- PCIe 通道 1 差分 TX/RX 对。
+- PCIe 通道 2 差分 TX/RX 对。
+- PCIe 通道 3 差分 TX/RX 对。
+- PCIe 参考时钟对。
+- PERST# 复位。
+- M.2 插座所需的 CLKREQ# / PEWAKE# 边带信号。
+- PCIe 模式的 PEDET。
+- 用于活动指示灯的 DAS/DSS#。
+- GND。
+- 来自 PCIe 插槽的 +12V。
+- 为 M.2 模块在板上生成的 +3.3V。
 
-The current scope does not add USB, Bluetooth, UART, vendor GPIO, or other non-PCIe module support. If the exact MT7916 card needs USB for Bluetooth or management, that function is out of scope until explicitly added to the pin map and schematic.
+### 范围外信号
 
-Do not add SMBus management, redriver, retimer, hot-swap controller, or PCIe bifurcation logic in this stage.
+当前范围不增加 USB、蓝牙（Bluetooth）、UART、厂商 GPIO 或其他非 PCIe 模块支持。如果确切的 MT7916 卡需要 USB 来支持蓝牙（Bluetooth）或管理功能，则在明确将该功能加入引脚映射和原理图之前，该功能不在范围内。
 
-### Power
+本阶段不要增加 SMBus 管理、重定时驱动器（redriver）、重定时器（retimer）、热插拔控制器或 PCIe 通道拆分（bifurcation）逻辑。
 
-- Input power comes from the PCIe slot +12V pins.
-- Generate +3.3V on board with a buck regulator.
-- M.2 module +3.3V power budget is 3A for the first working prototype.
-- The 3A target uses the selected `RT8296AHZSP` / JLCPCB `C259730` buck regulator and is intended to lower design difficulty.
-- Treat this as a lean prototype target, not a guarantee for every high-power NVMe SSD or every high-power wireless module.
-- The intended M.2 MT7916 direction is currently treated as about `9W` maximum, with `3A` recommended and `2.5A` minimum supply guidance from M.2-class references. Keep the board design target at `3A`; see Section 6 (Power Budget).
-- Full-load Wi-Fi transmit and thermal testing are required before treating MT7916 use as production-ready.
-- Include the local input and output capacitors required by the buck design.
-- Do not add a large visible bulk capacitor placeholder in the review layout unless a later power design specifically requires one.
-- Include local M.2 socket decoupling near the connector.
-- The +3.3V power LED is optional and may be omitted to reduce clutter.
-- Add an activity LED driven from the M.2 DAS/DSS# signal.
+### 电源
 
-### PCB Implementation
+- 输入电源来自 PCIe 插槽的 +12V 引脚。
+- 使用降压稳压器（buck regulator）在板上生成 +3.3V。
+- 第一块可工作原型的 M.2 模块 +3.3V 电源预算为 3A。
+- 3A 目标采用选定的 `RT8296AHZSP` / JLCPCB `C259730` 降压稳压器（buck regulator），目的是降低设计难度。
+- 将其视为精简原型目标，而不是对所有高功率 NVMe SSD 或所有高功率无线模块的保证。
+- 当前预期的 M.2 MT7916 方向按约 `9W` 最大功率处理；M.2 类参考资料给出的建议供电为 `3A`、最低供电指导为 `2.5A`。电路板设计目标保持为 `3A`；参见第 6 节（电源预算）。
+- 在将 MT7916 的使用视为可用于生产之前，必须进行满负载 Wi-Fi 发射和热测试。
+- 3 A 电源轨是第一原型的设计目标，不是已测量结果或量产保证。将所有启动、纹波、瞬态、电压降和热结果记录在 `../production/POWER_VALIDATION.md` 中。
+- 包含降压（buck）设计所需的本地输入和输出电容。
+- 除非后续电源设计明确需要，否则不要在审查布局中放置醒目的大型大容量电容（bulk capacitor）占位符。
+- 在连接器附近加入 M.2 插座的本地去耦。
+- +3.3V 电源指示灯为可选项，可以省略以减少杂乱。
+- 增加由 M.2 DAS/DSS# 信号驱动的活动指示灯。
 
-- Use a clean KiCad project.
-- Use a 4-layer, 1.6 mm board setup.
-- Target 85 ohm differential impedance for PCIe Gen3 differential pairs.
-- Keep a continuous GND reference under PCIe high-speed pairs wherever practical.
-- Keep high-speed paths short and minimize layer changes.
-- Prefer placing the M.2 connector and M.2 standoff on the front side, but allow a back-side M.2 placement if it substantially improves routing or mechanical fit.
-- Place the buck regulator area and LEDs on the front side unless a later reviewed layout requires otherwise.
-- Place the buck regulator area near the PCIe +12V input while keeping it clear of the M.2 insertion area.
+### PCB 实现
 
-### Design Control
+- 使用整洁的 KiCad 工程。
+- 使用 4 层、1.6 mm 的电路板设置。
+- PCIe Gen3 差分对的目标差分阻抗为 85 ohm。
+- 在实际可行时，在 PCIe 高速对下方保持连续的 GND 参考。
+- 保持高速路径短，并尽量减少换层。
+- 优先将 M.2 连接器和 M.2 支柱放在正面，但如果能显著改善布线或机械安装，则允许背面放置 M.2。
+- 除非后续审查的布局另有要求，否则将降压稳压器（buck regulator）区域和 LED 放在正面。
+- 将降压稳压器（buck regulator）区域放在靠近 PCIe +12V 输入的位置，同时避开 M.2 插入区域。
 
-- The electrical pin mapping is controlled by Section 5 (Pin Map). PCB routing must not intentionally change lane order, P/N polarity, or sideband behavior without updating that section first.
-- PCB routing and layout constraints are controlled by `LAYOUT.md`.
+### 设计控制
 
-## 5. Pin Map
+- 电气引脚映射由第 5 节（引脚映射）控制。未经先更新该节，PCB 布线不得有意改变通道顺序、P/N 极性或边带行为。
+- PCB 布线和布局约束由 `LAYOUT.md` 控制。
 
-The design target is a standard PCIe slot electrically, mapped to one M-key PCIe endpoint module through a full PCIe Gen3 x4 interface. The primary target remains an M-key 2280 NVMe SSD; a user-confirmed M-key MT7916 module is also a compatibility target if its exact pinout uses the same M-key PCIe pins.
+## 5. 引脚映射
 
-Signal names are endpoint-oriented: `PET*` is the endpoint transmit direction and `PER*` is the endpoint receive direction.
+设计目标是在电气上使用标准 PCIe 插槽，通过完整的 PCIe Gen3 x4 接口连接到一个 M-key PCIe 端点模块。主要目标仍是 M-key 2280 NVMe SSD；如果经用户确认的 M-key MT7916 模块的确切引脚定义使用相同的 M-key PCIe 引脚，它也是兼容性目标。
 
-### 5.1 PCIe Edge Connector Scope
+信号名称采用端点视角：`PET*` 表示端点发送方向，`PER*` 表示端点接收方向。
 
-- Active electrical span: PCIe x4 only.
-- Dummy span: mechanical only, no exposed copper.
-- Edge finish target: JLCPCB/JLC gold-finger process with plating on active x4 only; hard gold preferred for repeated insertion, ENIG-only only if accepted as a low-cycle prototype finish.
-- Target speed: PCIe Gen3 x4.
-- The PCB, gold fingers, M.2 lane pins, and routing plan remain x4 even if a specific module enumerates as x1 or otherwise uses fewer lanes.
+### 5.1 PCIe 板边连接器范围
 
-### 5.2 High-Speed Pairs
+- 有效电气跨度：仅 PCIe x4。
+- 虚拟跨度：仅机械用途，无裸露铜箔。
+- 板边处理目标：JLCPCB/JLC 金手指工艺，仅在有效 x4 部分电镀；重复插拔优选硬金，只有在明确接受低插拔次数原型表面处理时才可仅使用 ENIG。
+- 目标速度：PCIe Gen3 x4。
+- 即使特定模块枚举为 x1 或以其他方式使用较少通道，PCB、金手指、M.2 通道引脚和布线方案仍保持 x4。
 
-| Function | PCIe edge pads | Net names | M.2 socket pads | Notes |
+### 5.2 高速差分对
+
+| 功能 | PCIe 板边焊盘 | 网络名称 | M.2 插座焊盘 | 备注 |
 | --- | --- | --- | --- | --- |
-| PCIe lane 0 endpoint TX | A16 / A17 | `PET0_N` / `PET0_P` | 47 / 49 | Route as one 85 ohm differential pair. |
-| PCIe lane 0 endpoint RX | B18 / B19 | `PER0_N` / `PER0_P` | 41 / 43 | Route as one 85 ohm differential pair. |
-| PCIe lane 1 endpoint TX | A21 / A22 | `PET1_N` / `PET1_P` | 35 / 37 | Route as one 85 ohm differential pair. |
-| PCIe lane 1 endpoint RX | B23 / B24 | `PER1_N` / `PER1_P` | 29 / 31 | Route as one 85 ohm differential pair. |
-| PCIe lane 2 endpoint TX | A25 / A26 | `PET2_N` / `PET2_P` | 23 / 25 | Route as one 85 ohm differential pair. |
-| PCIe lane 2 endpoint RX | B27 / B28 | `PER2_N` / `PER2_P` | 17 / 19 | Route as one 85 ohm differential pair. |
-| PCIe lane 3 endpoint TX | A29 / A30 | `PET3_N` / `PET3_P` | 11 / 13 | Route as one 85 ohm differential pair. |
-| PCIe lane 3 endpoint RX | B31 / B32 | `PER3_N` / `PER3_P` | 5 / 7 | Route as one 85 ohm differential pair. |
-| Reference clock | A13 / A14 and B14 / B15 | `REFCLK_P` / `REFCLK_N` | 55 / 53 | Use one clean pair; do not add AC coupling capacitors. |
+| PCIe 通道 0 端点 TX | A16 / A17 | `PET0_N` / `PET0_P` | 47 / 49 | 作为一组 85 ohm 差分对布线。 |
+| PCIe 通道 0 端点 RX | B18 / B19 | `PER0_N` / `PER0_P` | 41 / 43 | 作为一组 85 ohm 差分对布线。 |
+| PCIe 通道 1 端点 TX | A21 / A22 | `PET1_N` / `PET1_P` | 35 / 37 | 作为一组 85 ohm 差分对布线。 |
+| PCIe 通道 1 端点 RX | B23 / B24 | `PER1_N` / `PER1_P` | 29 / 31 | 作为一组 85 ohm 差分对布线。 |
+| PCIe 通道 2 端点 TX | A25 / A26 | `PET2_N` / `PET2_P` | 23 / 25 | 作为一组 85 ohm 差分对布线。 |
+| PCIe 通道 2 端点 RX | B27 / B28 | `PER2_N` / `PER2_P` | 17 / 19 | 作为一组 85 ohm 差分对布线。 |
+| PCIe 通道 3 端点 TX | A29 / A30 | `PET3_N` / `PET3_P` | 11 / 13 | 作为一组 85 ohm 差分对布线。 |
+| PCIe 通道 3 端点 RX | B31 / B32 | `PER3_N` / `PER3_P` | 5 / 7 | 作为一组 85 ohm 差分对布线。 |
+| 参考时钟 | A13 / A14 和 B14 / B15 | `REFCLK_P` / `REFCLK_N` | 55 / 53 | 使用一组整洁的差分对；不要增加 AC 耦合电容。 |
 
-For any x1-only M-key module, lane 0 is the expected active lane. Lanes 1-3 still stay connected and routed for the board's x4 design target.
+对于任何仅支持 x1 的 M-key 模块，通道 0 是预期的有效通道。通道 1-3 仍须为电路板的 x4 设计目标保持连接和布线。
 
-### 5.3 Sideband Signals
+### 5.3 边带信号
 
-| Function | PCIe side | Net name | M.2 side | Notes |
+| 功能 | PCIe 侧 | 网络名称 | M.2 侧 | 备注 |
 | --- | --- | --- | --- | --- |
-| Reset | A11 | `PERST#` | 50 | Direct connection. |
-| Clock request | route from PCIe sideband source | `CLKREQ#` | 52 | Direct connection if present on host slot/interface. |
-| Wake | B11 | `PEWAKE#` | 54 | Direct connection. |
-| PCIe detect | local 3.3V pull-up / strap | `PEDET` | 69 | Use pull-up per M.2 Socket 3 PCIe mode needs. |
-| Activity LED | M.2 pad 10 | `DAS_DSS#` | LED circuit | Activity LED is referenced to 3.3V through a resistor. |
-| Presence | PCIe presence pins | `PRSNT#` | local edge behavior | Tie presence pins according to the x4 card expectation. |
+| 复位 | A11 | `PERST#` | 50 | 直接连接。 |
+| 时钟请求 | 从 PCIe 边带源布线 | `CLKREQ#` | 52 | 如果主机插槽/接口存在，则直接连接。 |
+| 唤醒 | B11 | `PEWAKE#` | 54 | 直接连接。 |
+| PCIe 检测 | 本地 3.3V 上拉/绑带 | `PEDET` | 69 | 按 M.2 Socket 3 PCIe 模式的要求使用上拉。 |
+| 活动指示灯 | M.2 焊盘 10 | `DAS_DSS#` | LED 电路 | 活动指示灯通过电阻连接到 3.3V。 |
+| 存在检测 | PCIe 存在检测引脚 | `PRSNT#` | 本地板边行为 | 按 x4 卡预期连接存在检测引脚。 |
 
-### 5.4 Power And Ground
+### 5.4 电源和地
 
-| Function | PCIe edge pads | Net name | M.2 socket pads | Notes |
+| 功能 | PCIe 板边焊盘 | 网络名称 | M.2 插座焊盘 | 备注 |
 | --- | --- | --- | --- | --- |
-| Input power | PCIe +12V pads | `+12V` | buck input | Use +12V as the main input source. |
-| Generated module rail | buck output | `+3V3` | 2, 4, 12, 18, 70, 72, 74 and other required 3.3V pads | First prototype budget is 3A for the installed M.2 module. |
-| Slot 3.3V sense/sideband | PCIe 3.3V pads | `PCIE_3V3_SLOT` | optional sideband only | Do not use this as the main M.2 module power source. |
-| Ground | PCIe and M.2 GND pads | `GND` | all M.2 GND pads and standoff | Keep continuous reference under high-speed pairs. |
+| 输入电源 | PCIe +12V 焊盘 | `+12V` | 降压输入（buck 输入） | 使用 +12V 作为主要输入源。 |
+| 模块生成电源轨 | 降压输出（buck 输出） | `+3V3` | 2、4、12、18、70、72、74 以及其他所需的 3.3V 焊盘 | 第一原型安装的 M.2 模块预算为 3A。 |
+| 插槽 3.3V 检测/边带 | PCIe 3.3V 焊盘 | `PCIE_3V3_SLOT` | 仅可选边带 | 不要将其用作 M.2 模块的主要电源。 |
+| 地 | PCIe 和 M.2 GND 焊盘 | `GND` | 所有 M.2 GND 焊盘和支柱 | 在高速差分对下方保持连续参考。 |
 
-### 5.5 Routing Rules
+### 5.5 布线规则
 
-- Do not swap lane numbers unless explicitly reviewed.
-- Do not swap P/N polarity unless explicitly reviewed and documented.
-- Keep each differential pair together from breakout to connector.
-- Minimize vias on Gen3 pairs; if a pair changes layers, both members change together.
-- Maintain GND reference continuity under every high-speed pair.
-- Keep the buck switching node away from REFCLK and PCIe differential pairs.
-- Keep x8 dummy span free of copper and mask openings.
+- 除非经过明确审查，否则不要交换通道编号。
+- 除非经过明确审查并记录，否则不要交换 P/N 极性。
+- 从扇出到连接器，让每组差分对保持在一起。
+- 尽量减少 Gen3 差分对上的过孔；如果差分对换层，两个成员必须一起换层。
+- 在每一组高速差分对下方保持 GND 参考连续。
+- 让降压（buck）开关节点远离 REFCLK 和 PCIe 差分对。
+- 让 x8 虚拟跨度无铜且无阻焊开窗。
 
-### 5.6 Pre-Fabrication Verification
+### 5.6 制造前验证
 
-- Confirm PCIe edge pad numbering and side orientation against the final mechanical orientation.
-- Confirm the selected M.2 socket footprint against the actual connector datasheet and land pattern.
-- Confirm the exact MT7916 card pinout before claiming support; this board does not currently route USB/Bluetooth-specific signals.
-- Confirm the buck regulator part, inductor, compensation, soft-start, and output capacitance from the selected regulator datasheet.
-- Confirm gold-finger finish and bevel manufacturing notes with the chosen PCB vendor.
+- 根据最终机械方向确认 PCIe 板边焊盘编号和侧面方向。
+- 根据实际连接器数据手册和焊盘图确认所选 M.2 插座封装。
+- 在声称支持 MT7916 之前确认其确切卡引脚定义；本电路板当前没有布置 USB/蓝牙（Bluetooth）专用信号。
+- 根据所选稳压器数据手册确认降压稳压器（buck regulator）器件、电感、补偿、软启动和输出电容。
+- 与所选 PCB 供应商确认金手指表面处理和斜边制造说明。
 
-## 6. Power Budget
+## 6. 电源预算
 
-This section records the current +3.3 V power-budget reasoning for the first working prototype.
+本节记录第一块可工作原型当前的 +3.3 V 电源预算依据。
 
-### 6.1 Current Decision
+### 6.1 当前决策
 
-- Keep the on-board +3.3 V rail target at `3 A`.
-- The selected buck regulator is `RT8296AHZSP` / JLCPCB `C259730`.
-- Do not reduce the design target to `2.5 A`, even if a specific M.2 MT7916 reference lists `2.5 A` as the minimum supply requirement.
+- 将板载 +3.3 V 电源轨目标保持为 `3 A`。
+- 选定的降压稳压器（buck regulator）为 `RT8296AHZSP` / JLCPCB `C259730`。
+- 即使特定 M.2 MT7916 参考资料将 `2.5 A` 列为最低供电要求，也不要将设计目标降低到 `2.5 A`。
 
-### 6.2 MT7916 Interpretation
+### 6.2 MT7916 的解读
 
-The current MT7916 power understanding has two different evidence classes:
+当前对 MT7916 电源的理解包含两种不同的证据类别：
 
-| Evidence | Mechanical / Interface Caveat | Power Information | Interpretation |
+| 证据 | 机械/接口注意事项 | 电源信息 | 解读 |
 | --- | --- | --- | --- |
-| User-provided correction for the intended M.2 PCIe version | Treated as closer to the intended target than the earlier mini PCIe reference. Exact user card datasheet still needed. | Max power about `9 W`; minimum supply requirement about `2.5 A`. | This makes the 3 A buck direction reasonable for a first prototype. |
-| Public AsiaRF AW7916-AED M.2 AE-key MT7916 module page | Public source is M.2 AE-key, not the user-confirmed M-key card. Use only as a power-class reference. | `3.3 V +/-5%`, max power `9 W`, recommended `3 A`, minimum `2.5 A`. | Corroborates that a M.2 MT7916-class module can fit within a 3 A rail, with limited margin. |
-| Earlier MT7916 mini PCIe-class references | Not the intended M.2 card form factor. | More conservative current guidance was seen. | Keep only as a conservative warning, not as the primary requirement. |
+| 用户针对目标 M.2 PCIe 版本提供的修正 | 相比早期 mini PCIe 参考，被视为更接近目标。仍需用户卡的确切数据手册。 | 最大功率约 `9 W`；最低供电要求约 `2.5 A`。 | 这使 3 A 降压（buck）方向对第一原型来说合理。 |
+| 公开的 AsiaRF AW7916-AED M.2 AE-key MT7916 模块页面 | 公开来源为 M.2 AE-key，而不是用户确认的 M-key 卡。仅作为电源等级参考。 | `3.3 V +/-5%`、最大功率 `9 W`、建议 `3 A`、最低 `2.5 A`。 | 佐证 M.2 MT7916 类模块可以在 3 A 电源轨内工作，但余量有限。 |
+| 早期 MT7916 mini PCIe 类参考资料 | 不是目标 M.2 卡的外形规格。 | 曾看到更保守的电流指导。 | 仅作为保守警告保留，不作为主要要求。 |
 
-### 6.3 Current Calculation
+### 6.3 当前计算
 
-For a `9 W` module powered from `3.3 V`:
+对于由 `3.3 V` 供电的 `9 W` 模块：
 
 ```text
 I = P / V = 9 W / 3.3 V = 2.73 A
 ```
 
-So a `3 A` rail leaves roughly:
+因此，`3 A` 电源轨大约剩余：
 
 ```text
 3.00 A - 2.73 A = 0.27 A
 ```
 
-That is about `9%` current headroom before considering regulator tolerance, thermal derating, transient load, capacitor DC bias, and board copper temperature.
+在考虑稳压器容差、热降额、瞬态负载、电容直流偏置以及电路板铜箔温度之前，这相当于约 `9%` 的电流余量。
 
-### 6.4 Practical Consequence
+### 6.4 实际影响
 
-- `3 A` is acceptable as the first-prototype target for the intended M.2 MT7916 direction.
-- `3 A` is still not a large-margin universal rail.
-- Full-load Wi-Fi transmit testing, startup testing, and RT8296AHZSP thermal checks remain required.
-- This power budget does not prove that every high-power NVMe SSD will work.
+- 对目标 M.2 MT7916 方向而言，`3 A` 可接受为第一原型目标。
+- `3 A` 仍不是具有大余量的通用电源轨。
+- 仍必须进行满负载 Wi-Fi 发射测试、启动测试和 RT8296AHZSP 热检查。
+- 此电源预算不能证明每一种高功率 NVMe SSD 都能工作。
 
-### 6.5 Design Rule
+### 6.5 设计规则
 
-Use `3 A` as the first-prototype design target because it balances:
+使用 `3 A` 作为第一原型设计目标，因为它在以下因素之间取得平衡：
 
-- the selected RT8296AHZSP / C259730 direction,
-- the compact board area,
-- the M.2 MT7916 power-class reference,
-- the need to keep the PCB manufacturable and routeable.
+- 选定的 RT8296AHZSP / C259730 方向；
+- 紧凑的板面积；
+- M.2 MT7916 电源等级参考；
+- 保持 PCB 可制造且可布线的需求。
 
-If the first prototype browns out, overheats, or fails under burst load, revisit the buck layout, thermal copper, inductor current rating, output capacitance, and module choice before increasing the rail target.
+如果第一块原型在突发负载下掉压、过热或失效，应在提高电源轨目标之前，重新检查降压（buck）布局、散热铜箔、电感额定电流、输出电容和模块选择。
 
-## 7. First-Stage Acceptance Checks
+## 7. 第一阶段验收检查
 
-- PCB outline visually matches the DXF-derived shape.
-- DXF-derived maximum board height and overall silhouette are preserved.
-- Active x4 PCIe edge fingers are present.
-- Any active x4 edge-finger optimization is horizontal-only and stays within the allowed 2-3 mm range.
-- x8 dummy span has no exposed copper.
-- J1 manufacturing acceptance is tracked in `../production/PRODUCTION.md`; JLCPCB/JLC acceptance is not complete until Gerber/JLCDFM or support review clears the gold-finger/chamfer details.
-- M.2 connector and 2280 mounting location are visible and mechanically plausible.
-- The drawing remains visibly x8-mechanical / x4-active at the PCIe edge, even if a reviewed installed module may only use lane 0.
-- Buck regulator area, reduced M.2 local decoupling, and activity LED are visible.
-- KiCad DRC can be run on the first-stage PCB.
-- The PCB drawing is suitable for review before producing fabrication outputs.
-- A clear centered discussion SVG/PNG is generated for visual review, with readable labels, without excess blank canvas, and without non-PCB outside reference lines.
-- Confirm PCIe edge pad numbering and side orientation against the final mechanical orientation.
-- Confirm the selected M.2 socket footprint against the actual connector datasheet and land pattern.
-- Confirm the exact MT7916 card pinout before claiming support; this board does not currently route USB/Bluetooth-specific signals.
-- Confirm the buck regulator part, inductor, compensation, soft-start, and output capacitance from the selected regulator datasheet.
-- Confirm gold-finger finish and bevel manufacturing notes with the chosen PCB vendor.
+- PCB 外形在视觉上与 DXF 导出的形状一致。
+- 保留 DXF 导出的最大板高和整体板形。
+- 存在有效的 x4 PCIe 板边金手指。
+- 任何有效 x4 板边金手指优化都只能沿水平方向进行，且保持在允许的 2-3 mm 范围内。
+- x8 虚拟跨度没有裸露铜箔。
+- J1 制造验收记录在 `../production/PRODUCTION.md` 中；在 Gerber/JLCDFM 或支持审查明确通过金手指/斜边细节之前，JLCPCB/JLC 验收不算完成。
+- M.2 连接器和 2280 安装位置清晰可见且在机械上合理。
+- 即使审查中的安装模块可能只使用通道 0，图纸在 PCIe 板边处仍清楚表现为机械 x8 / 有效 x4。
+- 降压稳压器（buck regulator）区域、精简后的 M.2 本地去耦和活动指示灯清晰可见。
+- 第一阶段 PCB 可以运行 KiCad DRC。
+- PCB 图适合在生成制造输出之前进行审查。
+- 生成清晰、居中的讨论用 SVG/PNG，以便进行视觉审查；标签应可读，不得有过多空白画布，也不得有外部非 PCB 参考线。
+- 根据最终机械方向确认 PCIe 板边焊盘编号和侧面方向。
+- 根据实际连接器数据手册和焊盘图确认所选 M.2 插座封装。
+- 在声称支持 MT7916 之前确认其确切卡引脚定义；本电路板当前没有布置 USB/蓝牙（Bluetooth）专用信号。
+- 根据所选稳压器数据手册确认降压稳压器（buck regulator）器件、电感、补偿、软启动和输出电容。
+- 与所选 PCB 供应商确认金手指表面处理和斜边制造说明。
 
-## 8. References
+## 8. 参考资料
 
-- Reference matrix for connector, power, MT7916, and manufacturing sources: `../references/PCIe_to_M2_REFERENCES.md`
-- PCB routing and layout constraints: `LAYOUT.md`
-- J1 mechanical rules and DXF sync policy: `LAYOUT.md`
-- J1 manufacturing and JLCPCB production plan: `../production/PRODUCTION.md`
-- Sourcing policy and BOM: `../production/BOM.md`
-- PCI-SIG PCI Express M.2: https://pcisig.com/specification-overview/pci-express-m2
-- congatec AN43 M.2 Socket 3 pinout: https://www.congatec.com/fileadmin/user_upload/Documents/Application_Notes/AN43_M.2_Pinout_Descriptions_and_Reference_Designs.pdf
-- OCP PCIe M.2 Carrier Card: https://www.opencompute.org/documents/facebook-microsoft-pcie-m2-carrier-card
-- LCSC TE 1-2199230-5 / C590854 M.2 socket (geometry reference): https://item.szlcsc.com/618718.html
-- JLCPCB C601195 UMAX 91302-42-067RDM M.2 socket (placed on PCB): https://jlcpcb.com/partdetail/UMAX-91302_42067RDM/C601195
-- Example M.2 MT7916-family power reference: https://asiarf.com/product/wi-fi-6e-m-2-ae-key-module-mt7916-aw7916-aed/
+- 连接器、电源、MT7916 和制造来源的参考矩阵：`../references/PCIe_to_M2_REFERENCES.md`
+- PCB 布线和布局约束：`LAYOUT.md`
+- J1 机械规则和 DXF 同步策略：`LAYOUT.md`
+- J1 制造和 JLCPCB 生产计划：`../production/PRODUCTION.md`
+- 采购策略和 BOM：`../production/BOM.md`
+- 电源架构、理论、原型测试和测量：`../production/POWER_VALIDATION.md`
+- 已拒绝和替换的历史方案：`../tracking/REJECTED_OPTIONS.md`
+- PCI-SIG PCI Express M.2：https://pcisig.com/specification-overview/pci-express-m2
+- congatec AN43 M.2 Socket 3 引脚定义：https://www.congatec.com/fileadmin/user_upload/Documents/Application_Notes/AN43_M.2_Pinout_Descriptions_and_Reference_Designs.pdf
+- OCP PCIe M.2 Carrier Card：https://www.opencompute.org/documents/facebook-microsoft-pcie-m2-carrier-card
+- LCSC TE 1-2199230-5 / C590854 M.2 插座（几何参考）：https://item.szlcsc.com/618718.html
+- JLCPCB C601195 UMAX 91302-42-067RDM M.2 插座（已放置在 PCB 上）：https://jlcpcb.com/partdetail/UMAX-91302_42067RDM/C601195
+- M.2 MT7916 系列电源参考示例：https://asiarf.com/product/wi-fi-6e-m-2-ae-key-module-mt7916-aw7916-aed/
