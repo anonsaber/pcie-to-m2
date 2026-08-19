@@ -8,24 +8,24 @@
 - 子目录中的文件按其父目录的职责归类，不在本文件中逐个展开。
 - 新增、删除、重命名根目录文件或一级目录，或改变其用途时，必须在同一次变更中更新本文件。
 - 日期命名的候选、审查和生成物保留历史版本；除非目录职责改变，否则不需要因单个生成物增删而修改本文件。
-- `.git/` 等版本控制元数据不属于项目交付内容；`.DS_Store` 已由 `.gitignore` 永久忽略，也不纳入项目结构说明。
+- `.git/` 等版本控制元数据不属于项目交付内容；`.DS_Store`、本地状态、历史快照和可复现产物由 `.gitignore` 忽略，也不纳入 Git 交付内容。
 
 ## 一级目录
 
 | 目录 | 作用 |
 | --- | --- |
 | `.history/` | KiCad/编辑过程的本地历史快照；已被 `.gitignore` 忽略，不是设计源文件。 |
-| `.trace/` | 项目协作或追踪上下文文件，保存当前设计工作的辅助状态和历史备份。 |
+| `.trace/` | 项目协作或追踪上下文文件，保存当前设计工作的辅助状态和历史备份；仅本地保留。 |
 | `Custom.pretty/` | 项目早期评审阶段使用的本地 KiCad 封装库，包含评审占位封装。 |
 | `Production.pretty/` | 面向生产候选的本地 KiCad 封装库，包含 PCIe 边缘、M.2 插座及功率器件候选封装。 |
-| `PCIe_to_M2-backups/` | KiCad 工程历史 ZIP 备份；用于回溯，不作为当前设计输入。 |
-| `artifacts/` | 临时或通用构建产物的预留目录，当前为空。 |
-| `audit/` | PCB 审查证据、路由候选、DRC 报告、器件/装配检查图及审查预览。正式设计应以根目录 KiCad 文件为准。 |
-| `bom/` | BOM、JLC/LCSC 选型审查，以及当前和历史 BOM/CPL 预览数据。 |
+| `PCIe_to_M2-backups/` | KiCad 工程历史 ZIP 备份；用于本地回溯，不作为当前设计输入，也不提交 Git。 |
+| `artifacts/` | 临时或通用构建产物的预留目录；内容可重新生成，不提交 Git。 |
+| `audit/` | PCB 审查证据、路由候选、DRC 报告、器件/装配检查图及审查预览；属于本地可复现审查产物，不提交 Git。 |
+| `bom/` | BOM、JLC/LCSC 选型审查，以及当前和历史 BOM/CPL 预览数据；由正式 PCB/原理图和工具重新生成，不提交 Git。 |
 | `datasheets/` | 外部器件数据手册、机械图纸和 EasyEDA/JLC 本地数据，按供应商或数据类型分类。 |
-| `fabrication/` | Gerber、钻孔和阻抗要求等制造预览包；其中带日期的目录是不同阶段的候选输出。 |
-| `outputs/` | 工具生成的分析输出，例如阻抗要求工作簿、预览图和相关脚本运行结果。 |
-| `review/` | 面向人工检查的 PCB 前后视 SVG/PNG 和讨论图；不是 KiCad 设计源文件。 |
+| `fabrication/` | Gerber、钻孔和阻抗要求等制造预览包；属于可从正式 PCB 重新生成的本地候选输出，不提交 Git。 |
+| `outputs/` | 工具生成的分析输出，例如阻抗要求工作簿和预览图；内容不提交 Git，但保留其中的生成脚本源码 `pcie-to-m2-jlc-impedance/build_impedance_requirement.mjs`。 |
+| `review/` | 面向人工检查的 PCB 前后视 SVG/PNG 和讨论图；属于可重新生成的本地预览，不提交 Git。 |
 | `tools/` | 修改、布线、审计、BOM/CPL 生成、预览和机械同步校验等项目自动化脚本。 |
 
 ## 根目录文件
@@ -57,23 +57,23 @@
 
 | 文件 | 作用 |
 | --- | --- |
-| `.gitignore` | Git 忽略规则，目前忽略编辑器交换文件、`.history/` 和 macOS 的 `.DS_Store`。 |
-| `PCIe_to_M2.drc.rpt` | KiCad PCB 设计规则检查（DRC）报告快照。 |
-| `PCIe_to_M2.erc.rpt` | KiCad 原理图电气规则检查（ERC）报告快照。 |
-| `PCIe_to_M2.kicad_prl` | KiCad 项目本地会话/界面偏好，不是电路设计的权威来源。 |
-| `PCIe_to_M2.kicad_pcb.backup` | PCB 编辑过程的备份版本。 |
-| `PCIe_to_M2.kicad_pcb.stale` | 标记为过期的 PCB 历史版本，仅用于追溯或比较。 |
-| `PCIe_to_M2.kicad_sch.stale` | 标记为过期的原理图历史版本，仅用于追溯或比较。 |
-| `PCIe_to_M2.trace_pcb` | PCB 追踪/协作工具使用的辅助状态文件。 |
-| `PCIe_to_M2.trace_pcb.backup` | PCB 追踪辅助状态的备份。 |
-| `PCIe_to_M2.trace_sch` | 原理图追踪/协作工具使用的辅助状态文件。 |
-| `PCIe_to_M2.trace_sch.backup` | 原理图追踪辅助状态的备份。 |
+| `.gitignore` | Git 忽略规则，排除编辑器交换文件、KiCad 本地状态、备份/历史快照和可复现产物。 |
+| `PCIe_to_M2.drc.rpt` | KiCad PCB DRC 报告快照；可重新运行 DRC 生成，不提交 Git。 |
+| `PCIe_to_M2.erc.rpt` | KiCad 原理图 ERC 报告快照；可重新运行 ERC 生成，不提交 Git。 |
+| `PCIe_to_M2.kicad_prl` | KiCad 项目本地会话/界面偏好；仅本地保留，不是电路设计的权威来源。 |
+| `PCIe_to_M2.kicad_pcb.backup` | PCB 编辑过程的备份版本；仅本地保留。 |
+| `PCIe_to_M2.kicad_pcb.stale` | 标记为过期的 PCB 历史版本；仅本地用于追溯或比较。 |
+| `PCIe_to_M2.kicad_sch.stale` | 标记为过期的原理图历史版本；仅本地用于追溯或比较。 |
+| `PCIe_to_M2.trace_pcb` | PCB 追踪/协作工具使用的辅助状态文件；仅本地保留。 |
+| `PCIe_to_M2.trace_pcb.backup` | PCB 追踪辅助状态的备份；仅本地保留。 |
+| `PCIe_to_M2.trace_sch` | 原理图追踪/协作工具使用的辅助状态文件；仅本地保留。 |
+| `PCIe_to_M2.trace_sch.backup` | 原理图追踪辅助状态的备份；仅本地保留。 |
 
 ## 文件归属原则
 
 - 当前可编辑设计以 `PCIe_to_M2.kicad_sch` 和 `PCIe_to_M2.kicad_pcb` 为准。
 - 设计意图和约束分别以 `DESIGN.md`、`LAYOUT.md`、`BOM.md`、`PRODUCTION.md` 和 `OPEN_ITEMS.md` 为准；审查目录中的候选文件不能替代它们。
-- `audit/`、`bom/`、`fabrication/`、`outputs/` 和 `review/` 中的内容通常由工具或审查流程生成，修改正式设计后应按相关文档重新生成。
+- `audit/`、`bom/`、`fabrication/`、`outputs/` 和 `review/` 中的内容由工具或审查流程生成，修改正式设计后应按相关文档重新生成；这些目录仅本地保留，不进入 Git，`outputs/` 中的生成脚本源码除外。
 - `Custom.pretty/` 和 `Production.pretty/` 的封装变更必须同步检查 `fp-lib-table`、原理图/PCB引用以及 BOM/CPL。
 
 ## 变更维护检查
@@ -84,6 +84,7 @@
 - 新增、删除、重命名一级目录，或改变一级目录职责。
 - 某个根目录文件从“正式源文件”变为“候选/历史/生成物”，或反向变化。
 - 工具链改变了 `audit/`、`bom/`、`fabrication/`、`outputs/` 或 `review/` 的职责。
+- 新增可由正式设计和工具重新生成的报告、预览、缓存、备份或会话状态文件。
 
 更新后应确认：
 

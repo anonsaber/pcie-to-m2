@@ -1,3 +1,27 @@
 *.swp
 .history/
 .DS_Store
+
+# Local KiCad/editor state and historical snapshots
+*.backup
+*.stale
+*.prl
+*.trace*
+*.kicad_prl
+.trace/
+PCIe_to_M2-backups/
+
+# Reproducible reports, previews, audits, and manufacturing outputs
+*.rpt
+audit/
+bom/
+fabrication/
+outputs/
+review/
+artifacts/
+
+# The generator is source code; generated files beside it remain ignored.
+!outputs/
+!outputs/pcie-to-m2-jlc-impedance/
+outputs/pcie-to-m2-jlc-impedance/*
+!outputs/pcie-to-m2-jlc-impedance/build_impedance_requirement.mjs

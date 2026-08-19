@@ -1,9 +1,0 @@
-Function,Current Candidate,JLC_LCSC_Part,Tier,Status,Next Action
-M2 socket J2,UMAX 91302-42-067RDM,C601195,Tier 1,"Placed DRC-clean; JLCPCB page, EasyEDA library, SMT, Economic/Standard, local EasyEDA data downloaded","Verify JLC BOM/CPL acceptance and pin-1/front-side insertion before BOM lock"
-Buck U1,Richtek RT8296AHZSP,C259730,Tier 1,"Selected after live JLC preview; 6277 stock observed; SOP-8-EP, 3A, 4.5-23V, 340kHz","Re-run final BOM/CPL preview and prototype load test"
-Inductor preferred,CENKER CKST0603-10uH/M,C3002639,Tier 1,"JLCPCB page, EasyEDA library, SMT, Economic/Standard","Verify exact footprint and height"
-Input capacitors,CCTC TCC1206X7R106K500HT,C5449000,Tier 2,"LCSC page and EasyEDA model, stock must be rechecked","Verify DC bias and assembly route"
-Output capacitors,TDK C2012X5R1C226KT000E,C76637,Tier 1,"Live JLC stock and matching 0805 package verified 2026-08-18","Verify DC bias and transient margin"
-Small caps,CCTC 100nF / Samsung 3.3nF,C282519 / C1613,Tier 1,"Live JLC stock and matching 0603 package verified 2026-08-18","Use unless stock changes"
-Small resistors,"UNI-ROYAL 75k/24k/13k/100k/2.2k/4.7k","C23242; C23352; C22797; C25803; C4190; C23162",Tier 1,"Live JLC stock observed for revised RT8296A feedback and compensation parts","Re-run final BOM/CPL preview"
-Activity LED,NationStar NCD0603G1,C84267,Tier 1,"Live JLC preview accepted; replaces short-stock C2986030","Polarity corrected; CPL is Top/180 degrees"
