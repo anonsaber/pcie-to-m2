@@ -36,6 +36,7 @@ PCIe Gen3 x4 to M.2 M-key NVMe adapter board, designed for JLCPCB 4-layer standa
 | BOM.md | Bill of materials, power design, sourcing |
 | PRODUCTION.md | JLCPCB manufacturing plan |
 | OPEN_ITEMS.md | Single checklist of unfinished work before order |
+| PROJECT_STRUCTURE.md | Root folders and files purpose, plus documentation maintenance rules |
 | PCIe_to_M2_REFERENCES.md | External datasheets, standards, sources |
 | SPEC-PCIE-to-M.2.dxf | Mechanical board outline (DXF) |
 | PCIe_to_M2.kicad_sch | Connected KiCad schematic; ERC-clean under project rules |
