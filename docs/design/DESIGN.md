@@ -21,7 +21,7 @@ Every PCB review pass must include a user-facing discussion image that is easy t
 - Prefer JLCPCB/LCSC parts with public JLCPCB/LCSC pages, EasyEDA symbol/footprint data, datasheets, SMT assembly support, and a clear PCBA class.
 - If a JLCPCB/LCSC-supported part is available and technically acceptable, use it before considering Taobao, independent distributors, consignment, or hand assembly.
 - Use Taobao, JLC global sourcing, consignment, DigiKey, or hand assembly only as an explicit exception for critical parts that do not have a suitable JLCPCB/LCSC path.
-- Current sourcing policy and exceptions are tracked in `BOM.md`.
+- Current sourcing policy and exceptions are tracked in `../production/BOM.md`.
 
 ## 2. Mechanical Requirements
 
@@ -241,7 +241,7 @@ If the first prototype browns out, overheats, or fails under burst load, revisit
 - Active x4 PCIe edge fingers are present.
 - Any active x4 edge-finger optimization is horizontal-only and stays within the allowed 2-3 mm range.
 - x8 dummy span has no exposed copper.
-- J1 manufacturing acceptance is tracked in `PRODUCTION.md`; JLCPCB/JLC acceptance is not complete until Gerber/JLCDFM or support review clears the gold-finger/chamfer details.
+- J1 manufacturing acceptance is tracked in `../production/PRODUCTION.md`; JLCPCB/JLC acceptance is not complete until Gerber/JLCDFM or support review clears the gold-finger/chamfer details.
 - M.2 connector and 2280 mounting location are visible and mechanically plausible.
 - The drawing remains visibly x8-mechanical / x4-active at the PCIe edge, even if a reviewed installed module may only use lane 0.
 - Buck regulator area, reduced M.2 local decoupling, and activity LED are visible.
@@ -256,11 +256,11 @@ If the first prototype browns out, overheats, or fails under burst load, revisit
 
 ## 8. References
 
-- Reference matrix for connector, power, MT7916, and manufacturing sources: `PCIe_to_M2_REFERENCES.md`
+- Reference matrix for connector, power, MT7916, and manufacturing sources: `../references/PCIe_to_M2_REFERENCES.md`
 - PCB routing and layout constraints: `LAYOUT.md`
 - J1 mechanical rules and DXF sync policy: `LAYOUT.md`
-- J1 manufacturing and JLCPCB production plan: `PRODUCTION.md`
-- Sourcing policy and BOM: `BOM.md`
+- J1 manufacturing and JLCPCB production plan: `../production/PRODUCTION.md`
+- Sourcing policy and BOM: `../production/BOM.md`
 - PCI-SIG PCI Express M.2: https://pcisig.com/specification-overview/pci-express-m2
 - congatec AN43 M.2 Socket 3 pinout: https://www.congatec.com/fileadmin/user_upload/Documents/Application_Notes/AN43_M.2_Pinout_Descriptions_and_Reference_Designs.pdf
 - OCP PCIe M.2 Carrier Card: https://www.opencompute.org/documents/facebook-microsoft-pcie-m2-carrier-card
