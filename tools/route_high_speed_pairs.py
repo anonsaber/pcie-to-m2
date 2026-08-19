@@ -1,0 +1,940 @@
+#!/usr/bin/env python3
+"""Build isolated, reviewable PCIe differential-pair routing candidates.
+
+The production board is never modified unless it is explicitly passed as both
+the input and output path. Start with one pair so each escape pattern can be
+validated before it is repeated across all four lanes.
+"""
+
+from pathlib import Path
+import argparse
+import math
+import sys
+
+KICAD_SITE = Path(
+    "/Applications/KiCad/KiCad.app/Contents/Frameworks/"
+    "Python.framework/Versions/3.9/lib/python3.9/site-packages"
+)
+sys.path.insert(0, str(KICAD_SITE))
+
+import pcbnew  # noqa: E402
+
+
+# JLCPCB calculator result for 85-ohm non-coplanar differential pairs on
+# JLC04161H-1080, 1.6 mm nominal, 1 oz outer / 0.5 oz inner copper, with a
+# 6 mil pair gap is 4.86 mil (0.1234 mm). Keep the generated center spacing
+# close to 0.275 mm so the physical gap remains approximately 6 mil.
+TRACE_WIDTH_MM = 0.123
+FANOUT_TRACE_WIDTH_MM = 0.100
+VIA_DIAMETER_MM = 0.6
+VIA_DRILL_MM = 0.3
+M2_X_SHIFT_MM = 3.0
+RIGHT_EDGE_EXTENSION_MM = 0.0
+
+
+def mm_point(x_mm, y_mm):
+    return pcbnew.VECTOR2I(pcbnew.FromMM(x_mm), pcbnew.FromMM(y_mm))
+
+
+def add_path(board, net_name, layer, points, width_mm=TRACE_WIDTH_MM):
+    net = board.FindNet(net_name)
+    if net is None:
+        raise RuntimeError(f"Missing board net: {net_name}")
+
+    for start, end in zip(points, points[1:]):
+        segment = pcbnew.PCB_TRACK(board)
+        segment.SetStart(mm_point(*start))
+        segment.SetEnd(mm_point(*end))
+        segment.SetWidth(pcbnew.FromMM(width_mm))
+        segment.SetLayer(layer)
+        segment.SetNet(net)
+        board.Add(segment)
+
+
+def add_arc(board, net_name, layer, start, mid, end):
+    net = board.FindNet(net_name)
+    if net is None:
+        raise RuntimeError(f"Missing board net: {net_name}")
+
+    arc = pcbnew.PCB_ARC(board)
+    arc.SetStart(mm_point(*start))
+    arc.SetMid(mm_point(*mid))
+    arc.SetEnd(mm_point(*end))
+    arc.SetWidth(pcbnew.FromMM(TRACE_WIDTH_MM))
+    arc.SetLayer(layer)
+    arc.SetNet(net)
+    board.Add(arc)
+
+
+def add_via(board, net_name, position):
+    net = board.FindNet(net_name)
+    if net is None:
+        raise RuntimeError(f"Missing board net: {net_name}")
+
+    via = pcbnew.PCB_VIA(board)
+    via.SetPosition(mm_point(*position))
+    via.SetWidth(pcbnew.FromMM(VIA_DIAMETER_MM))
+    via.SetDrill(pcbnew.FromMM(VIA_DRILL_MM))
+    via.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu)
+    via.SetNet(net)
+    board.Add(via)
+
+
+def offset_polyline(points, offset):
+    """Return a mitered right-hand offset for a non-self-intersecting polyline."""
+
+    def offset_line(start, end):
+        dx = end[0] - start[0]
+        dy = end[1] - start[1]
+        length = math.hypot(dx, dy)
+        if length == 0:
+            raise ValueError("Polyline contains a zero-length segment")
+        nx = -dy / length * offset
+        ny = dx / length * offset
+        return ((start[0] + nx, start[1] + ny), (end[0] + nx, end[1] + ny))
+
+    def intersection(first, second):
+        (x1, y1), (x2, y2) = first
+        (x3, y3), (x4, y4) = second
+        denominator = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4)
+        if abs(denominator) < 1e-9:
+            return first[1]
+        determinant1 = x1 * y2 - y1 * x2
+        determinant2 = x3 * y4 - y3 * x4
+        x = (determinant1 * (x3 - x4) - (x1 - x2) * determinant2) / denominator
+        y = (determinant1 * (y3 - y4) - (y1 - y2) * determinant2) / denominator
+        return (x, y)
+
+    lines = [offset_line(start, end) for start, end in zip(points, points[1:])]
+    result = [lines[0][0]]
+    result.extend(intersection(lines[index - 1], lines[index]) for index in range(1, len(lines)))
+    result.append(lines[-1][1])
+    return result
+
+
+def add_offset_pair(board, p_net, n_net, layer, centerline, half_spacing=0.136):
+    add_path(board, p_net, layer, offset_polyline(centerline, half_spacing))
+    add_path(board, n_net, layer, offset_polyline(centerline, -half_spacing))
+
+
+def replace_horizontal_with_straight_bumps(
+    board, net_name, layer, x_start, extra_length, bump_count=4
+):
+    """Replace part of one horizontal track with shallow 45-degree trapezoids."""
+
+    flat_length = 0.50
+    gap_length = 0.40
+    amplitude = extra_length / (2 * bump_count * (math.sqrt(2) - 1))
+    x_end = (
+        x_start
+        + bump_count * (2 * amplitude + flat_length)
+        + (bump_count - 1) * gap_length
+    )
+    source = None
+    for item in list(board.Tracks()):
+        if (
+            not isinstance(item, pcbnew.PCB_VIA)
+            and item.GetNetname() == net_name
+            and item.GetLayer() == layer
+        ):
+            start = (
+                pcbnew.ToMM(item.GetStart().x),
+                pcbnew.ToMM(item.GetStart().y),
+            )
+            end = (
+                pcbnew.ToMM(item.GetEnd().x),
+                pcbnew.ToMM(item.GetEnd().y),
+            )
+            if (
+                abs(start[1] - end[1]) < 1e-6
+                and min(start[0], end[0]) <= x_start
+                and max(start[0], end[0]) >= x_end
+            ):
+                source = item
+                break
+    if source is None:
+        raise ValueError("No horizontal segment can hold the round tuning bumps")
+
+    start = (pcbnew.ToMM(source.GetStart().x), pcbnew.ToMM(source.GetStart().y))
+    end = (pcbnew.ToMM(source.GetEnd().x), pcbnew.ToMM(source.GetEnd().y))
+    if start[0] > end[0]:
+        start, end = end, start
+    baseline_y = start[1]
+    board.Delete(source)
+    add_path(board, net_name, layer, [start, (x_start, baseline_y)])
+
+    cursor = x_start
+    for index in range(bump_count):
+        points = [
+            (cursor, baseline_y),
+            (cursor + amplitude, baseline_y + amplitude),
+            (cursor + amplitude + flat_length, baseline_y + amplitude),
+            (cursor + 2 * amplitude + flat_length, baseline_y),
+        ]
+        add_path(board, net_name, layer, points)
+        cursor = points[-1][0]
+        if index != bump_count - 1:
+            add_path(
+                board,
+                net_name,
+                layer,
+                [(cursor, baseline_y), (cursor + gap_length, baseline_y)],
+            )
+            cursor += gap_length
+    add_path(board, net_name, layer, [(cursor, baseline_y), end])
+
+
+def add_horizontal_tuning_triangle(points, extra_length, x_start, direction):
+    """Add an exact-length triangular bump to a left-to-right segment."""
+
+    if extra_length <= 0:
+        return points
+    amplitude = extra_length / (2 * (math.sqrt(2) - 1))
+    x_end = x_start + 2 * amplitude
+    result = []
+    inserted = False
+    for start, end in zip(points, points[1:]):
+        if not result:
+            result.append(start)
+        if (
+            not inserted
+            and abs(start[1] - end[1]) < 1e-6
+            and start[0] <= x_start
+            and end[0] >= x_end
+        ):
+            y = start[1]
+            result.extend(
+                [
+                    (x_start, y),
+                    (x_start + amplitude, y + direction * amplitude),
+                    (x_end, y),
+                ]
+            )
+            inserted = True
+        result.append(end)
+    if not inserted:
+        raise ValueError("No horizontal segment can hold the tuning triangle")
+    return result
+
+
+def optimize_candidate_placement(board):
+    """Open a via corridor left of J2 without changing the formal PCB."""
+
+    placements = {
+        "L1": (11.2000, 7.8000),
+        "COUT1": (14.0000, 3.0000),
+        "COUT2": (18.0000, 3.0000),
+        "CCOMP1": (10.0000, 17.5000),
+        "J2": (22.3500 + M2_X_SHIFT_MM, 14.0000),
+        "H3": (101.0000 + M2_X_SHIFT_MM, 13.0000),
+        "C_M2_1": (31.0000 + M2_X_SHIFT_MM, 2.0000),
+        "C_M2_2": (35.0000 + M2_X_SHIFT_MM, 2.0000),
+        "C_M2_3": (39.0000 + M2_X_SHIFT_MM, 2.0000),
+        "C_M2_4": (43.0000 + M2_X_SHIFT_MM, 2.0000),
+    }
+    for reference, position in placements.items():
+        footprint = board.FindFootprintByReference(reference)
+        if footprint is None:
+            raise RuntimeError(f"Missing footprint: {reference}")
+        footprint.SetPosition(mm_point(*position))
+
+    if RIGHT_EDGE_EXTENSION_MM:
+        original_right = pcbnew.FromMM(110.0)
+        extension = mm_point(RIGHT_EDGE_EXTENSION_MM, 0)
+        for item in board.GetDrawings():
+            if item.GetLayer() != pcbnew.Edge_Cuts:
+                continue
+            start = item.GetStart()
+            end = item.GetEnd()
+            if abs(start.x - original_right) <= 1:
+                item.SetStart(start + extension)
+            if abs(end.x - original_right) <= 1:
+                item.SetEnd(end + extension)
+
+
+def shift_local_routes(board, net_names, x_limit=36.0):
+    """Follow the shifted J2 while leaving the long run and J1 fixed."""
+
+    delta = mm_point(M2_X_SHIFT_MM, 0)
+    limit = pcbnew.FromMM(x_limit)
+    for item in board.GetTracks():
+        if item.GetNetname() not in net_names:
+            continue
+        if isinstance(item, pcbnew.PCB_VIA):
+            if item.GetPosition().x < limit:
+                item.Move(delta)
+        elif isinstance(item, pcbnew.PCB_ARC):
+            if item.GetStart().x < limit and item.GetEnd().x < limit:
+                item.Move(delta)
+        else:
+            if item.GetStart().x < limit:
+                item.SetStart(item.GetStart() + delta)
+            if item.GetEnd().x < limit:
+                item.SetEnd(item.GetEnd() + delta)
+
+
+def route_per3(board):
+    """Route PER3 on F.Cu around the bottom of the M.2 connector.
+
+    The 0.272 mm center spacing in the coupled section is 0.145 mm copper plus
+    a 0.127 mm gap. The short endpoint fans match the connector and edge-pad
+    pitches; they are intentionally kept outside the long coupled section.
+    """
+
+    p_points = [
+        (18.5751, 21.7498),
+        (17.8000, 21.7498),
+        (17.4000, 21.8000),
+        (16.8000, 21.8000),
+        (15.2750, 23.3000),
+        (15.2750, 25.0000),
+        (16.5000, 26.4250),
+        (17.5000, 26.3360),
+        (20.3000, 26.3360),
+        (20.5000, 26.3420),
+        (21.5000, 26.1420),
+        (21.7000, 26.1360),
+        (25.3000, 26.1360),
+        (25.5000, 26.1920),
+        (27.5000, 24.1920),
+        (27.7000, 24.1360),
+        (75.6000, 24.1360),
+        (75.8080, 24.1920),
+        (76.9580, 25.3420),
+        (76.9580, 31.8000),
+        (76.6500, 32.4000),
+    ]
+    n_points = [
+        (18.5751, 22.2499),
+        (17.8000, 22.2499),
+        (17.4000, 22.2000),
+        (16.8000, 22.2000),
+        (15.7250, 23.3000),
+        (15.7250, 25.0000),
+        (16.5000, 25.9750),
+        (17.5000, 26.0640),
+        (20.3000, 26.0640),
+        (20.5000, 26.0580),
+        (21.5000, 25.8580),
+        (21.7000, 25.8640),
+        (25.3000, 25.8640),
+        (25.5000, 25.8080),
+        (27.5000, 23.8080),
+        (27.7000, 23.8640),
+        (75.6000, 23.8640),
+        (76.1920, 23.8080),
+        (77.3420, 24.9580),
+        (77.3420, 27.0000),
+        (77.9105, 27.5685),
+        (77.9105, 28.4315),
+        (77.3420, 29.0000),
+        (77.3420, 31.8000),
+        (77.6500, 32.4000),
+    ]
+    add_path(board, "PER3_P", pcbnew.F_Cu, p_points)
+    add_path(board, "PER3_N", pcbnew.F_Cu, n_points)
+
+
+def route_per2(board):
+    """Route PER2 below J2 while staying above the raised lower-board edge."""
+
+    p_points = [
+        (18.5751, 18.7498),
+        (17.8000, 18.7498),
+        (17.4000, 18.8000),
+        (15.8000, 18.8000),
+        (14.2500, 20.3250),
+        (14.2500, 25.5000),
+        (15.5000, 27.2500),
+        (16.5000, 27.1360),
+        (25.3000, 27.1360),
+        (25.5000, 27.1920),
+        (27.7500, 24.9420),
+        (27.9500, 24.8860),
+        (71.6000, 24.8860),
+        (71.8080, 24.9420),
+        (72.9580, 26.0920),
+        (72.9580, 31.8000),
+        (72.6500, 32.4000),
+    ]
+    n_points = [
+        (18.5751, 19.2497),
+        (17.8000, 19.2497),
+        (17.4000, 19.2000),
+        (15.8000, 19.2000),
+        (14.7500, 20.3250),
+        (14.7500, 25.5000),
+        (15.5000, 26.7500),
+        (16.5000, 26.8640),
+        (25.3000, 26.8640),
+        (25.5000, 26.8080),
+        (27.7500, 24.5580),
+        (27.9500, 24.6140),
+        (71.6000, 24.6140),
+        (72.1920, 24.5580),
+        (73.3420, 25.7080),
+        (73.3420, 27.0000),
+        (74.0240, 27.6820),
+        (74.0240, 28.3180),
+        (73.3420, 29.0000),
+        (73.3420, 31.8000),
+        (73.6500, 32.4000),
+    ]
+    add_path(board, "PER2_P", pcbnew.F_Cu, p_points)
+    add_path(board, "PER2_N", pcbnew.F_Cu, n_points)
+
+
+def route_per1(board):
+    """Bridge PER1 under J2 on B.Cu, then return to F.Cu for the long run."""
+
+    p_in_via = (17.2000, 15.6500)
+    n_in_via = (16.0000, 16.3500)
+    p_out_via = (68.6500, 31.2000)
+    n_out_via = (69.6500, 31.2000)
+
+    add_path(board, "PER1_P", pcbnew.F_Cu, [(18.5751, 15.7498), p_in_via])
+    add_path(board, "PER1_N", pcbnew.F_Cu, [(18.5751, 16.2497), n_in_via])
+    for name, position in (
+        ("PER1_P", p_in_via),
+        ("PER1_N", n_in_via),
+        ("PER1_P", p_out_via),
+        ("PER1_N", n_out_via),
+    ):
+        add_via(board, name, position)
+
+    add_path(
+        board,
+        "PER1_P",
+        pcbnew.B_Cu,
+        [p_in_via, (15.5000, 15.6500), (15.0000, 15.8640), (14.8000, 15.8640)],
+    )
+    add_path(
+        board,
+        "PER1_N",
+        pcbnew.B_Cu,
+        [n_in_via, (15.5000, 16.3500), (15.0000, 16.1360), (14.8000, 16.1360)],
+    )
+    add_arc(
+        board,
+        "PER1_P",
+        pcbnew.B_Cu,
+        (14.8000, 15.8640),
+        (13.6640, 17.0000),
+        (14.8000, 18.1360),
+    )
+    add_arc(
+        board,
+        "PER1_N",
+        pcbnew.B_Cu,
+        (14.8000, 16.1360),
+        (13.9360, 17.0000),
+        (14.8000, 17.8640),
+    )
+    p_back = [
+        (14.8000, 18.1360),
+        (29.6000, 18.1360),
+        (29.8080, 18.1920),
+        (35.0080, 23.3920),
+        (35.6000, 23.3360),
+        (67.6000, 23.3360),
+        (67.8080, 23.3920),
+        (68.9580, 24.5420),
+        (68.9580, 30.0000),
+        p_out_via,
+    ]
+    n_back = [
+        (14.8000, 17.8640),
+        (29.6000, 17.8640),
+        (30.1920, 17.8080),
+        (35.3920, 23.0080),
+        (35.6000, 23.0640),
+        (67.6000, 23.0640),
+        (68.1920, 23.0080),
+        (69.3420, 24.1580),
+        (69.3420, 30.0000),
+        n_out_via,
+    ]
+    add_path(board, "PER1_P", pcbnew.B_Cu, p_back)
+    add_path(board, "PER1_N", pcbnew.B_Cu, n_back)
+    add_path(board, "PER1_P", pcbnew.F_Cu, [p_out_via, (68.6500, 32.4000)])
+    add_path(board, "PER1_N", pcbnew.F_Cu, [n_out_via, (69.6500, 32.4000)])
+
+
+def route_per0(board):
+    """Route PER0 around the left side of PER1 and below J2's shell pad."""
+
+    p_in_via = (17.2000, 12.6500)
+    n_in_via = (16.0000, 13.3500)
+    p_out_via = (63.6500, 31.2000)
+    n_out_via = (64.6500, 31.2000)
+
+    add_path(board, "PER0_P", pcbnew.F_Cu, [(18.5751, 12.7498), p_in_via])
+    add_path(board, "PER0_N", pcbnew.F_Cu, [(18.5751, 13.2497), n_in_via])
+    for name, position in (
+        ("PER0_P", p_in_via),
+        ("PER0_N", n_in_via),
+        ("PER0_P", p_out_via),
+        ("PER0_N", n_out_via),
+    ):
+        add_via(board, name, position)
+
+    add_path(
+        board,
+        "PER0_P",
+        pcbnew.B_Cu,
+        [p_in_via, (15.0000, 12.6500), (14.5000, 12.8640), (12.0000, 12.8640)],
+    )
+    add_path(
+        board,
+        "PER0_N",
+        pcbnew.B_Cu,
+        [n_in_via, (15.0000, 13.3500), (14.5000, 13.1360), (12.0000, 13.1360)],
+    )
+    add_arc(
+        board,
+        "PER0_P",
+        pcbnew.B_Cu,
+        (12.0000, 12.8640),
+        (10.8640, 14.0000),
+        (12.0000, 15.1360),
+    )
+    add_arc(
+        board,
+        "PER0_N",
+        pcbnew.B_Cu,
+        (12.0000, 13.1360),
+        (11.1360, 14.0000),
+        (12.0000, 14.8640),
+    )
+
+    p_back = [
+        (12.0000, 15.1360),
+        (11.9080, 15.1920),
+        (12.5080, 15.7920),
+        (12.5640, 16.0000),
+        (12.5640, 25.6000),
+        (12.5080, 25.9920),
+        (13.3080, 26.7920),
+        (13.9000, 26.7360),
+        (20.5000, 26.7360),
+        (21.1920, 26.7920),
+        (23.1920, 24.7920),
+        (23.5000, 24.7360),
+        (62.6000, 24.7360),
+        (62.8080, 24.7920),
+        (63.9580, 25.9420),
+        (63.9580, 30.0000),
+        p_out_via,
+    ]
+    n_back = [
+        (12.0000, 14.8640),
+        (12.2920, 14.8080),
+        (12.8920, 15.4080),
+        (12.8360, 16.0000),
+        (12.8360, 25.6000),
+        (12.8920, 25.6080),
+        (13.6920, 26.4080),
+        (13.9000, 26.4640),
+        (20.5000, 26.4640),
+        (20.8080, 26.4080),
+        (22.8080, 24.4080),
+        (23.5000, 24.4640),
+        (62.6000, 24.4640),
+        (63.1920, 24.4080),
+        (64.3420, 25.5580),
+        (64.3420, 27.0000),
+        (64.6353, 27.2933),
+        (64.6353, 28.7067),
+        (64.3420, 29.0000),
+        (64.3420, 30.0000),
+        n_out_via,
+    ]
+    add_path(board, "PER0_P", pcbnew.B_Cu, p_back)
+    add_path(board, "PER0_N", pcbnew.B_Cu, n_back)
+    add_path(board, "PER0_P", pcbnew.F_Cu, [p_out_via, (63.6500, 32.4000)])
+    add_path(board, "PER0_N", pcbnew.F_Cu, [n_out_via, (64.6500, 32.4000)])
+
+
+def route_rx_combined(board):
+    """Route all RX pairs around the TX reorder corridor for joint evaluation."""
+
+    definitions = (
+        ("PER0_P", "PER0_N", 13.0000, 15.0000, 30.8000, 36.0, 24.8700, 64.1500),
+        ("PER1_P", "PER1_N", 16.0000, 16.0000, 29.3000, 34.0, 24.2100, 69.1500),
+        ("PER2_P", "PER2_N", 19.0000, 17.0000, 27.8000, 32.0, 23.5500, 73.1500),
+        ("PER3_P", "PER3_N", 22.0000, 18.0000, 26.3000, 30.0, 22.8900, 77.1500),
+    )
+    d = 0.136
+
+    for p_net, n_net, source_y, turn_x, local_y, switch_x, channel_y, target_x in definitions:
+        p_pad = (18.5751 + M2_X_SHIFT_MM, source_y - 0.2502)
+        n_pad = (18.5751 + M2_X_SHIFT_MM, source_y + 0.2498)
+        centerline = [
+            (p_pad[0] - 0.8, source_y),
+            (turn_x + 0.4, source_y),
+            (turn_x, source_y + 0.4),
+            (turn_x, local_y - 0.4),
+            (turn_x + 0.4, local_y),
+            (switch_x, local_y),
+        ]
+        p_front = offset_polyline(centerline, d)
+        n_front = offset_polyline(centerline, -d)
+        add_path(board, p_net, pcbnew.F_Cu, [p_pad, p_front[0]])
+        add_path(board, n_net, pcbnew.F_Cu, [n_pad, n_front[0]])
+        add_path(board, p_net, pcbnew.F_Cu, p_front)
+        add_path(board, n_net, pcbnew.F_Cu, n_front)
+
+        n_via_dx = {
+            "PER0_P": -0.724,
+            "PER1_P": -0.551,
+            "PER2_P": -0.473,
+            "PER3_P": -0.426,
+        }[p_net]
+        p_mid_via = (switch_x, local_y + 0.5)
+        n_mid_via = (switch_x + n_via_dx, local_y - 0.5)
+        add_path(board, p_net, pcbnew.F_Cu, [p_front[-1], p_mid_via])
+        add_path(board, n_net, pcbnew.F_Cu, [n_front[-1], n_mid_via])
+        add_via(board, p_net, p_mid_via)
+        add_via(board, n_net, n_mid_via)
+
+        back_y = channel_y
+        run_y = back_y - 0.04 if p_net == "PER0_P" else back_y
+        trunk_x = 42.0
+        coupled_x = 44.0
+        p_wide = (trunk_x, back_y + 0.19)
+        n_wide = (trunk_x, back_y - 0.19)
+        p_back_start = (coupled_x, run_y + d)
+        n_back_start = (coupled_x, run_y - d)
+        add_path(
+            board,
+            p_net,
+            pcbnew.B_Cu,
+            [p_mid_via, p_wide, p_back_start],
+            FANOUT_TRACE_WIDTH_MM,
+        )
+        add_path(
+            board,
+            n_net,
+            pcbnew.B_Cu,
+            [n_mid_via, n_wide, n_back_start],
+            FANOUT_TRACE_WIDTH_MM,
+        )
+        back_centerline = [
+            (coupled_x, run_y),
+            (target_x + 0.25, run_y),
+            (target_x + 0.65, run_y + 0.4),
+            (target_x + 0.65, 27.8),
+        ]
+        p_back = offset_polyline(back_centerline, d)
+        n_back = offset_polyline(back_centerline, -d)
+        add_path(board, p_net, pcbnew.B_Cu, p_back)
+        add_path(board, n_net, pcbnew.B_Cu, n_back)
+
+        if p_net == "PER0_P":
+            p_out_via = (target_x + 0.17, 30.1)
+            n_out_via = (target_x + 0.95, 30.1)
+            output_width = FANOUT_TRACE_WIDTH_MM
+        else:
+            p_out_via = (target_x + 0.15, 28.8)
+            n_out_via = (target_x + 1.15, 28.8)
+            output_width = TRACE_WIDTH_MM
+        add_path(board, p_net, pcbnew.B_Cu, [p_back[-1], p_out_via])
+        add_path(board, n_net, pcbnew.B_Cu, [n_back[-1], n_out_via])
+        add_via(board, p_net, p_out_via)
+        add_via(board, n_net, n_out_via)
+        add_path(
+            board,
+            p_net,
+            pcbnew.F_Cu,
+            [p_out_via, (target_x - 0.5, 32.4)],
+            output_width,
+        )
+        add_path(
+            board,
+            n_net,
+            pcbnew.F_Cu,
+            [n_out_via, (target_x + 0.5, 32.4)],
+            output_width,
+        )
+
+
+def route_tx_pair(
+    board,
+    p_net,
+    n_net,
+    source_center_y,
+    target_center_x,
+    turn_x,
+    channel_y,
+    loop_up=False,
+    radius=0.8,
+    fan_x=None,
+    return_x=None,
+    return_y=None,
+    switch_x=None,
+    reorder_y=None,
+    p_tune=0.0,
+    n_tune=0.0,
+    tune_x=24.0,
+    tune_direction=1,
+):
+    """Route one J2 TX/clock pair on B.Cu using a nested left-side U-turn."""
+
+    d = 0.136
+    p_pad = (18.5751 + M2_X_SHIFT_MM, source_center_y - 0.2501)
+    n_pad = (18.5751 + M2_X_SHIFT_MM, source_center_y + 0.2499)
+    p_via = (17.2000 + M2_X_SHIFT_MM, source_center_y - 0.3500)
+    n_via = (16.0000 + M2_X_SHIFT_MM, source_center_y + 0.3500)
+
+    add_path(board, p_net, pcbnew.F_Cu, [p_pad, p_via])
+    add_path(board, n_net, pcbnew.F_Cu, [n_pad, n_via])
+    add_via(board, p_net, p_via)
+    add_via(board, n_net, n_via)
+
+    p_input = (15.0000 + M2_X_SHIFT_MM, source_center_y - d)
+    n_input = (15.0000 + M2_X_SHIFT_MM, source_center_y + d)
+    add_path(board, p_net, pcbnew.B_Cu, [p_via, p_input, (turn_x, source_center_y - d)])
+    add_path(board, n_net, pcbnew.B_Cu, [n_via, n_input, (turn_x, source_center_y + d)])
+
+    if loop_up:
+        loop_center_y = source_center_y - radius
+        output_y = source_center_y - 2 * radius
+        add_arc(
+            board,
+            p_net,
+            pcbnew.B_Cu,
+            (turn_x, source_center_y - d),
+            (turn_x - (radius - d), loop_center_y),
+            (turn_x, output_y + d),
+        )
+        add_arc(
+            board,
+            n_net,
+            pcbnew.B_Cu,
+            (turn_x, source_center_y + d),
+            (turn_x - (radius + d), loop_center_y),
+            (turn_x, output_y - d),
+        )
+    else:
+        loop_center_y = source_center_y + radius
+        output_y = source_center_y + 2 * radius
+        add_arc(
+            board,
+            p_net,
+            pcbnew.B_Cu,
+            (turn_x, source_center_y - d),
+            (turn_x - (radius + d), loop_center_y),
+            (turn_x, output_y + d),
+        )
+        add_arc(
+            board,
+            n_net,
+            pcbnew.B_Cu,
+            (turn_x, source_center_y + d),
+            (turn_x - (radius - d), loop_center_y),
+            (turn_x, output_y - d),
+        )
+
+    descent_x = turn_x + 0.8
+    if abs(channel_y - output_y) < 1.0:
+        centerline = [
+            (turn_x, output_y),
+            (turn_x + 1.0, output_y),
+            (turn_x + 2.0, channel_y),
+        ]
+    else:
+        direction = 1 if channel_y > output_y else -1
+        centerline = [
+            (turn_x, output_y),
+            (turn_x + 0.4, output_y),
+            (descent_x, output_y + 0.4 * direction),
+            (descent_x, channel_y - 0.4 * direction),
+            (turn_x + 1.2, channel_y),
+        ]
+
+    if switch_x is not None:
+        if reorder_y is None:
+            raise ValueError("reorder_y is required with switch_x")
+        centerline.append((switch_x, channel_y))
+        p_back = offset_polyline(centerline, d)
+        n_back = offset_polyline(centerline, -d)
+        add_path(board, p_net, pcbnew.B_Cu, p_back)
+        add_path(board, n_net, pcbnew.B_Cu, n_back)
+        p_mid_via = (switch_x - 0.5, channel_y + 0.5)
+        n_mid_via = (switch_x + 0.5, channel_y - 0.5)
+        add_path(board, p_net, pcbnew.B_Cu, [p_back[-1], p_mid_via])
+        add_path(board, n_net, pcbnew.B_Cu, [n_back[-1], n_mid_via])
+        add_via(board, p_net, p_mid_via)
+        add_via(board, n_net, n_mid_via)
+
+        coupled_start_y = channel_y + 1.0
+        p_coupled_start = (switch_x - d, coupled_start_y)
+        n_coupled_start = (switch_x + d, coupled_start_y)
+        add_path(board, p_net, pcbnew.F_Cu, [p_mid_via, p_coupled_start])
+        add_path(board, n_net, pcbnew.F_Cu, [n_mid_via, n_coupled_start])
+
+        front_centerline = [
+            (switch_x, coupled_start_y),
+            (switch_x, reorder_y - 0.4),
+            (switch_x + 0.4, reorder_y),
+            (target_center_x - 0.4, reorder_y),
+            (target_center_x, reorder_y + 0.4),
+            (target_center_x, 30.0000),
+        ]
+        p_front = offset_polyline(front_centerline, d)
+        n_front = offset_polyline(front_centerline, -d)
+        p_front = add_horizontal_tuning_triangle(p_front, p_tune, tune_x, tune_direction)
+        n_front = add_horizontal_tuning_triangle(n_front, n_tune, tune_x, tune_direction)
+        add_path(board, p_net, pcbnew.F_Cu, p_front)
+        add_path(board, n_net, pcbnew.F_Cu, n_front)
+        p_out_via = (target_center_x - 0.5, 30.6)
+        n_out_via = (target_center_x + 0.5, 30.6)
+        add_path(board, p_net, pcbnew.F_Cu, [p_front[-1], p_out_via])
+        add_path(board, n_net, pcbnew.F_Cu, [n_front[-1], n_out_via])
+        add_via(board, p_net, p_out_via)
+        add_via(board, n_net, n_out_via)
+        add_path(
+            board,
+            p_net,
+            pcbnew.B_Cu,
+            [p_out_via, (target_center_x - 0.5000, 32.4000)],
+        )
+        add_path(
+            board,
+            n_net,
+            pcbnew.B_Cu,
+            [n_out_via, (target_center_x + 0.5000, 32.4000)],
+        )
+        return
+    if return_x is not None:
+        if return_y is None:
+            raise ValueError("return_y is required with return_x")
+        centerline.extend(
+            [
+                (return_x - 0.4, channel_y),
+                (return_x, channel_y + 0.4),
+                (return_x, return_y - 0.4),
+                (return_x - 0.4, return_y),
+                (target_center_x + 0.4, return_y),
+                (target_center_x, return_y + 0.4),
+                (target_center_x, 31.8000),
+            ]
+        )
+    elif fan_x is None:
+        bend_start_x = target_center_x - 1.15
+        centerline.extend(
+            [
+                (bend_start_x, channel_y),
+                (target_center_x, channel_y + 1.15),
+                (target_center_x, 31.8000),
+            ]
+        )
+    else:
+        centerline.extend([(fan_x, channel_y), (target_center_x, 31.8000)])
+    p_points = add_horizontal_tuning_triangle(
+        offset_polyline(centerline, d), p_tune, tune_x, tune_direction
+    )
+    n_points = add_horizontal_tuning_triangle(
+        offset_polyline(centerline, -d), n_tune, tune_x, tune_direction
+    )
+    add_path(board, p_net, pcbnew.B_Cu, p_points)
+    add_path(board, n_net, pcbnew.B_Cu, n_points)
+    add_path(
+        board,
+        p_net,
+        pcbnew.B_Cu,
+        [offset_polyline(centerline, d)[-1], (target_center_x - 0.5000, 32.4000)],
+    )
+    add_path(
+        board,
+        n_net,
+        pcbnew.B_Cu,
+        [offset_polyline(centerline, -d)[-1], (target_center_x + 0.5000, 32.4000)],
+    )
+
+
+def route_tx_all(board):
+    # The source and edge-pad orders are reversed around the board boundary.
+    # Staggered F.Cu crossover columns perform that permutation explicitly.
+    route_tx_pair(board, "REFCLK_P", "REFCLK_N", 10.0000, 63.1500, 14.5000, 7.5000, loop_up=True, radius=1.25, switch_x=33.0, reorder_y=23.8)
+    replace_horizontal_with_straight_bumps(
+        board, "REFCLK_P", pcbnew.F_Cu, 52.0, 1.790
+    )
+    route_tx_pair(board, "PET0_P", "PET0_N", 11.5000, 66.1500, 17.2000, 13.3000, radius=0.9, switch_x=37.0, reorder_y=23.2)
+    route_tx_pair(board, "PET1_P", "PET1_N", 14.5000, 71.1500, 14.5000, 16.3000, radius=0.9, switch_x=41.0, reorder_y=22.6)
+    route_tx_pair(board, "PET2_P", "PET2_N", 17.5000, 75.1500, 14.5000, 19.3000, radius=0.9, switch_x=45.0, reorder_y=22.0)
+    route_tx_pair(board, "PET3_P", "PET3_N", 20.5000, 79.1500, 14.5000, 22.3000, radius=0.9, n_tune=0.393, tune_x=55.0, tune_direction=-1)
+
+
+def route_tx_named(board, name):
+    definitions = {
+        "REFCLK": ("REFCLK_P", "REFCLK_N", 10.0000, 63.1500, 7.5000, 22.5000, False),
+        "PET0": ("PET0_P", "PET0_N", 11.5000, 66.1500, 9.0000, 21.8000, False),
+        "PET1": ("PET1_P", "PET1_N", 14.5000, 71.1500, 10.5000, 21.1000, False),
+        "PET2": ("PET2_P", "PET2_N", 17.5000, 75.1500, 12.0000, 20.4000, False),
+        "PET3": ("PET3_P", "PET3_N", 20.5000, 79.1500, 13.5000, 19.7000, True),
+    }
+    route_tx_pair(board, *definitions[name])
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("input", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "--pair",
+        choices=(
+            "PER0",
+            "PER1",
+            "PER2",
+            "PER3",
+            "RX_LOWER",
+            "RX_1_TO_3",
+            "RX_ALL",
+            "RX_COMBINED",
+            "REFCLK",
+            "PET0",
+            "PET1",
+            "PET2",
+            "PET3",
+            "TX_ALL",
+            "ALL_HIGH_SPEED",
+        ),
+        default="PER3",
+    )
+    args = parser.parse_args()
+
+    board = pcbnew.LoadBoard(str(args.input.resolve()))
+    if list(board.GetTracks()):
+        raise RuntimeError("Input board must not contain existing tracks or vias")
+
+    optimize_candidate_placement(board)
+
+    rx_nets = set()
+    if args.pair in ("PER0", "RX_ALL"):
+        route_per0(board)
+        rx_nets.update(("PER0_P", "PER0_N"))
+    if args.pair in ("PER1", "RX_1_TO_3", "RX_ALL"):
+        route_per1(board)
+        rx_nets.update(("PER1_P", "PER1_N"))
+    if args.pair in ("PER2", "RX_LOWER", "RX_1_TO_3", "RX_ALL"):
+        route_per2(board)
+        rx_nets.update(("PER2_P", "PER2_N"))
+    if args.pair in ("PER3", "RX_LOWER", "RX_1_TO_3", "RX_ALL"):
+        route_per3(board)
+        rx_nets.update(("PER3_P", "PER3_N"))
+    if rx_nets:
+        shift_local_routes(board, rx_nets)
+    if args.pair in ("RX_COMBINED", "ALL_HIGH_SPEED"):
+        route_rx_combined(board)
+    if args.pair in ("TX_ALL", "ALL_HIGH_SPEED"):
+        route_tx_all(board)
+    if args.pair in ("REFCLK", "PET0", "PET1", "PET2", "PET3"):
+        route_tx_named(board, args.pair)
+
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    pcbnew.SaveBoard(str(args.output.resolve()), board)
+
+
+if __name__ == "__main__":
+    main()

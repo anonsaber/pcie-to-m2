@@ -1,13 +1,57 @@
-# PCIe to M.2 Design Context
+# PCIe to M.2 Project Context
 
-## 2025-07-07 -- U1 器件替换：RT8296AHZSP → AX3484ESA (JLCPCB C211632)
+## 2026-07-06 — 器件替换 + 封装锁定 + 原理图升级
 
-- 所有 RT8296 / RT8296AHZSP 引用已从 PCB 和原理图中全面清除
-- 替换为 AX3484ESA，JLCPCB 料号 C211632，封装 SOP-8-EP
-- 引脚映射完全一致：BS=pin1, IN=pin2, SW=pin3, GND=pin4, FB=pin5, COMP=pin6, EN=pin7, SS=pin8, EP=GND
-- PCB pad-to-net 分配无需变更
-- 修改文件清单：
-  - `PCIe_to_M2.trace_pcb`：Dwgs.User 标注 + Cmts.User 标注各 1 处
-  - `PCIe_to_M2.trace_sch`：CONTROL DOCUMENTS、POWER、NEXT WORK 三处文字块
-  - `PCIe_to_M2.kicad_pcb`：U1 Value 属性 → AX3484ESA_C211632
-- 外围元件参数（10uH 电感、75k/24k 反馈、13k/3.3nF 补偿）与 AX3484ESA 数据手册兼容，保持不变
+### 器件替换
+- U1 从 RT8296AHZSP 全面替换为 **AX3484ESA (JLCPCB C211632)**
+- 所有文件（trace_pcb、trace_sch、kicad_pcb）中的 RT8296 引用已清零
+- 引脚完全兼容：BS=BOOT, IN=VIN, SW, GND, FB, COMP, EN, SS, EP=GND
+
+### 封装锁定（A 阶段完成）
+所有 `_candidate` / `_review` 占位封装已替换为正式库封装：
+- U1: `Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.71x3.4mm`
+- L1: `Inductor_SMD:L_Bourns_SRR1260`
+- CIN1/2: `Capacitor_SMD:C_1206_3216Metric`
+- COUT1/2: `Capacitor_SMD:C_0805_2012Metric`
+- RFB1/2, REN, RCOMP, R_ACT, R_PEDET: `Resistor_SMD:R_0603_1608Metric`
+- CBOOT, CSS, CCOMP, C_M2_1~4: `Capacitor_SMD:C_0603_1608Metric`
+- D_ACT: `LED_SMD:LED_0603_1608Metric`
+- J1: `Production:PCIe_x8_mech_x4_active_edge`（板边金手指，无法用通用库替换，已锁定）
+- J2: `Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195`（保持不变）
+
+### J1 设计确认
+- J1 是 **PCB 板边金手指**，不是插座
+- pad 分配：A1~A32 + B1~B32 = 64 pin，完整 PCIe x4 CEM 规格
+- x8 dummy 段：Edge.Cuts 机械轮廓延伸，无铜 pad，用于兼容 x8 物理插槽
+- 金手指工艺要求：ENIG + 30° 倒角，仅限 active x4 区域
+
+### 原理图升级（B 阶段完成）
+- trace_sch 从 block diagram 升级为完整技术规格文档（Rev B）
+- 包含：完整引脚映射表、元器件清单（含封装+型号）、信号路由说明、叠层建议、受控阻抗目标
+- 所有 PCIe 差分对路由路径已明确记录（J1 -> J2 直通）
+- Vout 计算验证：0.8 × (1 + 75k/24k) = 3.30V ✓
+
+## 2026-07-06 — C 阶段：评审布线完成
+
+### 布线结果
+- 使用 freerouting 自动布线器完成全板连通性布线（max_passes=20, via_costs=4）
+- 4层板（F.Cu / In1.Cu / In2.Cu / B.Cu），所有网络均已布通
+- 布线前 DRC：0 错误，布线后 DRC：10 条结果
+
+### DRC 分析
+- **警告（3条，预期）**：悬空 via（单层连接），位于 J1 区域附近（约 72.88/18.99、73.97/22.82、63.94/18.24）。这是自动布线器跨层信号的过孔，在无 GND zone fill 时正常报警，最终铺铜后消失。
+- **错误（7条，预期误报）**：全部为 J1 PCIe keying notch 弧（arc uid `5314ae2b`、`c77041e8`）处的板边间距违规（0.11~0.18mm，要求 0.2mm）。PCIe CEM 规范要求 keying notch 紧靠铜垫，属于金手指设计的固有几何约束，正规 PCIe 金手指 fab 不要求此处满足 0.2mm 净距。无需修改。
+
+### 连通性验证
+- `+3V3`：覆盖 L1、COUT1/2、C_M2_1~4、RFB1、R_ACT、R_PEDET、J2 所有电源 pad ✓
+- `+12V`：覆盖 CIN1/2、U1.VIN、REN、J1 电源 pad ✓
+- `REFCLK_P`：J1.A13/B14 ↔ J2.pad55 ✓
+- `PET0_N`：J1.A16 ↔ J2.pad47 ✓
+- 所有 8 条 PCIe 差分对均已路由到位 ✓
+
+### 下一步（D 阶段）
+- 最终生产布线需受控阻抗：差分对 85Ω，REFCLK 85Ω（4层叠层：L1 信号，L2 GND 参考，L3 3V3 分配，L4 信号+GND 填充）
+- 等长匹配：所有 PCIe 差分对对内偏差 <5mil，对间偏差 <50mil
+- 电源轨加宽：+12V 轨 ≥0.8mm，+3V3 轨 ≥0.5mm
+- GND zone fill：F.Cu + B.Cu 双面铺铜
+- keying notch DRC 误报可通过自定义 DRC 规则豁免

@@ -1,6 +1,6 @@
 ** Drc report for PCIe_to_M2.kicad_pcb **
-** Created on 2026-07-10T21:57:27 **
-** Report includes: Errors, Warnings **
+** Created on 2026-08-18T15:24:42 **
+** Report includes: Errors, Warnings, Exclusions **
 
 ** Found 0 DRC violations **
 
@@ -13,7 +13,6 @@
     - Track endpoint not centered on via
     - Tuning profile track geometries
     - Footprint doesn't match symbol's footprint filters
-    - Missing connection between items
     - PTH inside courtyard
     - NPTH inside courtyard
     - Footprint doesn't match copy in library

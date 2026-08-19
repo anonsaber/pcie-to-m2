@@ -31,11 +31,13 @@ Every PCB review pass must include a user-facing discussion image that is easy t
 - The J1 PCIe edge-finger region is allowed local horizontal adjustment by about `2-3 mm` when needed for contact alignment or manufacturability.
 - J1-region adjustment may include nearby PCIe key/notch board-frame details, but it must not change maximum height, insertion-edge height, or the overall board profile.
 - If KiCad `Edge.Cuts` is changed around J1, `SPEC-PCIE-to-M.2.dxf` must be synchronized in the same pass when safe; if not safe, the unsynchronized delta must be recorded in project notes.
+- The synchronized DXF is a manufacturing outline exchange file: it contains only the current `Edge.Cuts` line/arc geometry, without dimensions, notes, construction geometry, or mounting-hole entities. Run `tools/verify_outline_sync.py` after either outline representation changes; it must pass both PCB-to-DXF and DXF-to-PCB comparisons.
 - No PCIe bracket is required.
 - M.2 module should install on the front/component side whenever practical; if routing or mechanical constraints make that difficult, placing the M.2 module on the back side is allowed.
 - M.2 target modules are M-key. The main mechanical target is 2280 NVMe; the user-confirmed M-key MT7916 module must be checked against its own length, retention, and keep-clear needs.
 - M.2 connector target is a common 4.2 mm-height M-key socket.
 - M.2 retention uses an M2 screw and grounded standoff.
+- The two optional general-purpose 3 mm mounting holes formerly shown at the upper-left and upper-right corners are removed. Do not restore them; only the M.2 module retention structure is required.
 - M.2 connector and 2280 mounting hole may be adjusted slightly to meet standard 2280 mechanical fit. Non-2280 M-key modules may need a separate retention decision before fabrication.
 - No heatsink structure is required.
 
@@ -84,7 +86,7 @@ Do not add SMBus management, redriver, retimer, hot-swap controller, or PCIe bif
 - Input power comes from the PCIe slot +12V pins.
 - Generate +3.3V on board with a buck regulator.
 - M.2 module +3.3V power budget is 3A for the first working prototype.
-- The 3A target uses the selected `AX3484ESA` / JLCPCB `C211632` buck regulator and is intended to lower design difficulty.
+- The 3A target uses the selected `RT8296AHZSP` / JLCPCB `C259730` buck regulator and is intended to lower design difficulty.
 - Treat this as a lean prototype target, not a guarantee for every high-power NVMe SSD or every high-power wireless module.
 - The intended M.2 MT7916 direction is currently treated as about `9W` maximum, with `3A` recommended and `2.5A` minimum supply guidance from M.2-class references. Keep the board design target at `3A`; see Section 6 (Power Budget).
 - Full-load Wi-Fi transmit and thermal testing are required before treating MT7916 use as production-ready.
@@ -185,7 +187,7 @@ This section records the current +3.3 V power-budget reasoning for the first wor
 ### 6.1 Current Decision
 
 - Keep the on-board +3.3 V rail target at `3 A`.
-- The selected buck regulator is `AX3484ESA` / JLCPCB `C211632`.
+- The selected buck regulator is `RT8296AHZSP` / JLCPCB `C259730`.
 - Do not reduce the design target to `2.5 A`, even if a specific M.2 MT7916 reference lists `2.5 A` as the minimum supply requirement.
 
 ### 6.2 MT7916 Interpretation
@@ -218,14 +220,14 @@ That is about `9%` current headroom before considering regulator tolerance, ther
 
 - `3 A` is acceptable as the first-prototype target for the intended M.2 MT7916 direction.
 - `3 A` is still not a large-margin universal rail.
-- Full-load Wi-Fi transmit testing, startup testing, and AX3484ESA thermal checks remain required.
+- Full-load Wi-Fi transmit testing, startup testing, and RT8296AHZSP thermal checks remain required.
 - This power budget does not prove that every high-power NVMe SSD will work.
 
 ### 6.5 Design Rule
 
 Use `3 A` as the first-prototype design target because it balances:
 
-- the selected AX3484ESA / C211632 direction,
+- the selected RT8296AHZSP / C259730 direction,
 - the compact board area,
 - the M.2 MT7916 power-class reference,
 - the need to keep the PCB manufacturable and routeable.

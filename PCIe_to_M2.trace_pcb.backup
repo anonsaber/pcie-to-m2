@@ -1,28 +1,549 @@
 footprint H3 Custom:M2_2280_standoff_GND_H3 @ 101,13 layer "F.Cu" pads (""=GND) uid 019e77f7-a1a9-4327-a183-506a4c3ac2bb
-footprint CSS Custom:0603_review_CSS @ 10.9,11.4 layer "F.Cu" pads (1=SS, 2=GND) uid 02826df2-e3c3-4278-88a6-5fa50d12f379
-footprint R_ACT Custom:0603_review_R_ACT @ 5,24.7 layer "F.Cu" pads (1=+3V3, 2=ACT_LED_A) uid 099dff65-fe3d-4e48-ad88-260e791e5a56
-footprint D_ACT Custom:0603_review_D_ACT @ 7.5,24.7 layer "F.Cu" pads (1=ACT_LED_A, 2=DAS_DSS#) uid 1d9a3316-baf3-4311-a92b-25df290ef1c6
-footprint L1 Production:L_CKST0603_7p4x6p6_candidate @ 12.6,7.8 layer "F.Cu" pads (1=SW, 2=+3V3) uid 3b681981-8c21-4e28-9ed7-8537f6bd7a6b
-footprint R_PEDET Custom:0603_review_R_PEDET @ 25.5,32.2 layer "F.Cu" pads (1=+3V3, 2=PEDET) uid 43f1644c-d06a-4833-b440-f1092a603846
-footprint J1 Production:PCIe_x8_mech_x4_active_edge_candidate @ 48.65,34.55 layer "F.Cu" pads (A1=PRSNT#, A2=+12V, A3=+12V, A4=GND, A9=PCIE_3V3_SLOT, A10=PCIE_3V3_SLOT, A11=PERST#, A12=GND, A13=REFCLK_P, A14=REFCLK_N, A15=GND, A16=PET0_N, A17=PET0_P, A18=GND, A19=GND, A20=GND, A21=PET1_N, A22=PET1_P, A23=GND, A24=GND, A25=PET2_N, A26=PET2_P, A27=GND, A28=GND, A29=PET3_N, A30=PET3_P, A31=GND, A32=GND, B1=+12V, B2=+12V, B3=+12V, B4=GND, B7=GND, B8=PCIE_3V3_SLOT, B10=PCIE_3V3_SLOT, B11=PEWAKE#, B13=GND, B14=REFCLK_P, B15=REFCLK_N, B16=GND, B17=PRSNT#, B18=PER0_N, B19=PER0_P, B20=GND, B21=GND, B22=GND, B23=PER1_N, B24=PER1_P, B25=GND, B26=GND, B27=PER2_N, B28=PER2_P, B29=GND, B30=GND, B31=PER3_N, B32=PER3_P) uid 44593574-3bbb-4074-87cd-587f847cb8df
-footprint U1 Custom:SOIC-8-EP_buck_review @ 7.7,14.4 layer "F.Cu" pads (1=BOOT, 2=+12V, 3=SW, 4=GND, 5=FB, 6=COMP, 7=EN, 8=SS, 9=GND) uid 45318e8d-f894-46e1-8ed2-5b68186fab64
-footprint CIN1 Production:C_1206_candidate @ 3.4,18 layer "F.Cu" pads (1=+12V, 2=GND) uid 5123ba51-8164-4bc8-a772-7ff42fa2662c
-footprint C_M2_4 Custom:0603_review_C_M2_4 @ 34.2,30 rot 90 layer "F.Cu" pads (1=+3V3, 2=GND) uid 58e58d3d-5c55-4f3d-b100-d2b328c22dba
-footprint C_M2_2 Custom:0603_review_C_M2_2 @ 34.2,26.8 rot 90 layer "F.Cu" pads (1=+3V3, 2=GND) uid 5bec99e6-f68c-4476-9421-d09925aab3c0
-footprint CIN2 Production:C_1206_candidate @ 3.4,20.4 layer "F.Cu" pads (1=+12V, 2=GND) uid 6c7b8025-df1f-4848-ad89-5a53892c3286
-footprint RFB1 Custom:0603_review_RFB1 @ 7.2,19.2 layer "F.Cu" pads (1=+3V3, 2=FB) uid 780458f0-5508-4c67-9d8b-42d457bd2e11
+footprint CSS1 Capacitor_SMD:C_0603_1608Metric @ 10.9,11.4 layer "F.Cu" pads (1=SS, 2=GND) uid 02826df2-e3c3-4278-88a6-5fa50d12f379
+footprint RACT1 Resistor_SMD:R_0603_1608Metric @ 5,24.7 layer "F.Cu" pads (1=+3V3, 2=ACT_LED_A) uid 099dff65-fe3d-4e48-ad88-260e791e5a56
+footprint DACT1 LED_SMD:LED_0603_1608Metric @ 7.5,24.7 layer "F.Cu" pads (1=ACT_LED_A, 2=DAS_DSS#) uid 1d9a3316-baf3-4311-a92b-25df290ef1c6
+footprint L1 Inductor_SMD:L_7.3x7.3_H4.5 @ 12.6,7.8 layer "F.Cu" pads (1=SW, 2=+3V3) uid 3b681981-8c21-4e28-9ed7-8537f6bd7a6b
+footprint RPEDET1 Resistor_SMD:R_0603_1608Metric @ 25.5,32.2 layer "F.Cu" pads (1=+3V3, 2=PEDET) uid 43f1644c-d06a-4833-b440-f1092a603846
+footprint J1 Connector_PCBEdge:BUS_PCIexpress_x4 @ 48.65,34.55 layer "F.Cu" pads (A1=PRSNT#, A2=+12V, A3=+12V, A4=GND, A9=PCIE_3V3_SLOT, A10=PCIE_3V3_SLOT, A11=PERST#, A12=GND, A13=REFCLK_P, A14=REFCLK_N, A15=GND, A16=PET0_N, A17=PET0_P, A18=GND, A19=GND, A20=GND, A21=PET1_N, A22=PET1_P, A23=GND, A24=GND, A25=PET2_N, A26=PET2_P, A27=GND, A28=GND, A29=PET3_N, A30=PET3_P, A31=GND, A32=GND, B1=+12V, B2=+12V, B3=+12V, B4=GND, B7=GND, B8=PCIE_3V3_SLOT, B10=PCIE_3V3_SLOT, B11=PEWAKE#, B13=GND, B14=REFCLK_P, B15=REFCLK_N, B16=GND, B17=PRSNT#, B18=PER0_N, B19=PER0_P, B20=GND, B21=GND, B22=GND, B23=PER1_N, B24=PER1_P, B25=GND, B26=GND, B27=PER2_N, B28=PER2_P, B29=GND, B30=GND, B31=PER3_N, B32=PER3_P) uid 44593574-3bbb-4074-87cd-587f847cb8df
+footprint U1 Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.71x3.4mm @ 7.7,14.4 layer "F.Cu" pads (1=BS, 2=+12V, 3=SW, 4=GND, 5=FB, 6=COMP, 7=EN, 8=SS, 9=GND) uid 45318e8d-f894-46e1-8ed2-5b68186fab64
+footprint CIN1 Capacitor_SMD:C_1206_3216Metric @ 3.4,18 layer "F.Cu" pads (1=+12V, 2=GND) uid 5123ba51-8164-4bc8-a772-7ff42fa2662c
+footprint C_M2_4 Capacitor_SMD:C_0603_1608Metric @ 34.2,30 rot 90 layer "F.Cu" pads (1=+3V3, 2=GND) uid 58e58d3d-5c55-4f3d-b100-d2b328c22dba
+footprint C_M2_2 Capacitor_SMD:C_0603_1608Metric @ 34.2,26.8 rot 90 layer "F.Cu" pads (1=+3V3, 2=GND) uid 5bec99e6-f68c-4476-9421-d09925aab3c0
+footprint CIN2 Capacitor_SMD:C_1206_3216Metric @ 3.4,20.4 layer "F.Cu" pads (1=+12V, 2=GND) uid 6c7b8025-df1f-4848-ad89-5a53892c3286
+footprint RFB1 Resistor_SMD:R_0603_1608Metric @ 7.2,19.2 layer "F.Cu" pads (1=+3V3, 2=FB) uid 780458f0-5508-4c67-9d8b-42d457bd2e11
 footprint H1 Custom:DXF_NPTH_3mm_H1 @ 5,5 layer "F.Cu" pads () uid 8018d20d-620f-4a70-bda3-ea746e173b1c
-footprint CCOMP Custom:0603_review_CCOMP @ 15.2,18.1 layer "F.Cu" pads (1=COMP_RC, 2=GND) uid 8619d9f6-fd76-4d9b-827b-10e8c019451e
-footprint CBOOT Custom:0603_review_CBOOT @ 5,10.6 rot 90 layer "F.Cu" pads (1=BOOT, 2=SW) uid 90a59be8-1c4f-4c2f-aa8a-9630ef4b4422
+footprint CCOMP1 Capacitor_SMD:C_0603_1608Metric @ 15.2,18.1 layer "F.Cu" pads (1=COMP_RC, 2=GND) uid 8619d9f6-fd76-4d9b-827b-10e8c019451e
+footprint CBOOT1 Capacitor_SMD:C_0603_1608Metric @ 5,10.6 rot 90 layer "F.Cu" pads (1=BS, 2=SW) uid 90a59be8-1c4f-4c2f-aa8a-9630ef4b4422
 footprint H2 Custom:DXF_NPTH_3mm_H2 @ 105,5 layer "F.Cu" pads () uid b03b07bc-dc2f-4149-b1f5-626ae505e8b7
-footprint RCOMP Custom:0603_review_RCOMP @ 12.8,18.1 layer "F.Cu" pads (1=COMP, 2=COMP_RC) uid b31411da-d081-49ed-ac40-92cf1df8dc92
-footprint C_M2_1 Custom:0603_review_C_M2_1 @ 31.8,26.8 rot 90 layer "F.Cu" pads (1=+3V3, 2=GND) uid b3a2ba4c-d06b-4851-a621-840c124953c1
-footprint REN Custom:0603_review_REN @ 12,13.4 rot 90 layer "F.Cu" pads (1=+12V, 2=EN) uid b6eceafa-2ab1-47f0-9af4-6946ef6ee86a
-footprint COUT2 Production:C_0805_candidate @ 14.1,16.3 layer "F.Cu" pads (1=+3V3, 2=GND) uid dd3fedce-7227-40c2-ad16-874fc43ee6bb
-footprint C_M2_3 Custom:0603_review_C_M2_3 @ 31.8,30 rot 90 layer "F.Cu" pads (1=+3V3, 2=GND) uid df01015f-a1dc-4bec-87b4-6393571df945
+footprint RCOMP1 Resistor_SMD:R_0603_1608Metric @ 12.8,18.1 layer "F.Cu" pads (1=COMP, 2=COMP_RC) uid b31411da-d081-49ed-ac40-92cf1df8dc92
+footprint C_M2_1 Capacitor_SMD:C_0603_1608Metric @ 31.8,26.8 rot 90 layer "F.Cu" pads (1=+3V3, 2=GND) uid b3a2ba4c-d06b-4851-a621-840c124953c1
+footprint REN1 Resistor_SMD:R_0603_1608Metric @ 12,13.4 rot 90 layer "F.Cu" pads (1=+12V, 2=EN) uid b6eceafa-2ab1-47f0-9af4-6946ef6ee86a
+footprint COUT2 Capacitor_SMD:C_0805_2012Metric @ 14.1,16.3 layer "F.Cu" pads (1=+3V3, 2=GND) uid dd3fedce-7227-40c2-ad16-874fc43ee6bb
+footprint C_M2_3 Capacitor_SMD:C_0603_1608Metric @ 31.8,30 rot 90 layer "F.Cu" pads (1=+3V3, 2=GND) uid df01015f-a1dc-4bec-87b4-6393571df945
 footprint J2 Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195 @ 22.35,14 rot 90 layer "F.Cu" pads (1=GND, 2=+3V3, 3=GND, 4=+3V3, 5=PER3_N, 7=PER3_P, 9=GND, 10=DAS_DSS#, 11=PET3_N, 12=+3V3, 13=PET3_P, 15=GND, 17=PER2_N, 18=+3V3, 19=PER2_P, 21=GND, 23=PET2_N, 25=PET2_P, 27=GND, 29=PER1_N, 31=PER1_P, 33=GND, 35=PET1_N, 37=PET1_P, 39=GND, 41=PER0_N, 43=PER0_P, 45=GND, 47=PET0_N, 49=PET0_P, 50=PERST#, 51=GND, 52=CLKREQ#, 53=REFCLK_N, 54=PEWAKE#, 55=REFCLK_P, 57=GND, 69=PEDET, 70=+3V3, 71=GND, 72=+3V3, 73=GND, 74=+3V3, 75=GND, 76=GND, 77=GND) uid e0b85cb3-684b-4d11-b04e-440c8ad44dc9
-footprint RFB2 Custom:0603_review_RFB2 @ 9.8,19.2 layer "F.Cu" pads (1=FB, 2=GND) uid e269a88a-02f5-4f2f-b2a2-07fabb06b800
-footprint COUT1 Production:C_0805_candidate @ 14.1,14.5 layer "F.Cu" pads (1=+3V3, 2=GND) uid f7f512e2-7570-4db8-ad40-358b8352d4e0
+footprint RFB2 Resistor_SMD:R_0603_1608Metric @ 9.8,19.2 layer "F.Cu" pads (1=FB, 2=GND) uid e269a88a-02f5-4f2f-b2a2-07fabb06b800
+footprint COUT1 Capacitor_SMD:C_0805_2012Metric @ 14.1,14.5 layer "F.Cu" pads (1=+3V3, 2=GND) uid f7f512e2-7570-4db8-ad40-358b8352d4e0
+segment start 47.0574,25.056 end 51.65,29.6486 width 0.15 layer "F.Cu" net GND uid 00917557-63eb-4646-8cf4-5945a9023c72
+segment start 30.9086,25.8611 end 31.6611,25.8611 width 0.15 layer "F.Cu" net GND uid 03a8157b-6ffb-492a-b5ea-c5b53a70fc23
+segment start 15.05,17.15 end 13.518,17.15 width 0.15 layer "F.Cu" net GND uid 06515366-2d71-46ec-978d-bf099187d4e3
+segment start 32.8398,26 end 34.2,26 width 0.15 layer "F.Cu" net GND uid 06e3dcc1-188c-4e8a-80ba-e72bfa7723e2
+segment start 18.0993,23.2499 end 18.5509,22.7983 width 0.15 layer "F.Cu" net GND uid 07082343-ae8b-4b4d-9a44-faf818f00838
+segment start 34.7199,26.5199 end 34.7199,28.6801 width 0.15 layer "F.Cu" net GND uid 07b59ca1-3b05-4e82-abaf-a5ef2ee2be3d
+segment start 17.6249,16.7498 end 17.6234,16.7498 width 0.15 layer "F.Cu" net GND uid 08b5127e-64d7-4842-b98b-ff90d7773828
+segment start 17.6249,19.7498 end 17.6234,19.7498 width 0.15 layer "F.Cu" net GND uid 095eef68-9887-4c1a-b48f-b1aa23ef2ed8
+segment start 17.6234,15.2497 end 17.6234,16.7498 width 0.15 layer "F.Cu" net GND uid 0a4c659e-3a90-432a-9766-69b35b525b84
+segment start 54.65,34.55 end 54.65,32.2233 width 0.15 layer "F.Cu" net GND uid 0a6b1d08-213d-43ab-81a1-0d8f62c7f195
+segment start 75.65,34.55 end 75.65,36.8767 width 0.15 layer "F.Cu" net GND uid 0b19e88b-0d35-47db-a3fa-6e07a5618483
+segment start 18.5751,13.7498 end 17.6234,13.7498 width 0.15 layer "F.Cu" net GND uid 12808f14-c847-4731-ac43-04d56530dd1a
+segment start 4.2233,16.305 end 4.2233,17.3733 width 0.15 layer "F.Cu" net GND uid 13aca2d6-61d1-4d62-81d1-62e0e068c7e1
+segment start 74.65,32.2233 end 75.65,32.2233 width 0.15 layer "F.Cu" net GND uid 149d52fd-519f-4994-a267-013342ee06e6
+segment start 69.65,33.3866 end 69.65,34.55 width 0.15 layer "F.Cu" net GND uid 15e92fbe-0c08-4a9d-ad17-1ce9659714e1
+segment start 7.7,12.4702 end 9.2975,10.8727 width 0.15 layer "F.Cu" net GND uid 171aeac5-22e8-48a3-9ffe-eecf0b1e099f
+segment start 78.65,33.3875 end 78.65,34.55 width 0.15 layer "F.Cu" net GND uid 1926b917-565f-44ed-b4a9-2c34208d3dfa
+segment start 7.7,14.885 end 7.7,15.7767 width 0.15 layer "F.Cu" net GND uid 1a1e35ea-4217-4478-8e08-d27bb8646891
+segment start 4.2233,17.3733 end 4.85,18 width 0.15 layer "F.Cu" net GND uid 1a9908a9-c1db-47a8-9f8f-f4c6cfcb8162
+segment start 4.6617,16.305 end 5.1,16.305 width 0.15 layer "F.Cu" net GND uid 1b2567b7-9ed1-4111-8cad-36e3586c0838
+segment start 18.5751,5.25 end 17.6234,5.25 width 0.15 layer "F.Cu" net GND uid 1dd5e9fb-a942-497a-917e-e30e6dde7a4c
+segment start 18.5751,5.25 end 19.5268,5.25 width 0.15 layer "F.Cu" net GND uid 1ea100fc-ff9f-4c13-8d5a-0ab668139b51
+segment start 78.65,32.225 end 78.65,32.2248 width 0.15 layer "F.Cu" net GND uid 20a5da7c-e602-4dfb-a0c7-fe1c5c077f22
+segment start 15.05,14.5 end 15.05,16.3 width 0.15 layer "F.Cu" net GND uid 26916cd8-b750-4a48-bf5d-e8b79bc88950
+segment start 31.6611,25.8611 end 31.8,26 width 0.15 layer "F.Cu" net GND uid 2d72da5c-5ed6-4dfe-887f-efb848cadaa9
+segment start 70.65,32.7404 end 70.1329,32.2233 width 0.15 layer "F.Cu" net GND uid 2fc69835-f8a8-4b20-a5a9-138c2ad8b6bc
+segment start 4.6617,16.305 end 4.2233,16.305 width 0.15 layer "F.Cu" net GND uid 323bfa11-d109-48ec-a1f9-6d2a10d76277
+segment start 7.7,14.4 end 7.7,12.4702 width 0.15 layer "F.Cu" net GND uid 38f52e6f-6357-4f58-a090-c2744baa213d
+segment start 17.6234,18.1 end 16,18.1 width 0.15 layer "F.Cu" net GND uid 393b74f2-1b8d-47e5-bd70-d340d38feb16
+segment start 18.5751,15.2497 end 17.6249,15.2497 width 0.15 layer "F.Cu" net GND uid 3b02966b-8833-4ae3-9137-906ef4a2270e
+segment start 32.3199,26.5199 end 32.8398,26 width 0.15 layer "F.Cu" net GND uid 3b3547be-5709-4cc2-892d-87da758f9be5
+segment start 36.1838,25.056 end 47.0574,25.056 width 0.15 layer "F.Cu" net GND uid 3b60ec0e-3869-458d-8211-7dff9d1cc190
+segment start 75.65,32.2866 end 75.65,32.2248 width 0.15 layer "F.Cu" net GND uid 3c12d010-7660-431a-9222-2657508f1c83
+segment start 78.65,30.3594 end 78.65,32.2233 width 0.15 layer "F.Cu" net GND uid 3ce4d165-63e7-4efd-9727-654bba303dfc
+segment start 18.5751,23.2499 end 18.0993,23.2499 width 0.15 layer "F.Cu" net GND uid 3de570f1-56e3-4604-912c-7bdc33d7d061
+segment start 19.35,24.35 end 19.35,22.7983 width 0.15 layer "F.Cu" net GND uid 409eed6f-7f2b-4d22-ac72-7dbc25574167
+segment start 18.5751,12.2497 end 17.6234,12.2497 width 0.15 layer "F.Cu" net GND uid 421b2daa-0af2-4ab4-8807-187babf5fffe
+segment start 11.9135,19.2 end 10.6,19.2 width 0.15 layer "F.Cu" net GND uid 453fccf8-9a63-4d9c-9bc0-af0405b3ec29
+segment start 79.65,34.55 end 79.65,32.2233 width 0.15 layer "F.Cu" net GND uid 4a5eb1ec-76f6-4efb-95e8-4840bd6e237f
+segment start 74.65,33.45 end 74.65,32.2233 width 0.15 layer "F.Cu" net GND uid 4b6f74fe-5ef6-4419-8fac-3d17ceb56eed
+segment start 12.8,17.868 end 12.8,18.3135 width 0.15 layer "F.Cu" net GND uid 4b7a0c05-bd6c-48dd-a6bd-4021353e3592
+segment start 17.6249,5.7498 end 17.6234,5.7513 width 0.15 layer "F.Cu" net GND uid 4bd6b359-e568-4383-b187-49a82d7bdb73
+segment start 78.65,36.8767 end 75.65,36.8767 width 0.15 layer "F.Cu" net GND uid 4d58a647-bb11-4903-ba90-2600b2b2e436
+segment start 4.85,20.4 end 4.85,18 width 0.15 layer "F.Cu" net GND uid 4f7757f1-bbbf-49ef-81eb-af32b4fa0bd5
+segment start 6.0034,21.3595 end 5.8095,21.3595 width 0.15 layer "F.Cu" net GND uid 506d68ab-9158-440d-9bee-d96dd7673010
+segment start 69.3516,36.8767 end 69.3516,37.345 width 0.15 layer "F.Cu" net GND uid 511f22df-3a40-447a-9bd6-42a9239a9821
+segment start 17.6234,5.25 end 17.6234,5.7498 width 0.15 layer "F.Cu" net GND uid 5137a734-d212-409d-a153-21ee6776e31f
+segment start 17.6249,22.7498 end 17.6234,22.7498 width 0.15 layer "F.Cu" net GND uid 52a65f3a-096e-4345-a76f-8e9e6e75b011
+segment start 17.6234,18.2497 end 17.6234,18.1 width 0.15 layer "F.Cu" net GND uid 57afa38d-7a68-46d9-8dd6-87ed532ff0fe
+segment start 17.6234,16.7513 end 17.6249,16.7498 width 0.15 layer "F.Cu" net GND uid 5a2eaa08-4c5f-4bff-9be0-0932fd83eefa
+segment start 70.65,34.55 end 70.65,33.3866 width 0.15 layer "F.Cu" net GND uid 5ab14e7f-ee61-4044-9714-83ca29eb818d
+segment start 10.6,19.2 end 10.6,21.4782 width 0.15 layer "F.Cu" net GND uid 5ca668fc-7a26-4f1a-93f1-a351b9a39f3a
+segment start 19.051,4.7498 end 19.5268,4.7498 width 0.15 layer "F.Cu" net GND uid 5cee742c-03f6-43a5-96ff-a5d46f019bb7
+segment start 18.5751,5.7498 end 17.6251,5.7498 width 0.15 layer "F.Cu" net GND uid 625d208d-08bb-46f8-9c64-c17c54889fa5
+segment start 70.65,33.3866 end 70.65,32.7404 width 0.15 layer "F.Cu" net GND uid 62dfaa12-6e91-4bb1-b871-ea3767372e5d
+segment start 71.65,34.55 end 71.65,36.8767 width 0.15 layer "F.Cu" net GND uid 638acc6d-76b1-483f-b686-b7680902dd2d
+segment start 17.6234,22.7498 end 17.6234,23.2499 width 0.15 layer "F.Cu" net GND uid 647deec1-3d60-4b3a-ad0c-1a21e889eaca
+segment start 18.5751,18.2497 end 17.6234,18.2497 width 0.15 layer "F.Cu" net GND uid 671fd940-6b66-4ac6-8243-a64ce926504f
+segment start 51.65,32.2233 end 54.65,32.2233 width 0.15 layer "F.Cu" net GND uid 68e7eea0-e92b-4f74-9a7c-11873b580d86
+segment start 34.7199,28.6801 end 34.2,29.2 width 0.15 layer "F.Cu" net GND uid 699f2150-e17e-4e7d-8a9e-f7eaf9da4168
+segment start 5.1,16.305 end 5.9767,16.305 width 0.15 layer "F.Cu" net GND uid 6b0b1b26-af5e-4925-a528-14f7b754d5bf
+segment start 17.6249,5.7498 end 17.6234,5.7498 width 0.15 layer "F.Cu" net GND uid 6cd7ae70-4716-469a-9fb4-a05687c49b03
+segment start 65.65,36.8752 end 65.65,36.8767 width 0.15 layer "F.Cu" net GND uid 6d6bd08b-8220-4c8f-a4b3-f8eb92b80700
+segment start 17.6234,19.7513 end 17.6249,19.7498 width 0.15 layer "F.Cu" net GND uid 6f980e76-53c9-439d-915a-b6d11161eaf3
+segment start 65.6485,36.8767 end 65.65,36.8752 width 0.15 layer "F.Cu" net GND uid 6fdddb07-f40c-4a49-955c-ad905d565373
+segment start 17.6249,15.2497 end 17.6234,15.2497 width 0.15 layer "F.Cu" net GND uid 718e5b63-beef-42d1-ac4c-aa4080b6fb98
+segment start 62.65,36.8767 end 65.6485,36.8767 width 0.15 layer "F.Cu" net GND uid 71d3d791-9b47-4b07-8324-12b065f8b363
+segment start 13.518,17.15 end 12.8,17.868 width 0.15 layer "F.Cu" net GND uid 720fe27b-4487-4ac2-8956-c82bebb11f42
+segment start 17.6234,15.2482 end 17.6249,15.2497 width 0.15 layer "F.Cu" net GND uid 723427fb-0f45-4dcc-a74e-142238f85f5d
+segment start 69.65,36.8767 end 69.3516,36.8767 width 0.15 layer "F.Cu" net GND uid 72a517f3-3b37-42b5-a29c-c73e26e9feff
+segment start 51.65,33.3866 end 51.65,32.2233 width 0.15 layer "F.Cu" net GND uid 73d78375-1fe7-41af-a224-30395f249308
+segment start 17.6249,9.2499 end 17.6234,9.2514 width 0.15 layer "F.Cu" net GND uid 79ce0946-0fd0-4abf-be94-af5f35cd2b75
+segment start 18.5509,22.7983 end 19.35,22.7983 width 0.15 layer "F.Cu" net GND uid 7bbdaf14-19c7-4195-8643-490dec2881e5
+segment start 17.6234,21.2499 end 17.6234,19.7513 width 0.15 layer "F.Cu" net GND uid 7c2aa026-9a2a-4d9b-8114-ebb781ec99b1
+segment start 7.7,14.885 end 7.7,14.4 width 0.15 layer "F.Cu" net GND uid 7c75c927-7612-4d77-9f68-e5ca0232d98b
+segment start 19.5268,3.8268 end 19.5268,4.7498 width 0.15 layer "F.Cu" net GND uid 80f33ee2-95dc-4820-94cb-d1718900be01
+segment start 12.8,18.3135 end 11.9135,19.2 width 0.15 layer "F.Cu" net GND uid 81343b10-9515-4b03-a797-e74213d03c4e
+segment start 70.65,33.3866 end 70.65,32.2233 width 0.15 layer "F.Cu" net GND uid 8525c68a-ff17-4175-8089-b3ecf6ba43c4
+segment start 17.6251,9.2499 end 17.6249,9.2499 width 0.15 layer "F.Cu" net GND uid 86246d50-fd17-4170-8496-1f353caa149f
+segment start 96.0094,13 end 78.65,30.3594 width 0.15 layer "F.Cu" net GND uid 869f561b-14a6-4720-ae63-cd1017ebe59d
+segment start 74.65,34.55 end 74.65,36.8767 width 0.15 layer "F.Cu" net GND uid 86e9ec3f-b781-44c9-a938-9411fea94b77
+segment start 31.8,29.2 end 32.3199,28.6801 width 0.15 layer "F.Cu" net GND uid 874b54a4-fbe0-4393-9f39-4ca12bd2cd9f
+segment start 17.6234,13.7498 end 17.6234,15.2482 width 0.15 layer "F.Cu" net GND uid 8753b986-5b30-4b1c-84eb-1413d95a01ba
+segment start 79.65,32.2233 end 78.65,32.2233 width 0.15 layer "F.Cu" net GND uid 8a6d1803-f3db-49be-bb96-c35ad3b0cfc1
+segment start 6.505,15.7767 end 7.7,15.7767 width 0.15 layer "F.Cu" net GND uid 8a7b5a28-1d0a-4379-86e5-e285cf3a991b
+segment start 17.6249,9.2499 end 17.6234,9.2499 width 0.15 layer "F.Cu" net GND uid 8aff832b-70f4-4ca1-85c1-5c19eb3056b2
+segment start 75.65,32.2248 end 75.65,32.2233 width 0.15 layer "F.Cu" net GND uid 8d992aaa-6734-4830-bfc5-5cbad847ac62
+segment start 71.65,34.55 end 71.65,32.2233 width 0.15 layer "F.Cu" net GND uid 8f64cc55-7f22-46ca-b5d6-2f6c0a093761
+segment start 17.6234,12.2497 end 17.6234,13.7498 width 0.15 layer "F.Cu" net GND uid 90b073a1-aa79-4d7d-8dd2-694a4a3a4683
+segment start 18.5751,21.2499 end 17.6234,21.2499 width 0.15 layer "F.Cu" net GND uid 90e28199-8ab9-4fad-b162-8d0293803fbe
+segment start 5.8095,21.3595 end 4.85,20.4 width 0.15 layer "F.Cu" net GND uid 90f505ca-3738-48f1-bf01-a26ba699b65d
+segment start 15.05,16.3 end 15.05,17.15 width 0.15 layer "F.Cu" net GND uid 91c4ed06-171c-4c98-b1f0-c5fc5fa69fc3
+segment start 19.2717,4.7498 end 19.5268,5.0049 width 0.15 layer "F.Cu" net GND uid 940cf6f1-b280-4383-b43a-048223ac8039
+segment start 51.65,33.3866 end 51.4164,33.6202 width 0.15 layer "F.Cu" net GND uid 981b5eb5-3e91-4188-ba1c-0cc7e0350019
+segment start 75.65,33.4491 end 75.65,34.55 width 0.15 layer "F.Cu" net GND uid 9adade69-bb31-4913-99de-69d3f07a38bc
+segment start 19.051,4.7498 end 19.2717,4.7498 width 0.15 layer "F.Cu" net GND uid 9ba2506e-8e55-45f1-afb4-6c961716bbae
+segment start 17.6234,22.7483 end 17.6234,21.2499 width 0.15 layer "F.Cu" net GND uid 9cec5256-9af8-48b4-99a3-9ba1e0740c35
+segment start 17.6251,5.7498 end 17.6249,5.7498 width 0.15 layer "F.Cu" net GND uid a20538e3-1e43-42bf-a6af-c3d938786d6d
+segment start 78.65,33.3875 end 78.65,32.225 width 0.15 layer "F.Cu" net GND uid a3150cb0-f96f-482d-93ed-fd68acbd607b
+segment start 17.6234,19.7498 end 17.6234,18.2497 width 0.15 layer "F.Cu" net GND uid a39083c9-e0bf-4344-bcfd-3fb62d7345f4
+segment start 18.0993,23.2499 end 17.6234,23.2499 width 0.15 layer "F.Cu" net GND uid a5e003a4-6883-41d0-886a-e10d8d5d5980
+segment start 17.6234,10.7498 end 17.6234,12.2497 width 0.15 layer "F.Cu" net GND uid a6b3908c-b13d-4a63-8469-1d6c0a4a5f31
+segment start 17.6234,18.1 end 17.6234,16.7513 width 0.15 layer "F.Cu" net GND uid a9a0629b-8a21-4ba6-bb97-78e71e47425f
+segment start 18.5751,10.7498 end 17.6234,10.7498 width 0.15 layer "F.Cu" net GND uid aa5fb405-aa41-4060-aa50-b1eeb43cf9b3
+segment start 65.65,34.55 end 65.65,36.8752 width 0.15 layer "F.Cu" net GND uid aa8e0cfa-9ec2-4fcf-8e6a-45b77d4d6b1e
+segment start 17.6868,22.7498 end 17.6249,22.7498 width 0.15 layer "F.Cu" net GND uid ad38c774-f04b-43c3-bd7e-85a11b635833
+segment start 51.65,34.55 end 51.65,33.3866 width 0.15 layer "F.Cu" net GND uid aeb7967b-a5d2-418a-b9cf-7df02fe2c12f
+segment start 101,13 end 96.0094,13 width 0.15 layer "F.Cu" net GND uid b1251d45-5014-4018-b4a6-e7faf61c4d69
+segment start 65.65,36.8767 end 69.3516,36.8767 width 0.15 layer "F.Cu" net GND uid b2d0fcbf-0281-4316-a6db-15eb4235e977
+segment start 18.5751,4.7498 end 19.051,4.7498 width 0.15 layer "F.Cu" net GND uid b575773f-b863-48f0-b403-ae660dde62e5
+segment start 19.5268,5.0049 end 19.5268,5.25 width 0.15 layer "F.Cu" net GND uid b5b4ebde-ad94-4216-be06-89a87771bdb0
+segment start 17.6234,5.7513 end 17.6234,9.2499 width 0.15 layer "F.Cu" net GND uid b5c27521-523d-417e-a0d6-e26ea1d22e60
+segment start 78.65,34.55 end 78.65,36.8767 width 0.15 layer "F.Cu" net GND uid bd46f661-6c12-45e5-8b3c-7c95255f7cd5
+segment start 11.1727,10.8727 end 11.7,11.4 width 0.15 layer "F.Cu" net GND uid c05a3a9b-8433-47f7-87b2-63201654209e
+segment start 15.05,17.15 end 16,18.1 width 0.15 layer "F.Cu" net GND uid c89dafe9-07b4-44eb-ad70-b9df09739812
+segment start 9.2975,10.8727 end 11.1727,10.8727 width 0.15 layer "F.Cu" net GND uid ca3bbd60-deaa-4b76-b0a0-8bb4e2e40c7e
+segment start 10.6,21.4782 end 10.3244,21.7538 width 0.15 layer "F.Cu" net GND uid cb47739d-9e9d-4779-a6bb-0a3d7c727e25
+segment start 75.65,33.4491 end 75.65,32.2866 width 0.15 layer "F.Cu" net GND uid d08f8783-7eab-4887-be08-763c0b3d354c
+segment start 34.7199,26.5199 end 36.1838,25.056 width 0.15 layer "F.Cu" net GND uid d0d64d53-45b6-4754-b388-e2c80e7ebb78
+segment start 18.5751,16.7498 end 17.6249,16.7498 width 0.15 layer "F.Cu" net GND uid d59f6fa9-d796-472c-8ec8-fb37b7fe4705
+segment start 51.65,29.6486 end 51.65,32.2233 width 0.15 layer "F.Cu" net GND uid d5c1062b-22c8-4bcd-b2c9-02decaa26a4d
+segment start 69.65,33.3866 end 69.65,32.2233 width 0.15 layer "F.Cu" net GND uid d9698a71-9d3a-4eec-ad63-1b8ffac1653f
+segment start 34.2,26 end 34.7199,26.5199 width 0.15 layer "F.Cu" net GND uid db3c40f0-1387-4fae-a1ac-c403c6c8b313
+segment start 18.5751,19.7498 end 17.6249,19.7498 width 0.15 layer "F.Cu" net GND uid de1faa64-89ad-4431-b2ae-98602ca4bfb3
+segment start 17.6234,9.2514 end 17.6234,10.7498 width 0.15 layer "F.Cu" net GND uid e2f73881-8b96-4363-abeb-a5b13220c7a4
+segment start 70.65,32.2233 end 71.65,32.2233 width 0.15 layer "F.Cu" net GND uid e4c94533-c548-40f4-a1ac-7b2f2f6faeab
+segment start 78.65,32.2248 end 78.65,32.2233 width 0.15 layer "F.Cu" net GND uid e505c222-aff8-413c-b563-3858e8a20b9e
+segment start 74.65,36.8767 end 71.65,36.8767 width 0.15 layer "F.Cu" net GND uid e50d7ede-1528-43b5-baeb-046e0bb640ba
+segment start 5.9767,16.305 end 6.505,15.7767 width 0.15 layer "F.Cu" net GND uid e564c82a-e5f5-428a-96bc-34ec8729c401
+segment start 70.1329,32.2233 end 69.65,32.2233 width 0.15 layer "F.Cu" net GND uid e812eadc-b8e1-4313-9ec4-07bb2b0072d7
+segment start 62.65,34.55 end 62.65,36.8767 width 0.15 layer "F.Cu" net GND uid e81c73e8-8af0-4865-95e5-2ba70abdf855
+segment start 17.6249,22.7498 end 17.6234,22.7483 width 0.15 layer "F.Cu" net GND uid eefb5bbc-151c-4b4c-8702-ee04077f8d20
+segment start 18.5751,9.2499 end 17.6251,9.2499 width 0.15 layer "F.Cu" net GND uid f61a849c-ef50-4562-a60b-a3391f115f0e
+segment start 69.65,34.55 end 69.65,36.8767 width 0.15 layer "F.Cu" net GND uid f6d3d839-e1f4-4442-81eb-15e70b9a0cff
+segment start 18.5751,22.7498 end 17.6868,22.7498 width 0.15 layer "F.Cu" net GND uid f7ba1173-0899-408d-bf28-bf62239330bb
+segment start 19.35,3.65 end 19.5268,3.8268 width 0.15 layer "F.Cu" net GND uid f980228f-f4e6-437f-b184-7bc7d3727fc2
+segment start 74.65,33.45 end 74.65,34.55 width 0.15 layer "F.Cu" net GND uid fad7a3b4-3961-4749-af3f-ec3aabaf956e
+segment start 32.3199,26.5199 end 31.8,26 width 0.15 layer "F.Cu" net GND uid fae60502-50fa-4059-8d9c-3cd26999d8cf
+segment start 51.4164,33.6202 end 51.4164,37.345 width 0.15 layer "F.Cu" net GND uid fb43ce24-851d-4487-845f-c626c432c3c9
+segment start 32.3199,28.6801 end 32.3199,26.5199 width 0.15 layer "F.Cu" net GND uid fc23611e-3f35-4395-8d0e-7eb96f9e6828
+segment start 69.65,34.55 end 69.65,32.2866 width 0.15 layer "B.Cu" net GND uid 084d6310-c9a2-497d-9f55-ec11e185f941
+segment start 64.65,34.55 end 64.65,36.8767 width 0.15 layer "B.Cu" net GND uid 0be8a446-9f69-408b-b9c8-afb1c7ccbf76
+segment start 72.65,36.8752 end 72.65,36.8767 width 0.15 layer "B.Cu" net GND uid 15d1c535-db1e-473d-9bfb-8ba21dce1bd3
+segment start 61.65,34.55 end 61.65,30.435 width 0.15 layer "B.Cu" net GND uid 16243e32-b0fa-4169-8920-8918605f5ad8
+segment start 76.65,32.2233 end 77.65,32.2233 width 0.15 layer "B.Cu" net GND uid 189a85df-5171-4996-a603-f91b3c9b62c9
+segment start 80.65,32.2866 end 80.65,32.2248 width 0.15 layer "B.Cu" net GND uid 1c6d8a75-b33a-4bb3-8df0-269544ec1a05
+segment start 80.65,32.2248 end 80.65,32.2233 width 0.15 layer "B.Cu" net GND uid 240ee742-1124-4fd5-bb1a-1050c2a67566
+segment start 80.65,36.8767 end 76.65,36.8767 width 0.15 layer "B.Cu" net GND uid 25e16bdb-e15f-4ae7-9dcc-049a75470002
+segment start 72.65,36.8767 end 69.65,36.8767 width 0.15 layer "B.Cu" net GND uid 27e780cc-e487-40e3-8054-dea8a0dd43d1
+segment start 64.65,36.8767 end 61.65,36.8767 width 0.15 layer "B.Cu" net GND uid 2e3dc3e4-97c1-4d4e-b30f-f3eb4c9e98dd
+segment start 69.3516,36.8767 end 64.65,36.8767 width 0.15 layer "B.Cu" net GND uid 360c316e-aeaf-4e26-b122-550ebfa6a966
+segment start 61.65,30.435 end 60.5995,29.3845 width 0.15 layer "B.Cu" net GND uid 371307db-05ed-4e43-bbf1-6f23b4cefb9d
+segment start 72.65,33.45 end 72.65,34.55 width 0.15 layer "B.Cu" net GND uid 399e1fbf-5ff0-4d69-8750-9f407b92a328
+segment start 54.4888,29.3845 end 51.65,32.2233 width 0.15 layer "B.Cu" net GND uid 4b06fd8b-89ce-4739-8b24-776df0b444f4
+segment start 67.65,32.2233 end 68.65,32.2233 width 0.15 layer "B.Cu" net GND uid 52d4960c-5dce-4117-b42a-df529deab816
+segment start 67.65,34.55 end 67.65,32.2233 width 0.15 layer "B.Cu" net GND uid 63e91e31-1b98-4c61-b4ed-8d5da7a9eea8
+segment start 73.65,32.225 end 73.65,32.2248 width 0.15 layer "B.Cu" net GND uid 681c2cb2-7507-4bb5-970d-34886cc7f7a7
+segment start 69.65,34.55 end 69.65,36.8767 width 0.15 layer "B.Cu" net GND uid 688e1c36-b47c-4313-9a94-76eec78b9968
+segment start 69.65,36.8767 end 69.3516,36.8767 width 0.15 layer "B.Cu" net GND uid 6ed385b6-91d6-45c1-8562-f534a57d388f
+segment start 72.65,32.2233 end 73.65,32.2233 width 0.15 layer "B.Cu" net GND uid 7024a736-795c-457c-b49f-4a69803e5506
+segment start 14.4317,25.8611 end 30.9086,25.8611 width 0.15 layer "B.Cu" net GND uid 780b96de-eca8-4197-8019-4193e2e3497f
+segment start 61.65,35.7133 end 61.65,36.8767 width 0.15 layer "B.Cu" net GND uid 7c6be4c9-3fad-4eea-8582-9fb827ae0b12
+segment start 72.6515,36.8767 end 72.65,36.8752 width 0.15 layer "B.Cu" net GND uid 7d053e93-ff3f-42fd-bb0b-03c8c334ceb9
+segment start 51.65,34.55 end 51.65,32.2233 width 0.15 layer "B.Cu" net GND uid 847a3085-a079-41d5-ae28-f2ff32252ec3
+segment start 77.65,34.55 end 77.65,32.2233 width 0.15 layer "B.Cu" net GND uid 8cbf40f8-dbda-4029-bc1e-e8c8b2ba8387
+segment start 51.4164,37.345 end 51.65,37.1114 width 0.15 layer "B.Cu" net GND uid 8e0235e0-0f0a-4a1b-8c36-20339ec444a6
+segment start 51.65,37.1114 end 51.65,34.55 width 0.15 layer "B.Cu" net GND uid 8eefcfff-b864-4e35-845a-051fe6e780e9
+segment start 10.3244,21.7538 end 14.4317,25.8611 width 0.15 layer "B.Cu" net GND uid 927d6ccf-d0aa-472d-91e9-735156f7334a
+segment start 76.65,34.55 end 76.65,32.2233 width 0.15 layer "B.Cu" net GND uid 92f3a381-0404-48b8-964c-e4ba0a8dbfaf
+segment start 73.65,32.2248 end 73.65,32.2233 width 0.15 layer "B.Cu" net GND uid 95b9cb26-b4fe-419e-8ea9-715d75801c2f
+segment start 68.65,32.2233 end 69.65,32.2233 width 0.15 layer "B.Cu" net GND uid 96bcd48e-4f17-4e00-8f7b-e3da7a66aeaf
+segment start 69.65,32.2248 end 69.65,32.2233 width 0.15 layer "B.Cu" net GND uid 9b25aacb-1a86-4af8-98fa-f432a66659f6
+segment start 61.65,35.7133 end 61.65,34.55 width 0.15 layer "B.Cu" net GND uid 9da11f51-1a66-48fa-ba9e-3d998847754f
+segment start 69.3516,36.8767 end 69.3516,37.345 width 0.15 layer "B.Cu" net GND uid a38bab2d-8850-47a6-a042-3ac8050ced87
+segment start 60.5995,29.3845 end 54.4888,29.3845 width 0.15 layer "B.Cu" net GND uid a66506ff-0530-4359-ab23-378d954160b2
+segment start 69.65,32.2866 end 69.65,32.2248 width 0.15 layer "B.Cu" net GND uid b109ff51-fe63-4b65-a61c-2b77d4478cd5
+segment start 80.65,32.2233 end 81.65,32.2233 width 0.15 layer "B.Cu" net GND uid b4bebd0b-1873-4b99-a79b-b093e9cb4bc1
+segment start 81.65,34.55 end 81.65,32.2233 width 0.15 layer "B.Cu" net GND uid b64fcf15-1ef2-4ad6-9e9f-1e1f9f88eb92
+segment start 76.65,36.8767 end 72.6515,36.8767 width 0.15 layer "B.Cu" net GND uid b8d2173b-f011-4141-9b2a-2f6c1ed02030
+segment start 76.65,34.55 end 76.65,36.8767 width 0.15 layer "B.Cu" net GND uid bc141cdd-bb15-4485-9dfe-b6b5d9b453e6
+segment start 80.65,33.45 end 80.65,34.55 width 0.15 layer "B.Cu" net GND uid c0e3ed80-6554-463f-95f1-866b9af9fe5a
+segment start 72.65,34.55 end 72.65,36.8752 width 0.15 layer "B.Cu" net GND uid c214e5d4-f8fb-4434-905a-d031c382fc9f
+segment start 80.65,34.55 end 80.65,36.8767 width 0.15 layer "B.Cu" net GND uid e02b84a5-f967-42ea-8181-3b947815a220
+segment start 80.65,33.45 end 80.65,32.2866 width 0.15 layer "B.Cu" net GND uid e3fde4c7-8d71-4311-bf88-086b0eac8414
+segment start 68.65,34.55 end 68.65,32.2233 width 0.15 layer "B.Cu" net GND uid ed87ee67-9b6f-4a29-9498-49b81d24fbfd
+segment start 73.65,34.55 end 73.65,32.225 width 0.15 layer "B.Cu" net GND uid f662f4eb-f78d-4647-89fc-d1cac2843ffc
+segment start 72.65,33.45 end 72.65,32.2233 width 0.15 layer "B.Cu" net GND uid f663555f-ea68-4439-8cfb-c785295a5dbd
+segment start 10.3244,21.7538 end 6.3977,21.7538 width 0.15 layer "In1.Cu" net GND uid 8924b25e-3f2f-477d-b4cd-0524f92e8e4c
+segment start 6.3977,21.7538 end 6.0034,21.3595 width 0.15 layer "In1.Cu" net GND uid cc09caae-26e4-47d5-88e0-a4980ce84ebb
+segment start 9.4233,12.0767 end 10.1,11.4 width 0.15 layer "F.Cu" net SS uid 6172a693-8f92-4c28-bd6a-5a14616ef088
+segment start 10.3,12.495 end 9.4233,12.495 width 0.15 layer "F.Cu" net SS uid 624941fd-330b-4258-a904-028f8f90f0d7
+segment start 9.4233,12.495 end 9.4233,12.0767 width 0.15 layer "F.Cu" net SS uid 8f5dbacf-ba23-4ba2-a75c-b62f248e45e6
+segment start 31.8,27.6 end 31.1444,28.2556 width 0.5 layer "F.Cu" net +3V3 uid 06ce950b-dd39-47ae-9a78-ed599df75d5c
+segment start 25.0983,20.5 end 25.0983,20.5001 width 0.2998 layer "F.Cu" net +3V3 uid 07517efc-af1b-49a5-a47a-cd0c38c8a3d6
+segment start 6.6551,22.2449 end 6.6551,19.4551 width 0.5 layer "F.Cu" net +3V3 uid 0ec99257-09f5-4abb-b860-0f78bc55cb1e
+segment start 27.2516,20.5262 end 27.2516,23 width 0.5 layer "F.Cu" net +3V3 uid 13b65f89-1354-4956-9178-b956e5781d7b
+segment start 27.2516,23 end 27.2516,23.1257 width 0.5 layer "F.Cu" net +3V3 uid 1f427a27-c9de-4d33-b3f9-37578b9b428c
+segment start 27.2516,23.1257 end 31.7259,27.6 width 0.5 layer "F.Cu" net +3V3 uid 1fff22a0-34b9-477f-ba85-1998b2fe01c2
+segment start 6.4,18.7249 end 9.4466,15.6783 width 0.5 layer "F.Cu" net +3V3 uid 2290446a-cda9-494d-8f17-14dd1cae20a1
+segment start 26.1249,23 end 27.2516,23 width 0.5 layer "F.Cu" net +3V3 uid 25708aac-8a72-490e-a0ea-4e91b6e71071
+segment start 26.1249,5 end 26.1249,5.4999 width 0.5 layer "F.Cu" net +3V3 uid 260a314e-e7f7-42dd-b0e6-97981c95976e
+segment start 4.2,24.7 end 6.6551,22.2449 width 0.5 layer "F.Cu" net +3V3 uid 27760b83-9cf3-49be-9e1a-11bcd2cd6dcb
+segment start 31.7259,27.6 end 31.8,27.6 width 0.5 layer "F.Cu" net +3V3 uid 4165933f-1d1a-460d-9b3e-b005a3af190e
+segment start 13.15,14.5 end 13.15,15.6783 width 0.5 layer "F.Cu" net +3V3 uid 471ae022-1577-43ed-8304-8020c79a5843
+segment start 24.9982,5 end 24.9982,19 width 0.5 layer "F.Cu" net +3V3 uid 4cbb6821-63ff-43cd-aa34-5ad499817532
+segment start 26.1249,5.4999 end 26.1249,5.9982 width 0.5 layer "F.Cu" net +3V3 uid 58465061-3a09-484c-9dae-837209ed934a
+segment start 22.892,1.9233 end 24.9982,4.0295 width 0.5 layer "F.Cu" net +3V3 uid 5adb3722-c460-4ce0-97f3-139712722559
+segment start 26.1249,20.5001 end 27.1515,20.5001 width 0.2998 layer "F.Cu" net +3V3 uid 5e66b159-9eab-44ae-b4db-edd4ef101599
+segment start 24.9982,4.0295 end 24.9982,5 width 0.5 layer "F.Cu" net +3V3 uid 67a60c66-b2ac-41cf-89c0-2121be59d375
+segment start 27.2254,20.5 end 27.2516,20.5262 width 0.5 layer "F.Cu" net +3V3 uid 6a1b36c9-152c-4485-8e1c-306ff06bf70f
+segment start 26.1249,23 end 26.1249,22.5019 width 0.5 layer "F.Cu" net +3V3 uid 6afbfd63-47e0-4555-b8b3-976c48cc2b1f
+segment start 27.1515,20.5 end 27.1515,20.5001 width 0.2998 layer "F.Cu" net +3V3 uid 6df5bb40-ff5b-4a5c-8109-6e22bf7d5f17
+segment start 6.4,19.2 end 6.4,18.7249 width 0.5 layer "F.Cu" net +3V3 uid 728e61e4-a3ba-44b4-9293-316ae4a84ba8
+segment start 9.4466,15.6783 end 13.15,15.6783 width 0.5 layer "F.Cu" net +3V3 uid 732b24ee-6cea-4f44-abf7-9f2df9c4a6dc
+segment start 24.998,19 end 24.9982,19 width 0.2998 layer "F.Cu" net +3V3 uid 76cd8212-d4cb-493f-83ea-8eed13cb1b88
+segment start 14.85,7.8 end 14.85,5.589 width 0.5 layer "F.Cu" net +3V3 uid 777eff7c-360c-4a16-a58e-993cf5104911
+segment start 24.9997,5 end 24.999,5 width 0.5 layer "F.Cu" net +3V3 uid 7a3abf67-503b-4358-9849-463f613fa47f
+segment start 26.1249,20.5001 end 25.0983,20.5001 width 0.2998 layer "F.Cu" net +3V3 uid 7f6aa896-de91-4205-a2c2-9b2444041337
+segment start 33.5444,28.2556 end 33.5444,30.1444 width 0.5 layer "F.Cu" net +3V3 uid 9115e4f6-dcd8-4eb5-9f16-504ebbb93337
+segment start 26.1249,23 end 24.9982,23 width 0.5 layer "F.Cu" net +3V3 uid 9313a5a2-cf32-4622-b365-737c9badef38
+segment start 14.85,5.589 end 18.5157,1.9233 width 0.5 layer "F.Cu" net +3V3 uid 93f46d64-3f1e-4c6e-b84f-997211cfb8ab
+segment start 24.7,23.2982 end 24.9982,23 width 0.5 layer "F.Cu" net +3V3 uid 942c21d6-da3a-4e92-8f74-e0806c93d3b9
+segment start 24.9982,19 end 26.1249,19 width 0.2998 layer "F.Cu" net +3V3 uid 9fabc477-5798-41e5-b15b-1a580ac25026
+segment start 6.6551,19.4551 end 6.4,19.2 width 0.5 layer "F.Cu" net +3V3 uid a2908925-71c4-40b3-8243-0b4154ac2fd0
+segment start 34.2,30.8 end 31.8,30.8 width 0.5 layer "F.Cu" net +3V3 uid a3c25a39-01a6-4827-894a-8f8ccd9f925e
+segment start 24.7,32.2 end 24.7,23.2982 width 0.5 layer "F.Cu" net +3V3 uid af87cdef-2c3e-4680-9cce-ed0d04250a82
+segment start 24.998,20.5 end 25.0983,20.5 width 0.2998 layer "F.Cu" net +3V3 uid b27294d2-b9d6-4ce0-abf7-8ff919d60ce3
+segment start 26.1249,5.9982 end 26.1249,6 width 0.2998 layer "F.Cu" net +3V3 uid b63eaca0-9409-4372-909a-8f8fd85b61d2
+segment start 18.5157,1.9233 end 22.892,1.9233 width 0.5 layer "F.Cu" net +3V3 uid bbc64683-9d19-4601-a4a5-26f733e9b125
+segment start 24.998,19 end 24.998,20.5 width 0.5 layer "F.Cu" net +3V3 uid bbe7be40-4182-480f-86e4-565c5daf53be
+segment start 13.15,15.6783 end 13.15,16.3 width 0.5 layer "F.Cu" net +3V3 uid d1b9afa4-b3bc-42f0-b2ab-ac8b8ee69d68
+segment start 26.1249,22.5019 end 26.1249,22.4999 width 0.2998 layer "F.Cu" net +3V3 uid d509d06f-f352-4895-a288-a5f7d8211b99
+segment start 31.1444,28.2556 end 31.1444,30.1444 width 0.5 layer "F.Cu" net +3V3 uid d539e698-0976-463c-9fbd-4e6c5b447aae
+segment start 27.2254,20.5 end 27.1515,20.5 width 0.2998 layer "F.Cu" net +3V3 uid d54cb10f-b7c3-42ee-b87e-962c5cd57a97
+segment start 34.2,27.6 end 33.5444,28.2556 width 0.5 layer "F.Cu" net +3V3 uid d6ea24c2-efba-4afa-b228-e0495c9471f1
+segment start 13.15,14.5 end 14.85,12.8 width 0.5 layer "F.Cu" net +3V3 uid d84cdd92-89fa-4702-bd4e-ea154d7fc7df
+segment start 25.1491,5 end 24.9997,5 width 0.5 layer "F.Cu" net +3V3 uid de0b0748-04d7-465f-a7b9-44c24f1b8eba
+segment start 31.1444,30.1444 end 31.8,30.8 width 0.5 layer "F.Cu" net +3V3 uid e02aaaef-28b2-48e9-b034-2b183e6fe4ee
+segment start 14.85,12.8 end 14.85,7.8 width 0.5 layer "F.Cu" net +3V3 uid ed6741ee-8ed6-403b-9ecf-76389df9c6f5
+segment start 33.5444,30.1444 end 34.2,30.8 width 0.5 layer "F.Cu" net +3V3 uid f16452e5-cba8-46c7-bc35-f6b16d871b4c
+segment start 26.1249,5 end 25.1491,5 width 0.5 layer "F.Cu" net +3V3 uid f83e205a-8ea1-44ff-8c5d-3e0216526261
+segment start 24.999,5 end 24.9982,5 width 0.5 layer "F.Cu" net +3V3 uid f912e9ce-af11-4073-b0a9-3d3238fd74be
+segment start 5.8,24.7 end 6.7,24.7 width 0.15 layer "F.Cu" net ACT_LED_A uid a5f7c1d2-9654-4a11-9ec5-687f8f066f0a
+segment start 24.5386,21.079 end 25.0942,21.079 width 0.15 layer "F.Cu" net DAS_DSS# uid 7a57785c-f1e2-4cab-9999-5f4696bb6d40
+segment start 26.1249,21 end 25.1732,21 width 0.15 layer "F.Cu" net DAS_DSS# uid 8901beb9-fe4f-4abc-a568-6a095ae563ba
+segment start 25.0942,21.079 end 25.1732,21 width 0.15 layer "F.Cu" net DAS_DSS# uid 96db33af-de09-4230-97ad-f98777ced13d
+segment start 8.3,24.7 end 9.5172,24.7 width 0.15 layer "F.Cu" net DAS_DSS# uid d738a611-6773-47ee-a762-2cd8ee29cf17
+segment start 9.5172,24.7 end 10.3244,23.8928 width 0.15 layer "F.Cu" net DAS_DSS# uid ffd44bf9-4a16-4d74-b075-5209aa50e533
+segment start 13.1382,21.079 end 10.3244,23.8928 width 0.15 layer "In1.Cu" net DAS_DSS# uid 9753877c-4e36-465c-a829-e800ca2d7e7e
+segment start 24.5386,21.079 end 13.1382,21.079 width 0.15 layer "In1.Cu" net DAS_DSS# uid cb7814a2-d708-4e73-835f-b920b7744c5a
+segment start 10.35,7.8 end 9.2929,7.8 width 0.5 layer "F.Cu" net SW uid 056c769f-6e1f-49aa-b5f8-43fec5842950
+segment start 9.2929,7.8 end 7.2929,9.8 width 0.5 layer "F.Cu" net SW uid 0cc03c6a-cc9f-4e5c-bb82-edfaece7f282
+segment start 3.8715,14.4803 end 4.0483,14.6571 width 0.5 layer "F.Cu" net SW uid 19ffffe2-d09c-41e0-a248-3fcd713a90b5
+segment start 5.1,15.035 end 4.0483,15.035 width 0.5 layer "F.Cu" net SW uid 5e4be6b4-341d-4cdb-bdbc-8bf6d7667c05
+segment start 7.2929,9.8 end 5,9.8 width 0.5 layer "F.Cu" net SW uid 82d73a17-8e43-41c4-933d-c83ea7978f36
+segment start 4.0483,14.6571 end 4.0483,15.035 width 0.5 layer "F.Cu" net SW uid 8a632a0e-760e-42b3-81dd-91f980b61e69
+segment start 7.2929,9.8 end 7.2929,10.1312 width 0.5 layer "F.Cu" net SW uid cb7630b7-0c55-4bb2-93c2-0d54fccb485f
+segment start 7.2929,10.1312 end 3.8715,13.5526 width 0.5 layer "B.Cu" net SW uid 8b7c13a9-691d-45a2-a316-33a7ed9bec69
+segment start 3.8715,13.5526 end 3.8715,14.4803 width 0.5 layer "B.Cu" net SW uid b1e3aa19-89b2-46d9-a981-93b320125d46
+segment start 18.5751,6.25 end 19.5268,6.25 width 0.15 layer "F.Cu" net PEDET uid 1a22b513-f5b8-4531-8a38-bd1049038fde
+segment start 23.5343,18.7879 end 23.5343,10.2575 width 0.15 layer "F.Cu" net PEDET uid 2ed683a1-93a2-4e35-8511-dceb191a7dca
+segment start 23.3737,31.9275 end 23.3737,18.9485 width 0.15 layer "F.Cu" net PEDET uid 3c764335-2cd4-49f3-83d1-72b59afbeafb
+segment start 23.5343,10.2575 end 19.5268,6.25 width 0.15 layer "F.Cu" net PEDET uid 6edb718c-5c2d-4e68-9abd-c4a31575a0b6
+segment start 23.3737,18.9485 end 23.5343,18.7879 width 0.15 layer "F.Cu" net PEDET uid acbea014-ca8f-42c1-84ad-765b3c31d360
+segment start 26.3,32.2 end 25.8125,32.6875 width 0.15 layer "F.Cu" net PEDET uid ba109b29-05e2-429f-b3a9-edb94487fe80
+segment start 25.8125,32.6875 end 24.1337,32.6875 width 0.15 layer "F.Cu" net PEDET uid c027af56-405b-445e-91e9-d950a0903c85
+segment start 24.1337,32.6875 end 23.3737,31.9275 width 0.15 layer "F.Cu" net PEDET uid c7ab5de4-7f40-458e-88a5-6ad0d4f36a15
+segment start 4.0491,13.765 end 3.7627,13.4786 width 0.5 layer "F.Cu" net +12V uid 0b2993d3-d2e2-4451-a30c-e54623a7ac55
+segment start 11.6682,5.1451 end 12.6527,6.1296 width 0.5 layer "F.Cu" net +12V uid 146c1d92-49ed-49d1-a966-879f1c949080
+segment start 4.0491,13.765 end 4.0483,13.765 width 0.5 layer "F.Cu" net +12V uid 240bad85-7b1a-4d40-8f8f-81435154fcac
+segment start 3.7627,13.4786 end 3.7627,9.7477 width 0.5 layer "F.Cu" net +12V uid 33292fee-1c44-46f8-af31-6dc3bd8ae324
+segment start 4.1992,13.765 end 4.0498,13.765 width 0.5 layer "F.Cu" net +12V uid 39943ed6-1c25-4491-b7aa-d3b4a6a5b0e6
+segment start 3.7627,9.7477 end 8.3653,5.1451 width 0.5 layer "F.Cu" net +12V uid 44834cd0-908e-4107-a93c-e4e5c6f0ce44
+segment start 8.3653,5.1451 end 11.6682,5.1451 width 0.5 layer "F.Cu" net +12V uid 4d4fd794-206a-480b-bb5a-e421ba11a747
+segment start 1.95,15.4802 end 1.95,18 width 0.5 layer "F.Cu" net +12V uid 4edf5e0f-658b-45ba-b947-991059287f53
+segment start 12,13.8661 end 12,14.2 width 0.5 layer "F.Cu" net +12V uid 59792f15-59c1-4289-83de-01926b12c3d0
+segment start 5.1,13.765 end 4.1992,13.765 width 0.5 layer "F.Cu" net +12V uid 72a103d3-d756-4972-9237-2df4abcb4610
+segment start 12.6527,6.1296 end 12.6527,13.2134 width 0.5 layer "F.Cu" net +12V uid 8e4b1508-f946-44d4-8433-0fa6afc2eb73
+segment start 48.65,34.55 end 48.65,32.0483 width 0.5 layer "F.Cu" net +12V uid 9110c908-b1d1-488f-a234-73da34bcd011
+segment start 50.65,32.0483 end 49.65,32.0483 width 0.5 layer "F.Cu" net +12V uid 932da8ea-540b-4ee2-8be1-765490440de3
+segment start 1.95,20.4 end 3.0085,20.4 width 0.5 layer "F.Cu" net +12V uid b164a91c-37e4-4dab-94b6-9f524ebebbc9
+segment start 49.65,31.1323 end 49.65,32.0483 width 0.5 layer "F.Cu" net +12V uid b1c422ef-7d6f-494a-b6b9-6a9db49ff2a3
+segment start 4.0483,13.765 end 3.6652,13.765 width 0.5 layer "F.Cu" net +12V uid cb674d87-8b87-483f-b1b0-a1042984082a
+segment start 48.65,32.0483 end 49.65,32.0483 width 0.5 layer "F.Cu" net +12V uid cdc36bfb-51ad-4de8-b977-204b5b86437e
+segment start 3.0085,20.4 end 5.0416,22.4331 width 0.5 layer "F.Cu" net +12V uid cf7276f5-9ebb-455e-aaf9-e0e602b7387f
+segment start 12.6527,13.2134 end 12,13.8661 width 0.5 layer "F.Cu" net +12V uid d81e65b8-2d63-4826-b6ae-6609757247ae
+segment start 3.6652,13.765 end 1.95,15.4802 width 0.5 layer "F.Cu" net +12V uid e207b5e4-8211-427f-9589-d12f558bec0b
+segment start 4.0498,13.765 end 4.0491,13.765 width 0.5 layer "F.Cu" net +12V uid e9763e54-fe68-40e8-9123-38f6edfca65f
+segment start 1.95,20.4 end 1.95,18 width 0.5 layer "F.Cu" net +12V uid ee147e22-670a-4c1e-b55f-1dfccc273f85
+segment start 50.65,34.55 end 50.65,32.0483 width 0.5 layer "F.Cu" net +12V uid f0f2402d-22c6-4312-8e3d-2fd085fc40ca
+segment start 49.65,34.55 end 49.65,32.0483 width 0.5 layer "F.Cu" net +12V uid fa2be34d-9970-45d1-bcd3-62611944e088
+segment start 49.65,34.55 end 49.65,32.0483 width 0.5 layer "B.Cu" net +12V uid 6cd392de-170a-4d4f-abb0-59d8ed973261
+segment start 50.65,34.55 end 50.65,32.0483 width 0.5 layer "B.Cu" net +12V uid aab7e5af-d7db-4949-8adc-b4e3d9a1769e
+segment start 49.65,32.0483 end 49.65,31.1323 width 0.5 layer "B.Cu" net +12V uid dd88c5de-71dc-433c-ae11-60d0a3d01642
+segment start 50.65,32.0483 end 49.65,32.0483 width 0.5 layer "B.Cu" net +12V uid e6bc7aef-13ef-47c3-b1e1-9cdbfb3aaea1
+segment start 46.9156,24.6282 end 49.65,27.3626 width 0.5 layer "In1.Cu" net +12V uid 5a5ce98b-dc19-464e-9468-b9de19590d09
+segment start 7.2367,24.6282 end 46.9156,24.6282 width 0.5 layer "In1.Cu" net +12V uid 9e9b448b-9a72-44f1-ad6a-534b979ce439
+segment start 5.0416,22.4331 end 7.2367,24.6282 width 0.5 layer "In1.Cu" net +12V uid b1db4c43-06fd-40fb-936d-e457aa2e20fd
+segment start 49.65,27.3626 end 49.65,31.1323 width 0.5 layer "In1.Cu" net +12V uid ebd4ec24-c464-4b73-9bc2-80f4d26dbb69
+segment start 55.65,34.55 end 55.65,36.8767 width 0.15 layer "F.Cu" net PCIE_3V3_SLOT uid 3b285b0a-1ce4-4822-9ef8-b66b46e549bc
+segment start 57.65,36.8767 end 57.3948,36.8767 width 0.15 layer "F.Cu" net PCIE_3V3_SLOT uid c50e5eb7-8a4e-431a-9370-7ea945080228
+segment start 55.65,36.8767 end 57.3948,36.8767 width 0.15 layer "F.Cu" net PCIE_3V3_SLOT uid e688f0ad-da40-4d48-b57e-cb1ac77d34eb
+segment start 57.65,34.55 end 57.65,36.8767 width 0.15 layer "F.Cu" net PCIE_3V3_SLOT uid f0985af7-d9b9-4faf-b695-38f6beb3b581
+segment start 57.3948,36.8767 end 57.3948,37.345 width 0.15 layer "F.Cu" net PCIE_3V3_SLOT uid f4fb6e44-a15b-4643-b9cb-6efaf7ac9020
+segment start 57.65,33.3866 end 57.3948,33.6418 width 0.15 layer "B.Cu" net PCIE_3V3_SLOT uid 04320291-ef95-44bf-bf5a-e9aba8e5c7a3
+segment start 57.65,34.55 end 57.65,33.3866 width 0.15 layer "B.Cu" net PCIE_3V3_SLOT uid 792d5034-9258-49ad-b8a5-70edec8c403e
+segment start 57.3948,33.6418 end 57.3948,37.345 width 0.15 layer "B.Cu" net PCIE_3V3_SLOT uid a297181c-f77a-44f1-9910-5acb60c40ebf
+segment start 57.65,33.3866 end 57.65,32.2233 width 0.15 layer "B.Cu" net PCIE_3V3_SLOT uid b55d1f07-0a84-4836-85ec-1ba5b7626f91
+segment start 57.65,32.2233 end 56.65,32.2233 width 0.15 layer "B.Cu" net PCIE_3V3_SLOT uid c21a7355-7ec1-44ee-a495-db3b28901a1d
+segment start 56.65,34.55 end 56.65,32.2233 width 0.15 layer "B.Cu" net PCIE_3V3_SLOT uid e5de8101-7032-42c2-9110-0bbdd4582918
+segment start 28.9067,12.8551 end 27.0516,11 width 0.1 layer "F.Cu" net PERST# uid 0a8f198c-cf26-4299-a349-19de0cced4ea
+segment start 28.9067,23.7709 end 28.9067,12.8551 width 0.1 layer "F.Cu" net PERST# uid 348ab210-f96f-45cd-9797-e8a61d2b4932
+segment start 26.1249,11 end 27.0516,11 width 0.1 layer "F.Cu" net PERST# uid c6df2a63-74b7-4ee5-b047-4d022914444c
+segment start 58.65,34.55 end 58.65,30.7504 width 0.1 layer "B.Cu" net PERST# uid 0cf991f5-3c8a-41f8-965d-a9e687e522e1
+segment start 58.65,30.7504 end 58.1084,30.2088 width 0.1 layer "B.Cu" net PERST# uid ad5b1901-865b-45d2-9458-071d47ff2271
+segment start 51.6705,23.7709 end 58.1084,30.2088 width 0.1 layer "In1.Cu" net PERST# uid 18eddacb-17bd-4c89-8930-e4eac0e8de2b
+segment start 28.9067,23.7709 end 51.6705,23.7709 width 0.1 layer "In1.Cu" net PERST# uid e373b05f-ec24-4cf4-afd2-f965fa2340b4
+segment start 19.7571,9.7498 end 18.5751,9.7498 width 0.1 layer "F.Cu" net REFCLK_P uid 5110c83e-2e5a-45d6-b040-b20d4ddd6b90
+segment start 63.65,32.5009 end 63.0237,31.8746 width 0.1 layer "F.Cu" net REFCLK_P uid 8ca65516-1202-4b4e-afce-829c35478233
+segment start 63.65,34.55 end 63.65,32.5009 width 0.1 layer "F.Cu" net REFCLK_P uid 9fe309ab-f74e-4e6b-9740-c7c34ca81b8d
+segment start 20.0495,9.4574 end 19.7571,9.7498 width 0.1 layer "F.Cu" net REFCLK_P uid c6ca5595-7f67-4be7-a489-9b38b65337b5
+segment start 63.0237,31.8746 end 62.65,32.2483 width 0.1 layer "B.Cu" net REFCLK_P uid 41f82dcb-a286-47c0-9673-81dc3cd303b9
+segment start 62.65,34.55 end 62.65,32.2483 width 0.1 layer "B.Cu" net REFCLK_P uid 9b106bd9-8b11-45bf-a59d-75043ad39a97
+segment start 19.459,18.483 end 20.244,19.268 width 0.1 layer "In1.Cu" net REFCLK_P uid 05cecbd4-fad3-4c82-b53a-f51c672acb73
+segment start 20.0495,9.4574 end 19.459,10.0479 width 0.1 layer "In1.Cu" net REFCLK_P uid 361e1dcf-d9fa-435b-83f4-4a8b88641370
+segment start 50.5061,19.268 end 63.0237,31.7856 width 0.1 layer "In1.Cu" net REFCLK_P uid 3e72af7b-e895-4482-8d77-bd3234d6dac1
+segment start 19.459,10.0479 end 19.459,18.483 width 0.1 layer "In1.Cu" net REFCLK_P uid 5c147d64-b32b-4ecd-b366-8e96ffa88f99
+segment start 20.244,19.268 end 50.5061,19.268 width 0.1 layer "In1.Cu" net REFCLK_P uid 762e0428-0210-448d-863b-0dbd951ef9aa
+segment start 63.0237,31.7856 end 63.0237,31.8746 width 0.1 layer "In1.Cu" net REFCLK_P uid edc48ae6-5824-414c-a444-595d24eeeaf8
+segment start 64.1275,32.2483 end 63.7808,31.9016 width 0.1 layer "F.Cu" net REFCLK_N uid 21b0feee-008f-4483-a8a6-f53ca32f067d
+segment start 64.65,34.55 end 64.65,32.2483 width 0.1 layer "F.Cu" net REFCLK_N uid 2e5d5f3d-e30b-4eca-9e7b-c1842e94f409
+segment start 22.7418,18.9133 end 22.7418,24.6125 width 0.1 layer "F.Cu" net REFCLK_N uid 46c7aa22-0a10-4504-ae0e-4cca9db5da21
+segment start 64.65,32.2483 end 64.1275,32.2483 width 0.1 layer "F.Cu" net REFCLK_N uid 4bd01de5-dc3f-4cf4-9ba5-049828afbcbf
+segment start 18.5751,10.2499 end 19.5018,10.2499 width 0.1 layer "F.Cu" net REFCLK_N uid 5fc08bd8-81d5-40e8-a9d1-329739a664a9
+segment start 22.7418,24.6125 end 22.0238,25.3305 width 0.1 layer "F.Cu" net REFCLK_N uid 90efcf01-519f-482e-b006-4eafa2764ea2
+segment start 22.6059,13.354 end 22.6059,18.7774 width 0.1 layer "F.Cu" net REFCLK_N uid b66394bc-869d-407e-a9ca-0b011318441b
+segment start 22.6059,18.7774 end 22.7418,18.9133 width 0.1 layer "F.Cu" net REFCLK_N uid b7a0ad87-7fa8-4066-b33b-47cfc128fa37
+segment start 19.5018,10.2499 end 22.6059,13.354 width 0.1 layer "F.Cu" net REFCLK_N uid bf1b2d1a-48dd-4672-a4d0-54162079f935
+segment start 63.7808,31.9016 end 56.9429,25.0637 width 0.1 layer "B.Cu" net REFCLK_N uid 1a7653ff-fe13-4a99-8202-8c49455aa752
+segment start 56.9429,25.0637 end 22.2906,25.0637 width 0.1 layer "B.Cu" net REFCLK_N uid 63c3dcaa-ec19-4735-aef5-d0d932df62a1
+segment start 63.65,32.2483 end 63.7808,32.1175 width 0.1 layer "B.Cu" net REFCLK_N uid 88a1afee-4a19-4a7b-8be5-70bce734caca
+segment start 22.2906,25.0637 end 22.0238,25.3305 width 0.1 layer "B.Cu" net REFCLK_N uid a828788b-9f98-4feb-b450-dc6cde29bc9c
+segment start 63.7808,32.1175 end 63.7808,31.9016 width 0.1 layer "B.Cu" net REFCLK_N uid a89646b9-a6fc-4a2b-aa5a-83881516baeb
+segment start 63.65,34.55 end 63.65,32.2483 width 0.1 layer "B.Cu" net REFCLK_N uid c4efbbcb-3452-4fd9-8350-5167d0fecf98
+segment start 20.1196,11.7498 end 22.4042,14.0344 width 0.1 layer "F.Cu" net PET0_N uid 013c18ca-9f17-4077-878a-dbef48c500c1
+segment start 22.5288,20.4555 end 21.1755,21.8088 width 0.1 layer "F.Cu" net PET0_N uid 718b399e-c7f7-45a7-b8ca-9b92f2715510
+segment start 22.5288,18.9855 end 22.5288,20.4555 width 0.1 layer "F.Cu" net PET0_N uid 8458dda6-ecd3-4f35-a56d-2dce094b524f
+segment start 18.5751,11.7498 end 20.1196,11.7498 width 0.1 layer "F.Cu" net PET0_N uid 848c688c-d16a-4b87-adfd-acf0f61ff180
+segment start 21.1755,21.8088 end 20.4006,21.8088 width 0.1 layer "F.Cu" net PET0_N uid b95781be-7c37-406e-8168-295cf32e26c6
+segment start 22.4042,18.8609 end 22.5288,18.9855 width 0.1 layer "F.Cu" net PET0_N uid ea360c1d-3716-4db9-a77d-d160842c6893
+segment start 22.4042,14.0344 end 22.4042,18.8609 width 0.1 layer "F.Cu" net PET0_N uid f9906933-7069-4468-847d-49107b15161b
+segment start 58.2138,24.8121 end 23.4039,24.8121 width 0.1 layer "B.Cu" net PET0_N uid 4d113634-91f7-4b09-9841-a490adc5da90
+segment start 23.4039,24.8121 end 20.4006,21.8088 width 0.1 layer "B.Cu" net PET0_N uid 5432752a-cd60-4594-ae2b-4d70096bc5ac
+segment start 65.65,32.2483 end 58.2138,24.8121 width 0.1 layer "B.Cu" net PET0_N uid 641d67ce-b0a3-4eca-909c-d48806710333
+segment start 65.65,34.55 end 65.65,32.2483 width 0.1 layer "B.Cu" net PET0_N uid ebaccbc2-81e9-4ea0-ad0e-3ffd62e27ced
+segment start 19.9275,15.2016 end 19.5018,14.7759 width 0.1 layer "F.Cu" net PET1_N uid 29ae1894-bfa9-49a8-a75a-01fb45b7c232
+segment start 19.5018,14.7759 end 19.5018,14.7498 width 0.1 layer "F.Cu" net PET1_N uid 4d09c6f4-75d2-4364-9341-1bc26dd1b2fb
+segment start 18.5751,14.7498 end 19.5018,14.7498 width 0.1 layer "F.Cu" net PET1_N uid 51978b7b-1c57-4223-a81c-fc676eed9111
+segment start 70.65,34.55 end 70.65,32.2483 width 0.1 layer "B.Cu" net PET1_N uid 3f379a47-9067-45b6-8384-75b88af3a989
+segment start 60.1341,21.7324 end 70.65,32.2483 width 0.1 layer "B.Cu" net PET1_N uid 478813de-afa1-4002-b773-93ffc11e9ab7
+segment start 19.651,19.7519 end 21.6315,21.7324 width 0.1 layer "B.Cu" net PET1_N uid 79b9724b-7b0e-4ea0-b3da-48c9f8a3ff63
+segment start 21.6315,21.7324 end 60.1341,21.7324 width 0.1 layer "B.Cu" net PET1_N uid 8262c587-8a7c-4e06-adfd-7f33d62068e6
+segment start 19.651,15.4781 end 19.651,19.7519 width 0.1 layer "B.Cu" net PET1_N uid c0c34f98-803b-42e1-8398-dffd5dfbfaa6
+segment start 19.9275,15.2016 end 19.651,15.4781 width 0.1 layer "B.Cu" net PET1_N uid d26d8c34-e902-42bc-b720-09c92141dbe5
+segment start 22.327,19.0689 end 22.327,20.3457 width 0.1 layer "F.Cu" net PET1_P uid 03b78d8e-94d9-417e-a407-7990fe51fb43
+segment start 22.327,20.3457 end 22.0775,20.5952 width 0.1 layer "F.Cu" net PET1_P uid 72e4ba30-94d5-4022-b7ae-4986bec8c461
+segment start 19.6652,14.2497 end 22.2025,16.787 width 0.1 layer "F.Cu" net PET1_P uid 94a24795-e84a-453c-b3bd-6335481beaf5
+segment start 21.3472,20.5952 end 21.2929,20.5409 width 0.1 layer "F.Cu" net PET1_P uid a16d50bd-6d67-4b05-9460-77cabc3eb269
+segment start 22.2025,18.9444 end 22.327,19.0689 width 0.1 layer "F.Cu" net PET1_P uid bc6fbab3-9ce5-4f32-9790-ec85ed49ad88
+segment start 21.2929,20.5409 end 21.2921,20.5417 width 0.1 layer "F.Cu" net PET1_P uid c81cac85-26c2-44b3-992f-46df99c109e2
+segment start 22.0775,20.5952 end 21.3472,20.5952 width 0.1 layer "F.Cu" net PET1_P uid d8ba4037-5464-460e-bbf7-ad471e8b5b33
+segment start 22.2025,16.787 end 22.2025,18.9444 width 0.1 layer "F.Cu" net PET1_P uid e19bdded-64c3-4330-837c-73294a5b4c09
+segment start 18.5751,14.2497 end 19.6652,14.2497 width 0.1 layer "F.Cu" net PET1_P uid f0162e29-2ac8-46f2-abfb-08dab7c8dfbd
+segment start 21.2929,20.5409 end 21.2921,20.5417 width 0.1 layer "B.Cu" net PET1_P uid 23df3fe2-a326-4cd1-8d6a-0d0dd8299435
+segment start 71.65,34.55 end 71.65,32.2483 width 0.1 layer "B.Cu" net PET1_P uid 608a588f-9ce7-41a8-a4c6-5438f63148cb
+segment start 21.2929,20.5409 end 21.3426,20.5906 width 0.1 layer "B.Cu" net PET1_P uid a651c415-8445-4f47-905e-2cf46fb47497
+segment start 21.3426,20.5906 end 59.9923,20.5906 width 0.1 layer "B.Cu" net PET1_P uid af007f8b-3c52-4dfd-aa65-81e886832df2
+segment start 59.9923,20.5906 end 71.65,32.2483 width 0.1 layer "B.Cu" net PET1_P uid e4e37a50-1467-4d64-bb5d-719015be374c
+segment start 20.1322,17.7498 end 21.1987,18.8163 width 0.1 layer "F.Cu" net PET2_N uid 74120f59-45c3-433b-889e-c7bc702bc720
+segment start 18.5751,17.7498 end 20.1322,17.7498 width 0.1 layer "F.Cu" net PET2_N uid fc455e5b-44e6-4113-a27e-2081e05a1fdf
+segment start 74.65,31.8583 end 74.65,34.55 width 0.1 layer "B.Cu" net PET2_N uid b74d23c1-4340-49c1-a07f-539dcc37b054
+segment start 74.7797,31.7286 end 74.65,31.8583 width 0.1 layer "B.Cu" net PET2_N uid ba7b263e-b9bf-415b-ade2-1c06cfaf81e4
+segment start 50.6659,19.0421 end 61.2833,29.6595 width 0.1 layer "In1.Cu" net PET2_N uid 136a47a0-236b-4712-b643-2046ec2c6178
+segment start 72.7106,29.6595 end 74.7797,31.7286 width 0.1 layer "In1.Cu" net PET2_N uid 22c6a94e-6f59-480d-b8b7-474bdb022bc4
+segment start 21.1987,18.8163 end 21.4245,19.0421 width 0.1 layer "In1.Cu" net PET2_N uid 4e635dd2-3879-4b43-bbcb-c88f618c69de
+segment start 21.4245,19.0421 end 50.6659,19.0421 width 0.1 layer "In1.Cu" net PET2_N uid cbcc8dfb-1331-4527-a3aa-c8e433fcff92
+segment start 61.2833,29.6595 end 72.7106,29.6595 width 0.1 layer "In1.Cu" net PET2_N uid ed24996d-dc3a-460c-8f3e-5c337a4491a5
+segment start 21.8752,18.854 end 20.2709,17.2497 width 0.1 layer "F.Cu" net PET2_P uid 3a0cee88-1d62-4115-96d9-542c6ba29f1d
+segment start 20.2709,17.2497 end 19.5018,17.2497 width 0.1 layer "F.Cu" net PET2_P uid 68f0e223-ce9c-4204-85ff-b4f9052e3d59
+segment start 21.8752,18.9892 end 21.8752,18.7498 width 0.1 layer "F.Cu" net PET2_P uid 74a9de45-bf5f-410a-b8a4-2780f1565b13
+segment start 18.5751,17.2497 end 19.5018,17.2497 width 0.1 layer "F.Cu" net PET2_P uid 82cf60b1-5553-4ebf-bf26-2e57e5baed95
+segment start 21.8752,20.1323 end 21.8752,18.854 width 0.1 layer "F.Cu" net PET2_P uid a6ec1d06-c93b-4489-985b-e10a1d1b2da1
+segment start 75.65,32.2483 end 75.65,31.9601 width 0.1 layer "B.Cu" net PET2_P uid 461b1dc1-9945-47e2-8f50-e965647387d9
+segment start 75.65,31.9601 end 63.8223,20.1324 width 0.1 layer "B.Cu" net PET2_P uid 4b10d91d-8490-4ea3-b4bd-282466fc8f03
+segment start 75.65,34.55 end 75.65,32.2483 width 0.1 layer "B.Cu" net PET2_P uid 55e45325-c07a-44b2-a69b-2d3a05abfc52
+segment start 21.8752,20.1324 end 21.8752,20.1323 width 0.1 layer "B.Cu" net PET2_P uid 5dc371b9-18f3-4b19-8cd9-23a04c66972f
+segment start 63.8223,20.1324 end 21.8752,20.1324 width 0.1 layer "B.Cu" net PET2_P uid 70725bf4-92c9-4c0b-b18f-4fb45b1b8415
+segment start 19.9736,20.7498 end 18.5751,20.7498 width 0.1 layer "F.Cu" net PET3_N uid bcdaee70-7dc9-4647-b303-f97642ee5df7
+segment start 20.6337,20.0897 end 19.9736,20.7498 width 0.1 layer "F.Cu" net PET3_N uid cc162fac-2789-42c6-ad52-de22c317996d
+segment start 21.0428,19.6806 end 20.6337,20.0897 width 0.1 layer "B.Cu" net PET3_N uid 25bc8225-b4a7-4a8f-871e-57489ecbd033
+segment start 78.65,34.55 end 78.65,32.2483 width 0.1 layer "B.Cu" net PET3_N uid 91094fff-74a1-462e-8ddf-cc7c83214bd4
+segment start 66.0823,19.6806 end 21.0428,19.6806 width 0.1 layer "B.Cu" net PET3_N uid d137bacf-1c0b-4483-9e32-cae15074b3d9
+segment start 78.65,32.2483 end 66.0823,19.6806 width 0.1 layer "B.Cu" net PET3_N uid e4ec7e01-80bf-4e76-abc5-a35496bd601e
+segment start 26.1249,10 end 36.4267,10 width 0.15 layer "F.Cu" net PEWAKE# uid 5e598e8f-4dfc-479e-b79c-2e202e9866fe
+segment start 36.4267,10 end 58.65,32.2233 width 0.15 layer "F.Cu" net PEWAKE# uid 6dc8ff88-bcab-48d8-9cb6-ae3c478aaab6
+segment start 58.65,34.55 end 58.65,32.2233 width 0.15 layer "F.Cu" net PEWAKE# uid 78fe8e58-2cc5-4db8-a230-00fbc63336df
+segment start 20.1196,13.2497 end 18.5751,13.2497 width 0.1 layer "F.Cu" net PER0_N uid 59931dff-e7f6-4f1d-af56-06c6828b8af8
+segment start 63.9356,18.2401 end 63.9356,13.2497 width 0.1 layer "F.Cu" net PER0_N uid 65455b6c-086f-4030-ae66-27c7116343f3
+segment start 67.65,21.9545 end 63.9356,18.2401 width 0.1 layer "F.Cu" net PER0_N uid d7e541ed-7697-44cb-9536-fbe686cc9351
+segment start 67.65,34.55 end 67.65,21.9545 width 0.1 layer "F.Cu" net PER0_N uid f46a3fee-5663-4e66-9a11-52ba44d43be8
+segment start 63.9356,18.2401 end 63.9356,13.2497 width 0.1 layer "In1.Cu" net PER0_N uid 099a88fd-b3d5-455b-ab6e-3b104cf4edb2
+segment start 63.9356,13.2497 end 20.1196,13.2497 width 0.1 layer "In1.Cu" net PER0_N uid 8c383939-7b6c-4670-abec-3fffcec2fadf
+segment start 19.9739,12.7498 end 18.5751,12.7498 width 0.1 layer "F.Cu" net PER0_P uid 2d369abc-ca83-48fc-8cfc-522043381c51
+segment start 66.914,18.9198 end 68.65,20.6558 width 0.1 layer "F.Cu" net PER0_P uid 414f232c-bc2d-4d7c-a33c-2f275d43fccc
+segment start 68.65,20.6558 end 68.65,34.55 width 0.1 layer "F.Cu" net PER0_P uid 57c7091a-018f-4a95-ad15-7594317bb7be
+segment start 66.914,13.1227 end 66.914,18.9198 width 0.1 layer "F.Cu" net PER0_P uid 87eb3dac-4aaa-481c-a7e7-5cb38b188467
+segment start 20.1922,12.5315 end 19.9739,12.7498 width 0.1 layer "F.Cu" net PER0_P uid ca10ffd6-6485-4016-b9eb-19e98ae5ee93
+segment start 66.3228,12.5315 end 66.914,13.1227 width 0.1 layer "In1.Cu" net PER0_P uid 038ffe68-6ec7-44ee-be33-ab8b2be12100
+segment start 20.1922,12.5315 end 66.3228,12.5315 width 0.1 layer "In1.Cu" net PER0_P uid b6dd88ca-38d8-4e6d-a246-783654fa25a0
+segment start 18.5751,16.2497 end 19.9945,16.2497 width 0.1 layer "F.Cu" net PER1_N uid 1e55bc8a-ee0e-4df2-858b-c063c22d7841
+segment start 67.7492,16.8227 end 72.65,21.7235 width 0.1 layer "F.Cu" net PER1_N uid 2a47ee79-a59c-455b-b9bc-a8ea6fbdafec
+segment start 19.9945,16.2497 end 20.1393,16.3945 width 0.1 layer "F.Cu" net PER1_N uid 5cf477fa-c31f-43d7-b814-63d14b8d5d43
+segment start 72.65,21.7235 end 72.65,34.55 width 0.1 layer "F.Cu" net PER1_N uid 8dd077bf-2fa0-467e-8cb7-9effa909d558
+segment start 67.321,16.3945 end 67.7492,16.8227 width 0.1 layer "B.Cu" net PER1_N uid cbfbde97-1b83-4823-982d-2b850346e9ac
+segment start 20.1393,16.3945 end 67.321,16.3945 width 0.1 layer "B.Cu" net PER1_N uid d625725a-7373-4727-9149-1c9bb9cce970
+segment start 73.5183,32.1166 end 73.65,32.2483 width 0.1 layer "F.Cu" net PER1_P uid 012f77c9-dc2d-4b29-a54b-0e102af322e5
+segment start 18.5751,15.7498 end 20.1946,15.7498 width 0.1 layer "F.Cu" net PER1_P uid 6f3b5562-fcc1-4b5d-9d6b-9da3eb455a15
+segment start 73.5183,21.9499 end 73.5183,32.1166 width 0.1 layer "F.Cu" net PER1_P uid 7bcdc040-f90e-4827-80db-bfe6c62a0634
+segment start 20.1946,15.7498 end 20.9558,16.511 width 0.1 layer "F.Cu" net PER1_P uid afb7fc48-55d9-4e57-aa6f-3ff5c58e7a35
+segment start 20.9558,16.511 end 20.9558,16.9875 width 0.1 layer "F.Cu" net PER1_P uid c3a1320e-f76b-4ba6-89ac-f9248259053e
+segment start 73.53,21.9382 end 73.5183,21.9499 width 0.1 layer "F.Cu" net PER1_P uid de95116c-b4ec-468c-a442-b900023b393e
+segment start 73.65,34.55 end 73.65,32.2483 width 0.1 layer "F.Cu" net PER1_P uid f74eb6d4-1d17-4e24-b47d-e92fdebd3af2
+segment start 20.9558,16.9875 end 65.3668,16.9875 width 0.1 layer "B.Cu" net PER1_P uid 19dc3c63-6d12-4f6c-a32a-883955d14d95
+segment start 70.3175,21.9382 end 73.53,21.9382 width 0.1 layer "B.Cu" net PER1_P uid 704aa7bd-9062-4b88-bb85-f3b838a6d3ac
+segment start 65.3668,16.9875 end 70.3175,21.9382 width 0.1 layer "B.Cu" net PER1_P uid b4b412b6-4a2e-4f04-8b66-f954583bb30d
+segment start 18.5751,19.2497 end 19.5018,19.2497 width 0.1 layer "F.Cu" net PER2_N uid 1f6578db-d2d6-4126-b923-950c3bace91d
+segment start 19.5018,19.2497 end 19.5018,19.1196 width 0.1 layer "F.Cu" net PER2_N uid 4415c346-c078-4d74-8ebe-807b6f3a7d60
+segment start 19.5018,19.1196 end 20.1197,18.5017 width 0.1 layer "F.Cu" net PER2_N uid c9e466e7-d025-46b0-918e-4546f30d9595
+segment start 55.1172,22.8228 end 50.4331,18.1387 width 0.1 layer "In1.Cu" net PER2_N uid 44ac44ec-33e5-4cd5-8af6-1a73861b1fc6
+segment start 73.97,22.8228 end 55.1172,22.8228 width 0.1 layer "In1.Cu" net PER2_N uid 686c92f7-7853-4d00-b4d2-34a918564daa
+segment start 50.4331,18.1387 end 20.4827,18.1387 width 0.1 layer "In1.Cu" net PER2_N uid a931a0dc-4581-44b1-b983-fe081bd28d7c
+segment start 20.4827,18.1387 end 20.1197,18.5017 width 0.1 layer "In1.Cu" net PER2_N uid b8f130e3-cd14-4174-9e7a-77a6fba7f74c
+segment start 77.65,34.55 end 77.65,23.7578 width 0.1 layer "F.Cu" net PER2_P uid c8b9a3a2-6718-43f5-8c5d-ffa581a06cea
+segment start 77.65,23.7578 end 72.8814,18.9892 width 0.1 layer "F.Cu" net PER2_P uid fe5b3bfd-ec18-473c-8368-5d941f5e64ea
+segment start 21.5705,25.5175 end 21.8353,25.7823 width 0.1 layer "F.Cu" net PER3_N uid 1643407a-9247-41ea-ae09-d96e1cfbefcc
+segment start 80.65,31.0063 end 80.65,34 width 0.1 layer "F.Cu" net PER3_N uid 221d1401-01c6-465c-969a-04f09669b274
+segment start 79.6636,30.0199 end 80.65,31.0063 width 0.1 layer "F.Cu" net PER3_N uid 2e83747e-c0c2-456a-9621-9e93e4441a20
+segment start 19.5018,22.2499 end 21.5705,24.3186 width 0.1 layer "F.Cu" net PER3_N uid 3dd8ddce-e4ef-4619-bb03-43215fe45e82
+segment start 22.2345,25.7823 end 23.0576,24.9592 width 0.1 layer "F.Cu" net PER3_N uid 7653f15c-6bfe-4ff6-acfb-9b48975c7eaa
+segment start 21.5705,24.3186 end 21.5705,25.5175 width 0.1 layer "F.Cu" net PER3_N uid 8d34ddf3-2075-4960-ad79-b4261f9c34d9
+segment start 18.5751,22.2499 end 19.5018,22.2499 width 0.1 layer "F.Cu" net PER3_N uid ba405c08-7ada-4fdf-8939-6a6f98db240c
+segment start 23.0576,24.9592 end 23.0576,18.5904 width 0.1 layer "F.Cu" net PER3_N uid c09f5a7a-ee67-405d-a5d0-7063ca5f0045
+segment start 21.8353,25.7823 end 22.2345,25.7823 width 0.1 layer "F.Cu" net PER3_N uid fd1f7dae-c9c7-444d-b1d8-d1644cd5457e
+segment start 50.4994,18.5904 end 55.1565,23.2475 width 0.1 layer "In1.Cu" net PER3_N uid 9cb5677c-6c4f-4704-9f95-7ef7774733c4
+segment start 23.0576,18.5904 end 50.4994,18.5904 width 0.1 layer "In1.Cu" net PER3_N uid 9de1d1f0-15fb-4e2f-9f8c-e3215ee3bc87
+segment start 72.8912,23.2475 end 79.6636,30.0199 width 0.1 layer "In1.Cu" net PER3_N uid f1e72e9f-27d2-45b2-b8a1-f2bc91ac4f1c
+segment start 55.1565,23.2475 end 72.8912,23.2475 width 0.1 layer "In1.Cu" net PER3_N uid f5aea7f0-a2f1-4407-85b1-d2a99e2b6bfd
+segment start 4.9058,11.4 end 4.2233,12.0825 width 0.15 layer "F.Cu" net BS uid 050e1b49-fd19-4472-95c2-7e10d9c9af1d
+segment start 5.1,12.495 end 4.2233,12.495 width 0.15 layer "F.Cu" net BS uid 2666d391-225f-424d-b20a-eb4ac73af503
+segment start 4.2233,12.0825 end 4.2233,12.495 width 0.15 layer "F.Cu" net BS uid 2c600e17-c41b-422c-b2e3-a03f8043747e
+segment start 5,11.4 end 4.9058,11.4 width 0.15 layer "F.Cu" net BS uid 7319e404-4ca3-4c1a-97b8-a02ddd19dcaf
+segment start 9.4233,16.305 end 9,16.7283 width 0.15 layer "F.Cu" net FB uid 2b678809-aa15-4aa2-9cb4-d74333c4f818
+segment start 10.3,16.305 end 9.4233,16.305 width 0.15 layer "F.Cu" net FB uid 6d534c39-01e6-485e-9a9f-f559aa5f1e39
+segment start 9,19.2 end 8,19.2 width 0.15 layer "F.Cu" net FB uid b8a27a35-c847-435d-b8a3-16c9a6ae8409
+segment start 9,16.7283 end 9,19.2 width 0.15 layer "F.Cu" net FB uid e419717c-8394-4050-9a98-6c954c9a5cbb
+segment start 12,16.7333 end 12,18.1 width 0.15 layer "F.Cu" net COMP uid 2c866c44-5dcb-4ce2-a779-48c6bfc3f1a8
+segment start 12.2317,16.5016 end 12,16.7333 width 0.15 layer "F.Cu" net COMP uid 304572f5-fcd9-4024-8258-8bcc2f591563
+segment start 10.3,15.035 end 9.4233,15.035 width 0.15 layer "F.Cu" net COMP uid a7104246-1894-4fda-a4e7-141e035a60a5
+segment start 9.4233,13.4267 end 8.4233,12.4267 width 0.15 layer "F.Cu" net COMP uid d28e3b7c-2c97-4610-8abb-806302168121
+segment start 9.4233,15.035 end 9.4233,13.4267 width 0.15 layer "F.Cu" net COMP uid e4aa26f7-6387-49f9-aa08-9419455a69b7
+segment start 8.4233,12.6932 end 12.2317,16.5016 width 0.15 layer "In1.Cu" net COMP uid 7d0e0cd1-b065-439b-972c-2dc80c086bae
+segment start 8.4233,12.4267 end 8.4233,12.6932 width 0.15 layer "In1.Cu" net COMP uid b6a95521-b895-47d7-918f-b10a31232bb9
+segment start 11.1767,13.4233 end 11.1767,13.765 width 0.15 layer "F.Cu" net EN uid 49e66353-ba6a-48ec-be30-1e08457ffd34
+segment start 12,12.6 end 11.1767,13.4233 width 0.15 layer "F.Cu" net EN uid 4ed07100-52e8-45e8-b03d-92075d94c711
+segment start 10.3,13.765 end 11.1767,13.765 width 0.15 layer "F.Cu" net EN uid 6db94bc6-2064-4db7-9af6-301fbbc7dafc
+segment start 13.6,18.1 end 14.4,18.1 width 0.15 layer "F.Cu" net COMP_RC uid d665c2b6-550a-41d5-bedb-da9cecbb19fc
+via @ 30.9086,25.8611 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net GND uid 18e0c4e6-f840-4c4e-9c25-8c495a7123fb
+via @ 10.3244,21.7538 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net GND uid 1c97ef03-c409-46d2-a690-c61e6827c9c8
+via @ 6.0034,21.3595 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net GND uid 22134755-8805-4444-a065-a10a2b9c7361
+via @ 51.4164,37.345 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net GND uid 2dfe053e-3870-4090-b346-8f665a741761
+via @ 69.3516,37.345 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net GND uid 3827edb5-6948-4830-88c3-6b852adb4228
+via @ 24.5386,21.079 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net DAS_DSS# uid 4606fb16-8853-400f-92d7-2c53e310a583
+via @ 10.3244,23.8928 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net DAS_DSS# uid cb93a374-614f-42bb-92e4-43408819301c
+via @ 3.8715,14.4803 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net SW uid b79a393e-509d-4b59-9dad-bb5cea658119
+via @ 7.2929,10.1312 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net SW uid cf82f3df-68c7-4612-a624-8a90ec94af1c
+via @ 49.65,31.1323 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net +12V uid 0b2bf9b4-2f5d-4f43-b7e1-cb06c3cff3aa
+via @ 5.0416,22.4331 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net +12V uid b86a5611-8da4-474b-8050-45ae91313650
+via @ 57.3948,37.345 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net PCIE_3V3_SLOT uid fff6be91-8829-4f5f-bc3f-d152e92eeee8
+via @ 58.1084,30.2088 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net PERST# uid 583ffefb-d794-47ba-bc50-d6a1f6cc3785
+via @ 28.9067,23.7709 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net PERST# uid fd1cf770-8df9-4c5d-a8d9-069f66f7724e
+via @ 63.0237,31.8746 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net REFCLK_P uid 6db08b24-eccd-44f3-b05b-94c160cc7f6e
+via @ 20.0495,9.4574 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net REFCLK_P uid cd949939-ff93-4d59-b0ab-2f269c882fa3
+via @ 63.7808,31.9016 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net REFCLK_N uid 7b314a12-ee00-4005-a65f-ad086eac6493
+via @ 22.0238,25.3305 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net REFCLK_N uid 980387c4-15aa-4e2c-afcd-547887e6bb82
+via @ 20.4006,21.8088 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net PET0_N uid ad6be4b3-6c09-48ed-a794-bba571dda259
+via @ 19.9275,15.2016 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net PET1_N uid f193d6a7-4a69-473a-93dd-5518814855c8
+via @ 21.2921,20.5417 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net PET1_P uid 7c8bfad7-e0cf-4fc8-98c0-616a16c1090e
+via @ 74.7797,31.7286 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net PET2_N uid 5b6fe430-451d-452b-bc3b-5a1b86f8eb92
+via @ 21.1987,18.8163 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net PET2_N uid b5c7137f-c7e5-4e7b-9e3b-a10e9145918e
+via @ 21.8752,20.1323 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net PET2_P uid 546ec356-4b61-4d62-a88b-22987aa06851
+via @ 20.6337,20.0897 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net PET3_N uid 554fcc7c-0391-4d4e-9e0f-7fa077eb044e
+via @ 63.9356,18.2401 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net PER0_N uid 100ea662-3c95-471b-ba70-851e46723487
+via @ 63.9356,13.2497 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net PER0_N uid 34c510c8-8c2d-4e16-8113-d2bae043b129
+via @ 20.1196,13.2497 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net PER0_N uid b88de474-fcb3-4734-ace8-cd5ecbbe2ddf
+via @ 20.1922,12.5315 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net PER0_P uid 7a41a169-064d-4ab3-ab5e-a8e8059afa7e
+via @ 66.914,13.1227 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net PER0_P uid daa3cadf-956c-4e5b-8437-daa10cec185e
+via @ 20.1393,16.3945 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net PER1_N uid 4b9f1266-7d1f-4f09-802a-ad38bd597a2f
+via @ 67.7492,16.8227 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net PER1_N uid e2e9755b-20d5-4401-9969-bcdda54aba27
+via @ 73.53,21.9382 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net PER1_P uid 0a27c241-fc8d-4803-9037-6af58fce7591
+via @ 20.9558,16.9875 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net PER1_P uid 2f306c8f-3423-4beb-8b58-e99f8b0febd6
+via @ 73.97,22.8228 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net PER2_N uid 11d662e6-87ff-452a-a8b4-92c165c84830
+via @ 20.1197,18.5017 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net PER2_N uid b4d18cd1-3897-4883-9f98-05f306d71580
+via @ 72.8814,18.9892 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net PER2_P uid 13c8d01c-5f8d-4bc5-a9fa-26ca7b1480dc
+via @ 21.5,18.35 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net PER2_P uid 7b302b46-bcd0-49dd-84a1-d031fe57eafd
+via @ 23.0576,18.5904 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net PER3_N uid 2d5a975e-cb92-4736-9e08-cbc84764b3df
+via @ 79.6636,30.0199 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net PER3_N uid be5613b9-726d-4335-a854-919e41dbba9b
+via @ 8.4233,12.4267 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net COMP uid 64417673-8cd2-4aec-848d-3dd6b0668630
+via @ 12.2317,16.5016 size 0.6 drill 0.3 layers ("F.Cu", "B.Cu") net COMP uid afb55cee-d7ba-40d3-805b-ebfb2160b944
+zone net GND layer "F.Cu" clearance 0.2 polygon (0,0, 110,0, 110,38, 0,38) uid bf4e5f2e-7cf4-4c57-a6bd-e69f4a948e9a
+zone net GND layer "B.Cu" clearance 0.2 polygon (0,0, 110,0, 110,38, 0,38) uid 58c64c7e-b95b-4c56-bf25-85e88621730e
+zone net +3V3 layer "In2.Cu" clearance 0.2 polygon (0,0, 110,0, 110,38, 0,38) uid 31f3cacd-1ca5-41c2-801f-66ba8eabcad2
 line 0,0 -> 110,0 layer "Edge.Cuts" width 0.05 stroke default uid d5db8e27-5b85-44ac-9f32-a510cc860a73
 line 0,28 -> 0,0 layer "Edge.Cuts" width 0.05 stroke default uid 1db8bcfd-0b30-470f-b503-cbb54536be60
 line 8.349976,28 -> 0,28 layer "Edge.Cuts" width 0.05 stroke default uid dcf77516-8990-4d90-8d6a-1a6845a0e40a
@@ -61,25 +582,25 @@ rect start 48.3,32.4 end 82,36.8 layer "Cmts.User" width 0.12 stroke default fil
 rect start 84.65,33.4 end 98.8,38 layer "Cmts.User" width 0.12 stroke default fill no uid b82899f0-c3f4-44dc-ab1a-fdc8b1811c66
 rect start 2.3,9.6 end 16.3,20.9 layer "F.Fab" width 0.1 stroke default fill no uid 24101da2-f706-40eb-9b46-64565786872f
 rect start 21,2 end 101,24 layer "F.Fab" width 0.08 stroke default fill no uid b02785a9-886d-4dd6-8e4a-dc80d17e2b89
-text "RT8296 3A BUCK" @ 12,3 layer "Dwgs.User" rot 0 font_size 0.68,0.68 font_thickness 0.082 uid b0a57f72-f53d-4db1-9a9e-9002e9781003
-text "M.2 CAPS" @ 37.6,29.4 layer "Dwgs.User" rot 0 font_size 0.7,0.7 font_thickness 0.084 uid b0a57f72-f53d-4db1-9a9e-9002e9781004
-text "ACT LED" @ 11.5,25.2 layer "Dwgs.User" rot 0 font_size 0.8,0.8 font_thickness 0.096 uid e319dcd5-d906-4ae5-ad6f-f535c036f075
-text "M.2 STANDOFF" @ 96,10 layer "Dwgs.User" rot 0 font_size 0.8,0.8 font_thickness 0.096 uid b0a57f72-f53d-4db1-9a9e-9002e9781005
-text "J1 x8 MECH / x4 ACTIVE" @ 69,31.8 layer "Dwgs.User" rot 0 font_size 0.85,0.85 font_thickness 0.102 uid b0a57f72-f53d-4db1-9a9e-9002e9781002
-text "J2 M.2 SOCKET" @ 26.5,2.2 layer "Dwgs.User" rot 0 font_size 0.9,0.9 font_thickness 0.108 uid b0a57f72-f53d-4db1-9a9e-9002e9781001
-text "RT8296AHZSP 3A buck zone" @ 8.5,10.8 layer "Cmts.User" rot 0 font_size 0.6,0.6 font_thickness 0.072 uid 4e80875c-c9a4-4bbb-a064-af45b5efec5b
-text "x8 dummy span intentionally has no copper pads" @ 84.8,36.8 layer "Cmts.User" rot 0 font_size 0.65,0.65 font_thickness 0.078 uid da284fcb-63af-41c5-95e6-0ccfa7422651
-text "DXF NPTH" @ 9.2,8.8 layer "Cmts.User" rot 0 font_size 0.7,0.7 font_thickness 0.084 uid 253c02c0-f1d5-4def-9cc1-469b2150cf12
-text "No visual routing lines in this review: final traces require controlled-impedance layout" @ 52,6.4 layer "Cmts.User" rot 0 font_size 0.7,0.7 font_thickness 0.084 uid b88d6a95-a1de-4ec8-b642-c374793009da
-text "DXF NPTH" @ 101,9.2 layer "Cmts.User" rot 0 font_size 0.7,0.7 font_thickness 0.084 uid 2229770c-cc04-4a91-9373-234200e634a2
-text "ACTIVE PCIe x4 EDGE FINGERS" @ 49.4,32.2 layer "Cmts.User" rot 0 font_size 0.75,0.75 font_thickness 0.09 uid 8d6b4cae-b7d2-40e2-b62a-5d3737daadd9
-text "ENIG + bevel on active x4 only" @ 69,29.5 layer "Cmts.User" rot 0 font_size 0.75,0.75 font_thickness 0.09 uid cc7a5386-9197-440a-8c29-f86546262a5d
-text "L2 intended as continuous GND reference" @ 70,9 layer "Cmts.User" rot 0 font_size 0.75,0.75 font_thickness 0.09 uid dfc5b533-83aa-47ea-b9ab-627efd6ebb5b
-text "L3 intended as 3.3V power distribution" @ 70,10.5 layer "Cmts.User" rot 0 font_size 0.75,0.75 font_thickness 0.09 uid d03147d8-064e-4cf5-bfe1-b8f3ac3930fc
-text "M2 2280 standoff" @ 93,8.7 layer "Cmts.User" rot 0 font_size 0.75,0.75 font_thickness 0.09 uid cbba047a-135b-4f60-ba0c-1c080bcc4d3b
-text "x8 MECH DUMMY - NO COPPER" @ 85.2,35.25 layer "Cmts.User" rot 0 font_size 0.8,0.8 font_thickness 0.096 uid b4955ce5-9237-4529-b611-7cc1bcd26538
-text "No Gen4/Gen5 target" @ 73,6 layer "Cmts.User" rot 0 font_size 0.85,0.85 font_thickness 0.102 uid 52e37704-b603-4850-b36e-41f2d1eb06af
-text "DXF outline intent: SPEC-PCIE-to-M.2.dxf; J1 horizontal adjustment documented" @ 18,2.3 layer "Cmts.User" rot 0 font_size 1,1 font_thickness 0.12 uid 1d2b1f74-24ea-428b-b637-abe397b26b3c
-text "PCIe Gen3 x4 only" @ 12,8.5 layer "Cmts.User" rot 0 font_size 1.1,1.1 font_thickness 0.132 uid bb9a5e0d-49e0-4fc5-8ab6-190ca7a869eb
-text "M.2 M-key 2280 front preferred" @ 43,4.2 layer "Cmts.User" rot 0 font_size 1.1,1.1 font_thickness 0.132 uid 4bc4eec7-c395-4fce-b1e2-e24d00dd061f
-text "2280 SSD body keep-clear" @ 48,23.2 layer "F.Fab" rot 0 font_size 0.8,0.8 font_thickness 0.096 uid 529d70b9-7deb-45aa-8908-b97e6a286715
+text "AX3484ESA 3A BUCK" @ 12,3 layer "Dwgs.User" rot 0 font_size 0.68,0.68 font_thickness 0.082 justify left bottom uid b0a57f72-f53d-4db1-9a9e-9002e9781003
+text "M.2 CAPS" @ 37.6,29.4 layer "Dwgs.User" rot 0 font_size 0.7,0.7 font_thickness 0.084 justify left bottom uid b0a57f72-f53d-4db1-9a9e-9002e9781004
+text "ACT LED" @ 11.5,25.2 layer "Dwgs.User" rot 0 font_size 0.8,0.8 font_thickness 0.096 justify left bottom uid e319dcd5-d906-4ae5-ad6f-f535c036f075
+text "M.2 STANDOFF" @ 96,10 layer "Dwgs.User" rot 0 font_size 0.8,0.8 font_thickness 0.096 justify left bottom uid b0a57f72-f53d-4db1-9a9e-9002e9781005
+text "J1 x8 MECH / x4 ACTIVE" @ 69,31.8 layer "Dwgs.User" rot 0 font_size 0.85,0.85 font_thickness 0.102 justify left bottom uid b0a57f72-f53d-4db1-9a9e-9002e9781002
+text "J2 M.2 SOCKET" @ 26.5,2.2 layer "Dwgs.User" rot 0 font_size 0.9,0.9 font_thickness 0.108 justify left bottom uid b0a57f72-f53d-4db1-9a9e-9002e9781001
+text "AX3484ESA 3A buck zone" @ 8.5,10.8 layer "Cmts.User" rot 0 font_size 0.6,0.6 font_thickness 0.072 justify left bottom uid 4e80875c-c9a4-4bbb-a064-af45b5efec5b
+text "x8 dummy span intentionally has no copper pads" @ 84.8,36.8 layer "Cmts.User" rot 0 font_size 0.65,0.65 font_thickness 0.078 justify left bottom uid da284fcb-63af-41c5-95e6-0ccfa7422651
+text "DXF NPTH" @ 9.2,8.8 layer "Cmts.User" rot 0 font_size 0.7,0.7 font_thickness 0.084 justify left bottom uid 253c02c0-f1d5-4def-9cc1-469b2150cf12
+text "No visual routing lines in this review: final traces require controlled-impedance layout" @ 52,6.4 layer "Cmts.User" rot 0 font_size 0.7,0.7 font_thickness 0.084 justify left bottom uid b88d6a95-a1de-4ec8-b642-c374793009da
+text "DXF NPTH" @ 101,9.2 layer "Cmts.User" rot 0 font_size 0.7,0.7 font_thickness 0.084 justify left bottom uid 2229770c-cc04-4a91-9373-234200e634a2
+text "ACTIVE PCIe x4 EDGE FINGERS" @ 49.4,32.2 layer "Cmts.User" rot 0 font_size 0.75,0.75 font_thickness 0.09 justify left bottom uid 8d6b4cae-b7d2-40e2-b62a-5d3737daadd9
+text "ENIG + bevel on active x4 only" @ 69,29.5 layer "Cmts.User" rot 0 font_size 0.75,0.75 font_thickness 0.09 justify left bottom uid cc7a5386-9197-440a-8c29-f86546262a5d
+text "L2 intended as continuous GND reference" @ 70,9 layer "Cmts.User" rot 0 font_size 0.75,0.75 font_thickness 0.09 justify left bottom uid dfc5b533-83aa-47ea-b9ab-627efd6ebb5b
+text "L3 intended as 3.3V power distribution" @ 70,10.5 layer "Cmts.User" rot 0 font_size 0.75,0.75 font_thickness 0.09 justify left bottom uid d03147d8-064e-4cf5-bfe1-b8f3ac3930fc
+text "M2 2280 standoff" @ 93,8.7 layer "Cmts.User" rot 0 font_size 0.75,0.75 font_thickness 0.09 justify left bottom uid cbba047a-135b-4f60-ba0c-1c080bcc4d3b
+text "x8 MECH DUMMY - NO COPPER" @ 85.2,35.25 layer "Cmts.User" rot 0 font_size 0.8,0.8 font_thickness 0.096 justify left bottom uid b4955ce5-9237-4529-b611-7cc1bcd26538
+text "No Gen4/Gen5 target" @ 73,6 layer "Cmts.User" rot 0 font_size 0.85,0.85 font_thickness 0.102 justify left bottom uid 52e37704-b603-4850-b36e-41f2d1eb06af
+text "DXF outline intent: SPEC-PCIE-to-M.2.dxf; J1 horizontal adjustment documented" @ 18,2.3 layer "Cmts.User" rot 0 font_size 1,1 font_thickness 0.12 justify left bottom uid 1d2b1f74-24ea-428b-b637-abe397b26b3c
+text "PCIe Gen3 x4 only" @ 12,8.5 layer "Cmts.User" rot 0 font_size 1.1,1.1 font_thickness 0.132 justify left bottom uid bb9a5e0d-49e0-4fc5-8ab6-190ca7a869eb
+text "M.2 M-key 2280 front preferred" @ 43,4.2 layer "Cmts.User" rot 0 font_size 1.1,1.1 font_thickness 0.132 justify left bottom uid 4bc4eec7-c395-4fce-b1e2-e24d00dd061f
+text "2280 SSD body keep-clear" @ 48,23.2 layer "F.Fab" rot 0 font_size 0.8,0.8 font_thickness 0.096 justify left bottom uid 529d70b9-7deb-45aa-8908-b97e6a286715

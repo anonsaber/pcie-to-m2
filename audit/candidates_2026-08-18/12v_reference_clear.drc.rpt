@@ -1,0 +1,55 @@
+** Drc report for PCIe_to_M2.12v_reference_clear.kicad_pcb **
+** Created on 2026-08-18T12:11:05 **
+** Report includes: Errors, Warnings **
+
+** Found 10 DRC violations **
+[tracks_crossing]: Tracks crossing
+    Local override; error
+    @(53.5000 mm, 27.3000 mm): 走线 [+12V] (In1.Cu), 长度: 1.5620 mm
+    @(49.5000 mm, 27.4000 mm): 走线 [PERST#] (In1.Cu), 长度: 8.4000 mm
+[tracks_crossing]: Tracks crossing
+    Local override; error
+    @(49.5000 mm, 27.4000 mm): 走线 [PERST#] (In1.Cu), 长度: 8.4000 mm
+    @(50.6500 mm, 28.5000 mm): 走线 [+12V] (In1.Cu), 长度: 1.4705 mm
+[shorting_items]: 短路了两个不同网络的项目 (网络 +12V 和 PCIE_3V3_SLOT)
+    Local override; error
+    @(54.5000 mm, 28.5000 mm): 走线 [+12V] (In1.Cu), 长度: 37.5000 mm
+    @(57.6500 mm, 28.5000 mm): 过孔 [PCIE_3V3_SLOT] (F.Cu - B.Cu)
+[shorting_items]: 短路了两个不同网络的项目 (网络 PERST# 和 +12V)
+    Local override; error
+    @(49.5000 mm, 27.4000 mm): 走线 [PERST#] (In1.Cu), 长度: 8.4000 mm
+    @(51.5000 mm, 27.3000 mm): 走线 [+12V] (In1.Cu), 长度: 2.0000 mm
+[shorting_items]: 短路了两个不同网络的项目 (网络 +12V 和 GND)
+    Local override; error
+    @(54.5000 mm, 28.5000 mm): 走线 [+12V] (In1.Cu), 长度: 37.5000 mm
+    @(61.3000 mm, 29.1000 mm): 过孔 [GND] (F.Cu - B.Cu)
+[lib_footprint_issues]: 当前配置中不包含封装库 'Custom'
+    Local override; warning
+    @(104.0000 mm, 13.0000 mm): 封装 H3
+[lib_footprint_issues]: 当前配置中不包含封装库 'Production'
+    Local override; warning
+    @(48.6500 mm, 34.5500 mm): 封装 J1
+[lib_footprint_issues]: 当前配置中不包含封装库 'Production'
+    Local override; warning
+    @(38.0000 mm, 2.0000 mm): 封装 C_M2_2
+[lib_footprint_issues]: 当前配置中不包含封装库 'Production'
+    Local override; warning
+    @(34.0000 mm, 2.0000 mm): 封装 C_M2_1
+[lib_footprint_issues]: 当前配置中不包含封装库 'Production'
+    Local override; warning
+    @(25.3500 mm, 14.0000 mm): 封装 J2
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - PTH inside courtyard
+    - NPTH inside courtyard
+    - Footprint doesn't match copy in library
+
+** End of Report **

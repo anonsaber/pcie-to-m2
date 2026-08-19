@@ -2,19 +2,22 @@
 
 ## 1. Stackup
 
-- 4 layers, 1.6 mm finished thickness.
+- 4 layers, ordered as 1.6 mm nominal thickness.
+- Selected impedance candidate: JLCPCB `JLC04161H-1080`, whose published finished thickness is about 1.52 mm (±10%) for the 1.6 mm order option, with 1 oz outer copper, 0.5 oz inner copper, 0.0764 mm 1080 prepreg from L1-to-L2 and L3-to-L4, and a 1.265 mm center core.
 - Continuous GND reference layer directly under high-speed routing whenever practical.
 - Target PCIe differential impedance: 85 Ω differential.
-- Exact trace width, gap, dielectric height, copper weight, and solder-mask assumptions must be calculated from the selected PCB vendor stackup before final routing. Do not use generic PCIe width/gap values without a vendor stackup check.
+- JLCPCB's impedance calculator gives `4.86 mil` (0.1234 mm) trace width with `6 mil` (0.1524 mm) copper gap for an 85 Ω non-coplanar differential pair on L1/L4 against L2/L3 using `JLC04161H-1080`. The project rule uses `0.123 mm / 0.1524 mm` as the routing value; preserve this stackup selection when ordering.
 
 ### Layer Assignments
 
 | Layer | Purpose |
 |---|---|
 | `F.Cu` | Component side — PCIe pair breakout, M.2 breakout, buck regulator, LEDs. |
-| Inner GND | Solid reference plane with minimal splits. |
-| Inner power | +3.3 V distribution and local GND areas as allowed by the final stackup. |
+| `In1.Cu` | Primary GND reference plane. PERST#/PEWAKE#, the short PRSNT# transition, DAS/DSS#, and the local 3.3 V activity-LED branch pass the automated adjacent-layer screen. |
+| `In2.Cu` | Secondary GND reference plane. The 12 V trunk changes between In1/In2 only through screened corridors and passes the adjacent-layer reference audit. |
 | `B.Cu` | Secondary routing only where it improves escape/routing; maintain reference continuity when changing layers. |
+
+The formal PCB now contains filled `GND_L2` and `GND_L3` zones on `In1.Cu` and `In2.Cu`. GND return vias are placed around validated high-speed transition corridors, and M.2/J1 ground fanout is connected. PERST#/PEWAKE# descend before the REFCLK tuning area; the short PRSNT# In1 drop is left of every long F.Cu trunk. DAS/DSS# and its 3.3 V LED feed use quiet perimeter corridors. The 0.8 mm 12 V trunk uses three screened In1/In2 transitions to avoid both outer-layer PCIe reference regions. The complete formal board passes `tools/audit_reference_continuity.py` with zero findings.
 
 ## 2. Routing Rules
 
@@ -27,6 +30,22 @@
 - Keep pair spacing consistent except where fanout geometry forces short local changes.
 - Keep REFCLK away from the buck regulator switching node and from noisy power loops.
 - Match P/N length within each pair during final routing. Do not over-focus on lane-to-lane matching before the physical route exists.
+- The formal nine-pair route uses `0.123 mm` copper width with approximately `0.1524 mm` long-run copper gap for `PER0/1/2/3_P/N`, `PET0/1/2/3_P/N`, and `REFCLK_P/N`, based on the selected JLCPCB stackup. Short connector, via, and corner fanouts may open the pair locally, but may not reduce the project clearance.
+- Layer changes are paired and symmetric within each P/N pair. The current `PER0/1` candidates use two through-via transitions per conductor; `PER2/3` remain on F.Cu and use no vias.
+- The RX x4 candidate currently measures `0.000 mm`, `0.093 mm`, `0.000 mm`, and `0.001 mm` P/N copper-length skew for `PER0`, `PER1`, `PER2`, and `PER3`, respectively. These are routing-stage measurements, not a waiver of the final complete-board skew review.
+- The jointly validated TX/REFCLK candidate moves J2, its locating features, the 2280 standoff, and all four M.2 decoupling capacitors 3.0 mm right as one mechanical group. The formal PCB remains at the prior placement until the complete nine-pair route passes.
+- J2-to-J1 pair ordering is reversed around the board boundary, so a single-layer TX/REFCLK route necessarily crosses. The candidate resolves this with symmetric, staggered layer transitions in the central routing area while keeping both inner layers solid GND.
+- Candidate P/N copper-length skew is `0.000 mm` for REFCLK, `0.081 mm` for each of `PET0/1/2`, and `0.000 mm` for `PET3`. The seven candidate DRC messages are footprint-library availability warnings, not route geometry violations.
+- The 3.0 mm right shift leaves the 2280 standoff outer edge about 3.0 mm inside the current right board edge. If later routing or assembly clearance needs more room, the M.2 group may move farther right and the board may extend only to the right; maximum height and the PCIe insertion profile remain locked.
+- The first nine-pair overlay is not an accepted route. It proves the RX and TX candidates cannot simply be superimposed: the narrow neck must have an explicit per-layer corridor assignment before local tuning.
+- The four-layer route uses a separate `RX_COMBINED` topology: nested F.Cu escapes below J2, staggered paired transitions, and target-ordered B.Cu trunks. The complete nine-pair route is now imported into the formal PCB and has `0` route geometry DRC violations.
+- Joint-candidate RX P/N skew is `0.028 mm`, `0.010 mm`, `0.019 mm`, and `0.011 mm` for `PER0` through `PER3`. The existing TX/REFCLK values remain `0.000 mm` for REFCLK, `0.081 mm` for `PET0/1/2`, and `0.000 mm` for `PET3`.
+- Long high-speed runs are `0.123 mm` wide. RX uses `0.100 mm` only in the short B.Cu via-to-coupled-pair taper. JLCPCB lists 0.10/0.10 mm as a supported 1 oz process limit and 0.09/0.09 mm for multilayer boards, but the 0.100 mm neck is deliberately kept short and is not treated as a uniform 85 Ω section.
+- In this candidate only, `COUT1/COUT2` move to the upper buck area at `(14.0, 3.0)` and `(18.0, 3.0)` mm to clear the J2-to-neck route. The existing TX/REFCLK candidate remains geometry-clean with that placement. Final power-loop placement still requires the complete buck routing review.
+- For the next combined pass, F.Cu is reserved through the neck for the four reordered REFCLK/`PET0/1/2` bundles. B.Cu is the proposed neck corridor for the four RX bundles plus `PET3`; all five must be packed above the neck edge with project clearance intact.
+- A 12.0 mm M.2-group shift with a 9.0 mm right-edge extension was tested and rejected. TX/REFCLK lost its clean DRC result before RX was added, so increasing board length is not currently justified.
+- A six-layer alternative may be evaluated only after approval. Its purpose would be to preserve two uninterrupted GND reference layers while separating RX and TX routing; it is not permission to route PCIe signals across split power planes.
+- J2's lower shell pad and locating hole block a straight F.Cu escape below the socket. Remaining pair breakouts should use staggered vias immediately left of J2 where needed; do not force traces through the shell pad, locating hole, or the raised lower-board edge near the J1 transition.
 
 ### Coupling and Series Components
 
@@ -97,9 +116,9 @@
 
 DRC (Design Rule Check) in KiCad verifies: copper-to-copper clearance, solder-mask bridges, copper-to-board-edge clearance, shorts between nets, text and silkscreen manufacturability, footprint/library consistency, and unconnected pads and nets.
 
-### Review-Stage (Current)
+### Routing-Stage (Current)
 
-The current stage is a reviewable placement/mechanical PCB drawing, not a fully routed production PCB.
+The current stage is a production-oriented placement/mechanical baseline with an ERC-clean schematic. It is not yet a routed production PCB.
 
 **Enabled checks:**
 - Shorts
@@ -110,13 +129,13 @@ The current stage is a reviewable placement/mechanical PCB drawing, not a fully 
 - Text/silkscreen manufacturing checks
 - Hole and pad geometry checks
 
-**Intentionally ignored:**
-- `unconnected_items` — board is intentionally not fully routed; unconnected pads are expected.
-- `lib_footprint_mismatch` — current footprints are review placeholders, not final vendor-verified footprints.
+**Current result:**
+- `0` geometry/clearance violations.
+- `4` unconnected items after routing the high-speed pairs, primary power, grounds, activity LED, PEDET, and most buck support nets. DRC therefore does **not** pass yet.
+- `unconnected_items` is enabled as an error so unfinished routing cannot be mistaken for production-ready status.
 
 ### Production-Stage (Before Fabrication)
 
-- Re-enable `unconnected_items`.
 - Re-enable or resolve `lib_footprint_mismatch`.
 - Replace review placeholders with final verified footprints.
 - Route all nets.
@@ -127,7 +146,7 @@ The current stage is a reviewable placement/mechanical PCB drawing, not a fully 
 - Active edge fingers require a confirmed JLCPCB/JLC gold-finger process.
 - Hard gold finish is preferred for repeated insertion cycles.
 - ENIG-only finish is acceptable as a low-cycle prototype option only if explicitly accepted.
-- Edge-finger bevel/chamfer is required; confirm capability with the PCB vendor before fabrication.
+- Edge-finger bevel/chamfer remains the preferred production treatment. JLCPCB specifies a default 30° bevel and at least 0.6 mm copper-free bevel depth for a 1.6 mm board; this board's 38 mm short dimension still needs JLC acceptance or panelization under their 50 mm x 50 mm chamfer note.
 - Before fabrication: confirm vendor stackup, 85 Ω differential geometry, gold-finger/bevel capability, and all DRC exclusions.
 - Before ordering: generate and review Gerbers, drill files, impedance/fab notes, BOM, and assembly data.
 - Component placement, M.2 placement side, and power/LED placement may be optimized inside the locked outline.

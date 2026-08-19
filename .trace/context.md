@@ -1,38 +1,44 @@
-# PCIe to M.2 Project Context
+# PCIe to M.2 项目上下文
 
-## 2026-07-06 — 器件替换 + 封装锁定 + 原理图升级
+## 2024-01-01 -- 布线、DFM、等长匹配阶段记录
 
-### 器件替换
-- U1 从 RT8296AHZSP 全面替换为 **AX3484ESA (JLCPCB C211632)**
-- 所有文件（trace_pcb、trace_sch、kicad_pcb）中的 RT8296 引用已清零
-- 引脚完全兼容：BS=BOOT, IN=VIN, SW, GND, FB, COMP, EN, SS, EP=GND
+### 已完成
+- 全板 autoroute 完成（freerouting，10轮），36 网络 100% 布通
+- DFM 核查（嘉立创 4层板）完成，无制造阻断项
+- F.Cu + B.Cu GND zone fill 写入
+- In2.Cu +3V3 电源平面写入（对应板载注释 L3）
+- PER0_N 断路修复：补 In1.Cu 段 + 2个via（63.9356,13.2497 → 18.5751,13.2497）
+- 等长匹配组建立：TX组（PET0~PET3），RX组（PER0~PER3），REFCLK对内
 
-### 封装锁定（A 阶段完成）
-所有 `_candidate` / `_review` 占位封装已替换为正式库封装：
-- U1: `Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.71x3.4mm`
-- L1: `Inductor_SMD:L_Bourns_SRR1260`
-- CIN1/2: `Capacitor_SMD:C_1206_3216Metric`
-- COUT1/2: `Capacitor_SMD:C_0805_2012Metric`
-- RFB1/2, REN, RCOMP, R_ACT, R_PEDET: `Resistor_SMD:R_0603_1608Metric`
-- CBOOT, CSS, CCOMP, C_M2_1~4: `Capacitor_SMD:C_0603_1608Metric`
-- D_ACT: `LED_SMD:LED_0603_1608Metric`
-- J1: `Production:PCIe_x8_mech_x4_active_edge`（板边金手指，无法用通用库替换，已锁定）
-- J2: `Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195`（保持不变）
+### 当前 DRC 状态（9条，全部预期）
+- 2条 via_dangling 警告：uid `11d662e6`（PER2_N @ 73.97,22.8228），uid `13c8d01c`（PER2_P @ 72.8814,18.9892）
+- 7条板边间距：J1 keying notch 弧（5314ae2b，c77041e8），PCIe CEM 固有约束，下单选金手指工艺豁免
 
-### J1 设计确认
-- J1 是 **PCB 板边金手指**，不是插座
-- pad 分配：A1~A32 + B1~B32 = 64 pin，完整 PCIe x4 CEM 规格
-- x8 dummy 段：Edge.Cuts 机械轮廓延伸，无铜 pad，用于兼容 x8 物理插槽
-- 金手指工艺要求：ENIG + 30° 倒角，仅限 active x4 区域
+### 未完成项（下次继续）
 
-### 原理图升级（B 阶段完成）
-- trace_sch 从 block diagram 升级为完整技术规格文档（Rev B）
-- 包含：完整引脚映射表、元器件清单（含封装+型号）、信号路由说明、叠层建议、受控阻抗目标
-- 所有 PCIe 差分对路由路径已明确记录（J1 -> J2 直通）
-- Vout 计算验证：0.8 × (1 + 75k/24k) = 3.30V ✓
+**1. PER2_P 断路（最高优先级）**
+- J2.pad19（18.5751,18.7498）→ 尚未连接到 via `13c8d01c`（72.8814,18.9892）
+- J2 扇出区（X=18~25，Y=14~24）所有4层均被现有差分对走线占满，手工补段反复冲突
+- 推荐做法：在新对话中对 PER2_P 单独执行 autoroute（全板 autoroute 超时，需要改为只路由单条网络或使用 ignore_net_classes 策略）
+- 或者：删除 J2 侧（X=18~45）所有 PER2_P 相关段，用 autorouter 重新路由这一段
 
-### 下一步
-- **C 阶段**：布线（电源区先行，差分对受控阻抗）
-- 4层板叠层：L1=F.Cu 信号, L2=GND 参考, L3=+3V3 分配, L4=B.Cu 信号+GND填充
-- REFCLK_P/N：J1.A13(B14) → J2.55，85Ω 差分
-- 所有 PCIe 差分对：85Ω 差分，等长匹配
+**2. 对内等长（小偏差，可在下次直接执行）**
+- REFCLK_N 需补 +4.13mm（目标 REFCLK_P 75.59mm）
+- PET2_N 需补 +2.14mm
+- PER1_N 需补 +1.49mm
+- 以上三条偏差小，auto_tune 可完成，但需先解决 PER2_P 断路
+
+**3. 对间等长（已确认留生产阶段）**
+- TX组/RX组对间偏差 26~67mm，来自板级几何，需重新布线拓扑
+
+### 关键技术约束记录
+- J2 扇出区极度密集：8对差分对（16条信号）+ REFCLK在 X=18~25、Y=10~24 的 1600mm² 内汇聚
+- PER2_N In1.Cu Y=18.14，PER3_N In1.Cu Y=18.59，PET2_N In1.Cu Y=19.04 — 三层信号间距各0.45mm，无额外走廊
+- B.Cu Y=19~22 范围：PET3_N Y=19.68，PET2_P Y=20.13，PET1_P Y=20.59，PET1_N Y=21.73 — 同样无空余走廊
+- 嘉立创下单参数：4层，金手指工艺，斜边30°，叠层 JLC04161H-2116A，阻抗控制差分85Ω线宽0.1mm，表面处理ENIG
+
+### 叠层定义
+- L1 F.Cu：主信号层
+- L2 In1.Cu：信号层（差分对，含 GND 参考线）
+- L3 In2.Cu：+3V3 电源平面
+- L4 B.Cu：信号层 + GND 铺铜

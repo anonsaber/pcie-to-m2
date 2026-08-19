@@ -1,4 +1,7 @@
 {
+  "pcb": "PCIe_to_M2.kicad_pcb",
+  "pcb_sha256": "c268410dfdaef47472765cdb01a9da3c1d2a89a3430616ccd8ce45616589e5d5",
+  "schematic_sha256": "0181294254765fe419cd9ac72585ba8c6bdaae67e2757123cbfb75d0ad86deb5",
   "bom_refs": [
     "CBOOT1",
     "CCOMP1",
@@ -47,19 +50,35 @@
   ],
   "missing_from_cpl": [],
   "extra_in_cpl_not_bom": [],
-  "excluded_non_smt_refs": [
-    "H1",
-    "H2",
+  "excluded_non_assembly_refs": [
     "H3"
   ],
-  "known_lcsc_blank_refs": [
-    "RFB1",
-    "RFB2",
-    "RCOMP1",
-    "REN1",
-    "RACT1",
-    "RPEDET1",
-    "DACT1",
-    "C_M2_1,C_M2_2,C_M2_3,C_M2_4"
-  ]
+  "all_lcsc_numbers_present": true,
+  "schematic_missing_assembly_refs": [],
+  "schematic_lcsc_mismatch": {},
+  "schematic_non_assembly_refs": [
+    "J1"
+  ],
+  "j2": {
+    "lcsc": "C601195",
+    "position_mm": {
+      "x": "25.350000",
+      "y": "-14.000000"
+    },
+    "layer": "Top",
+    "rotation_deg": "90.000000",
+    "expected_local_state": {
+      "layer": "Top",
+      "rotation_deg": "90.000000"
+    },
+    "local_state_matches": true,
+    "remaining_external_check": "Confirm the server-side JLCPCB assembly preview and physical front-side card insertion direction."
+  },
+  "coordinate_note": "CPL keeps KiCad CSV PosY (negative board-file Y), following the JLC KiCad column-renaming workflow.",
+  "files": {
+    "PCIe_to_M2_current_jlc_bom_preview.csv": "0628015b7d4f6287337065f16cee657f9371e788b45986c68a2fd1141d1dd1b7",
+    "PCIe_to_M2_current_jlc_cpl_preview.csv": "3f3081d0708b2ec590bc6393e719b2dc12463ca0afaf662f144383064f9de29a",
+    "PCIe_to_M2_current_front_cpl_raw.csv": "24179ba004f519c06f5e8935b78bff2846bb690fd1331243ab6761df6b2a6864"
+  },
+  "local_result": "PASS"
 }

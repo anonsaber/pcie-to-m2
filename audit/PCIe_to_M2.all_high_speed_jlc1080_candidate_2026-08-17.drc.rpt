@@ -1,0 +1,401 @@
+** Drc report for PCIe_to_M2.kicad_pcb **
+** Created on 2026-08-17T11:25:18 **
+** Report includes: Errors, Warnings **
+
+** Found 7 DRC violations **
+[lib_footprint_issues]: 当前配置中不包含封装库 'Custom'
+    Local override; warning
+    @(104.0000 mm, 13.0000 mm): 封装 H3
+[lib_footprint_issues]: 当前配置中不包含封装库 'Production'
+    Local override; warning
+    @(48.6500 mm, 34.5500 mm): 封装 J1
+[lib_footprint_issues]: 当前配置中不包含封装库 'Production'
+    Local override; warning
+    @(38.0000 mm, 2.0000 mm): 封装 C_M2_2
+[lib_footprint_issues]: 当前配置中不包含封装库 'Custom'
+    Local override; warning
+    @(5.0000 mm, 5.0000 mm): 封装 H1
+[lib_footprint_issues]: 当前配置中不包含封装库 'Custom'
+    Local override; warning
+    @(105.0000 mm, 5.0000 mm): 封装 H2
+[lib_footprint_issues]: 当前配置中不包含封装库 'Production'
+    Local override; warning
+    @(34.0000 mm, 2.0000 mm): 封装 C_M2_1
+[lib_footprint_issues]: 当前配置中不包含封装库 'Production'
+    Local override; warning
+    @(25.3500 mm, 14.0000 mm): 封装 J2
+
+** Found 90 unconnected pads **
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(4.8500 mm, 18.0000 mm): F.Cu 上 CIN1 的焊盘 2 [GND]
+    @(4.8500 mm, 20.4000 mm): F.Cu 上 CIN2 的焊盘 2 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(5.1000 mm, 16.3050 mm): F.Cu 上 U1 的焊盘 4 [GND]
+    @(4.8500 mm, 18.0000 mm): F.Cu 上 CIN1 的焊盘 2 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(7.7000 mm, 14.4000 mm): F.Cu 上 U1 的焊盘 9 [GND]
+    @(5.1000 mm, 16.3050 mm): F.Cu 上 U1 的焊盘 4 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(7.7000 mm, 14.4000 mm): F.Cu 上 U1 的焊盘 9 [GND]
+    @(10.8000 mm, 17.5000 mm): F.Cu 上 CCOMP1 的焊盘 2 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(7.7000 mm, 14.4000 mm): F.Cu 上 U1 的焊盘 9 [GND]
+    @(11.7000 mm, 11.4000 mm): F.Cu 上 CSS1 的焊盘 2 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(10.6000 mm, 19.2000 mm): F.Cu 上 RFB2 的焊盘 2 [GND]
+    @(10.8000 mm, 17.5000 mm): F.Cu 上 CCOMP1 的焊盘 2 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(14.9500 mm, 3.0000 mm): F.Cu 上 COUT1 的焊盘 2 [GND]
+    @(18.9500 mm, 3.0000 mm): F.Cu 上 COUT2 的焊盘 2 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(14.9500 mm, 3.0000 mm): F.Cu 上 COUT1 的焊盘 2 [GND]
+    @(11.7000 mm, 11.4000 mm): F.Cu 上 CSS1 的焊盘 2 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.5751 mm, 4.7498 mm): F.Cu 上 J2 的焊盘 75 [GND]
+    @(18.9500 mm, 3.0000 mm): F.Cu 上 COUT2 的焊盘 2 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.5751 mm, 5.2500 mm): F.Cu 上 J2 的焊盘 73 [GND]
+    @(21.5751 mm, 4.7498 mm): F.Cu 上 J2 的焊盘 75 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.5751 mm, 5.7498 mm): F.Cu 上 J2 的焊盘 71 [GND]
+    @(21.5751 mm, 5.2500 mm): F.Cu 上 J2 的焊盘 73 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.5751 mm, 9.2499 mm): F.Cu 上 J2 的焊盘 57 [GND]
+    @(21.5751 mm, 5.7498 mm): F.Cu 上 J2 的焊盘 71 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.5751 mm, 10.7498 mm): F.Cu 上 J2 的焊盘 51 [GND]
+    @(21.5751 mm, 9.2499 mm): F.Cu 上 J2 的焊盘 57 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.5751 mm, 10.7498 mm): F.Cu 上 J2 的焊盘 51 [GND]
+    @(29.1249 mm, 10.5001 mm): F.Cu 上 J2 的焊盘 52 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.5751 mm, 12.2497 mm): F.Cu 上 J2 的焊盘 45 [GND]
+    @(21.5751 mm, 10.7498 mm): F.Cu 上 J2 的焊盘 51 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.5751 mm, 12.2497 mm): F.Cu 上 J2 的焊盘 45 [GND]
+    @(21.5751 mm, 13.7498 mm): F.Cu 上 J2 的焊盘 39 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.5751 mm, 15.2497 mm): F.Cu 上 J2 的焊盘 33 [GND]
+    @(21.5751 mm, 13.7498 mm): F.Cu 上 J2 的焊盘 39 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.5751 mm, 16.7498 mm): F.Cu 上 J2 的焊盘 27 [GND]
+    @(21.5751 mm, 15.2497 mm): F.Cu 上 J2 的焊盘 33 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.5751 mm, 18.2497 mm): F.Cu 上 J2 的焊盘 21 [GND]
+    @(21.5751 mm, 16.7498 mm): F.Cu 上 J2 的焊盘 27 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.5751 mm, 19.7498 mm): F.Cu 上 J2 的焊盘 15 [GND]
+    @(21.5751 mm, 18.2497 mm): F.Cu 上 J2 的焊盘 21 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.5751 mm, 21.2499 mm): F.Cu 上 J2 的焊盘 9 [GND]
+    @(21.5751 mm, 19.7498 mm): F.Cu 上 J2 的焊盘 15 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.5751 mm, 22.7498 mm): F.Cu 上 J2 的焊盘 3 [GND]
+    @(21.5751 mm, 23.2499 mm): F.Cu 上 J2 的焊盘 1 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.5751 mm, 22.7498 mm): F.Cu 上 J2 的焊盘 3 [GND]
+    @(21.5751 mm, 21.2499 mm): F.Cu 上 J2 的焊盘 9 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(22.3500 mm, 24.3500 mm): F.Cu 上 J2 的焊盘 76 [GND]
+    @(51.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B4 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(29.1249 mm, 10.5001 mm): F.Cu 上 J2 的焊盘 52 [GND]
+    @(34.0000 mm, 2.9500 mm): F.Cu 上 C_M2_1 的焊盘 2 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(34.0000 mm, 2.9500 mm): F.Cu 上 C_M2_1 的焊盘 2 [GND]
+    @(38.0000 mm, 2.9500 mm): F.Cu 上 C_M2_2 的焊盘 2 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(42.0000 mm, 1.2000 mm): F.Cu 上 C_M2_3 的焊盘 2 [GND]
+    @(38.0000 mm, 2.9500 mm): F.Cu 上 C_M2_2 的焊盘 2 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(46.0000 mm, 1.2000 mm): F.Cu 上 C_M2_4 的焊盘 2 [GND]
+    @(42.0000 mm, 1.2000 mm): F.Cu 上 C_M2_3 的焊盘 2 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(51.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B4 [GND]
+    @(51.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A4 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(51.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B4 [GND]
+    @(54.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B7 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(54.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B7 [GND]
+    @(61.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A12 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(61.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A12 [GND]
+    @(62.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B13 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(62.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B13 [GND]
+    @(64.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A15 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(64.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A15 [GND]
+    @(65.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B16 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(65.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B16 [GND]
+    @(67.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A18 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(67.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B18 [GND]
+    @(67.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A18 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(67.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A18 [GND]
+    @(69.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A20 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(69.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A20 [GND]
+    @(70.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B21 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(70.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B21 [GND]
+    @(71.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B22 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(71.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B22 [GND]
+    @(72.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A23 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(72.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A23 [GND]
+    @(73.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A24 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(73.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A24 [GND]
+    @(74.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B25 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(74.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B25 [GND]
+    @(75.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B26 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(75.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B26 [GND]
+    @(76.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A27 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(76.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A27 [GND]
+    @(77.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A28 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(77.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A28 [GND]
+    @(78.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B29 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(78.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B29 [GND]
+    @(80.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A31 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(80.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A31 [GND]
+    @(81.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B32 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(81.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B32 [GND]
+    @(104.0000 mm, 13.0000 mm): H3 的 PTH 焊盘 [GND]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(10.1000 mm, 11.4000 mm): F.Cu 上 CSS1 的焊盘 1 [SS]
+    @(10.3000 mm, 12.4950 mm): F.Cu 上 U1 的焊盘 8 [SS]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(6.4000 mm, 19.2000 mm): F.Cu 上 RFB1 的焊盘 1 [+3V3]
+    @(4.2000 mm, 24.7000 mm): F.Cu 上 RACT1 的焊盘 1 [+3V3]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(6.4000 mm, 19.2000 mm): F.Cu 上 RFB1 的焊盘 1 [+3V3]
+    @(13.4500 mm, 7.8000 mm): F.Cu 上 L1 的焊盘 2 [+3V3]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(13.0500 mm, 3.0000 mm): F.Cu 上 COUT1 的焊盘 1 [+3V3]
+    @(17.0500 mm, 3.0000 mm): F.Cu 上 COUT2 的焊盘 1 [+3V3]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(13.0500 mm, 3.0000 mm): F.Cu 上 COUT1 的焊盘 1 [+3V3]
+    @(13.4500 mm, 7.8000 mm): F.Cu 上 L1 的焊盘 2 [+3V3]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(17.0500 mm, 3.0000 mm): F.Cu 上 COUT2 的焊盘 1 [+3V3]
+    @(29.1249 mm, 5.0000 mm): F.Cu 上 J2 的焊盘 74 [+3V3]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(29.1249 mm, 5.0000 mm): F.Cu 上 J2 的焊盘 74 [+3V3]
+    @(29.1249 mm, 5.4999 mm): F.Cu 上 J2 的焊盘 72 [+3V3]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(29.1249 mm, 5.0000 mm): F.Cu 上 J2 的焊盘 74 [+3V3]
+    @(34.0000 mm, 1.0500 mm): F.Cu 上 C_M2_1 的焊盘 1 [+3V3]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(29.1249 mm, 5.4999 mm): F.Cu 上 J2 的焊盘 72 [+3V3]
+    @(29.1249 mm, 6.0000 mm): F.Cu 上 J2 的焊盘 70 [+3V3]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(29.1249 mm, 19.0000 mm): F.Cu 上 J2 的焊盘 18 [+3V3]
+    @(29.1249 mm, 6.0000 mm): F.Cu 上 J2 的焊盘 70 [+3V3]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(29.1249 mm, 20.5001 mm): F.Cu 上 J2 的焊盘 12 [+3V3]
+    @(29.1249 mm, 19.0000 mm): F.Cu 上 J2 的焊盘 18 [+3V3]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(29.1249 mm, 20.5001 mm): F.Cu 上 J2 的焊盘 12 [+3V3]
+    @(29.1249 mm, 22.4999 mm): F.Cu 上 J2 的焊盘 4 [+3V3]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(29.1249 mm, 22.4999 mm): F.Cu 上 J2 的焊盘 4 [+3V3]
+    @(29.1249 mm, 23.0000 mm): F.Cu 上 J2 的焊盘 2 [+3V3]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(29.1249 mm, 23.0000 mm): F.Cu 上 J2 的焊盘 2 [+3V3]
+    @(24.7000 mm, 32.2000 mm): F.Cu 上 RPEDET1 的焊盘 1 [+3V3]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(38.0000 mm, 1.0500 mm): F.Cu 上 C_M2_2 的焊盘 1 [+3V3]
+    @(34.0000 mm, 1.0500 mm): F.Cu 上 C_M2_1 的焊盘 1 [+3V3]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(38.0000 mm, 1.0500 mm): F.Cu 上 C_M2_2 的焊盘 1 [+3V3]
+    @(42.0000 mm, 2.8000 mm): F.Cu 上 C_M2_3 的焊盘 1 [+3V3]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(46.0000 mm, 2.8000 mm): F.Cu 上 C_M2_4 的焊盘 1 [+3V3]
+    @(42.0000 mm, 2.8000 mm): F.Cu 上 C_M2_3 的焊盘 1 [+3V3]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(8.3000 mm, 24.7000 mm): F.Cu 上 DACT1 的焊盘 2 [DAS_DSS#]
+    @(29.1249 mm, 21.0000 mm): F.Cu 上 J2 的焊盘 10 [DAS_DSS#]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(5.0000 mm, 9.8000 mm): F.Cu 上 CBOOT1 的焊盘 2 [SW]
+    @(5.1000 mm, 15.0350 mm): F.Cu 上 U1 的焊盘 3 [SW]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(8.9500 mm, 7.8000 mm): F.Cu 上 L1 的焊盘 1 [SW]
+    @(5.0000 mm, 9.8000 mm): F.Cu 上 CBOOT1 的焊盘 2 [SW]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.5751 mm, 6.2500 mm): F.Cu 上 J2 的焊盘 69 [PEDET]
+    @(26.3000 mm, 32.2000 mm): F.Cu 上 RPEDET1 的焊盘 2 [PEDET]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(48.6500 mm, 34.0000 mm): B.Cu 上 J1 的焊盘 A1 [PRSNT#]
+    @(80.6500 mm, 34.0000 mm): F.Cu 上 J1 的焊盘 B31 [PRSNT#]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(1.9500 mm, 18.0000 mm): F.Cu 上 CIN1 的焊盘 1 [+12V]
+    @(1.9500 mm, 20.4000 mm): F.Cu 上 CIN2 的焊盘 1 [+12V]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(5.1000 mm, 13.7650 mm): F.Cu 上 U1 的焊盘 2 [+12V]
+    @(1.9500 mm, 18.0000 mm): F.Cu 上 CIN1 的焊盘 1 [+12V]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(12.0000 mm, 14.2000 mm): F.Cu 上 REN1 的焊盘 1 [+12V]
+    @(5.1000 mm, 13.7650 mm): F.Cu 上 U1 的焊盘 2 [+12V]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(48.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B1 [+12V]
+    @(49.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A2 [+12V]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(48.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B1 [+12V]
+    @(12.0000 mm, 14.2000 mm): F.Cu 上 REN1 的焊盘 1 [+12V]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(49.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B2 [+12V]
+    @(49.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A2 [+12V]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(49.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A2 [+12V]
+    @(50.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B3 [+12V]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(50.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B3 [+12V]
+    @(50.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A3 [+12V]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(55.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B8 [PCIE_3V3_SLOT]
+    @(56.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A9 [PCIE_3V3_SLOT]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(56.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A9 [PCIE_3V3_SLOT]
+    @(57.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B10 [PCIE_3V3_SLOT]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(57.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B10 [PCIE_3V3_SLOT]
+    @(57.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A10 [PCIE_3V3_SLOT]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(29.1249 mm, 11.0000 mm): F.Cu 上 J2 的焊盘 50 [PERST#]
+    @(58.6500 mm, 34.5500 mm): B.Cu 上 J1 的焊盘 A11 [PERST#]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(29.1249 mm, 10.0000 mm): F.Cu 上 J2 的焊盘 54 [PEWAKE#]
+    @(58.6500 mm, 34.5500 mm): F.Cu 上 J1 的焊盘 B11 [PEWAKE#]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(5.0000 mm, 11.4000 mm): F.Cu 上 CBOOT1 的焊盘 1 [BS]
+    @(5.1000 mm, 12.4950 mm): F.Cu 上 U1 的焊盘 1 [BS]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(8.0000 mm, 19.2000 mm): F.Cu 上 RFB1 的焊盘 2 [FB]
+    @(9.0000 mm, 19.2000 mm): F.Cu 上 RFB2 的焊盘 1 [FB]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(9.0000 mm, 19.2000 mm): F.Cu 上 RFB2 的焊盘 1 [FB]
+    @(10.3000 mm, 16.3050 mm): F.Cu 上 U1 的焊盘 5 [FB]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(10.3000 mm, 15.0350 mm): F.Cu 上 U1 的焊盘 6 [COMP]
+    @(12.0000 mm, 18.1000 mm): F.Cu 上 RCOMP1 的焊盘 1 [COMP]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(10.3000 mm, 13.7650 mm): F.Cu 上 U1 的焊盘 7 [EN]
+    @(12.0000 mm, 12.6000 mm): F.Cu 上 REN1 的焊盘 2 [EN]
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(9.2000 mm, 17.5000 mm): F.Cu 上 CCOMP1 的焊盘 1 [COMP_RC]
+    @(13.6000 mm, 18.1000 mm): F.Cu 上 RCOMP1 的焊盘 2 [COMP_RC]
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - PTH inside courtyard
+    - NPTH inside courtyard
+    - Footprint doesn't match copy in library
+
+** End of Report **

@@ -8,21 +8,23 @@ This document is the merged authority combining component selection, power desig
 | --- | --- | --- | --- | --- | --- | --- |
 | `J1` | PCIe x8-mechanical / x4-active edge | — | — | — | PCB-local modified `Connector_PCBEdge:BUS_PCIexpress_x4` active pads with x8 mechanical outline/no-copper dummy span | Placed; JLC gold-finger acceptance conditional (board ≤110×38mm, chamfer rule) |
 | `J2` | M.2 M-key socket, 67P, 0.5 mm pitch, right-angle SMT, 4.2 mm | UMAX | `91302-42-067RDM` | `C601195` | `Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195` | Placed; DRC-clean; needs pin-1/front-side insertion & JLC BOM/CPL acceptance before lock |
-| `U1` | 4.75–23 V in, 3 A sync buck, ESOP-8 exposed pad, ~350 kHz | Axelite | `AX3484ESA` | `C211632` | ESOP-8 exposed-pad (EasyEDA) | **Selected.** JLCPCB-native, SMT assembly, Economic/Standard PCBA. Pinout confirmed compatible. |
+| `U1` | 4.5–23 V in, 3 A synchronous buck, SOP-8 exposed pad, 340 kHz | Richtek | `RT8296AHZSP` | `C259730` | SOP-8-EP | **Selected.** Live JLC preview showed stock; pinout matches the routed footprint. |
 | `L1` | `10 uH` power inductor, 4 A / 5 A sat, 68 mΩ, molded, 7.4×6.6 mm | CENKER | `CKST0603-10uH/M` | `C3002639` | 7.4×6.6 mm (EasyEDA) | Preferred candidate; verify pad geometry, height, and thermal rating before lock |
 | `CIN1`, `CIN2` | `10 uF / 50 V` input caps, 1206, X7R | CCTC | `TCC1206X7R106K500HT` | `C5449000` | 1206 | Preferred candidate; verify DC bias |
-| `COUT1`, `COUT2` | `22 uF` output caps, 0805, 16 V, X5R | FH | `0805X226M160NT` | `C129302` | 0805 | Preferred candidate; verify DC bias & transient margin |
-| `CBOOT1` | `0.1 uF` bootstrap cap, 0603, 50 V, X7R | YAGEO | `CC0603KRX7R9BB104` | `C14663` | 0603 | JLCPCB-native; if stock low use equivalent 0603/0805 X7R |
-| `CSS1` | `0.1 uF` soft-start cap, 0603, 50 V, X7R | YAGEO | `CC0603KRX7R9BB104` | `C14663` | 0603 | JLCPCB-native |
+| `COUT1`, `COUT2` | `22 uF` output caps, 0805, 16 V, X5R | TDK | `C2012X5R1C226KT000E` | `C76637` | 0805 | Live JLC preview accepted; verify DC bias & transient margin |
+| `CBOOT1` | `100 nF` bootstrap cap, 0603, 50 V, X7R | CCTC | `TCC0603X7R104K500CT` | `C282519` | 0603 | RT8296A datasheet value; live JLC preview accepted |
+| `CSS1` | `0.1 uF` soft-start cap, 0603, 50 V, X7R | CCTC | `TCC0603X7R104K500CT` | `C282519` | 0603 | Live JLC preview accepted |
 | `CCOMP1` | `3.3 nF` compensation cap, 0603, 50 V, X7R | Samsung | `CL10B332KB8NNNC` | `C1613` | 0603 | JLCPCB-native |
 | `CP` | DNP / open | — | — | — | 0603 placeholder | Optional COMP-to-GND; not placed unless stability review needs it |
-| `RFB1` | `61.9 kOhm` feedback top, 0603, 1% | TBD | TBD | TBD (JLC Basic/Extended) | 0603 | First-pass AX3484 value; exact part open for BOM upload |
-| `RFB2` | `24 kOhm` feedback bottom, 0603, 1% | TBD | TBD | TBD (JLC Basic/Extended) | 0603 | Value set; exact part open |
-| `RCOMP1` | `13 kOhm` compensation resistor, 0603, 1% | TBD | TBD | TBD (JLC Basic/Extended) | 0603 | Must stay physically close to `COMP` |
-| `REN1` | `100 kOhm` enable pull-up, 0603, 1% | TBD | TBD | TBD (JLC Basic/Extended) | 0603 | VIN to EN for automatic startup |
-| `RACT1` | Activity LED resistor, `2.2 kOhm` first-pass | TBD | TBD | TBD (JLC Basic/Extended) | 0603 | Adjust after LED color/current choice |
-| `DACT1` | Activity LED, green, 0603/0805 | TBD | TBD | TBD (JLC Basic/Extended) | 0603/0805 | Choose visible but low-current LED |
-| `C_M2_1..4` | M.2 local decoupling | TBD | TBD | TBD (JLC Basic/Extended) | TBD | Four placeholders; final values depend on rail layout and module current |
+| `RFB1` | `75 kOhm` feedback top, 0603, 1% | UNI-ROYAL | `0603WAF7502T5E` | `C23242` | 0603 | RT8296A 3.3 V reference value; live JLC stock observed |
+| `RFB2` | `24 kOhm` feedback bottom, 0603, 1% | UNI-ROYAL | `0603WAF2402T5E` | `C23352` | 0603 | Selected; verify preview/package |
+| `RCOMP1` | `13 kOhm` compensation resistor, 0603, 1% | UNI-ROYAL | `0603WAF1302T5E` | `C22797` | 0603 | RT8296A 3.3 V application value; keep physically close to `COMP` |
+| `REN1` | `100 kOhm` enable pull-up, 0603, 1% | UNI-ROYAL | `0603WAF1003T5E` | `C25803` | 0603 | Selected; VIN to EN for automatic startup |
+| `RACT1` | Activity LED resistor, `2.2 kOhm`, 0603 | UNI-ROYAL | `0603WAF2201T5E` | `C4190` | 0603 | Selected for low LED current |
+| `RPEDET1` | PEDET pull-up, `4.7 kOhm`, 0603 | UNI-ROYAL | `0603WAF4701T5E` | `C23162` | 0603 | Selected; pulls PEDET toward 3.3 V |
+| `DACT1` | Activity LED, green, 0603 | NationStar | `NCD0603G1` | `C84267` | 0603 | In-stock replacement selected in live JLC preview; verify polarity/rotation in CPL preview |
+| `C_M2_1`, `C_M2_2` | M.2 bulk decoupling, `22 uF / 16 V` | TDK | `C2012X5R1C226KT000E` | `C76637` | 0805 | Live JLC preview accepted; place close to J2 3.3 V pins |
+| `C_M2_3`, `C_M2_4` | M.2 high-frequency decoupling, `100 nF / 50 V` | CCTC | `TCC0603X7R104K500CT` | `C282519` | 0603 | Live JLC preview accepted; place closest to J2 3.3 V pins |
 
 ### Schematic Plan — Symbol-to-Footprint Mapping
 
@@ -30,32 +32,33 @@ This document is the merged authority combining component selection, power desig
 | --- | --- | --- |
 | `J1` | PCIe x8-mechanical / x4-active edge | Schematic uses x4 active pads; PCB uses a local modified edge footprint with x8 mechanical outline and copper-free dummy span |
 | `J2` | M.2 M-key | `Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195` |
-| `U1` | AX3484ESA | ESOP-8 exposed-pad (EasyEDA / local data: `datasheets/easyeda/C211632.bettereasy.json`) |
+| `U1` | RT8296AHZSP | SOP-8 exposed-pad; pinout 1=BOOT, 2=VIN, 3=SW, 4/9=GND, 5=FB, 6=COMP, 7=EN, 8=SS |
 | `L1` | 10 uH | 7.4×6.6 mm molded inductor (EasyEDA / C3002639) |
 | `CIN1`, `CIN2` | 10 uF / 50 V | 1206 ceramic |
 | `COUT1`, `COUT2` | 22 uF | 0805 ceramic |
-| `CBOOT1`, `CSS1`, `CCOMP1`, `CP` | 0.1 uF / 3.3 nF / DNP | 0603 ceramic |
+| `CBOOT1`, `CSS1`, `CCOMP1`, `CP` | 100 nF / 100 nF / 3.3 nF / DNP | 0603 ceramic |
 | `RFB1`, `RFB2`, `RCOMP1`, `REN1`, `RACT1` | Resistors | 0603 |
 | `DACT1` | LED | 0603 or 0805 |
-| `C_M2_1..4` | Decoupling | TBD |
+| `C_M2_1`, `C_M2_2` | 22 uF / 16 V | `Capacitor_SMD:C_0805_2012Metric` |
+| `C_M2_3`, `C_M2_4` | 100 nF / 50 V | `Capacitor_SMD:C_0603_1608Metric` |
 
-## 2. Buck Regulator — AX3484ESA / C211632
+## 2. Buck Regulator - RT8296AHZSP / C259730
 
 ### 2.1 Selection
 
-- **Manufacturer:** Axelite
-- **Part number:** `AX3484ESA`
-- **JLCPCB number:** `C211632`
-- **Package:** ESOP-8 exposed pad
-- **Key specs:** 4.75 V to 23 V input, 3 A synchronous step-down, ~350 kHz typ. switching frequency
-- **Sourcing:** JLCPCB-native — EasyEDA symbol/footprint exists, SMT assembly supported, Economic/Standard PCBA listed. Local EasyEDA data downloaded at `datasheets/easyeda/C211632.bettereasy.json`.
-- **Datasheet mirror:** https://www.micro-bridge.com/data/Axelite/AX3484.pdf
-- **JLCPCB page:** https://jlcpcb.com/partdetail/AxeliteTech-AX3484ESA/C211632
+- **Manufacturer:** Richtek
+- **Part number:** `RT8296AHZSP`
+- **JLCPCB number:** `C259730`
+- **Package:** SOP-8 exposed pad
+- **Key specs:** 4.5 V to 23 V input, 3 A synchronous step-down, 340 kHz typ. switching frequency
+- **Sourcing:** JLCPCB-native. Live Standard-PCBA preview on 2026-08-18 showed 6277 units of public stock.
+- **Datasheet:** `datasheets/richtek/RT8296A_DS8296A-07.pdf`
+- **JLCPCB page:** https://jlcpcb.com/partdetail/RichtekTech-RT8296AHZSP/C259730
 
 ### 2.2 Why This Part
 
-- JLCPCB-native with full SMT assembly support — no sourcing exception required.
-- 3 A / ~350 kHz synchronous buck with ESOP-8 exposed-pad package.
+- JLCPCB-native with live assembly stock observed.
+- 3 A / 340 kHz synchronous buck with SOP-8 exposed-pad package.
 - 3 A lowers the power-stage size, heat, inductor current requirement, and output capacitor burden.
 - Pinout confirmed compatible with the existing U1 review footprint.
 - This better matches the compact reference adapter layout, while avoiding the large visible bulk capacitor that is intentionally excluded from this project.
@@ -64,8 +67,8 @@ This document is the merged authority combining component selection, power desig
 
 | Pin | Name | Net / Function |
 | --- | --- | --- |
-| 1 | `BS` | Bootstrap capacitor to `SW` |
-| 2 | `IN` | `+12V` input |
+| 1 | `BOOT` | Bootstrap capacitor to `SW` |
+| 2 | `VIN` | `+12V` input |
 | 3 | `SW` | Switching node to inductor |
 | 4 | `GND` | Ground |
 | 5 | `FB` | Feedback divider |
@@ -76,29 +79,29 @@ This document is the merged authority combining component selection, power desig
 
 ### 2.4 Scope Limit
 
-The 3 A target is a lean first-prototype target. The intended M.2 MT7916 direction is about 9 W maximum, 3 A recommended, 2.5 A minimum. At 9 W / 3.3 V, expected current is about 2.73 A, so AX3484ESA at 3 A is a compact, reasonable first-prototype choice with limited margin.
+The 3 A target is a lean first-prototype target. The intended M.2 MT7916 direction is about 9 W maximum, 3 A recommended, 2.5 A minimum. At 9 W / 3.3 V, expected current is about 2.73 A, so RT8296AHZSP at 3 A is a compact, reasonable first-prototype choice with limited margin.
 
-Full-load Wi-Fi transmit testing, startup testing, and regulator thermal checks are required before production confidence. If later testing shows brownouts, hot operation, or instability under SSD write bursts or MT7916 transmit load, revisit the AX3484ESA values, layout, thermal copper, module selection, or operating assumptions.
+Full-load Wi-Fi transmit testing, startup testing, and regulator thermal checks are required before production confidence. If later testing shows brownouts, hot operation, or instability under SSD write bursts or MT7916 transmit load, revisit the RT8296A values, layout, thermal copper, module selection, or operating assumptions.
 
 ## 3. Power Stage Design
 
 ### 3.1 First-Pass Values
 
-Design target: `VIN = 12 V` (PCIe slot), `VOUT = 3.3 V`, `IOUT = 3 A`, `fSW ~ 350 kHz`, `L = 10 uH`.
+Design target: `VIN = 12 V` (PCIe slot), `VOUT = 3.3 V`, `IOUT = 3 A`, `fSW = 340 kHz`, `L = 10 uH`.
 
 | Ref | First-Pass Value | Notes |
 | --- | --- | --- |
 | `L1` | `10 uH` | Shielded; saturation current should be comfortably above peak current. Prefer ≥4.5 A saturation for margin. Prefer lower DCR. |
 | `CIN1`, `CIN2` | `10 uF / 50 V` each | Ceramic, close to IN/GND |
 | `COUT1`, `COUT2` | `22 uF` each | Ceramic; voltage/package/DC-bias must be verified |
-| `RFB1` | `61.9 kOhm` | Top feedback resistor. With AX3484's published `0.925 V` feedback/output-voltage floor and `RFB2 = 24 kOhm`, this gives about `3.31 V`; verify against the final AX3484 datasheet copy before production lock. |
-| `RFB2` | `24 kOhm` | Bottom feedback resistor; verify V_REF from AX3484 datasheet |
-| `RCOMP1` | `13 kOhm` | Compensation resistor; verify from AX3484 datasheet |
-| `CCOMP1` | `3.3 nF` | Compensation capacitor; verify from AX3484 datasheet |
+| `RFB1` | `75 kOhm` | Top feedback resistor from the Richtek 3.3 V/3 A reference circuit. |
+| `RFB2` | `24 kOhm` | Bottom feedback resistor; with the 0.8 V typical reference this targets 3.3 V. |
+| `RCOMP1` | `13 kOhm` | RT8296A datasheet 3.3 V application value. |
+| `CCOMP1` | `3.3 nF` | RT8296A datasheet 3.3 V compensation value. |
 | `CP` | DNP / open | Optional COMP-to-GND capacitor |
-| `CBOOT1` | `0.1 uF` | BS to SW bootstrap capacitor |
-| `CSS1` | `0.1 uF` | Soft-start capacitor; verify from AX3484 datasheet |
-| `REN1` | `100 kOhm` | IN to EN for automatic startup; verify EN threshold from AX3484 datasheet |
+| `CBOOT1` | `100 nF` | BOOT-to-SW bootstrap capacitor from the Richtek reference circuit. |
+| `CSS1` | `0.1 uF` | Soft-start capacitor; approximately 13.5 ms typical soft start. |
+| `REN1` | `100 kOhm` | VIN-to-EN pull-up for automatic startup. |
 
 ### 3.2 Ripple & Peak Current Calculations
 
@@ -107,16 +110,16 @@ Duty estimate = VOUT / VIN = 3.3 / 12 = 0.275
 
 Inductor ripple current:
 Delta_IL = (VIN - VOUT) * Duty / (L * fSW)
-         = (12 - 3.3) * 0.275 / (10 uH * 350 kHz)
-         = about 0.68 A peak-to-peak
+         = (12 - 3.3) * 0.275 / (10 uH * 340 kHz)
+         = about 0.70 A peak-to-peak
 
 Inductor peak current:
 I_peak = IOUT + Delta_IL / 2
-       = 3.0 + 0.68 / 2
-       = about 3.34 A
+       = 3.0 + 0.70 / 2
+       = about 3.35 A
 ```
 
-**Practical consequence:** Pick an inductor with saturation current clearly above 3.34 A. Prefer ≥4.5 A saturation current for first prototype margin. Prefer lower DCR because this board has little thermal headroom. Confirm the AX3484 upper-switch current limit from the datasheet.
+**Practical consequence:** Pick an inductor with saturation current clearly above 3.35 A. Prefer ≥4.5 A saturation current for first prototype margin. Prefer lower DCR because this board has little thermal headroom. Confirm the RT8296A current limit from the datasheet.
 
 ### 3.3 Thermal Analysis
 
@@ -127,7 +130,7 @@ If efficiency = 90%:  loss ≈ 9.9 × (1/0.90 − 1) = 1.1 W
 If efficiency = 85%:  loss ≈ 9.9 × (1/0.85 − 1) = 1.75 W
 ```
 
-ESOP-8 exposed-pad thermal performance depends heavily on layout copper. The AX3484 datasheet thermal resistance must be checked against the target PCB stackup. The design direction is compact but thermally sensitive. The first prototype should include:
+SOP-8 exposed-pad thermal performance depends heavily on layout copper. The RT8296A datasheet thermal resistance must be checked against the target PCB stackup. The design direction is compact but thermally sensitive. The first prototype should include:
 
 - Exposed-pad GND solder area under `U1`.
 - Multiple thermal vias from exposed pad to the GND plane.
@@ -137,11 +140,9 @@ ESOP-8 exposed-pad thermal performance depends heavily on layout copper. The AX3
 
 ### 3.4 What Remains Open
 
-- Exact AX3484ESA footprint must be verified against the Axelite package drawing and JLC/EasyEDA data.
-- Feedback divider was corrected away from the previous baseline: `61.9 kOhm / 24 kOhm` targets about `3.31 V` using AX3484's published `0.925 V` feedback/output-voltage floor. Recheck exact values against the final AX3484 datasheet copy before production lock.
-- Compensation values must be recalculated from the AX3484 datasheet.
-- EN threshold must be checked from AX3484 datasheet; `100 kOhm` pull-up to `IN` may need adjustment.
-- Soft-start capacitance must be verified against AX3484 SS pin behavior.
+- Exact RT8296AHZSP footprint must be verified against the Richtek package drawing and JLC placement preview.
+- The `75 kOhm / 24 kOhm` divider and `13 kOhm / 3.3 nF` compensation network follow the Richtek 3.3 V application circuit.
+- EN and soft-start values follow the Richtek reference circuit but still require prototype startup and transient testing.
 - Inductor package, DCR, saturation current, and height are not locked.
 - Capacitor package, voltage rating, dielectric, and DC-bias derating are not locked.
 - Thermal performance must be measured on the first prototype.
@@ -188,17 +189,17 @@ ESOP-8 exposed-pad thermal performance depends heavily on layout copper. The AX3
 
 ### 5.3 Output Capacitors — COUT1, COUT2
 
-- **Candidate:** FH `0805X226M160NT`, LCSC `C129302`.
+- **Selected prototype part:** TDK `C2012X5R1C226KT000E`, LCSC/JLCPCB `C76637`.
 - **Specs:** 0805, 22 uF, 16 V, X5R.
 - **Why:** LCSC page shows EasyEDA model, in stock.
 - **Before lock:** Verify DC-bias derating. Confirm whether 0805 is enough for transient margin or whether 1206/1210 is needed. Add more capacitance if transient/stability testing requires it.
-- **LCSC page:** https://www.lcsc.com/product-detail/C129302.html
+- **JLCPCB part:** `C76637`; live Standard-PCBA preview accepted on 2026-08-18.
 
 ### 5.4 Bootstrap & Soft-Start Capacitors — CBOOT1, CSS1
 
-- **Candidate:** YAGEO `CC0603KRX7R9BB104`, JLCPCB/LCSC `C14663`.
-- **Specs:** 0603, 100 nF, 50 V, X7R.
-- **Status:** JLCPCB-native — Basic, EasyEDA library, SMT assembly, Economic/Standard PCBA. If stock is low during BOM upload, use an equivalent 0603/0805 100 nF X7R part.
+- **CBOOT1:** CCTC `TCC0603X7R104K500CT`, JLCPCB/LCSC `C282519`, 100 nF, 50 V, X7R, 0603. This follows the RT8296A application circuit.
+- **CSS1:** CCTC `TCC0603X7R104K500CT`, JLCPCB/LCSC `C282519`, 100 nF, 50 V, X7R, 0603.
+- **Status:** Both are JLCPCB-assembleable candidates. Verify stock and package during BOM upload.
 
 ### 5.5 Compensation Capacitor — CCOMP1
 
@@ -209,14 +210,14 @@ ESOP-8 exposed-pad thermal performance depends heavily on layout copper. The AX3
 ### 5.6 Resistors — RFB1, RFB2, RCOMP1, REN1, RACT1
 
 - All resistors are 0603 1% (or better). Feedback accuracy affects output voltage.
-- Exact JLC Basic or Extended part numbers will be selected during BOM upload since they do not drive layout as strongly as the buck IC, inductor, and power capacitors.
+- Exact first-pass JLC/LCSC numbers are assigned in the summary table and schematic; verify stock and package during BOM upload.
 - `RCOMP1` must be placed physically close to `COMP`.
-- `RACT1` (2.2 kΩ first-pass) adjusts after LED color/current selection.
+- `RACT1` is 2.2 kΩ for the selected green LED; confirm brightness on the prototype.
 
 ### 5.7 Activity LED — DACT1
 
-- Green 0603 or 0805 LED, referenced to +3.3 V through `RACT1`.
-- Choose a visible but low-current LED. Exact part from JLC Basic or Extended during BOM upload.
+- Green NationStar `NCD0603G1`, `C84267`, 0603, referenced to +3.3 V through `RACT1`.
+- Confirm polarity, CPL rotation, and brightness in the assembly preview and prototype.
 - The +3.3 V power LED is omitted in the lean review layout unless it becomes useful later.
 
 ### 5.8 M.2 Local Decoupling — C_M2_1..4
@@ -224,7 +225,7 @@ ESOP-8 exposed-pad thermal performance depends heavily on layout copper. The AX3
 - Four small decoupling placeholders in a compact group near M.2 socket.
 - Do not overfill the connector escape area.
 - Final values depend on rail layout and module current.
-- Exact parts TBD from JLC Basic/Extended during BOM upload.
+- Exact first-pass parts are assigned in the schematic and summary table; confirm stock, assembly class, polarity, and package in the JLCPCB web preview.
 
 ## 6. Sourcing Policy
 
@@ -241,19 +242,19 @@ ESOP-8 exposed-pad thermal performance depends heavily on layout copper. The AX3
 | Function | Current Direction | JLC/LCSC Status | Decision |
 | --- | --- | --- | --- |
 | M.2 socket `J2` | UMAX `91302-42-067RDM`, `C601195` | JLCPCB page: Tier 1 (EasyEDA library, SMT assembly, Economic/Standard PCBA). Local EasyEDA data and drawing downloaded. | Placed as PCB `J2`; DRC-clean. Verify pin-1/front-side insertion and JLC BOM/CPL acceptance before BOM lock. |
-| Buck `U1` | Axelite `AX3484ESA`, `C211632` | JLCPCB page: Tier 1 (EasyEDA library, SMT assembly, Economic/Standard PCBA). Local EasyEDA data downloaded. | **Selected.** Pinout confirmed compatible. Verify values from AX3484 datasheet before production lock. |
+| Buck `U1` | Richtek `RT8296AHZSP`, `C259730` | Live JLC Standard-PCBA preview showed stock. | **Selected.** Pinout and 3.3 V values confirmed from Richtek datasheet. |
 | Buck inductor `L1` | CENKER `CKST0603-10uH/M`, `C3002639` | JLCPCB page: Tier 1 (EasyEDA library, SMT assembly, Economic/Standard PCBA). | Preferred JLC-native candidate. |
 | Input caps `CIN1/CIN2` | CCTC `TCC1206X7R106K500HT`, `C5449000` | LCSC page: Tier 2 (EasyEDA model, in stock). | Preferred candidate, still verify DC bias. |
-| Output caps `COUT1/COUT2` | FH `0805X226M160NT`, `C129302` | LCSC page: Tier 2 (EasyEDA model, in stock). | Preferred candidate, still verify DC bias and transient behavior. |
-| Small caps `CBOOT1`, `CSS1`, `CCOMP1` | `C14663`, `C1613` | JLCPCB pages: Tier 1 (Basic, EasyEDA libraries, SMT assembly). | Good JLC-native/default choices. |
-| Small resistors and LED | TBD | TBD | Open. Pick from JLC Basic or Extended parts during BOM upload; use JLC parts first. |
+| Output caps `COUT1/COUT2` | TDK `C2012X5R1C226KT000E`, `C76637` | Live JLC Standard-PCBA preview accepted. | Prototype-locked; still verify DC bias and transient behavior. |
+| Small caps `CBOOT1`, `CSS1`, `CCOMP1` | `C282519`, `C282519`, `C1613` | Live JLC Standard-PCBA preview accepted. | Richtek-reference choices. |
+| Small resistors and LED | `C23242`, `C23352`, `C22797`, `C4190`, `C25803`, `C23162`, `C84267` | Live JLC stock observed for revised parts. | Verify LED polarity and every placement in the regenerated preview. |
 
 ### 6.3 Rules
 
 - Prefer JLCPCB / LCSC parts that have usable JLCPCB/LCSC pages, EasyEDA libraries, datasheets, and SMT assembly support.
 - Use Taobao, independent distributors, consignment, DigiKey, or hand assembly only when a critical part cannot be sourced or assembled through JLCPCB/LCSC with acceptable risk.
-- Exact resistor/LED small-part C-numbers can be selected later during BOM upload because they do not drive layout as strongly as the buck IC, inductor, and power capacitors.
-- AX3484ESA / C211632 stock and assembly class must be rechecked during BOM/CPL upload.
+- Exact resistor/LED small-part C-numbers are now assigned in the schematic and local BOM; reselect only if the JLCPCB upload reports stock, package, polarity, or assembly-class problems.
+- RT8296AHZSP / C259730 was selected after the live preview found AX3484ESA / C211632 out of stock; recheck stock on every order.
 
 ## 7. Layout Consequences
 
@@ -276,14 +277,14 @@ The current PCB includes first-pass candidate footprint sizing for the most layo
 
 1. `L1` is shown with a 7.4 mm × 6.6 mm-class candidate footprint for `C3002639`.
 2. `CIN1/CIN2` are shown as 1206-size input capacitor footprints for `C5449000`.
-3. `COUT1/COUT2` are shown as 0805-size output capacitor footprints for `C129302`.
+3. `COUT1/COUT2` use 0805-size output capacitor footprints for `C76637`.
 4. The buck island remains DRC-clean after these larger candidate footprints were placed.
 
 ### 7.3 Next PCB Pass Actions
 
-1. Verify the exact `C3002639`, `C5449000`, and `C129302` land patterns against the supplier drawings or JLC/EasyEDA package data.
+1. Verify the exact `C3002639`, `C5449000`, and `C76637` land patterns against the supplier drawings or JLC/EasyEDA package data.
 2. Confirm whether `COUT1/COUT2` should stay 0805 or become 1206/1210 for better DC-bias margin.
-3. Verify JLCPCB BOM/CPL preview acceptance for `C601195` and AX3484ESA footprint.
+3. Verify JLCPCB BOM/CPL preview acceptance for `C601195` and RT8296AHZSP footprint.
 4. Keep feedback and compensation parts close to `U1` and away from `SW`.
 5. Keep `SW -> L1` short and compact.
 6. Add exposed-pad thermal vias for `U1`.
@@ -293,7 +294,7 @@ The current PCB includes first-pass candidate footprint sizing for the most layo
 
 ### 7.4 Risk Notes
 
-- AX3484ESA / C211632 is the selected buck IC and is JLCPCB-native. Stock and assembly class must be rechecked during BOM/CPL upload.
+- RT8296AHZSP / C259730 is the selected buck IC and is JLCPCB-native. Stock and assembly class must be rechecked during BOM/CPL upload.
 - The compact `C3002639` inductor is a better layout fit, but exact height, pad geometry, and thermal current rating must be checked before footprint lock.
 - MLCC effective capacitance can be much lower under DC bias. Output transient behavior should be tested on the first prototype.
 - J1 edge-finger manufacturing remains conditional due to JLCPCB gold-finger chamfer limits on boards smaller than 5 cm × 5 cm.

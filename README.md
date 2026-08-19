@@ -12,7 +12,7 @@ PCIe Gen3 x4 to M.2 M-key NVMe adapter board, designed for JLCPCB 4-layer standa
 | Thickness | 1.6mm |
 | Impedance | 85Ω differential |
 | Input power | +12V from PCIe slot |
-| Output power | +3.3V @ 3A (AX3484ESA buck) |
+| Output power | +3.3V @ 3A (RT8296AHZSP buck) |
 | M.2 socket | UMAX 91302-42-067RDM (JLC C601195) |
 | Gold fingers | Hard gold / ENIG, bevel, active x4 span only |
 | Target module | M-key 2280 NVMe SSD; MT7916 compatible |
@@ -21,11 +21,11 @@ PCIe Gen3 x4 to M.2 M-key NVMe adapter board, designed for JLCPCB 4-layer standa
 
 | Ref | Part | JLC/LCSC # |
 |-----|------|------------|
-| U1 | AX3484ESA 3A buck | C211632 |
+| U1 | RT8296AHZSP 3A buck | C259730 |
 | J2 | M.2 M-key 4.2mm socket | C601195 |
 | L1 | 10uH power inductor | C3002639 |
 | CIN1/2 | 10uF 50V 1206 X7R | C5449000 |
-| COUT1/2 | 22uF 16V 0805 X5R | C129302 |
+| COUT1/2 | 22uF 16V 0805 X5R | C76637 |
 
 ## Project Files
 
