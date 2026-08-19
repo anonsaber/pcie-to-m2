@@ -19,7 +19,7 @@ import pcbnew  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 BOARD_PATH = ROOT / "PCIe_to_M2.kicad_pcb"
-PRODUCTION_LIB = ROOT / "Production.pretty"
+PRODUCTION_LIB = ROOT / "libraries" / "Production.pretty"
 
 
 def net(board, name):
