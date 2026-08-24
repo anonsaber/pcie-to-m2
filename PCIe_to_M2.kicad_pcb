@@ -1070,7 +1070,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.71x3.4mm"
+	(footprint "Production:RT8296AHZSP_SOP8_EP_Option1_JLC_C259730"
 		(layer "F.Cu")
 		(uuid "45318e8d-f894-46e1-8ed2-5b68186fab64")
 		(at 7.7 14.4)
@@ -1098,7 +1098,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.jlc-smt.com/lcsc/detail/C259730.html"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -1109,7 +1109,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Richtek RT8296AHZSP / JLC C259730; 4.5-23V, 3A, 340kHz; SOP-8 exposed-pad Option 1"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)

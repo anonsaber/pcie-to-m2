@@ -20,7 +20,7 @@ KICAD_CLI = Path("/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli")
 
 PARTS = [
     ("M.2 M-Key socket 4.2mm 67P right-angle", "J2", "Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195", "C601195", "UMAX", "91302-42-067RDM"),
-    ("RT8296AHZSP 3A synchronous buck", "U1", "Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.71x3.4mm", "C259730", "Richtek", "RT8296AHZSP"),
+    ("RT8296AHZSP 3A synchronous buck", "U1", "Production:RT8296AHZSP_SOP8_EP_Option1_JLC_C259730", "C259730", "Richtek", "RT8296AHZSP"),
     ("10uH 4A Irms 5A Isat inductor", "L1", "Production:L_CKST0603_7p4x6p6_JLC_C3002639", "C3002639", "CENKER", "CKST0603-10uH/M"),
     ("10uF 50V X7R 1206", "CIN1,CIN2", "Capacitor_SMD:C_1206_3216Metric", "C5449000", "CCTC", "TCC1206X7R106K500HT"),
     ("22uF 16V X5R 0805", "COUT1,COUT2,C_M2_1,C_M2_2", "Capacitor_SMD:C_0805_2012Metric", "C76637", "TDK", "C2012X5R1C226KT000E"),

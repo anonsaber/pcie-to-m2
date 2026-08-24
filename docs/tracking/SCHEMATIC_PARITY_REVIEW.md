@@ -7,6 +7,8 @@
 - KiCad 10.0.5 ERC：`0` 错误，`0` 警告。
 - KiCad 10.0.5 DRC：`0` 违规，`0` 未连接焊盘，`0` 封装错误。
 - `tools/verify_schematic_pcb_parity.py`：所有已连接的原理图引脚均能在 PCB 上找到同位号、同引脚号和同网络，网络差异为 `0`。
+- `tools/audit_external_pinmap.py`：不依赖原理图/PCB 彼此一致这一前提，另外按 KiCad 10.0.5 自带 `Bus_PCI_Express_x4`、已审查的 M.2 Socket 3 引脚表核对 J1/J2；同时锁定 J1 A 面在 B.Cu、B 面在 F.Cu、有效焊盘尺寸和 `DESIGN.md` 九组高速映射。
+- `tools/audit_documented_bom.py`：正式装配清单的 21 个贴装位号和 14 个唯一 C-number 均在可读 BOM 与嘉立创国内站证据矩阵中找到相同 MPN 和正式封装。
 - BOM/CPL 本地检查：`21` 个装配位号的数值、封装和嘉立创料号全部一致；J2 为 `Top / 90 deg / C601195`。
 - `tools/audit_j1_dummy_no_copper.py`：J1 恰有 `A1-A32/B1-B32` 共 64 个有效接触焊盘；x8-only dummy 舌片四层禁铜且无阻焊开窗。
 - `tools/audit_j2_orientation.py`：J2 为正面/90°，1 脚端和朝向 2280 支柱的插卡轴未改变；实际机械配合仍需首件验证。
@@ -43,4 +45,4 @@ PCB 中 `RACT1` 的 Value 字段曾被误写为 `13k`；原理图、正式 BOM �
   tools/verify_schematic_pcb_parity.py PCIe_to_M2.kicad_sch PCIe_to_M2.kicad_pcb
 ```
 
-任何原理图连接、PCB 网络、封装引脚或位号变更后，都必须重跑本检查、ERC、DRC、J1 dummy 审计和 BOM/CPL 验证。没有 KiCad 的文档编辑环境不得把检查状态更新为 PASS。
+任何原理图连接、PCB 网络、封装引脚或位号变更后，都必须重跑本检查、外部引脚映射、文档 BOM 覆盖、ERC、DRC、J1 dummy 审计和 BOM/CPL 验证。没有 KiCad 的文档编辑环境不得把检查状态更新为 PASS。

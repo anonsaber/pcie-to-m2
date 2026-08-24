@@ -46,6 +46,27 @@
 
 `CP` 是 DNP（不装配）调试位，不出现在当前装配 BOM/CPL 中。
 
+### 2.1 当前国内库在线快照
+
+`2026-08-24 14:30 CST` 使用已登录的嘉立创国内 SMT 元件库逐页重新读取全部 14 个 C-number。14/14 页面的商品编号、制造商型号和封装均与上表及正式 BOM 相符。库存只说明该时刻页面有货，不能替代下单时复查。
+
+| C-number | 库类别 | 页面库存快照 |
+| --- | --- | ---: |
+| `C601195` | 扩展库 | 790 |
+| `C259730` | 扩展库 | 6,117 |
+| `C3002639` | 扩展库 | 9,617 |
+| `C5449000` | 扩展库 | 168,563 |
+| `C76637` | 扩展库 | 10,339 |
+| `C282519` | 扩展库 | 2,603,503 |
+| `C1613` | 基础库 | 332,946 |
+| `C23242` | 基础库 | 846,203 |
+| `C23352` | 基础库 | 699,130 |
+| `C22797` | 基础库 | 545,595 |
+| `C25803` | 基础库 | 23,036,507 |
+| `C4190` | 基础库 | 5,721,290 |
+| `C23162` | 基础库 | 31,341,392 |
+| `C84267` | 扩展库 | 1,143,941 |
+
 ## 3. 原理图、PCB、BOM/CPL 的交叉验证
 
 任何一处发生变化，都必须让另外两处重新接受检查：
@@ -58,6 +79,8 @@
 
 ```text
 python3 tools/verify_schematic_pcb_parity.py
+python3 tools/audit_external_pinmap.py
+python3 tools/audit_documented_bom.py
 python3 tools/generate_jlc_bom_cpl.py
 python3 tools/verify_outline_sync.py
 python3 tools/audit_reference_continuity.py
@@ -109,6 +132,6 @@ python3 tools/audit_j2_orientation.py
 
 当前待提交给嘉立创预审的本地包为 `fabrication/jlcdfm_preview_2026-08-24/PCIe_to_M2_GERBER_DRILL_PREVIEW_2026-08-24.zip`。它是制造确认输入，不是已获批准的下单包。
 
-该包必须由 `python3 tools/generate_manufacturing_preview.py --date 2026-08-24` 生成。同目录 `MANIFEST.json` 固定记录正式原理图/PCB 哈希、每项检查记录和包内文件哈希；缺少清单或哈希不一致时不得用于预审或下单。
+该包必须由 `python3 tools/generate_manufacturing_preview.py --date 2026-08-24` 生成。同目录 `MANIFEST.json` 固定记录正式原理图、PCB、DXF、项目文档、生产封装、验证工具、BOM/CPL、每项检查和包内文件哈希；缺少清单或哈希不一致时不得用于预审或下单。
 
 首板到货后仍必须执行 `POWER_VALIDATION.md`，并实测 J2 插卡方向、3.3 V 启动/纹波/温升、LED 极性与行为、PCIe Gen3 链路速率和 x4 宽度。

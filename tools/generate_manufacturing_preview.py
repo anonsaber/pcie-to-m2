@@ -22,11 +22,41 @@ SCH = ROOT / "PCIe_to_M2.kicad_sch"
 IMPEDANCE = ROOT / "outputs/pcie-to-m2-jlc-impedance/PCIe_to_M2_JLC_impedance_requirement.xlsx"
 AUDITS = (
     "verify_schematic_pcb_parity.py",
+    "audit_external_pinmap.py",
+    "audit_documented_bom.py",
+    "audit_buck_footprint_thermal.py",
     "verify_outline_sync.py",
     "audit_reference_continuity.py",
     "audit_high_speed_lengths.py",
     "audit_j1_dummy_no_copper.py",
     "audit_j2_orientation.py",
+)
+
+FORMAL_INPUTS = (
+    "PCIe_to_M2.kicad_pro",
+    "PCIe_to_M2.kicad_sch",
+    "PCIe_to_M2.kicad_pcb",
+    "SPEC-PCIE-to-M.2.dxf",
+    "fp-lib-table",
+    "README.md",
+    "docs/design/DESIGN.md",
+    "docs/design/LAYOUT.md",
+    "docs/production/BOM.md",
+    "docs/production/JLC_CN_EVIDENCE.md",
+    "docs/production/POWER_VALIDATION.md",
+    "docs/production/PRODUCTION.md",
+    "docs/tracking/OPEN_ITEMS.md",
+    "docs/tracking/SCHEMATIC_PARITY_REVIEW.md",
+    "libraries/Production.pretty/L_CKST0603_7p4x6p6_JLC_C3002639.kicad_mod",
+    "libraries/Production.pretty/PCIe_x8_mech_x4_active_edge_candidate.kicad_mod",
+    "libraries/Production.pretty/RT8296AHZSP_SOP8_EP_Option1_JLC_C259730.kicad_mod",
+    "libraries/Production.pretty/UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195.kicad_mod",
+)
+
+VERIFICATION_TOOLS = (
+    "tools/generate_manufacturing_preview.py",
+    "tools/generate_jlc_bom_cpl.py",
+    *(f"tools/{audit}" for audit in AUDITS),
 )
 
 
@@ -110,6 +140,12 @@ def main() -> None:
                 PCB.name: sha256(PCB),
                 SCH.name: sha256(SCH),
             },
+            "formal_inputs": {
+                name: sha256(ROOT / name) for name in FORMAL_INPUTS
+            },
+            "verification_tools": {
+                name: sha256(ROOT / name) for name in VERIFICATION_TOOLS
+            },
             "checks": {path.name: sha256(path) for path in sorted(checks.iterdir())},
             "bom_cpl": {
                 path.name: sha256(path)
@@ -122,6 +158,8 @@ def main() -> None:
                 "JLC human acceptance of x8 mechanical / x4 active fingers",
                 "JLC CAM confirmation that the dummy tongue remains unplated and mask-covered",
                 "current server-side BOM/CPL placement preview",
+                "JLC confirmation of the final 4-layer 85-ohm impedance stackup",
+                "physical confirmation of the exact target MT7916 M-key module",
                 "first-board electrical and mechanical tests",
             ],
         }
