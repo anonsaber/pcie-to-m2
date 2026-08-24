@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Run release checks and build a traceable, non-released manufacturing preview."""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+
+ROOT = Path(__file__).resolve().parents[1]
+KICAD_CLI = Path("/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli")
+PCB = ROOT / "PCIe_to_M2.kicad_pcb"
+SCH = ROOT / "PCIe_to_M2.kicad_sch"
+IMPEDANCE = ROOT / "outputs/pcie-to-m2-jlc-impedance/PCIe_to_M2_JLC_impedance_requirement.xlsx"
+AUDITS = (
+    "verify_schematic_pcb_parity.py",
+    "verify_outline_sync.py",
+    "audit_reference_continuity.py",
+    "audit_high_speed_lengths.py",
+    "audit_j1_dummy_no_copper.py",
+    "audit_j2_orientation.py",
+)
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def run(command: list[str], *, output: Path | None = None) -> None:
+    result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True)
+    transcript = result.stdout + result.stderr
+    if output is not None:
+        output.write_text(transcript, encoding="utf-8")
+    if result.returncode:
+        print(transcript, end="", file=sys.stderr)
+        raise SystemExit(f"Release check failed: {' '.join(command)}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--date", default=dt.date.today().isoformat())
+    args = parser.parse_args()
+
+    if not KICAD_CLI.exists():
+        raise SystemExit(f"KiCad CLI not found: {KICAD_CLI}")
+    if not IMPEDANCE.exists():
+        raise SystemExit(f"Impedance workbook not found: {IMPEDANCE}")
+
+    output_dir = ROOT / f"fabrication/jlcdfm_preview_{args.date}"
+    with tempfile.TemporaryDirectory() as temp_name:
+        temp = Path(temp_name)
+        checks = temp / "checks"
+        gerbers = temp / "gerbers"
+        drill = temp / "drill"
+        package = temp / "package"
+        for directory in (checks, gerbers, drill, package):
+            directory.mkdir()
+
+        run(
+            [
+                str(KICAD_CLI), "sch", "erc", "--exit-code-violations", "--severity-all",
+                "--output", str(checks / "erc.rpt"), str(SCH),
+            ]
+        )
+        run(
+            [
+                str(KICAD_CLI), "pcb", "drc", "--refill-zones", "--save-board",
+                "--exit-code-violations", "--severity-all", "--output", str(checks / "drc.rpt"),
+                str(PCB),
+            ]
+        )
+        for audit in AUDITS:
+            run([sys.executable, str(ROOT / "tools" / audit)], output=checks / f"{Path(audit).stem}.txt")
+        run([sys.executable, str(ROOT / "tools/generate_jlc_bom_cpl.py")], output=checks / "bom_cpl.txt")
+
+        run(
+            [
+                str(KICAD_CLI), "pcb", "export", "gerbers", "--board-plot-params",
+                "--check-zones", "--output", str(gerbers) + "/", str(PCB),
+            ]
+        )
+        run(
+            [
+                str(KICAD_CLI), "pcb", "export", "drill", "--format", "excellon",
+                "--excellon-units", "mm", "--generate-map", "--map-format", "gerberx2",
+                "--generate-report", "--report-path", str(drill / "PCIe_to_M2_drill_report.txt"),
+                "--output", str(drill) + "/", str(PCB),
+            ]
+        )
+
+        for source in gerbers.iterdir():
+            if source.is_file():
+                shutil.copy2(source, package / source.name)
+        shutil.copy2(drill / "PCIe_to_M2.drl", package / "PCIe_to_M2.drl")
+        shutil.copy2(IMPEDANCE, package / IMPEDANCE.name)
+
+        manifest = {
+            "status": "PREVIEW_ONLY_NOT_RELEASED",
+            "generated_date": args.date,
+            "kicad_version": subprocess.check_output([str(KICAD_CLI), "--version"], text=True).strip(),
+            "source": {
+                PCB.name: sha256(PCB),
+                SCH.name: sha256(SCH),
+            },
+            "checks": {path.name: sha256(path) for path in sorted(checks.iterdir())},
+            "bom_cpl": {
+                path.name: sha256(path)
+                for path in sorted((ROOT / "bom/jlc_preview_current").iterdir())
+                if path.is_file()
+            },
+            "package": {path.name: sha256(path) for path in sorted(package.iterdir())},
+            "external_blockers": [
+                "JLC human acceptance of 110x38mm chamfer processing",
+                "JLC human acceptance of x8 mechanical / x4 active fingers",
+                "JLC CAM confirmation that the dummy tongue remains unplated and mask-covered",
+                "current server-side BOM/CPL placement preview",
+                "first-board electrical and mechanical tests",
+            ],
+        }
+        (temp / "MANIFEST.json").write_text(
+            json.dumps(manifest, indent=2, ensure_ascii=True) + "\n", encoding="utf-8"
+        )
+
+        if output_dir.exists():
+            shutil.rmtree(output_dir)
+        shutil.copytree(temp, output_dir)
+        archive = output_dir / f"PCIe_to_M2_GERBER_DRILL_PREVIEW_{args.date}.zip"
+        with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
+            for path in sorted((output_dir / "package").iterdir()):
+                bundle.write(path, path.name)
+
+    print(f"PASS: manufacturing preview generated at {output_dir}")
+    print(f"Manifest: {output_dir / 'MANIFEST.json'}")
+
+
+if __name__ == "__main__":
+    main()

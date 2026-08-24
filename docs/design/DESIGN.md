@@ -20,9 +20,9 @@
 
 ### 采购
 
-- 优先选择具有公开 JLCPCB/LCSC 页面、EasyEDA 符号/封装数据、数据手册、SMT 贴装支持和明确 PCBA 类别的 JLCPCB/LCSC 器件。
-- 如果存在技术上可接受且受 JLCPCB/LCSC 支持的器件，应先使用该器件，再考虑 Taobao、独立分销商、寄售或手工装配。
-- 仅当关键器件没有合适的 JLCPCB/LCSC 采购路径时，才可明确例外使用 Taobao、JLC 全球采购、寄售、DigiKey 或手工装配。
+- 优先选择可从 `jlc.com` 官方站群进入、并在嘉立创国内 SMT 元件库中查到明确料号、封装、参数、数据手册和贴装类别的器件。
+- 如果存在技术上可接受且受嘉立创国内 SMT 支持的器件，应先使用该器件，再考虑 Taobao、独立分销商、寄售或手工装配。
+- 仅当关键器件没有合适的嘉立创国内采购/贴装路径时，才可明确例外使用 Taobao、寄售、DigiKey 或手工装配。
 - 当前采购策略和例外记录在 `../production/BOM.md` 中。
 
 ## 2. 机械要求
@@ -270,5 +270,5 @@ I = P / V = 9 W / 3.3 V = 2.73 A
 - congatec AN43 M.2 Socket 3 引脚定义：https://www.congatec.com/fileadmin/user_upload/Documents/Application_Notes/AN43_M.2_Pinout_Descriptions_and_Reference_Designs.pdf
 - OCP PCIe M.2 Carrier Card：https://www.opencompute.org/documents/facebook-microsoft-pcie-m2-carrier-card
 - LCSC TE 1-2199230-5 / C590854 M.2 插座（几何参考）：https://item.szlcsc.com/618718.html
-- JLCPCB C601195 UMAX 91302-42-067RDM M.2 插座（已放置在 PCB 上）：https://jlcpcb.com/partdetail/UMAX-91302_42067RDM/C601195
+- 嘉立创国内 C601195 UMAX 91302-42-067RDM M.2 插座（已放置在 PCB 上）：https://www.jlc-smt.com/lcsc/detail/C601195.html
 - M.2 MT7916 系列电源参考示例：https://asiarf.com/product/wi-fi-6e-m-2-ae-key-module-mt7916-aw7916-aed/

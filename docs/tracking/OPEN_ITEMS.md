@@ -1,50 +1,45 @@
 # 未完成事项
 
-本文件是 JLCPCB 下单前未完成工作的唯一检查清单。详细电源验证维护在 `../production/POWER_VALIDATION.md`；已拒绝和替换的历史选项维护在 `REJECTED_OPTIONS.md`；一致性（parity）证据维护在 `SCHEMATIC_PARITY_REVIEW.md`。
+本文件是嘉立创首板下单前未完成工作的唯一检查清单。详细电源验证维护在 `../production/POWER_VALIDATION.md`；嘉立创国内元件/工艺证据维护在 `../production/JLC_CN_EVIDENCE.md`；已拒绝和替换的历史选项维护在 `REJECTED_OPTIONS.md`；一致性证据维护在 `SCHEMATIC_PARITY_REVIEW.md`。
 
 ## 当前状态
 
-- 原理图 ERC：日期为 2026-08-18 的本地 `PCIe_to_M2.erc.rpt` 报告显示，在项目 ERC 规则下有 `0` 个错误和 `0` 个警告。
-- PCB DRC：日期为 2026-08-18 的本地 `PCIe_to_M2.drc.rpt` 报告显示，在项目 DRC 规则下有 `0` 个几何/间距违规、`0` 个未连接焊盘和 `0` 个封装错误。该报告针对正式 PCB 生成；由于当前环境没有 KiCad CLI，未在当前环境中独立重新运行。
-- 当前完整板级 BOM/CPL 文件已从正式 PCB 在 `bom/jlc_preview_current/` 下重新生成。`tools/generate_jlc_bom_cpl.py` 对照原理图和 PCB 交叉检查 21 个装配位号，确认每个 C-number 均存在，并报告 PASS。在线 JLCPCB Standard-PCBA 预览接受全部 14 条合并 BOM 行和全部 21 个贴装位置。
-- 总体结论：仅适合进行 JLCPCB 可制造性可行性审查；尚未放行直接下单。
-- 已记录的 `--schematic-parity` 结果包含 180 个警告：145 个 `net_conflict`、22 个 `footprint_symbol_field_mismatch`、12 个 `footprint_symbol_mismatch` 和 1 个 `extra_footprint`。在关键网络人工审查和书面豁免完成前，不能清除这组警告。
+- 原理图 ERC：2026-08-24 在 KiCad 10.0.5 下独立重跑，结果为 `0` 个错误和 `0` 个警告。
+- PCB DRC：2026-08-24 在 KiCad 10.0.5 下独立重跑，结果为 `0` 个违规、`0` 个未连接焊盘和 `0` 个封装错误。
+- 当前完整板级 BOM/CPL 可从正式 PCB 在 `bom/jlc_preview_current/` 下重新生成。`tools/generate_jlc_bom_cpl.py` 对照原理图、PCB 和 BOM 交叉检查 21 个装配位号的数值、封装和嘉立创料号。历史在线预览曾接受 14 条合并 BOM 行和 21 个贴装位置；L1 焊盘、C_M2_1/2 焊盘和 J1 dummy 禁铜在 2026-08-24 修正后，必须重新上传，旧预览不能作为当前版本的最终接受证据。
+- 总体结论：仅适合进行嘉立创可制造性审查；尚未放行直接下单。
+- 2026-08-24 用位号+引脚号的确定性网络交叉检查取代了旧的 180 条未归一化警告。修正补偿 RC 顺序后，已连接引脚的原理图/PCB 网络差异为 `0`。
 - 按用户要求移除了可选的左上和右上 3 mm 板安装孔；H3 仍作为 M.2 模块支架。
 
 ## 下单阻塞项
 
 | 区域 | 项目 | 状态 | 下一步行动 |
 | --- | --- | --- | --- |
-| JLC BOM/CPL | 上传并审查当前 BOM/CPL | 嘉立创已接受 | 已记录的预览接受 14 条 BOM 行/21 个贴装位置。任何 BOM、封装、位置或旋转发生变化后重新运行。 |
+| JLC BOM/CPL | 上传并审查当前 BOM/CPL | 待重新上传 | L1 已改为国内图纸推荐焊盘。重新生成 14 条 BOM 行/21 个贴装位置并上传，确认 C3002639 的自动匹配、方向和焊盘预览。 |
 | J2 M.2 插座 | 确认 `C601195` 的生产匹配性 | 嘉立创已接受；待原型实测 | 已记录的预览接受 UMAX `91302-42-067RDM`、顶层、旋转 `90`；1 脚标记和开口方向与本地 UMAX 图纸及 2280 支架一致。首件时验证实际装配配合。 |
 | J1 PCIe 金手指 | 确认 JLCDFM/金手指接受情况 | 待人工确认 | 对本板尺寸的 x8 机械（mechanical）/ x4 有效（active）金手指、虚拟无铜跨度（dummy no-copper span）以及倒角运行 Gerber/JLCDFM，或询问 JLC 支持。 |
+| J1 dummy 禁铜 | 锁定 x8-only 舌片四层禁铜 | 本地设计已完成 | 已增加四层 rule-area keepout；`tools/audit_j1_dummy_no_copper.py` 确认无焊盘、走线、过孔、铺铜和阻焊开窗。仍需嘉立创确认 CAM 不会自动扩展金手指开窗或镀层。 |
 | J1/DXF 几何 | 保持 KiCad 与 DXF 同步 | 设计已完成 | `SPEC-PCIE-to-M.2.dxf` 已从正式 `Edge.Cuts` 重新生成；通过 `tools/verify_outline_sync.py` 的双向实体匹配、闭合性和 `110 x 38 mm` 边界检查。任何外形变化后重新运行。 |
 | 降压（Buck）参数 | 在原型中验证 RT8296A 参数 | 待原型实测 | Richtek 3.3 V 参考参数为 `RFB1=75k`、`RFB2=24k`、`RCOMP1=13k`、`CCOMP1=3.3nF`、`CBOOT1=100nF`、`CSS1=100nF`、`REN1=100k`；结合最终布局和原型负载测试确认输出及稳定性。 |
 | 降压（Buck）热性能 | 检查 RT8296A 热裕量 | 待原型实测 | 确认裸露焊盘（exposed pad）铜箔、散热过孔（thermal vias）/铜面积以及 3A 负载下的温度预期。 |
+| L1 封装 | 核对 `C3002639` 推荐焊盘 | 本地设计已修正；待在线预览/首板 | 国内图纸给出 6.05 mm 中心距、2.35 x 3.5 mm 焊盘和最大 7.4 x 6.6 x 3.0 mm 外形；当前 PCB 已按此修正并通过 DRC。 |
 | 受控阻抗（Controlled impedance） | 已导入九组差分对；已选定 JLCPCB `JLC04161H-1080` 供审查 | 待人工确认 | 确认最终下单层叠，然后针对锁定的铜箔运行最终长度匹配（pair-length）、偏差（skew）和过孔数量（via-count）报告。 |
 | 内层平面连续性 | 相邻平面自动筛查通过 | 设计已完成 | `tools/audit_reference_continuity.py` 对全部 F.Cu/In1 和 B.Cu/In2 PCIe 参考走廊报告 PASS，且无发现。任何铜箔变化后重新运行。 |
-| 最终 Gerber | 当前本地预览包已重新生成 | 待人工确认 | LED 极性修正后已重新生成 Gerber/钻孔文件。在 J1 金手指/倒角接受和最终 BOM/CPL 审查解决前，将其视为本地预览。 |
+| 最终 Gerber | 当前本地预览包已重新生成 | 待人工确认 | 2026-08-24 已在 L1、C_M2_1/2 和 J1 dummy 修正后重新生成 Gerber/钻孔文件。在 J1 金手指/倒角接受和最终 BOM/CPL 审查解决前，将其视为本地预览。 |
 
-## P0 原理图一致性（Schematic-Parity）审查
+## 原理图与 PCB 一致性
 
-已记录的 `--schematic-parity` 结果包含 180 个警告：
+- `tools/verify_schematic_pcb_parity.py` 对所有已连接原理图引脚按位号、引脚号和网络名逐项比对，当前结果为 PASS。
+- `H3`、`J2.76` 和 `J2.77` 是明确记录的 PCB-only 机械/外壳对象。
+- J1 的 x4 电气符号与 x8 机械/x4 有效封装差异记录在 `SCHEMATIC_PARITY_REVIEW.md`；21 个贴装位号的 Value、Footprint 和 C-number 当前没有允许差异。
+- 任何原理图连接、PCB 网络、封装引脚或位号变更后，都必须重跑一致性检查、ERC、DRC 和 BOM/CPL 验证。
 
-| 警告类别 | 数量 | 必要处理 |
-| --- | ---: | --- |
-| `net_conflict` | 145 | 对 `/GND` 与 `GND` 等层级名称差异进行分类；人工审查所有关键网络。 |
-| `footprint_symbol_field_mismatch` | 22 | 核实 JLC 字段或显示字段是否存在差异，不得盲目修改正式设计。 |
-| `footprint_symbol_mismatch` | 12 | 对照两个源文件审查 J1、J2、U1、电源器件以及每一个关键 PCIe/REFCLK 元件。 |
-| `extra_footprint` | 1 | 确认 H3 的机械状态，以及该封装是否有意位于原理图 BOM 之外。 |
-
-必须审查的关键网络：J1、J2、U1、全部 PCIe 通道、REFCLK、`PERST#`、`PEWAKE#`、`CLKREQ#`、`PEDET`、`PRSNT#`、`+12V`、`+3V3`、`GND`、`RFB1/RFB2`、`RCOMP1/CCOMP1`、`CBOOT1` 和 `CSS1`。
-
-每个有意保留的差异都必须有具体豁免记录，记录差异、证据、影响和审查者决定。仅使用通用 ignore 不够。
-
-## P0 JLCPCB 制造审查
+## P0 嘉立创制造审查
 
 - 在公开证据或明确的人工确认解决板尺寸、斜边/倒角、硬金/ENIG、x8 机械长度、有效 x4 金手指以及虚拟 x4 无铜/阻焊/电镀行为之前，J1 仍处于阻塞状态。
 - 如果公开材料不足，使用 `../production/PRODUCTION.md` 中的支持问题并请求人工处理，不要将该事项标记为已清除。
-- 除非人工已完成联系并记录回复，否则不得声称已经联系 JLCPCB。
+- 国内官方金手指页面正文要求斜边后长宽不低于 50 mm，但同页公开答复又接受 94.2 x 37 mm 的 PCIe x8 板（板厚足够时）。本板 110 x 38 mm，必须以针对当前 Gerber 的人工回复为准。
+- 除非人工已完成联系并记录回复，否则不得声称已经联系嘉立创。
 
 ## P1 原型验证
 
@@ -52,9 +47,9 @@
 - 确认所有关键元件图纸、焊盘图形、直流偏压（DC-bias）行为、饱和电流、DCR、热行为、扩展库（extension-library）状态和装配条件。
 - 在任何下单前立即重新运行当前 BOM/CPL 和 JLCPCB 预览。
 
-## 仍需精确 JLC 料号的 BOM 项目
+## BOM 料号状态
 
-原理图和重新生成的本地 BOM 已为全部 21 个已贴装配件分配精确的 C-number。在线 JLC 预览接受了库存、装配类别、封装匹配和顶层贴装。`DACT1` 极性已修正，目前在 CPL 中为 180 度。任何原理图、封装或贴装位置发生变化后，重新运行 `python3 tools/generate_jlc_bom_cpl.py` 和在线预览。
+原理图和本地 BOM 已为全部 21 个已贴装配件分配精确 C-number；2026-08-24 已在嘉立创国内 SMT 元件库逐项核验，见 `../production/JLC_CN_EVIDENCE.md`。历史在线预览接受过库存、装配类别、封装匹配和顶层贴装，但 L1 封装已变化，因此必须重新运行 `python3 tools/generate_jlc_bom_cpl.py` 并重新在线预览。
 
 ## 需持续显式关注的设计风险
 
@@ -93,15 +88,15 @@
 - 移除可选 H1 安装孔后，`REN1` 被移入释放出的左上区域。其 +12 V 供电使用安静的左侧边界，EN 使用底层上边缘路径；所有降压本地（buck-local）网络现在均已连接且无几何违规。
 - `PERST#` 和 `PEWAKE#` 现在共享位于 F.Cu 高速主干下方的狭窄 `In1.Cu` 走廊，在 REFCLK 调校弯折前下降，然后返回各自原生的 J1 侧。自动相邻平面筛查对两个网络均无发现。边带（sideband）间距清理后，在 `(52.5, 28.5)` 处新增的 GND 接地缝合过孔（stitching）重新连接了左侧 J1 边缘覆铜凸瓣。
 - `PRSNT#` 现在绕过高速束线：F.Cu 在左侧板凹口上方跨越，位于 `x=27.6 mm` 的短 `In1.Cu` 下行保持在长 F.Cu 主干左侧，B.Cu 使用空闲的 `y=18 mm` 走廊，然后从 J1 扇出（fanout）右侧返回。
-- 走线完成结果：正式 DRC 报告记录违规数为 `0`、未连接项为 `0`。相邻平面连续性/回流路径审计记录为通过；当前环境未安装 KiCad CLI，以上未在本次审查中独立重跑。剩余发布工作是一致性（parity）审查、J1 制造确认、元件文档和原型验证。
+- 走线完成结果：2026-08-24 独立重跑 DRC 为 `0` 违规、`0` 未连接项；相邻平面连续性/回流路径审计也已重跑并通过。剩余发布工作是 J1 制造确认、关键元件资料和原型验证。
 - 自动相邻平面审计存储在 `audit/REFERENCE_PLANE_CONTINUITY_AUDIT_2026-08-18.md`，目前通过且无发现。DAS/DSS# 及其 3.3 V LED 分支使用经过筛查的边界路径。12 V 主干使用由 `tools/search_12v_inner_route.py` 生成的双内层、带参考平面间隙的走线；宽度为 0.8 mm，长度约 123.27 mm，并增加三个层转换。按估计的 0.92 A 12 V 输入电流，一阶铜损约为 0.064 W，压降约为 0.070 V。任何铜箔变化后重新运行 DRC 和相邻平面审计。
 - 保留四层方向。除非后续电源/GND 完成工作发现新的、已记录的阻碍，否则当前高速几何不再需要六层备选方案。
 
 ## 最终行动清单
 
 1. 获取 JLC 对 x8 机械 / x4 有效金手指以及板尺寸/倒角限制的明确制造接受确认。
-2. 上传或发送 `fabrication/jlcdfm_preview_2026-08-18/` 下的预览包，以获取 J1 可制造性反馈。
-3. 完成 `SCHEMATIC_PARITY_REVIEW.md` 关键网络审查，并为有意保留的差异编写具体豁免。
+2. 上传或发送 `fabrication/jlcdfm_preview_2026-08-24/` 下的预览包，以获取 J1 可制造性反馈。
+3. 任何原理图或 PCB 变更后重跑 `tools/verify_schematic_pcb_parity.py`、`tools/audit_j1_dummy_no_copper.py` 和 `tools/generate_jlc_bom_cpl.py`，并按 `SCHEMATIC_PARITY_REVIEW.md` 处理差异。
 4. 任何 J1/`Edge.Cuts` 变化后保持 `SPEC-PCIE-to-M.2.dxf` 同步；当前双向检查记录为通过。
 5. 根据当前供应商/JLC 设计数据确认 J1、J2、U1、L1、CIN/COUT 以及所有关键电容的焊盘图形。
 6. 在下单前立即重新运行 BOM/CPL 库存、扩展库（extension-library）和贴装审查。

@@ -98,7 +98,7 @@ def main():
 
     for reference in ("C_M2_1", "C_M2_2"):
         fp = board.FindFootprintByReference(reference)
-        fp.SetFPIDAsString("Production:C_0805_candidate")
+        fp.SetFPIDAsString("Capacitor_SMD:C_0805_2012Metric")
         fp.SetValue("22uF 16V")
         theta = math.radians(fp.GetOrientationDegrees())
         center = fp.GetPosition()

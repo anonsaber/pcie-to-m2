@@ -18,9 +18,9 @@
 ## 2. 电源架构
 
 - 输入：PCIe 插槽 `+12V`。
-- 转换器：Richtek `RT8296AHZSP` / JLCPCB `C259730`，SOP-8 裸露焊盘（exposed pad），同步降压（Buck）转换器。
+- 转换器：Richtek `RT8296AHZSP` / 嘉立创国内 SMT `C259730`，SOP-8 裸露焊盘（exposed pad），同步降压（Buck）转换器。
 - 输出：`+3V3`，首版原型目标电流 `3 A`。
-- 功率器件：`L1`，10 uH，JLCPCB `C3002639`，资料和实际封装仍需确认。
+- 功率器件：`L1`，10 uH，嘉立创 `C3002639`；国内详情页及所链接图纸已确认 4 A 额定、5 A 饱和、68 mOhm 最大 DCR 和推荐焊盘，实际温升与饱和裕量仍需首板确认。
 - 输入滤波：`CIN1`、`CIN2`，各 10 uF / 50 V / 1206 X7R。
 - 输出滤波：`COUT1`、`COUT2`，各 22 uF / 16 V / 0805 X5R。
 - 控制和补偿：`CBOOT1`、`CSS1`、`CCOMP1`、`RFB1`、`RFB2`、`RCOMP1`、`REN1`。

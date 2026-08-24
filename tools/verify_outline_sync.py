@@ -5,12 +5,20 @@ from collections import Counter
 from pathlib import Path
 import argparse
 import math
+import os
 import sys
 
-KICAD_SITE = Path(
-    "/Applications/KiCad/KiCad.app/Contents/Frameworks/"
-    "Python.framework/Versions/3.9/lib/python3.9/site-packages"
-)
+KICAD_ROOT = Path("/Applications/KiCad/KiCad.app/Contents")
+KICAD_PYTHON = KICAD_ROOT / "Frameworks/Python.framework/Versions/3.9/bin/python3.9"
+KICAD_SITE = KICAD_ROOT / "Frameworks/Python.framework/Versions/3.9/lib/python3.9/site-packages"
+if os.environ.get("PCIE_M2_KICAD_PYTHON") != "1":
+    if not KICAD_PYTHON.exists():
+        raise SystemExit(
+            "KiCad Python not found. Run this audit on a machine with KiCad installed: "
+            f"{KICAD_PYTHON}"
+        )
+    env = dict(os.environ, PCIE_M2_KICAD_PYTHON="1")
+    os.execve(str(KICAD_PYTHON), [str(KICAD_PYTHON), *sys.argv], env)
 sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
@@ -142,8 +150,8 @@ def check_closed(geometry):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("pcb", type=Path)
-    parser.add_argument("dxf", type=Path)
+    parser.add_argument("pcb", nargs="?", type=Path, default=Path("PCIe_to_M2.kicad_pcb"))
+    parser.add_argument("dxf", nargs="?", type=Path, default=Path("SPEC-PCIE-to-M.2.dxf"))
     args = parser.parse_args()
 
     pcb = read_kicad_outline(args.pcb)

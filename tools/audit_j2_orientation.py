@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Lock the reviewed C601195 front-side orientation and 2280 insertion axis."""
+
+from pathlib import Path
+import math
+import os
+import sys
+
+KICAD_ROOT = Path("/Applications/KiCad/KiCad.app/Contents")
+KICAD_PYTHON = KICAD_ROOT / "Frameworks/Python.framework/Versions/3.9/bin/python3.9"
+KICAD_SITE = KICAD_ROOT / "Frameworks/Python.framework/Versions/3.9/lib/python3.9/site-packages"
+if os.environ.get("PCIE_M2_KICAD_PYTHON") != "1":
+    if not KICAD_PYTHON.exists():
+        raise SystemExit(
+            "KiCad Python not found. Run this audit on a machine with KiCad installed: "
+            f"{KICAD_PYTHON}"
+        )
+    env = dict(os.environ, PCIE_M2_KICAD_PYTHON="1")
+    os.execve(str(KICAD_PYTHON), [str(KICAD_PYTHON), *sys.argv], env)
+sys.path.insert(0, str(KICAD_SITE))
+
+import pcbnew  # noqa: E402
+
+
+BOARD = Path("PCIe_to_M2.kicad_pcb")
+J2_FOOTPRINT = "Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195"
+
+
+def point_mm(item):
+    point = item.GetPosition()
+    return pcbnew.ToMM(point.x), pcbnew.ToMM(point.y)
+
+
+def main():
+    board_path = Path(sys.argv[1]) if len(sys.argv) > 1 else BOARD
+    board = pcbnew.LoadBoard(str(board_path.resolve()))
+    findings = []
+    j2 = board.FindFootprintByReference("J2")
+    h3 = board.FindFootprintByReference("H3")
+    if j2 is None or h3 is None:
+        raise SystemExit("J2 or H3 is missing")
+
+    if j2.GetFPIDAsString() != J2_FOOTPRINT:
+        findings.append(f"J2 footprint is {j2.GetFPIDAsString()}")
+    if j2.GetLayer() != pcbnew.F_Cu:
+        findings.append("J2 is not on the front/component side")
+    if not math.isclose(j2.GetOrientationDegrees(), 90.0, abs_tol=0.001):
+        findings.append(f"J2 rotation is {j2.GetOrientationDegrees():.3f} deg, expected 90 deg")
+
+    pin1 = j2.FindPadByNumber("1")
+    pin75 = j2.FindPadByNumber("75")
+    if pin1 is None or pin75 is None:
+        findings.append("J2 pin 1 or pin 75 is missing")
+    else:
+        p1 = point_mm(pin1)
+        p75 = point_mm(pin75)
+        if not (p1[1] > p75[1] and math.isclose(p1[0], p75[0], abs_tol=0.01)):
+            findings.append(f"J2 pin-1 end is reversed: pin1={p1}, pin75={p75}")
+
+    j2_pos = point_mm(j2)
+    h3_pos = point_mm(h3)
+    axis = (h3_pos[0] - j2_pos[0], h3_pos[1] - j2_pos[1])
+    if not (math.isclose(axis[0], 78.65, abs_tol=0.05) and math.isclose(axis[1], -1.0, abs_tol=0.05)):
+        findings.append(f"J2-to-H3 insertion axis changed: delta={axis} mm")
+
+    print("# J2 C601195 Orientation Audit\n")
+    print(f"Board: `{board_path.name}`")
+    if findings:
+        print(f"Result: **FAIL** ({len(findings)} findings)\n")
+        for finding in findings:
+            print(f"- {finding}")
+        raise SystemExit(1)
+    print(
+        "Result: **PASS**. J2 is front-side/90 deg, pin 1 remains at the reviewed end, "
+        "and the M.2 insertion axis points from J2 toward the 2280 standoff. Physical "
+        "first-article fit is still required."
+    )
+
+
+if __name__ == "__main__":
+    main()

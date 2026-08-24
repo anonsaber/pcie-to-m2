@@ -2,7 +2,7 @@
 
 ## 1. 生产就绪度
 
-当前结论：项目已准备好进行 JLCPCB 可行性审查，但尚未获准直接下单。J1 制造接受、原理图一致性（parity）审查、最终器件资料和首版原型电源验证仍未关闭。
+当前结论：项目已准备好进行嘉立创国内流程的可制造性审查，但尚未获准直接下单。原理图/PCB 网络一致性已通过；当前未关闭的是 J1 人工制造接受、L1 修正后的新 BOM/CPL 在线复核，以及首版原型电源验证。元件与工艺证据见 `JLC_CN_EVIDENCE.md`。
 
 本文中的状态含义包括：`资料已确认`、`设计已完成`、`嘉立创已接受`、`待人工确认`、`待原型实测`、`已锁定`、`已淘汰` 和 `已替换`。记录的在线预览仅是对所观察文件和日期的证据，不保证当前库存、当前价格或当前制造接受情况。
 
@@ -14,7 +14,7 @@
 - 主要机械对象可见：PCIe x8 机械（mechanical）/ x4 有效（active）板边、M.2 插座、2280 支柱、降压区域（buck area）、活动指示灯（activity LED）、M.2 去耦。
 - 即使某个特定 M-key 模块（包括用户确认的 MT7916 模块）使用较少通道，设计方向仍保持完整 PCIe Gen3 x4。
 - +3.3 V 电源预算已经明确：保留 3 A 首版原型电源轨，将预期的 M.2 MT7916 方向按最大约 9 W、推荐 3 A、最低 2.5 A 的参考值处理。
-- 正式文件的本地报告记录为 0 个 ERC 错误、0 个 ERC 警告、0 个 DRC 几何/间距违规、0 个未连接焊盘和 0 个封装错误。当前环境没有 KiCad CLI，因此本次审查没有独立重新运行这些报告。
+- 2026-08-24 已在 KiCad 10.0.5 下独立重跑正式文件：0 个 ERC 错误/警告、0 个 DRC 违规、0 个未连接焊盘和 0 个封装错误。
 - 需求、引脚映射（pin map）、布局规则、器件方向和布线建议均已记录。
 - 原理图现在明确包含 J1/J2/RT8296A/M.2 电容/PEDET/活动指示灯网络，并将未使用/保留的引脚有意标记为不连接（no-connect）。
 - J1 金手指几何、A/B 方向、制造检查和 DXF 同步策略均已记录。
@@ -29,11 +29,11 @@
 - 项目记录的 JLC 预览在合并重复 BOM 行后，接受全部四个 100 nF/50 V/0603 电容使用 `C282519`，以及全部四个 22 uF/16 V/0805 电容使用 `C76637`。
 - JLC 贴装审查暴露并允许修正活动指示灯极性：`DACT1` 在 CPL 中为 180 度，1 脚/阴极位于 `DAS_DSS#`，2 脚/阳极位于电阻馈电的 `ACT_LED_A` 网络。
 - 项目记录的下单流程可以到达最终报价页面，没有 BOM 或贴装阻塞。2026-08-18 观察到的五板 PCB+装配报价为 USD 179.21；没有保存到购物车，也没有下单。
-- 当前不可下单的 JLCDFM/JLCPCB 预览 Gerber/钻孔包已从正式 PCB 重新生成，位于 `fabrication/jlcdfm_preview_2026-08-18/`。
+- 当前不可下单的制造预览 Gerber/钻孔包已在 L1、C_M2_1/2 和 J1 dummy 修正后重新生成，位于 `fabrication/jlcdfm_preview_2026-08-24/`。
 
 阻止下单的事项：
 
-- 在 RT8296A 和 BOM 方向变更后，原理图已连接；本地 ERC 报告记录为干净，但本次环境没有重新运行 ERC。
+- 在 RT8296A 和 BOM 方向变更后，原理图已连接；2026-08-24 重跑 ERC 为 0，并完成已连接引脚的原理图/PCB 网络交叉检查。
 - J1 和 J2 已放置项目封装（footprint）。J1 仍需要明确的金手指/倒角制造接受；J2 使用 `C601195`，已通过本地以及记录的 JLC BOM/CPL、封装（package）、面（side）、旋转角度（rotation）、1 脚和插入方向检查，但仍以首件物理验证为条件。
 - 允许对 J1 做本地水平调整，但任何 J1 板框（board-frame）变更都必须与 DXF 同步，或记录为阻塞（blocked）。
 - PCIe Gen3 x4 和 REFCLK 布线在几何上干净，自动相邻平面连续性审计以零项发现通过，锁定铜对的长度报告存放在 `audit/` 下。制造阻抗审查仍未完成。
@@ -41,7 +41,7 @@
 - RT8296A 电源预算和 Richtek 参考数值已记录，但最终 BOM/CPL 贴装审查、热行为和原型稳定性尚未锁定。
 - 当前 `J2` JLC 原生器件插座已通过记录的 JLC BOM/CPL 和可视化插入方向检查；首件物理配合仍是原型测试项目。
 - 当前 `U1` 方向使用 RT8296AHZSP / C259730；项目记录曾观察到装配库存，但下单前必须重新确认。
-- JLCPCB `JLC04161H-1080` 是选定的阻抗层叠方向；最终金手指/倒角接受、BOM、CPL、Gerber、钻孔文件和装配规则尚未就绪。
+- JLCPCB `JLC04161H-1080` 是选定的阻抗层叠方向；当前预览 BOM/CPL/Gerber/钻孔文件可重新生成，但金手指/倒角接受和最终发布包仍未就绪。
 - JLCPCB 的 `5 cm x 5 cm` 倒角说明可能阻止单板 `110 mm x 38 mm` 进行金手指倒角，除非 JLCDFM/支持团队或拼板予以放行。这是下单/制造风险，不是原理图或布线阻塞项。
 - J1 制造接受尚未确认。
 - 当前 KiCad 与 DXF 在 `110 x 38 mm` 下双向匹配，共有 28 条线和 5 个弧；任何板框变更后都必须重复此检查。
@@ -49,7 +49,7 @@
 - PCIe Gen3 x4 受控阻抗以及低速/电源/GND 布线已完成；本地 DRC 报告记录为干净，自动相邻参考平面检查记录为通过。
 - RT8296A 热行为、电感/电容降额（derating）和原型稳定性尚未最终确定。
 - 本地 BOM/CPL 和装配面数据已通过 JLCPCB 服务器端预览。任何贴装位置、旋转角度或 BOM 变更后都要重新运行预览。
-- 记录的 `--schematic-parity` 结果包含 180 个警告：145 个 `net_conflict`、22 个 `footprint_symbol_field_mismatch`、12 个 `footprint_symbol_mismatch` 和 1 个 `extra_footprint`。在生产发布前，这些问题需要书面分类并对关键网络进行人工复核。
+- 旧的 `--schematic-parity` 结果产生了 180 条未归一化警告。2026-08-24 使用 `tools/verify_schematic_pcb_parity.py` 按位号+引脚号重新交叉检查，修正了补偿支路顺序后，所有已连接引脚的网络差异为 0。H3 和 J2 外壳焊盘 76/77 是明确记录的 PCB-only 机械对象。
 - 详细电源状态和测量计划维护在 `POWER_VALIDATION.md`；被拒绝和替换的历史选项维护在 `../tracking/REJECTED_OPTIONS.md`。
 
 ## 2. JLCPCB 下单策略
@@ -82,15 +82,13 @@
 | 阻焊层 | 任何可读颜色；只要检查清晰，黑色可接受 | 未锁定 |
 | 拼板 | 避免 V-cut 穿过金手指区域 | 需要订单审查 |
 
-截至 2026-08-19 的 JLC 官方公开资料记录：
+截至 2026-08-24 的嘉立创国内官方资料记录：
 
-- JLCPCB 官方 PCB 能力页说明支持 1-32 层刚性 PCB，并提供受控阻抗相关能力；具体订单仍需使用当时的下单页面确认。
-- JLCPCB 官方阻抗页面提供阻抗计算器和多层板层叠数据；页面可检索到 `JLC04161H-1080`，但本项目的最终叠层、线宽和阻抗仍需在实际订单页面重新确认。
-- JLCPCB 官方金手指帮助页（页面标注最后更新 2025-04-24）说明：选择 ENIG 时金手指会有金层，选择 HASL 时会被锡覆盖；小于 5 cm x 5 cm 的板不提供倒角；带 V-cut 拼板且金手指位于板内时不能做倒角。
-- 同一官方金手指页面列出 0.4-1.6 mm 板的常规倒角高度 0.50 mm、CAM 切铜单侧 0.60 mm，以及金手指远离成型边时的生产倒角高度 `0.90 +/- 0.10 mm` 单侧，并提醒倒角不得损伤金手指。
-- 官方金手指规则没有因此自动批准本项目的 `110 mm x 38 mm` 单板。短边为 38 mm，J1 仍保持 `待人工确认`，不能将公开规则写成订单批准。
-- JLCPCB 官方 PCBA 能力页区分 Economic PCBA 和 Standard PCBA；页面显示两者在单双面装配、层数、板厚和尺寸方面存在差异。实际 PCBA 类别、扩展库、库存、费用和尺寸限制必须在国内站登录后的订单页面重新确认。
-- 嘉立创国内 SMT 元件库 `https://www.jlc-smt.com/lcsc/index` 页面明确标注“仅用于嘉立创 SMT 焊接”，提供器件搜索、BOM 备料和“申请可贴器件”入口。该页面本身不能证明本项目 14 个料号在当前订单中均有库存或均无需扩展库费用。
+- 国内 PCB 工艺页说明多层板支持受控阻抗；本项目的最终层叠、线宽和阻抗仍需在实际订单中重新锁定。
+- 国内金手指斜边页面说明金手指必须开窗，斜边可选 30° 或 45°，并建议优先 30°以减小插拔阻力。
+- 同页正文写明斜边后的单片或拼板长宽均不能低于 50 mm；但同页公开答复又表示 94.2 x 37 mm 的 PCIe x8 板在板厚超过 0.6 mm 时可以加工。
+- 由于公开内容对小于 50 mm 的短边给出冲突信息，本项目 `110 x 38 mm` 单板不能据此自动获批，J1 保持 `待人工确认`。
+- 嘉立创国内 SMT 元件库 `https://www.jlc-smt.com/lcsc/index` 明确标注“仅用于嘉立创 SMT 焊接”。2026-08-24 已逐项查到当前 14 条 BOM 料号；库存、扩展库费用和订单自动匹配仍必须在重新上传时确认。
 - 当前 J1 几何从普通有效焊盘铜箔到插入边约为 `1.30 mm`，从缩短后的焊盘铜箔到插入边约为 `2.40 mm`；这些是项目本地几何读数，不是 JLC 对倒角的批准。
 - x8 虚拟跨度必须保持无铜，不应包含在金手指电镀区域中。如果机械倒角延伸到虚拟跨度，不得露铜或形成电镀虚拟触点。
 
@@ -109,9 +107,9 @@
 | M.2 M-key 插座 | 已放置 UMAX `91302-42-067RDM` / `C601195` | `C601195` 有 JLC 页面、本地 EasyEDA 数据和下载的图纸支持 | `待人工确认`（设计已完成；嘉立创预览已接受；真实连接器方向和首件配合待确认） | 将最新 J2 BOM/CPL 上传到 JLCPCB，并在锁定前确认当前自动匹配（auto-match）、顶层/正面（top/front side）、旋转角度和插入方向。 |
 | PCIe 板边金手指 | x8 机械板边使用 KiCad `Connector_PCBEdge:BUS_PCIexpress_x8`；有效 x4 铜箔跨度使用 `BUS_PCIexpress_x4` | 作为 PCB 板边制造，不是放置器件 | `待人工确认`（设计已完成；A/B 方向按 KiCad 规则核对；JLC 制造接受待确认） | 导出当前 Gerber，检查正面/背面，向 JLC 询问 x8 机械 / x4 有效金手指、板尺寸倒角和虚拟跨度无铜箔。 |
 | 降压稳压器 | 已选择 `RT8296AHZSP / C259730` | 实时 JLC 预览显示库存 6277 | 与已布线的 SOP-8-EP 封装引脚兼容；已采用 Richtek 3.3 V 数值 | 重新运行 BOM/CPL 贴装审查，并进行原型热/负载测试。 |
-| 降压电感 | 当前方向 `C3002639` / CENKER `CKST0603-10uH/M` | 已找到 JLC/EasyEDA 数据路径；仍需要供应商设计资料 | `待资料确认`（封装、饱和电流、DCR、温升和装配条件未锁定） | 验证焊盘几何、封装高度、饱和电流、DCR、热行为、成本和 JLC 装配类别。 |
-| 降压输入电容 | `C5449000` / `10 uF 50 V X7R 1206 x2` | 已找到 LCSC 数据路径；有效容量和装配条件仍未关闭 | `待资料确认`（直流偏压、纹波和封装未锁定） | 验证直流偏压降额、纹波行为、封装、库存和装配类别。 |
-| 降压输出电容 | `C76637` / `22 uF 16 V X5R 0805 x2` | 已记录的 JLC 预览接受 | `待资料确认`（原型封装和 BOM 方向已记录） | 在首版原型上验证直流偏压降额和输出瞬态行为。 |
+| 降压电感 | `C3002639` / CENKER `CKST0603-10uH/M` | 国内详情页及所链接图纸已确认 10 uH、4 A 额定、5 A 饱和、68 mOhm、最大 7.4 x 6.6 x 3.0 mm 和推荐焊盘 | `待原型实测`（正式 PCB 焊盘已修正并通过 DRC） | 重新上传 BOM/CPL，首板验证温升、饱和裕量和装配质量。 |
+| 降压输入电容 | `C5449000` / `10 uF 50 V X7R 1206 x2` | 国内目录已核验 | `待原型实测`（数值和封装已统一） | 验证直流偏压降额、纹波行为、库存和装配类别。 |
+| 降压输出电容 | `C76637` / `22 uF 16 V X5R 0805 x2` | 国内目录及器件尺寸已核验 | `待原型实测`（四个位号统一为 KiCad IPC nominal 0805） | 在首版原型上验证直流偏压降额和输出瞬态行为。 |
 | 降压补偿/反馈/软启动 | `75 kOhm`、`24 kOhm`、`13 kOhm`、`3.3 nF`、`0.1 uF` | `C23242`、`C23352`、`C22797`、`C1613`、`C282519` 已在实时预览中接受 | `待原型实测`（数值遵循 Richtek 3.3 V/3 A 应用电路） | 在首版原型上重新核对输出电压和稳定性。 |
 | 降压自举/使能 | `100 nF` CBOOT1 和 `100 kOhm` EN 上拉 | `C282519` 和 `C25803` 已在实时预览中接受 | `待原型实测`（数值遵循 RT8296A 参考电路） | 在首版原型上确认启动行为。 |
 | M.2 本地去耦 | `C_M2_1/2`：`C76637` 22 uF；`C_M2_3/4`：`C282519` 100 nF | 实时 JLC 封装和 BOM 匹配已接受 | `已锁定`（原型） | 在首版原型上验证电源轨瞬态行为。 |
@@ -122,10 +120,10 @@
 
 ### 5.1 预览包内容
 
-不可下单的 JLCDFM/JLCPCB 预览包位于 `fabrication/jlcdfm_preview_2026-08-18/`：
+不可下单的制造预览包位于 `fabrication/jlcdfm_preview_2026-08-24/`：
 
-- 可上传的扁平 Gerber/钻孔 ZIP：`fabrication/jlcdfm_preview_2026-08-18/PCIe_to_M2_GERBER_DRILL_PREVIEW_2026-08-18.zip`
-- 阻抗要求工作簿：`fabrication/jlcdfm_preview_2026-08-18/PCIe_to_M2_JLC_impedance_requirement.xlsx`
+- 可上传的扁平 Gerber/钻孔 ZIP：`fabrication/jlcdfm_preview_2026-08-24/PCIe_to_M2_GERBER_DRILL_PREVIEW_2026-08-24.zip`
+- 阻抗要求工作簿：`fabrication/jlcdfm_preview_2026-08-24/package/PCIe_to_M2_JLC_impedance_requirement.xlsx`
 - BOM/CPL 上传文件：`bom/jlc_preview_current/`
 
 本地合理性检查：
@@ -135,6 +133,7 @@
 - 背面铜层 Gerber 在有效 x4 跨距中有 `32` 个 J1 有效连接焊盘。
 - x8 虚拟跨度检查发现正面铜层虚拟区域的连接焊盘闪现（flash）为 `0`。
 - x8 虚拟跨度检查发现背面铜层虚拟区域的连接焊盘闪现（flash）为 `0`。
+- J1 dummy 四层 rule-area keepout 通过 `tools/audit_j1_dummy_no_copper.py`；当前保存的四层铺铜在该区均为空，且无阻焊开窗。
 - 重新生成的钻孔文件包含已布线的镀通孔和两个 J2 定位孔；已移除的 H1/H2 安装孔不存在。H3 是铜/板数据中的镀通 M.2 支柱焊盘。
 - 当前正式 `Edge.Cuts` 和 `SPEC-PCIE-to-M.2.dxf` 通过双向几何匹配：`28` 条线、`5` 个弧，外形闭合，边界为 `110.000 x 38.000 mm`。任何机械编辑后重新运行 `tools/verify_outline_sync.py`。
 
@@ -209,7 +208,7 @@ J1 是一个 PCIe 板边：
 最终行动清单：
 
 1. 获取 JLC 对 x8 机械 / x4 有效金手指以及板尺寸/倒角限制的明确制造接受。
-2. 上传或发送 `fabrication/jlcdfm_preview_2026-08-18/` 下的预览包，获取 J1 可制造性反馈。
+2. 上传或发送 `fabrication/jlcdfm_preview_2026-08-24/` 下的预览包，获取 J1 可制造性反馈。
 3. 任何 J1/`Edge.Cuts` 变更后保持 `SPEC-PCIE-to-M.2.dxf` 同步；当前 PCB/DXF 双向检查记录为通过。
 4. 在下单前立即重新运行 BOM/CPL 库存和贴装审查；历史实时预览已接受，但不代表当前库存。
 5. 制作一个小批首件，验证 J2 配合、3.3 V 启动/纹波/温度、LED 行为、PCIe 链路宽度/速率和持续模块负载。
@@ -218,13 +217,12 @@ J1 是一个 PCIe 板边：
 
 ### 关键引用
 
-- JLCPCB PCB 能力：https://jlcpcb.com/capabilities/pcb-capabilities
-- JLCPCB 受控阻抗层叠/计算器：https://jlcpcb.com/impedance
-- JLCPCB PCBA 能力：https://jlcpcb.com/capabilities/pcb-assembly-capabilities
-- JLCPCB 金手指帮助：https://jlcpcb.com/help/article/jlcpcb-gold-fingers
-- JLCPCB 硬金概览：https://jlcpcb.com/blog/hard-gold-pcb-finish
+- 嘉立创国内 PCB 工艺能力：https://www.jlc.com/portal/vtechnology.html
+- 嘉立创国内受控阻抗工具：https://tools.jlc.com/jlcTools/index.html#/impedanceCalculatenew
+- 嘉立创国内 SMT 工艺能力：https://www.jlc-smt.com/vtechnology
+- 嘉立创国内金手指斜边说明：https://www.jlc.com/portal/server_guide_10579.html
 - TE `1-2199230-5`：https://www.te.com/en/product-1-2199230-5.html
-- JLCPCB `C601195` / UMAX `91302-42-067RDM`：https://jlcpcb.com/partdetail/UMAX-91302_42067RDM/C601195
+- 嘉立创国内 `C601195` / UMAX `91302-42-067RDM`：https://www.jlc-smt.com/lcsc/detail/C601195.html
 - 本地 UMAX/JLC 图纸：`datasheets/umax/C601195_UMAX_91302-42-067RDM_lcsc.pdf`
-- RT8296AHZSP JLCPCB 页面：https://jlcpcb.com/partdetail/RichtekTech-RT8296AHZSP/C259730
+- RT8296AHZSP 嘉立创国内页面：https://www.jlc-smt.com/lcsc/detail/C259730.html
 - RT8296A 数据手册：`datasheets/richtek/RT8296A_DS8296A-07.pdf`

@@ -17,7 +17,7 @@
 		(uuid "c8d89c25-82b4-4629-8528-07f9833fff6a")
 		(effects (font (size 1 1) (thickness 0.15)))
 	)
-	(property "Datasheet" "https://jlcpcb.com/partdetail/UMAX-91302_42067RDM/C601195"
+	(property "Datasheet" "https://www.jlc-smt.com/lcsc/detail/C601195.html"
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)

@@ -21,7 +21,7 @@ KICAD_CLI = Path("/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli")
 PARTS = [
     ("M.2 M-Key socket 4.2mm 67P right-angle", "J2", "Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195", "C601195", "UMAX", "91302-42-067RDM"),
     ("RT8296AHZSP 3A synchronous buck", "U1", "Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.71x3.4mm", "C259730", "Richtek", "RT8296AHZSP"),
-    ("10uH 3A inductor", "L1", "Inductor_SMD:L_7.3x7.3_H4.5", "C3002639", "CENKER", "CKST0603-10uH/M"),
+    ("10uH 4A Irms 5A Isat inductor", "L1", "Production:L_CKST0603_7p4x6p6_JLC_C3002639", "C3002639", "CENKER", "CKST0603-10uH/M"),
     ("10uF 50V X7R 1206", "CIN1,CIN2", "Capacitor_SMD:C_1206_3216Metric", "C5449000", "CCTC", "TCC1206X7R106K500HT"),
     ("22uF 16V X5R 0805", "COUT1,COUT2,C_M2_1,C_M2_2", "Capacitor_SMD:C_0805_2012Metric", "C76637", "TDK", "C2012X5R1C226KT000E"),
     ("100nF 50V X7R 0603", "CBOOT1,CSS1,C_M2_3,C_M2_4", "Capacitor_SMD:C_0603_1608Metric", "C282519", "CCTC", "TCC0603X7R104K500CT"),
@@ -34,6 +34,12 @@ PARTS = [
     ("4.7k 0603 PEDET pull-up", "RPEDET1", "Resistor_SMD:R_0603_1608Metric", "C23162", "UNI-ROYAL", "0603WAF4701T5E"),
     ("Green activity LED 0603", "DACT1", "LED_SMD:LED_0603_1608Metric", "C84267", "NationStar", "NCD0603G1"),
 ]
+
+EXPECTED_PLACEMENT = {
+    "J2": {"side": "top", "rotation": "90.000000"},
+    "U1": {"side": "top", "rotation": "0.000000"},
+    "DACT1": {"side": "top", "rotation": "180.000000"},
+}
 
 
 def write_csv(path: Path, header: list[str], rows: list[list[str]]) -> None:
@@ -104,14 +110,61 @@ def main() -> None:
             f"missing={schematic_missing}, lcsc={schematic_lcsc_mismatch}"
         )
 
+    expected_footprints = {}
+    for part in PARTS:
+        for ref in part[1].split(","):
+            expected_footprints[ref.strip()] = part[2]
+    pcb_footprint_mismatch = {
+        ref: {
+            "pcb": exported[ref]["Package"],
+            "bom": expected_footprints[ref].split(":")[-1],
+        }
+        for ref in assembly_refs
+        if exported[ref]["Package"] != expected_footprints[ref].split(":")[-1]
+    }
+    schematic_footprint_mismatch = {
+        ref: {
+            "schematic": schematic[ref]["Footprint"],
+            "bom": expected_footprints[ref],
+        }
+        for ref in assembly_refs
+        if schematic[ref]["Footprint"] != expected_footprints[ref]
+    }
+    schematic_pcb_value_mismatch = {
+        ref: {
+            "schematic": schematic[ref]["Value"],
+            "pcb": exported[ref]["Val"],
+        }
+        for ref in assembly_refs
+        if schematic[ref]["Value"] != exported[ref]["Val"]
+    }
+    if pcb_footprint_mismatch or schematic_footprint_mismatch or schematic_pcb_value_mismatch:
+        raise SystemExit(
+            "Schematic/PCB/BOM identity mismatch: "
+            f"pcb_footprints={pcb_footprint_mismatch}, "
+            f"schematic_footprints={schematic_footprint_mismatch}, "
+            f"values={schematic_pcb_value_mismatch}"
+        )
+
     bom_path = OUT / "PCIe_to_M2_current_jlc_bom_preview.csv"
     bom_header = ["Comment", "Designator", "Footprint", "LCSC Part #", "Manufacturer", "MFR.Part #"]
     write_csv(bom_path, bom_header, [list(part) for part in PARTS])
 
     raw_rows = []
     cpl_rows = []
+    side_mismatch = {}
+    placement_mismatch = {}
     for ref in assembly_refs:
         row = exported[ref]
+        if row["Side"] != "top":
+            side_mismatch[ref] = row["Side"]
+        if ref in EXPECTED_PLACEMENT:
+            expected = EXPECTED_PLACEMENT[ref]
+            if row["Side"] != expected["side"] or row["Rot"] != expected["rotation"]:
+                placement_mismatch[ref] = {
+                    "actual": {"side": row["Side"], "rotation": row["Rot"]},
+                    "expected": expected,
+                }
         raw_rows.append([row[key] for key in ["Ref", "Val", "Package", "PosX", "PosY", "Rot", "Side"]])
         cpl_rows.append([ref, row["PosX"], row["PosY"], "Top", row["Rot"]])
 
@@ -134,6 +187,11 @@ def main() -> None:
         "all_lcsc_numbers_present": all(part[3].startswith("C") for part in PARTS),
         "schematic_missing_assembly_refs": schematic_missing,
         "schematic_lcsc_mismatch": schematic_lcsc_mismatch,
+        "pcb_footprint_mismatch": pcb_footprint_mismatch,
+        "schematic_footprint_mismatch": schematic_footprint_mismatch,
+        "schematic_pcb_value_mismatch": schematic_pcb_value_mismatch,
+        "side_mismatch": side_mismatch,
+        "placement_mismatch": placement_mismatch,
         "schematic_non_assembly_refs": sorted(set(schematic) - set(assembly_refs)),
         "j2": {
             "lcsc": "C601195",
@@ -142,7 +200,7 @@ def main() -> None:
             "rotation_deg": j2["Rot"],
             "expected_local_state": {"layer": "Top", "rotation_deg": "90.000000"},
             "local_state_matches": j2["Side"] == "top" and j2["Rot"] == "90.000000",
-            "remaining_external_check": "Confirm the server-side JLCPCB assembly preview and physical front-side card insertion direction.",
+            "remaining_external_check": "Confirm the server-side JLC domestic assembly preview and physical front-side card insertion direction.",
         },
         "coordinate_note": "CPL keeps KiCad CSV PosY (negative board-file Y), following the JLC KiCad column-renaming workflow.",
         "files": {
@@ -157,6 +215,11 @@ def main() -> None:
         or checks["extra_in_cpl_not_bom"]
         or checks["schematic_missing_assembly_refs"]
         or checks["schematic_lcsc_mismatch"]
+        or checks["pcb_footprint_mismatch"]
+        or checks["schematic_footprint_mismatch"]
+        or checks["schematic_pcb_value_mismatch"]
+        or checks["side_mismatch"]
+        or checks["placement_mismatch"]
         or not checks["all_lcsc_numbers_present"]
         or not checks["j2"]["local_state_matches"]
     ):

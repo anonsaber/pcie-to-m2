@@ -1,51 +1,46 @@
-# 原理图一致性审查
+# 原理图与 PCB 一致性审查
 
-本文件记录 `--schematic-parity` 的警告（warning）分类、人工复核范围和有意差异豁免（waiver）。它只用于审查和记录，不修改原理图、PCB、封装或网络名。
+本文档记录原理图与 PCB 的网络、位号和封装元数据差异。它不替代 ERC、DRC、BOM/CPL 预览或实物验证。
 
-## 1. 当前记录
+## 1. 2026-08-24 复核结果
 
-记录结果共 `180` 条警告（warning）：
+- KiCad 10.0.5 ERC：`0` 错误，`0` 警告。
+- KiCad 10.0.5 DRC：`0` 违规，`0` 未连接焊盘，`0` 封装错误。
+- `tools/verify_schematic_pcb_parity.py`：所有已连接的原理图引脚均能在 PCB 上找到同位号、同引脚号和同网络，网络差异为 `0`。
+- BOM/CPL 本地检查：`21` 个装配位号的数值、封装和嘉立创料号全部一致；J2 为 `Top / 90 deg / C601195`。
+- `tools/audit_j1_dummy_no_copper.py`：J1 恰有 `A1-A32/B1-B32` 共 64 个有效接触焊盘；x8-only dummy 舌片四层禁铜且无阻焊开窗。
+- `tools/audit_j2_orientation.py`：J2 为正面/90°，1 脚端和朝向 2280 支柱的插卡轴未改变；实际机械配合仍需首件验证。
 
-| 类型 | 数量 | 当前状态 | 处理原则 |
-| --- | ---: | --- | --- |
-| `net_conflict` | 145 | 待人工确认 | 先区分层级网络名差异（例如 `/GND` 与 `GND`）和真实连接差异，再逐项记录证据。 |
-| `footprint_symbol_field_mismatch` | 22 | 待人工确认 | 核对 JLC 字段、显示字段和正式器件属性，不因字段差异直接改 PCB 或原理图。 |
-| `footprint_symbol_mismatch` | 12 | 待人工确认 | 对照 J1、J2、U1、功率器件和关键无源件的原理图/PCB/BOM/CPL。 |
-| `extra_footprint` | 1 | 待人工确认 | 核对 H3 是否为有意保留的机械 M.2 支撑件，以及它是否应排除在 SMT BOM/CPL 外。 |
+## 2. 本次修正
 
-当前结论：警告（warning）尚未完成分类和关键项人工复核，不能标记为已清除，也不能作为直接下单依据。
+复核发现补偿网络的元件顺序在原理图和 PCB 之间不同：
 
-## 2. 强制复核范围
+- 原理图原为 `COMP -> CCOMP1 -> RCOMP1 -> GND`。
+- PCB 实际铜箔为 `COMP -> RCOMP1 -> CCOMP1 -> GND`。
 
-逐项核对以下对象，至少记录原理图网络、PCB 网络、封装、位号、值、BOM/CPL 状态和证据来源：
+两者在电气上都是串联 RC，但原理图必须表达真实焊盘网络。现已将原理图修正为 PCB 的实际顺序。
 
-- J1 PCIe A/B 面方向、有效 x4 焊盘（pad）、虚设 x4 跨距（dummy x4 span）；
-- J2 M-Key 焊盘（pad）编号、外壳焊盘、定位柱和插入方向；
-- U1 `BOOT`、`VIN`、`SW`、`GND`、`FB`、`COMP`、`EN`、`SS` 和裸露焊盘（exposed pad）；
-- PCIe 第 0 至第 3 条通道（lane）的 TX/RX、P/N 极性和 REFCLK；
-- `PERST#`、`PEWAKE#`、`CLKREQ#`、`PEDET`、`PRSNT#`；
-- `+12V`、`+3V3`、`GND`；
-- `RFB1/RFB2`、`RCOMP1/CCOMP1`、`CBOOT1`、`CSS1`；
-- 所有关键输入、输出和 M.2 去耦电容。
+PCB 中 `RACT1` 的 Value 字段曾被误写为 `13k`；原理图、正式 BOM 和 JLC 料号 `C4190` 均表明它应为 `2.2k`，现已修正 PCB 元数据。该修正不改变铜箔、焊盘或位置。
 
-## 3. 复核记录模板
+复核还发现 `C_M2_1/2` 在 PCB 中沿用了早期 `candidate` 0805 封装，而原理图和 BOM 使用 KiCad 标准 0805。现已统一为 `Capacitor_SMD:C_0805_2012Metric`，并把两处焊盘改为相同的 IPC nominal 0805 几何。BOM/CPL 工具随后增加了数值、封装和料号硬校验，防止同类差异再次静默通过。
 
-| 编号/对象 | 警告（warning）类型 | 原理图事实 | PCB 事实 | BOM/CPL 事实 | 证据 | 结论 | 豁免（Waiver） |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 待填写 | 待填写 | 待填写 | 待填写 | 待填写 | 待填写 | 待人工确认 | 待填写 |
+## 3. 明确允许的 PCB-only 对象
 
-## 4. 豁免（Waiver）要求
+- `H3`：M.2 2280 接地支柱，是机械件，不进入 SMT BOM/CPL。
+- `J2.76` / `J2.77`：生产封装中的接地外壳焊盘，不属于 67 个 M.2 信号触点。
+- 原理图中明确 no-connect 的引脚不参与已连接网络比对。
 
-只有确认差异是有意且无电气、机械、装配或生产风险后，才能建立豁免（waiver）。每条豁免（waiver）必须包含：
+## 4. 明确保留的结构差异
 
-1. 警告（warning）编号和类型；
-2. 原理图字段/网络/封装事实；
-3. PCB 字段/网络/封装事实；
-4. BOM/CPL 对应关系；
-5. 差异原因；
-6. 对 PCIe、高速信号、电源、机械和制造的影响；
-7. 复核证据和复核人；
-8. 是否允许保留；
-9. 是否需要后续清理或重新运行一致性校验（parity）。
+- J1 的电气符号只表达有效 x4 引脚；PCB 额外表达 x8 机械舌片和 dummy 四层禁铜区。该差异不能用于放宽 A/B 面或网络检查。
+- H3 只存在于 PCB，是不进入 SMT BOM/CPL 的 M.2 机械支柱。
+- 除上述 J1 机械表达和 PCB-only 对象外，21 个贴装位号的 Value、Footprint 和 C-number 不允许存在未记录差异。
 
-禁止使用一个泛化的 `ignore` 覆盖多个未分类警告（warning）。完成复核前，状态保持“待人工确认”。
+## 5. 重跑方法
+
+```sh
+/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3 \
+  tools/verify_schematic_pcb_parity.py PCIe_to_M2.kicad_sch PCIe_to_M2.kicad_pcb
+```
+
+任何原理图连接、PCB 网络、封装引脚或位号变更后，都必须重跑本检查、ERC、DRC、J1 dummy 审计和 BOM/CPL 验证。没有 KiCad 的文档编辑环境不得把检查状态更新为 PASS。
