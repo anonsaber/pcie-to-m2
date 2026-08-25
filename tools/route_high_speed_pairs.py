@@ -25,7 +25,9 @@ import pcbnew  # noqa: E402
 # 6 mil pair gap is 4.86 mil (0.1234 mm). Keep the generated center spacing
 # close to 0.275 mm so the physical gap remains approximately 6 mil.
 TRACE_WIDTH_MM = 0.123
-FANOUT_TRACE_WIDTH_MM = 0.100
+# The first online JLC DFM run classified exactly 0.100 mm as dangerous.  Use
+# 0.105 mm only for short uncoupled escapes; coupled runs stay at 0.123 mm.
+FANOUT_TRACE_WIDTH_MM = 0.105
 VIA_DIAMETER_MM = 0.6
 VIA_DRILL_MM = 0.3
 M2_X_SHIFT_MM = 3.0
@@ -276,8 +278,8 @@ def shift_local_routes(board, net_names, x_limit=36.0):
 def route_per3(board):
     """Route PER3 on F.Cu around the bottom of the M.2 connector.
 
-    The 0.272 mm center spacing in the coupled section is 0.145 mm copper plus
-    a 0.127 mm gap. The short endpoint fans match the connector and edge-pad
+    The 0.2754 mm center spacing in the coupled section is 0.123 mm copper plus
+    a 0.1524 mm gap. The short endpoint fans match the connector and edge-pad
     pitches; they are intentionally kept outside the long coupled section.
     """
 

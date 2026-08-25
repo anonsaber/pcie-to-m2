@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lock the reviewed RT8296A footprint and its local thermal-via implementation."""
+"""Lock the reviewed RT8296A footprint and its DFM-safe thermal implementation."""
 
 from pathlib import Path
 import math
@@ -22,6 +22,12 @@ import pcbnew  # noqa: E402
 
 BOARD = Path("PCIe_to_M2.kicad_pcb")
 FOOTPRINT = "Production:RT8296AHZSP_SOP8_EP_Option1_JLC_C259730"
+THERMAL_VIA_POSITIONS = {
+    (7.3, 12.6),
+    (8.1, 12.6),
+    (7.3, 16.2),
+    (8.1, 16.2),
+}
 
 
 def mm(value):
@@ -81,17 +87,57 @@ def main():
         ):
             findings.append(f"U1.9 land is {width:.3f} x {height:.3f} mm")
         box = ep.GetBoundingBox()
-        thermal_vias = []
+        vias_in_pad = []
         for track in board.Tracks():
             if not isinstance(track, pcbnew.PCB_VIA) or track.GetNetname() != "GND":
                 continue
             if box.Contains(track.GetPosition()):
+                vias_in_pad.append(track)
+        if vias_in_pad:
+            findings.append(
+                f"U1.9 contains {len(vias_in_pad)} ordinary GND vias; unfilled via-in-pad is prohibited"
+            )
+
+        thermal_vias = []
+        for track in board.Tracks():
+            if not isinstance(track, pcbnew.PCB_VIA) or track.GetNetname() != "GND":
+                continue
+            pos = track.GetPosition()
+            location = (round(mm(pos.x), 3), round(mm(pos.y), 3))
+            if location in THERMAL_VIA_POSITIONS:
                 thermal_vias.append(track)
-        if len(thermal_vias) != 4:
-            findings.append(f"U1.9 contains {len(thermal_vias)} GND thermal vias, expected 4")
+        actual_positions = {
+            (round(mm(via.GetPosition().x), 3), round(mm(via.GetPosition().y), 3))
+            for via in thermal_vias
+        }
+        if actual_positions != THERMAL_VIA_POSITIONS:
+            findings.append(
+                f"U1 external thermal vias are {sorted(actual_positions)}, expected "
+                f"{sorted(THERMAL_VIA_POSITIONS)}"
+            )
         for via in thermal_vias:
             if not math.isclose(mm(via.GetDrillValue()), 0.3, abs_tol=0.001):
                 findings.append(f"U1 thermal via drill is {mm(via.GetDrillValue()):.3f} mm")
+
+        expected_necks = {
+            ((7.3, 12.6), (7.3, 13.2)),
+            ((8.1, 12.6), (8.1, 13.2)),
+            ((7.3, 15.6), (7.3, 16.2)),
+            ((8.1, 15.6), (8.1, 16.2)),
+        }
+        actual_necks = set()
+        for track in board.Tracks():
+            if isinstance(track, pcbnew.PCB_VIA) or track.GetNetname() != "GND":
+                continue
+            start = (round(mm(track.GetStart().x), 3), round(mm(track.GetStart().y), 3))
+            end = (round(mm(track.GetEnd().x), 3), round(mm(track.GetEnd().y), 3))
+            normalized = tuple(sorted((start, end)))
+            if normalized in {tuple(sorted(pair)) for pair in expected_necks}:
+                actual_necks.add(normalized)
+                if mm(track.GetWidth()) < 0.399:
+                    findings.append(f"U1 thermal neck at {normalized} is narrower than 0.40 mm")
+        if actual_necks != {tuple(sorted(pair)) for pair in expected_necks}:
+            findings.append("U1 is missing one or more 0.40 mm thermal necks")
 
     print("# RT8296A Footprint / Thermal Audit\n")
     print(f"Board: `{board_path.name}`\n")
@@ -102,8 +148,9 @@ def main():
         raise SystemExit(1)
     print(
         "Result: **PASS**. U1 uses the project-locked RT8296AHZSP/C259730 "
-        "SOP-8-EP Option-1 footprint, pad 9 is a 2.4 x 2.4 mm GND land, and four "
-        "0.30 mm GND thermal vias sit inside the exposed-pad land. Paste behavior, "
+        "SOP-8-EP Option-1 footprint, pad 9 is a 2.4 x 2.4 mm GND land with no "
+        "ordinary via-in-pad, and four external 0.30 mm GND thermal vias connect "
+        "through 0.40 mm copper necks. Paste behavior, "
         "assembled solder quality and thermal performance still require JLC preview/"
         "first-article confirmation."
     )

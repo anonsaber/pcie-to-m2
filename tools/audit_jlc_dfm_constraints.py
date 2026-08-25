@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""Lock project geometry adopted after the 2026-08-25 JLC online DFM run."""
+
+from pathlib import Path
+import math
+import os
+import sys
+
+
+KICAD_ROOT = Path("/Applications/KiCad/KiCad.app/Contents")
+KICAD_PYTHON = KICAD_ROOT / "Frameworks/Python.framework/Versions/3.9/bin/python3.9"
+KICAD_SITE = KICAD_ROOT / "Frameworks/Python.framework/Versions/3.9/lib/python3.9/site-packages"
+if os.environ.get("PCIE_M2_KICAD_PYTHON") != "1":
+    env = dict(os.environ, PCIE_M2_KICAD_PYTHON="1")
+    os.execve(str(KICAD_PYTHON), [str(KICAD_PYTHON), *sys.argv], env)
+sys.path.insert(0, str(KICAD_SITE))
+
+import pcbnew  # noqa: E402
+
+
+BOARD = Path("PCIe_to_M2.kicad_pcb")
+HIGH_SPEED_NETS = {
+    "PER0_P", "PER0_N", "PER1_P", "PER1_N", "PER2_P", "PER2_N",
+    "PER3_P", "PER3_N", "PET0_P", "PET0_N", "PET1_P", "PET1_N",
+    "PET2_P", "PET2_N", "PET3_P", "PET3_N", "REFCLK_P", "REFCLK_N",
+}
+MIN_ESCAPE_WIDTH_MM = 0.105
+CONTROLLED_WIDTH_MM = 0.123
+J2_MASK_MARGIN_MM = 0.020
+COMP_MASK_MARGIN_MM = 0.020
+U1_EXTERNAL_THERMAL_VIAS = {
+    (7.3, 12.6), (8.1, 12.6), (7.3, 16.2), (8.1, 16.2),
+}
+
+
+def mm(value):
+    return pcbnew.ToMM(value)
+
+
+def location(item):
+    pos = item.GetPosition()
+    return (round(mm(pos.x), 4), round(mm(pos.y), 4))
+
+
+def endpoints(track):
+    start = (round(mm(track.GetStart().x), 4), round(mm(track.GetStart().y), 4))
+    end = (round(mm(track.GetEnd().x), 4), round(mm(track.GetEnd().y), 4))
+    return frozenset((start, end))
+
+
+def main():
+    board_path = Path(sys.argv[1]) if len(sys.argv) > 1 else BOARD
+    board = pcbnew.LoadBoard(str(board_path.resolve()))
+    findings = []
+
+    high_speed_tracks = [
+        item for item in board.Tracks()
+        if not isinstance(item, pcbnew.PCB_VIA) and item.GetNetname() in HIGH_SPEED_NETS
+    ]
+    too_narrow = [item for item in high_speed_tracks if mm(item.GetWidth()) < MIN_ESCAPE_WIDTH_MM - 0.0005]
+    if too_narrow:
+        findings.append(f"{len(too_narrow)} high-speed segments are below {MIN_ESCAPE_WIDTH_MM:.3f} mm")
+    controlled = [item for item in high_speed_tracks if math.isclose(mm(item.GetWidth()), CONTROLLED_WIDTH_MM, abs_tol=0.0005)]
+    if not controlled:
+        findings.append("No 0.123 mm controlled-impedance high-speed segments remain")
+
+    j2 = board.FindFootprintByReference("J2")
+    if j2 is None:
+        findings.append("J2 is missing")
+    else:
+        smd_pads = [pad for pad in j2.Pads() if pad.GetAttribute() == pcbnew.PAD_ATTRIB_SMD]
+        custom = [pad for pad in smd_pads if pad.GetShape() == pcbnew.PAD_SHAPE_CUSTOM]
+        if len(smd_pads) != 73 or {pad.GetNumber() for pad in custom} != {"1", "75"}:
+            findings.append("J2 must contain the reviewed end unions and logical GND anchors")
+        paste_only = [pad for pad in smd_pads if set(pad.GetLayerSet().Seq()) == {pcbnew.F_Paste}]
+        paste_sizes = sorted(
+            (round(mm(pad.GetSize().x), 3), round(mm(pad.GetSize().y), 3))
+            for pad in paste_only
+        )
+        if paste_sizes != [
+            (0.3, 1.55), (0.3, 1.55), (0.3, 1.55), (0.3, 1.55),
+            (1.2, 2.75), (1.2, 2.75),
+        ]:
+            findings.append(f"J2 end paste-only lands differ from vendor geometry: {paste_sizes}")
+        if any(pad.GetNetname() for pad in paste_only):
+            findings.append("J2 paste-only lands must not create logical electrical pins")
+        for pad in custom:
+            if set(pad.GetLayerSet().Seq()) != {pcbnew.F_Cu, pcbnew.F_Mask}:
+                findings.append(f"J2 union pad {pad.GetNumber()} must be copper plus mask")
+            margin = mm(pad.GetLocalSolderMaskMargin())
+            if not math.isclose(margin, J2_MASK_MARGIN_MM, abs_tol=0.0005):
+                findings.append(f"J2 union pad {pad.GetNumber()} mask margin is {margin:.3f} mm")
+        anchors = {
+            pad.GetNumber(): pad
+            for pad in smd_pads
+            if pad.GetNumber() in {"3", "73"}
+        }
+        if set(anchors) != {"3", "73"}:
+            findings.append("J2 logical GND anchors 3/73 are missing")
+        for number, pad in anchors.items():
+            if set(pad.GetLayerSet().Seq()) != {pcbnew.F_Cu}:
+                findings.append(f"J2 logical anchor {number} must be F.Cu-only inside the union")
+            size = (round(mm(pad.GetSize().x), 3), round(mm(pad.GetSize().y), 3))
+            if size != (0.1, 0.1) or pad.GetNetname() != "GND":
+                findings.append(f"J2 logical anchor {number} differs from the reviewed GND anchor")
+
+    for reference in ("CCOMP1", "RCOMP1"):
+        footprint = board.FindFootprintByReference(reference)
+        if footprint is None:
+            findings.append(f"{reference} is missing")
+            continue
+        for pad in footprint.Pads():
+            margin = mm(pad.GetLocalSolderMaskMargin())
+            if not math.isclose(margin, COMP_MASK_MARGIN_MM, abs_tol=0.0005):
+                findings.append(f"{reference} pad {pad.GetNumber()} mask margin is {margin:.3f} mm")
+
+    power_y = {5.0, 5.5, 6.0, 22.5, 23.0}
+    merged_power = []
+    for item in board.Tracks():
+        if isinstance(item, pcbnew.PCB_VIA) or item.GetNetname() != "+3V3":
+            continue
+        ends = list(endpoints(item))
+        if len(ends) == 2 and {ends[0][0], ends[1][0]} == {29.1249, 31.5} and ends[0][1] == ends[1][1] in power_y:
+            merged_power.append(item)
+    if len(merged_power) != 5:
+        findings.append(f"Found {len(merged_power)} J2 +3V3 merge segments, expected 5")
+    for item in merged_power:
+        if not math.isclose(mm(item.GetWidth()), 0.30, abs_tol=0.001):
+            findings.append("A J2 +3V3 fanout is not 0.30 mm")
+
+    prohibited_vias = {(23.0, 24.0), (4.4, 15.4), (11.0, 13.765)}
+    required_vias = {(23.6, 24.0), (6.1, 11.5), (11.3, 13.765)}
+    all_vias = {location(item) for item in board.Tracks() if isinstance(item, pcbnew.PCB_VIA)}
+    if all_vias & prohibited_vias:
+        findings.append(f"Pad-overlapping vias remain at {sorted(all_vias & prohibited_vias)}")
+    if not required_vias <= all_vias:
+        findings.append(f"Moved via pattern is incomplete: {sorted(required_vias - all_vias)}")
+
+    u1 = board.FindFootprintByReference("U1")
+    if u1 is None or u1.FindPadByNumber("9") is None:
+        findings.append("U1 exposed pad is missing")
+    else:
+        ep = u1.FindPadByNumber("9")
+        for item in board.Tracks():
+            if isinstance(item, pcbnew.PCB_VIA) and ep.GetBoundingBox().Contains(item.GetPosition()):
+                findings.append(f"Ordinary via at {location(item)} remains inside U1 exposed pad")
+        actual = {
+            location(item) for item in board.Tracks()
+            if isinstance(item, pcbnew.PCB_VIA)
+            and item.GetNetname() == "GND"
+            and location(item) in U1_EXTERNAL_THERMAL_VIAS
+        }
+        if actual != U1_EXTERNAL_THERMAL_VIAS:
+            findings.append("U1 external thermal-via pattern differs from the DFM-reviewed pattern")
+
+    print("# JLC DFM Constraint Audit\n")
+    print(f"Board: `{board_path.name}`\n")
+    if findings:
+        print(f"Result: **FAIL** ({len(findings)} findings)\n")
+        for finding in findings:
+            print(f"- {finding}")
+        raise SystemExit(1)
+    print(
+        "Result: **PASS**. The PCB retains 0.123 mm controlled-impedance runs, "
+        "uses no high-speed escape below 0.105 mm, represents each J2 end GND group "
+        "as one copper/mask object with separate vendor-sized paste lands, preserves "
+        "logical pin anchors, removes the reviewed same-net copper/mask slivers, and keeps "
+        "ordinary vias outside U1's exposed solder land. Online JLC DFM remains "
+        "the release authority for the generated Gerber hash."
+    )
+
+
+if __name__ == "__main__":
+    main()

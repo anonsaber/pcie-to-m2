@@ -8,6 +8,7 @@ import datetime as dt
 import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -30,6 +31,8 @@ AUDITS = (
     "audit_high_speed_lengths.py",
     "audit_j1_dummy_no_copper.py",
     "audit_j2_orientation.py",
+    "audit_manufacturing_claims.py",
+    "audit_jlc_dfm_constraints.py",
 )
 
 FORMAL_INPUTS = (
@@ -43,6 +46,8 @@ FORMAL_INPUTS = (
     "docs/design/LAYOUT.md",
     "docs/production/BOM.md",
     "docs/production/JLC_CN_EVIDENCE.md",
+    "docs/production/JLC_DFM_CONSTRAINTS.md",
+    "docs/production/J1_BEVEL_REQUIREMENTS.md",
     "docs/production/POWER_VALIDATION.md",
     "docs/production/PRODUCTION.md",
     "docs/tracking/OPEN_ITEMS.md",
@@ -56,6 +61,10 @@ FORMAL_INPUTS = (
 VERIFICATION_TOOLS = (
     "tools/generate_manufacturing_preview.py",
     "tools/generate_jlc_bom_cpl.py",
+    "tools/add_j1_bevel_inner_keepout.py",
+    "tools/apply_jlc_dfm_constraints.py",
+    "tools/apply_jlc_dfm_round2.py",
+    "tools/apply_jlc_dfm_round3.py",
     *(f"tools/{audit}" for audit in AUDITS),
 )
 
@@ -72,6 +81,27 @@ def run(command: list[str], *, output: Path | None = None) -> None:
     if result.returncode:
         print(transcript, end="", file=sys.stderr)
         raise SystemExit(f"Release check failed: {' '.join(command)}")
+
+
+def normalize_generated_timestamps(path: Path, generated_date: str) -> None:
+    """Remove tool-run time from text outputs without changing manufacturing data."""
+    text = path.read_text(encoding="utf-8")
+    text = re.sub(
+        r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})",
+        f"{generated_date}T00:00:00+00:00",
+        text,
+    )
+    text = re.sub(
+        r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}",
+        f"{generated_date}T00:00:00",
+        text,
+    )
+    text = re.sub(
+        r"date \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}",
+        f"date {generated_date} 00:00:00",
+        text,
+    )
+    path.write_text(text, encoding="utf-8")
 
 
 def main() -> None:
@@ -110,6 +140,9 @@ def main() -> None:
         for audit in AUDITS:
             run([sys.executable, str(ROOT / "tools" / audit)], output=checks / f"{Path(audit).stem}.txt")
         run([sys.executable, str(ROOT / "tools/generate_jlc_bom_cpl.py")], output=checks / "bom_cpl.txt")
+        for report in checks.iterdir():
+            if report.is_file():
+                normalize_generated_timestamps(report, args.date)
 
         run(
             [
@@ -131,6 +164,9 @@ def main() -> None:
                 shutil.copy2(source, package / source.name)
         shutil.copy2(drill / "PCIe_to_M2.drl", package / "PCIe_to_M2.drl")
         shutil.copy2(IMPEDANCE, package / IMPEDANCE.name)
+        for generated in package.iterdir():
+            if generated.suffix.lower() in {".gbr", ".gbrjob", ".drl"}:
+                normalize_generated_timestamps(generated, args.date)
 
         manifest = {
             "status": "PREVIEW_ONLY_NOT_RELEASED",
@@ -153,14 +189,14 @@ def main() -> None:
                 if path.is_file()
             },
             "package": {path.name: sha256(path) for path in sorted(package.iterdir())},
-            "external_blockers": [
-                "JLC human acceptance of 110x38mm chamfer processing",
-                "JLC human acceptance of x8 mechanical / x4 active fingers",
-                "JLC CAM confirmation that the dummy tongue remains unplated and mask-covered",
-                "current server-side BOM/CPL placement preview",
-                "JLC confirmation of the final 4-layer 85-ohm impedance stackup",
-                "physical confirmation of the exact target MT7916 M-key module",
-                "first-board electrical and mechanical tests",
+            "first_board_order_blockers": [
+                "current JLC CAM preview confirmation of active-x4 openings, a metal-free dummy tongue, and the locked finished outline",
+                "order lock to JLC04161H-1080, 1 oz outer / 0.5 oz inner copper, and 85-ohm controlled impedance",
+                "one assembly route closed per docs/production/ASSEMBLY_ROUTES.md: JLC SMT with an approved removable panel that does not touch J1 plus server-side BOM/CPL preview, or PCB-only with BOM, assembly method, and pre-power checks explicitly approved",
+            ],
+            "production_release_gates_after_first_board": [
+                "incoming-board edge-thickness screening against the PCIe 1.44..1.70 mm range",
+                "first-board electrical and mechanical tests including the confirmed M.2 M-key 2280 MT7916 target",
             ],
         }
         (temp / "MANIFEST.json").write_text(
@@ -171,9 +207,12 @@ def main() -> None:
             shutil.rmtree(output_dir)
         shutil.copytree(temp, output_dir)
         archive = output_dir / f"PCIe_to_M2_GERBER_DRILL_PREVIEW_{args.date}.zip"
-        with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
+        with zipfile.ZipFile(archive, "w") as bundle:
             for path in sorted((output_dir / "package").iterdir()):
-                bundle.write(path, path.name)
+                info = zipfile.ZipInfo(path.name, date_time=(1980, 1, 1, 0, 0, 0))
+                info.compress_type = zipfile.ZIP_DEFLATED
+                info.external_attr = 0o100644 << 16
+                bundle.writestr(info, path.read_bytes())
 
     print(f"PASS: manufacturing preview generated at {output_dir}")
     print(f"Manifest: {output_dir / 'MANIFEST.json'}")

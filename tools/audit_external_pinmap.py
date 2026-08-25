@@ -79,7 +79,6 @@ J2_NETS = {
     "52": "GND", "53": "REFCLK_N", "54": "PEWAKE#", "55": "REFCLK_P",
     "57": "GND", "69": "PEDET", "70": "+3V3", "71": "GND",
     "72": "+3V3", "73": "GND", "74": "+3V3", "75": "GND",
-    "76": "GND", "77": "GND",
 }
 
 DOCUMENTED_ROWS = (
@@ -96,7 +95,7 @@ DOCUMENTED_ROWS = (
 
 
 def pad_map(footprint):
-    return {pad.GetNumber(): pad for pad in footprint.Pads()}
+    return {pad.GetNumber(): pad for pad in footprint.Pads() if pad.GetNumber()}
 
 
 def check_nets(reference, pads, expected, findings):

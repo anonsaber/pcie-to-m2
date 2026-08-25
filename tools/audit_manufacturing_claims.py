@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Reject stale or unsupported manufacturing claims in authoritative files."""
+
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def require(path: str, needle: str) -> None:
+    text = (ROOT / path).read_text(encoding="utf-8")
+    if needle not in text:
+        raise SystemExit(f"FAIL: {path} is missing required manufacturing claim: {needle}")
+
+
+def forbid(path: str, needle: str) -> None:
+    text = (ROOT / path).read_text(encoding="utf-8")
+    if needle in text:
+        raise SystemExit(f"FAIL: {path} contains stale/unsupported manufacturing claim: {needle}")
+
+
+def main() -> None:
+    require("PCIe_to_M2.kicad_sch", "JLC04161H-1080")
+    require("PCIe_to_M2.kicad_sch", "W=0.123mm, gap=0.1524mm")
+    forbid("PCIe_to_M2.kicad_sch", "JLC04161H-3313")
+    forbid("PCIe_to_M2.kicad_sch", "W=0.145mm, gap=0.127mm")
+
+    require("docs/production/JLC_CN_EVIDENCE.md", "x4 electrical / x8 mechanical")
+    require("docs/production/JLC_CN_EVIDENCE.md", "沉金软金")
+    require("docs/production/JLC_CN_EVIDENCE.md", "1.44..1.70 mm")
+    require("docs/production/JLC_CN_EVIDENCE.md", "首板偏差已接受")
+    require("docs/production/JLC_CN_EVIDENCE.md", "项目负责人人工审批 PASS")
+    require("docs/production/JLC_CN_EVIDENCE.md", "dummy 无铜、无镀层和绝缘要求：证据 PASS")
+    require("docs/production/J1_BEVEL_REQUIREMENTS.md", "dummy 无铜区不镀金")
+    require("docs/tracking/OPEN_ITEMS.md", "标准结构 PASS")
+    require("docs/tracking/OPEN_ITEMS.md", "首板下单阻塞项")
+    require("docs/tracking/OPEN_ITEMS.md", "首板后量产放行关卡")
+    require("docs/tracking/OPEN_ITEMS.md", "禁止降级成")
+    require("docs/tracking/OPEN_ITEMS.md", "JLC BOM/CPL（仅路线 A）")
+    require("docs/production/ASSEMBLY_ROUTES.md", "默认常规方案 FAIL")
+    require("docs/production/ASSEMBLY_ROUTES.md", "路线 A 状态保持 **BLOCKED**")
+    require("docs/production/ASSEMBLY_ROUTES.md", "路线 B 的 PASS 条件")
+    require("docs/production/ASSEMBLY_ROUTES.md", "成品外形不得有正向残留")
+    require("docs/production/ASSEMBLY_ROUTES.md", "成品硬上限为 **`38.5 mm`**")
+    require("docs/production/ASSEMBLY_ROUTES.md", "最坏高度为 `38.2 mm`")
+    require("docs/tracking/OPEN_ITEMS.md", "V-cut 最大正公差结果为 `38.4 mm`")
+    require("docs/production/ASSEMBLY_ROUTES.md", "仅“客户可以自行打磨”不能作为本项目 PASS 证据")
+    require("docs/tracking/OPEN_ITEMS.md", "在线默认上下各 16 mm 工艺边会占用 J1")
+    forbid("docs/tracking/OPEN_ITEMS.md", "项目偏差待接受")
+    forbid("docs/tracking/OPEN_ITEMS.md", "盖绿油待在线预览")
+    forbid("README.md", "确认 dummy 盖绿油")
+
+    print("PASS: authoritative manufacturing claims are current and evidence-bounded")
+
+
+if __name__ == "__main__":
+    main()
