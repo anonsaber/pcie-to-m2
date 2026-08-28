@@ -47,6 +47,7 @@ FORMAL_INPUTS = (
     "docs/production/BOM.md",
     "docs/production/JLC_CN_EVIDENCE.md",
     "docs/production/JLC_DFM_CONSTRAINTS.md",
+    "docs/production/JLC_ONLINE_CAM_2026-08-28.md",
     "docs/production/J1_BEVEL_REQUIREMENTS.md",
     "docs/production/POWER_VALIDATION.md",
     "docs/production/PRODUCTION.md",
@@ -65,6 +66,8 @@ VERIFICATION_TOOLS = (
     "tools/apply_jlc_dfm_constraints.py",
     "tools/apply_jlc_dfm_round2.py",
     "tools/apply_jlc_dfm_round3.py",
+    "tools/apply_jlc_dfm_round4.py",
+    "tools/apply_jlc_dfm_round5.py",
     *(f"tools/{audit}" for audit in AUDITS),
 )
 

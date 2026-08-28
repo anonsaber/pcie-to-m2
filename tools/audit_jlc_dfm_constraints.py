@@ -31,6 +31,16 @@ COMP_MASK_MARGIN_MM = 0.020
 U1_EXTERNAL_THERMAL_VIAS = {
     (7.3, 12.6), (8.1, 12.6), (7.3, 16.2), (8.1, 16.2),
 }
+PROHIBITED_SHARP_VERTICES = {
+    ("PER0_N", pcbnew.F_Cu, (36.0, 30.664)),
+    ("PER1_N", pcbnew.F_Cu, (34.0, 29.164)),
+    ("PER2_N", pcbnew.F_Cu, (32.0, 27.664)),
+    ("PER3_N", pcbnew.F_Cu, (30.0, 26.164)),
+    ("REFCLK_P", pcbnew.B_Cu, (33.0, 7.636)),
+    ("PET0_P", pcbnew.B_Cu, (37.0, 13.436)),
+    ("PET1_P", pcbnew.B_Cu, (41.0, 16.436)),
+    ("PET2_P", pcbnew.B_Cu, (45.0, 19.436)),
+}
 
 
 def mm(value):
@@ -63,6 +73,20 @@ def main():
     controlled = [item for item in high_speed_tracks if math.isclose(mm(item.GetWidth()), CONTROLLED_WIDTH_MM, abs_tol=0.0005)]
     if not controlled:
         findings.append("No 0.123 mm controlled-impedance high-speed segments remain")
+    remaining_sharp_vertices = set()
+    for track in high_speed_tracks:
+        for endpoint in endpoints(track):
+            for net, layer, vertex in PROHIBITED_SHARP_VERTICES:
+                if (
+                    track.GetNetname() == net
+                    and track.GetLayer() == layer
+                    and math.dist(endpoint, vertex) <= 0.002
+                ):
+                    remaining_sharp_vertices.add((net, vertex))
+    if remaining_sharp_vertices:
+        findings.append(
+            f"Pre-round5 acute vertices remain: {sorted(remaining_sharp_vertices)}"
+        )
 
     j2 = board.FindFootprintByReference("J2")
     if j2 is None:
@@ -128,8 +152,13 @@ def main():
         if not math.isclose(mm(item.GetWidth()), 0.30, abs_tol=0.001):
             findings.append("A J2 +3V3 fanout is not 0.30 mm")
 
-    prohibited_vias = {(23.0, 24.0), (4.4, 15.4), (11.0, 13.765)}
-    required_vias = {(23.6, 24.0), (6.1, 11.5), (11.3, 13.765)}
+    prohibited_vias = {
+        (2.4, 4.0), (5.9, 17.3), (23.0, 24.0), (4.4, 15.4),
+        (11.0, 13.765), (11.3, 13.765)
+    }
+    required_vias = {
+        (2.2, 4.0), (6.0, 17.3), (23.6, 24.0), (6.1, 11.5), (11.5, 13.765)
+    }
     all_vias = {location(item) for item in board.Tracks() if isinstance(item, pcbnew.PCB_VIA)}
     if all_vias & prohibited_vias:
         findings.append(f"Pad-overlapping vias remain at {sorted(all_vias & prohibited_vias)}")
@@ -165,7 +194,8 @@ def main():
         "uses no high-speed escape below 0.105 mm, represents each J2 end GND group "
         "as one copper/mask object with separate vendor-sized paste lands, preserves "
         "logical pin anchors, removes the reviewed same-net copper/mask slivers, and keeps "
-        "ordinary vias outside U1's exposed solder land. Online JLC DFM remains "
+        "ordinary vias outside U1's exposed solder land, and removes the eight reviewed "
+        "pre-round5 acute vertices. Online JLC DFM remains "
         "the release authority for the generated Gerber hash."
     )
 

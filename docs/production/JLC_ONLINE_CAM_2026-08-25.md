@@ -74,4 +74,5 @@ KiCad DRC 为 0 只说明设计满足当前 KiCad 规则；它不能覆盖在线
 - 文件：`fabrication/jlcdfm_preview_2026-08-25/PCIe_to_M2_GERBER_DRILL_PREVIEW_2026-08-25.zip`
 - SHA-256：`64525ad7a47ca2d7be88ddd9e904de90150b8dd6dc55c90b69202e6856b5b0e2`
 - 状态：`PREVIEW_ONLY_NOT_RELEASED`
-- 在线状态：**尚未上传，尚无在线 PASS**。按项目负责人要求，本轮完成本地检查后暂停；只有获得后续上传授权，才以该完整哈希新建在线任务。
+- 截至 2026-08-25 本记录完成时：尚未上传，尚无在线 PASS。
+- 后续状态：该完整哈希已于 2026-08-28 作为任务 `DFMP2608280303` 上传并取得全部危险为 `0` 的结果。随后 PCB 又进行了三个普通 VIA 的警告优化；新候选已由任务 `DFMP2608280361` 独立复核并保持危险全零，详见 `JLC_ONLINE_CAM_2026-08-28.md`。
