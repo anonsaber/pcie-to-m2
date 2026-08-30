@@ -11,7 +11,7 @@
 - `tools/audit_documented_bom.py`：正式装配清单的 21 个贴装位号和 14 个唯一 C-number 均在可读 BOM 与嘉立创国内站证据矩阵中找到相同 MPN 和正式封装。
 - BOM/CPL 本地检查：`21` 个装配位号的数值、封装和嘉立创料号全部一致；J2 为 `Top / 90 deg / C601195`。
 - `tools/audit_j1_dummy_no_copper.py`：J1 恰有 `A1-A32/B1-B32` 共 64 个有效接触焊盘；x8-only dummy 舌片四层禁铜且无阻焊开窗。
-- `tools/audit_j2_orientation.py`：J2 为正面/90°，1 脚端和朝向 2280 支柱的插卡轴未改变；实际机械配合仍需首件验证。
+- `tools/audit_j2_orientation.py`：J2 为正面/90°，1 脚端和朝向 2260 板载支柱的插卡轴已锁定；2280 目标由打印转接件延伸，实际机械配合仍需首件验证。
 
 ## 2. 本次修正
 
@@ -28,14 +28,15 @@ PCB 中 `RACT1` 的 Value 字段曾被误写为 `13k`；原理图、正式 BOM �
 
 ## 3. 明确允许的 PCB-only 对象
 
-- `H3`：M.2 2280 接地支柱，是机械件，不进入 SMT BOM/CPL。
+- `H3`：M.2 2260 接地支柱，是机械件，不进入 SMT BOM/CPL。
+- `H4` / `H5`：打印转接件使用的 M3 NPTH，是机械孔，不进入 SMT BOM/CPL。
 - `J2.76` / `J2.77`：生产封装中的接地外壳焊盘，不属于 67 个 M.2 信号触点。
 - 原理图中明确 no-connect 的引脚不参与已连接网络比对。
 
 ## 4. 明确保留的结构差异
 
 - J1 的电气符号只表达有效 x4 引脚；PCB 额外表达 x8 机械舌片和 dummy 四层禁铜区。该差异不能用于放宽 A/B 面或网络检查。
-- H3 只存在于 PCB，是不进入 SMT BOM/CPL 的 M.2 机械支柱。
+- H3/H4/H5 只存在于 PCB，是不进入 SMT BOM/CPL 的机械对象。
 - 除上述 J1 机械表达和 PCB-only 对象外，21 个贴装位号的 Value、Footprint 和 C-number 不允许存在未记录差异。
 
 ## 5. 重跑方法

@@ -56,7 +56,7 @@ def main():
 
     # The rectangle deliberately covers the full board envelope. KiCad clips
     # the filled copper to Edge.Cuts, including the PCIe keys and reliefs.
-    bounds = (-0.5, -0.5, 110.5, 38.5)
+    bounds = (-0.5, -0.5, 99.799976, 38.5)
     add_plane(board, gnd, pcbnew.In1_Cu, PLANE_NAMES[0], bounds)
     add_plane(board, gnd, pcbnew.In2_Cu, PLANE_NAMES[1], bounds)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())

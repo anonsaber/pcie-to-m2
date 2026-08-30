@@ -32,10 +32,10 @@ sys.path.insert(0, str(KICAD_SITE))
 import pcbnew  # noqa: E402
 
 
-# H3 is mechanical hardware. J2 pads 76/77 are grounded shell tabs that are
+# H3/H4/H5 are mechanical hardware. J2 pads 76/77 are grounded shell tabs that are
 # present in the production footprint but not in the 67-pin schematic symbol.
 ALLOWED_PCB_ONLY = {("J2", "76"), ("J2", "77")}
-ALLOWED_PCB_ONLY_REFS = {"H3"}
+ALLOWED_PCB_ONLY_REFS = {"H3", "H4", "H5"}
 
 
 def normalize_net(name):
@@ -128,7 +128,7 @@ def main():
     print(
         "schematic-pcb-parity: PASS; "
         f"connected schematic pins={len(schematic)}; net mismatches=0; "
-        "allowed PCB-only items=H3,J2.76,J2.77"
+        "allowed PCB-only items=H3,H4,H5,J2.76,J2.77"
     )
 
 

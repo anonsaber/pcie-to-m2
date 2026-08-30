@@ -228,7 +228,7 @@ def optimize_candidate_placement(board):
         "COUT2": (18.0000, 3.0000),
         "CCOMP1": (10.0000, 17.5000),
         "J2": (22.3500 + M2_X_SHIFT_MM, 14.0000),
-        "H3": (101.0000 + M2_X_SHIFT_MM, 13.0000),
+        "H3": (81.0000 + M2_X_SHIFT_MM, 13.0000),
         "C_M2_1": (31.0000 + M2_X_SHIFT_MM, 2.0000),
         "C_M2_2": (35.0000 + M2_X_SHIFT_MM, 2.0000),
         "C_M2_3": (39.0000 + M2_X_SHIFT_MM, 2.0000),
@@ -241,7 +241,7 @@ def optimize_candidate_placement(board):
         footprint.SetPosition(mm_point(*position))
 
     if RIGHT_EDGE_EXTENSION_MM:
-        original_right = pcbnew.FromMM(110.0)
+        original_right = pcbnew.FromMM(99.3)
         extension = mm_point(RIGHT_EDGE_EXTENSION_MM, 0)
         for item in board.GetDrawings():
             if item.GetLayer() != pcbnew.Edge_Cuts:

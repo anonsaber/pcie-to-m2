@@ -180,7 +180,7 @@ SOP-8 裸露焊盘（exposed pad）的热性能高度取决于布局铜。必须
 - **JLCPCB 料号：**`C601195`
 - **描述：**M.2 NGFF、M-key、67P、0.5 mm 间距、直角 SMT、4.2 mm 高度、母座。
 - **采购：**JLCPCB 原生器件（JLCPCB-native）— EasyEDA 库、SMT 贴装、Economic/Standard PCBA。已下载本地 EasyEDA 数据和 UMAX/JLC 图纸（`datasheets/umax/C601195_UMAX_91302-42-067RDM_lcsc.pdf`）。
-- **BOM 状态：**`待人工确认`。正式 PCB 封装已按下载图纸和本地 EasyEDA 数据检查；4.2 mm、67 个触点、M-key、外壳脚和定位柱均已表达，DRC 通过。`tools/audit_j2_orientation.py` 已锁定 Top/90°、1 脚端和指向 H3 的 2280 插卡轴。
+- **BOM 状态：**`待人工确认`。正式 PCB 封装已按下载图纸和本地 EasyEDA 数据检查；4.2 mm、67 个触点、M-key、外壳脚和定位柱均已表达，DRC 通过。`tools/audit_j2_orientation.py` 已锁定 Top/90°、1 脚端和指向 H3 的 2260 板载轴；2280 尾端由独立打印转接件固定。
 - **BOM 锁定前：**只剩嘉立创服务器端焊盘/旋转预览和首件实际插卡配合。
 - **仅供参考：**TE `1-2199230-5` / `C590854` 仅作为几何参考保留；生产采购偏向 JLC 原生器件（JLC-native）`C601195`。
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lock the reviewed C601195 front-side orientation and 2280 insertion axis."""
+"""Lock C601195 orientation and the native 2260 mounting axis."""
 
 from pathlib import Path
 import math
@@ -60,7 +60,7 @@ def main():
     j2_pos = point_mm(j2)
     h3_pos = point_mm(h3)
     axis = (h3_pos[0] - j2_pos[0], h3_pos[1] - j2_pos[1])
-    if not (math.isclose(axis[0], 78.65, abs_tol=0.05) and math.isclose(axis[1], -1.0, abs_tol=0.05)):
+    if not (math.isclose(axis[0], 58.65, abs_tol=0.05) and math.isclose(axis[1], -1.0, abs_tol=0.05)):
         findings.append(f"J2-to-H3 insertion axis changed: delta={axis} mm")
 
     print("# J2 C601195 Orientation Audit\n")
@@ -72,8 +72,8 @@ def main():
         raise SystemExit(1)
     print(
         "Result: **PASS**. J2 is front-side/90 deg, pin 1 remains at the reviewed end, "
-        "and the M.2 insertion axis points from J2 toward the 2280 standoff. Physical "
-        "first-article fit is still required."
+        "and the M.2 insertion axis points from J2 toward the native 2260 standoff. "
+        "The 2280 target uses the documented external adapter; physical fit still requires first-article testing."
     )
 
 

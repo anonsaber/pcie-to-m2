@@ -44,15 +44,21 @@ FORMAL_INPUTS = (
     "README.md",
     "docs/design/DESIGN.md",
     "docs/design/LAYOUT.md",
+    "docs/assets/mechanical/m2_2260_to_2280_adapter.svg",
+    "docs/mechanical/M2_2260_TO_2280_ADAPTER.md",
+    "docs/production/ASSEMBLY_ROUTES.md",
     "docs/production/BOM.md",
     "docs/production/JLC_CN_EVIDENCE.md",
     "docs/production/JLC_DFM_CONSTRAINTS.md",
     "docs/production/JLC_ONLINE_CAM_2026-08-28.md",
+    "docs/production/JLC_ONLINE_CAM_2026-08-30.md",
     "docs/production/J1_BEVEL_REQUIREMENTS.md",
     "docs/production/POWER_VALIDATION.md",
     "docs/production/PRODUCTION.md",
     "docs/tracking/OPEN_ITEMS.md",
     "docs/tracking/SCHEMATIC_PARITY_REVIEW.md",
+    "libraries/Custom.pretty/M2_2260_standoff_GND_H3.kicad_mod",
+    "libraries/Custom.pretty/M3_NPTH_3.4mm.kicad_mod",
     "libraries/Production.pretty/L_CKST0603_7p4x6p6_JLC_C3002639.kicad_mod",
     "libraries/Production.pretty/PCIe_x8_mech_x4_active_edge_candidate.kicad_mod",
     "libraries/Production.pretty/RT8296AHZSP_SOP8_EP_Option1_JLC_C259730.kicad_mod",
@@ -62,6 +68,7 @@ FORMAL_INPUTS = (
 VERIFICATION_TOOLS = (
     "tools/generate_manufacturing_preview.py",
     "tools/generate_jlc_bom_cpl.py",
+    "tools/export_mechanical_dxf.py",
     "tools/add_j1_bevel_inner_keepout.py",
     "tools/apply_jlc_dfm_constraints.py",
     "tools/apply_jlc_dfm_round2.py",
@@ -105,6 +112,15 @@ def normalize_generated_timestamps(path: Path, generated_date: str) -> None:
         text,
     )
     path.write_text(text, encoding="utf-8")
+
+
+def write_deterministic_zip(target: Path, paths: list[Path]) -> None:
+    with zipfile.ZipFile(target, "w") as bundle:
+        for path in sorted(paths):
+            info = zipfile.ZipInfo(path.name, date_time=(1980, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o100644 << 16
+            bundle.writestr(info, path.read_bytes())
 
 
 def main() -> None:
@@ -156,7 +172,8 @@ def main() -> None:
         run(
             [
                 str(KICAD_CLI), "pcb", "export", "drill", "--format", "excellon",
-                "--excellon-units", "mm", "--generate-map", "--map-format", "gerberx2",
+                "--excellon-units", "mm", "--excellon-separate-th",
+                "--generate-map", "--map-format", "gerberx2",
                 "--generate-report", "--report-path", str(drill / "PCIe_to_M2_drill_report.txt"),
                 "--output", str(drill) + "/", str(PCB),
             ]
@@ -165,11 +182,22 @@ def main() -> None:
         for source in gerbers.iterdir():
             if source.is_file():
                 shutil.copy2(source, package / source.name)
-        shutil.copy2(drill / "PCIe_to_M2.drl", package / "PCIe_to_M2.drl")
+        for source in drill.glob("*.drl"):
+            shutil.copy2(source, package / source.name)
         shutil.copy2(IMPEDANCE, package / IMPEDANCE.name)
         for generated in package.iterdir():
             if generated.suffix.lower() in {".gbr", ".gbrjob", ".drl"}:
                 normalize_generated_timestamps(generated, args.date)
+
+        full_archive = temp / f"PCIe_to_M2_GERBER_DRILL_PREVIEW_{args.date}.zip"
+        dfm_archive = temp / f"PCIe_to_M2_JLC_DFM_UPLOAD_{args.date}.zip"
+        package_files = [path for path in package.iterdir() if path.is_file()]
+        dfm_files = [
+            path for path in package_files
+            if path.suffix.lower() in {".gbr", ".gbrjob", ".drl"}
+        ]
+        write_deterministic_zip(full_archive, package_files)
+        write_deterministic_zip(dfm_archive, dfm_files)
 
         manifest = {
             "status": "PREVIEW_ONLY_NOT_RELEASED",
@@ -192,14 +220,24 @@ def main() -> None:
                 if path.is_file()
             },
             "package": {path.name: sha256(path) for path in sorted(package.iterdir())},
+            "archives": {
+                full_archive.name: {
+                    "purpose": "complete manufacturing preview including the separate impedance workbook",
+                    "sha256": sha256(full_archive),
+                },
+                dfm_archive.name: {
+                    "purpose": "JLC online CAM/DFM upload; Gerber, Gerber job and split PTH/NPTH drill files only",
+                    "sha256": sha256(dfm_archive),
+                    "files": [path.name for path in sorted(dfm_files)],
+                },
+            },
             "first_board_order_blockers": [
-                "current JLC CAM preview confirmation of active-x4 openings, a metal-free dummy tongue, and the locked finished outline",
                 "order lock to JLC04161H-1080, 1 oz outer / 0.5 oz inner copper, and 85-ohm controlled impedance",
                 "one assembly route closed per docs/production/ASSEMBLY_ROUTES.md: JLC SMT with an approved removable panel that does not touch J1 plus server-side BOM/CPL preview, or PCB-only with BOM, assembly method, and pre-power checks explicitly approved",
             ],
             "production_release_gates_after_first_board": [
                 "incoming-board edge-thickness screening against the PCIe 1.44..1.70 mm range",
-                "first-board electrical and mechanical tests including the confirmed M.2 M-key 2280 MT7916 target",
+                "first-board electrical and mechanical tests including the M.2 M-key 2280 MT7916 target and the 2260-to-2280 printed adapter",
             ],
         }
         (temp / "MANIFEST.json").write_text(
@@ -209,13 +247,6 @@ def main() -> None:
         if output_dir.exists():
             shutil.rmtree(output_dir)
         shutil.copytree(temp, output_dir)
-        archive = output_dir / f"PCIe_to_M2_GERBER_DRILL_PREVIEW_{args.date}.zip"
-        with zipfile.ZipFile(archive, "w") as bundle:
-            for path in sorted((output_dir / "package").iterdir()):
-                info = zipfile.ZipInfo(path.name, date_time=(1980, 1, 1, 0, 0, 0))
-                info.compress_type = zipfile.ZIP_DEFLATED
-                info.external_attr = 0o100644 << 16
-                bundle.writestr(info, path.read_bytes())
 
     print(f"PASS: manufacturing preview generated at {output_dir}")
     print(f"Manifest: {output_dir / 'MANIFEST.json'}")
