@@ -57,10 +57,10 @@
 
 ## 原理图与 PCB 一致性
 
-- `tools/verify_schematic_pcb_parity.py` 对所有已连接原理图引脚按位号、引脚号和网络名逐项比对，当前结果为 PASS。
+- `tools/verify_schematic_pcb_parity.py` 先检查全部器件的 Footprint 属性和全部原理图引脚/PCB 焊盘编号，再对已连接引脚按位号、引脚号和网络名逐项比对，当前结果为 PASS。J2 已锁定为 67-contact M-key 集合 `1-58,67-75`，键缺口 `59-66` 不得存在。
 - `tools/audit_external_pinmap.py` 对外部 PCIe/M.2 引脚映射和 J1 A/B 铜层方向进行独立检查，当前结果为 PASS。
 - `tools/audit_documented_bom.py` 对正式 BOM 与嘉立创国内证据文档覆盖进行检查，当前结果为 PASS。
-- `H3`、`H4`、`H5`、`J2.76` 和 `J2.77` 是明确记录的 PCB-only 机械/外壳对象。
+- `H3`、`H4`、`H5` 以及 J2 的无编号外壳固定焊盘是明确记录的 PCB-only 机械对象。
 - J1 的 x4 电气符号与 x8 机械/x4 有效封装差异记录在 `SCHEMATIC_PARITY_REVIEW.md`；21 个贴装位号的 Value、Footprint 和 C-number 当前没有允许差异。
 - 任何原理图连接、PCB 网络、封装引脚或位号变更后，都必须重跑一致性检查、ERC、DRC 和 BOM/CPL 验证。
 

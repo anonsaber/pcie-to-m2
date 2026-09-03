@@ -30,16 +30,24 @@ PCB 中 `RACT1` 的 Value 字段曾被误写为 `13k`；原理图、正式 BOM �
 
 - `H3`：M.2 2260 接地支柱，是机械件，不进入 SMT BOM/CPL。
 - `H4` / `H5`：打印转接件使用的 M3 NPTH，是机械孔，不进入 SMT BOM/CPL。
-- `J2.76` / `J2.77`：生产封装中的接地外壳焊盘，不属于 67 个 M.2 信号触点。
-- 原理图中明确 no-connect 的引脚不参与已连接网络比对。
+- J2 无编号外壳固定焊盘：生产封装中的机械焊盘，不属于 67 个 M.2 电气触点，也不应伪造为 76/77 号电气引脚。
+- 原理图中明确 no-connect 的引脚不参与网络名比对，但其引脚号仍必须在 PCB 封装中存在；M-key 键缺口 `59-66` 不是引脚，不得用 no-connect 虚拟引脚代替。
 
-## 4. 明确保留的结构差异
+## 4. 2026-09-03 M-key 与跨软件导入复核
+
+- UMAX `C601195` 是 75-position、67-contact M-key 连接器。生产封装和正式 PCB 的电气焊盘集合为 `1-58`、`67-75`；`59-66` 对应 M-key 实体缺口，正确结果是没有焊盘。
+- 旧原理图符号错误地保留了 `59-66` 八个虚拟 no-connect 引脚。KiCad 已连接网络比对不会报告它们，但部分第三方导入器会正确地将其判断为“原理图有引脚、PCB 无焊盘”。现已从嵌入符号、J2 实例和 no-connect 标记中删除，并将符号名改为 `M2_M_Key_67contact`。
+- `tools/verify_schematic_pcb_parity.py` 现检查所有原理图器件均具有非空 Footprint 属性、所有原理图引脚均存在同号 PCB 焊盘，并显式锁定 J2 的 67-contact M-key 编号集合；未连接引脚不再能绕过封装焊盘检查。
+- 正式 KiCad 源文件和 KiCad 导出网表中均不存在 `$1I2`。导出网表的全部 22 个原理图器件都有非空 Footprint 属性；`U1` 明确绑定 `Production:RT8296AHZSP_SOP8_EP_Option1_JLC_C259730`。因此“`$1I2` 缺少封装”不对应当前正式器件，属于第三方导入过程生成的临时对象或导入器误读，不得据此修改任一真实元件。
+- 修正后 KiCad 10.0.5 ERC 为 `0` 错误、`0` 警告；全引脚原理图/PCB 检查为 `22` 个器件、`178` 个原理图引脚、`143` 个已连接引脚、`0` 个网络差异。
+
+## 5. 明确保留的结构差异
 
 - J1 的电气符号只表达有效 x4 引脚；PCB 额外表达 x8 机械舌片和 dummy 四层禁铜区。该差异不能用于放宽 A/B 面或网络检查。
 - H3/H4/H5 只存在于 PCB，是不进入 SMT BOM/CPL 的机械对象。
 - 除上述 J1 机械表达和 PCB-only 对象外，21 个贴装位号的 Value、Footprint 和 C-number 不允许存在未记录差异。
 
-## 5. 重跑方法
+## 6. 重跑方法
 
 ```sh
 /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3 \
