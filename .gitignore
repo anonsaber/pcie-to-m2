@@ -22,9 +22,3 @@ outputs/
 review/
 artifacts/
 simulation/
-
-# The generator is source code; generated files beside it remain ignored.
-!outputs/
-!outputs/pcie-to-m2-jlc-impedance/
-outputs/pcie-to-m2-jlc-impedance/*
-!outputs/pcie-to-m2-jlc-impedance/build_impedance_requirement.mjs

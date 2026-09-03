@@ -133,7 +133,7 @@
 旧 110 mm 版本的不可下单制造预览包位于 `fabrication/jlcdfm_preview_2026-08-28/`，仅供历史追溯：
 
 - 可上传的纯 CAM ZIP：`fabrication/jlcdfm_preview_2026-08-30/PCIe_to_M2_JLC_DFM_UPLOAD_2026-08-30.zip`。不得把阻抗表、BOM/CPL、PDF 或说明文档混入此 ZIP。
-- 阻抗要求工作簿：`fabrication/jlcdfm_preview_2026-08-28/package/PCIe_to_M2_JLC_impedance_requirement.xlsx`
+- 正式阻抗要求：`docs/production/IMPEDANCE_REQUIREMENTS.md`；制造预览包会附带该文档的副本。
 - BOM/CPL 上传文件：`bom/jlc_preview_current/`
 
 本地合理性检查：

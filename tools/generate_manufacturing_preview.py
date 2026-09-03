@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 KICAD_CLI = Path("/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli")
 PCB = ROOT / "PCIe_to_M2.kicad_pcb"
 SCH = ROOT / "PCIe_to_M2.kicad_sch"
-IMPEDANCE = ROOT / "outputs/pcie-to-m2-jlc-impedance/PCIe_to_M2_JLC_impedance_requirement.xlsx"
+IMPEDANCE = ROOT / "docs/production/IMPEDANCE_REQUIREMENTS.md"
 AUDITS = (
     "verify_schematic_pcb_parity.py",
     "audit_external_pinmap.py",
@@ -50,6 +50,7 @@ FORMAL_INPUTS = (
     "docs/production/BOM.md",
     "docs/production/JLC_CN_EVIDENCE.md",
     "docs/production/JLC_DFM_CONSTRAINTS.md",
+    "docs/production/IMPEDANCE_REQUIREMENTS.md",
     "docs/production/JLC_ONLINE_CAM_2026-08-28.md",
     "docs/production/JLC_ONLINE_CAM_2026-08-30.md",
     "docs/production/J1_BEVEL_REQUIREMENTS.md",
@@ -131,7 +132,7 @@ def main() -> None:
     if not KICAD_CLI.exists():
         raise SystemExit(f"KiCad CLI not found: {KICAD_CLI}")
     if not IMPEDANCE.exists():
-        raise SystemExit(f"Impedance workbook not found: {IMPEDANCE}")
+        raise SystemExit(f"Impedance requirements document not found: {IMPEDANCE}")
 
     output_dir = ROOT / f"fabrication/jlcdfm_preview_{args.date}"
     with tempfile.TemporaryDirectory() as temp_name:
@@ -222,7 +223,7 @@ def main() -> None:
             "package": {path.name: sha256(path) for path in sorted(package.iterdir())},
             "archives": {
                 full_archive.name: {
-                    "purpose": "complete manufacturing preview including the separate impedance workbook",
+                    "purpose": "complete manufacturing preview including the impedance requirements document",
                     "sha256": sha256(full_archive),
                 },
                 dfm_archive.name: {

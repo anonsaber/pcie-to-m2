@@ -179,7 +179,7 @@
 | `PCIe_to_M2.trace_pcb` / `.backup` | PCB 追踪/协作辅助状态及备份。 |
 | `PCIe_to_M2.trace_sch` / `.backup` | 原理图追踪/协作辅助状态及备份。 |
 
-`outputs/pcie-to-m2-jlc-impedance/build_impedance_requirement.mjs` 是生成脚本源码，不属于生成结果，因此保留在 Git；同目录下的工作簿、预览图和运行时依赖不提交。`simulation/` 中只保存本地生成结果；仿真脚本和可读结论分别保存在 `tools/` 与 `docs/verification/`，需要提交 Git。
+`outputs/` 中只保存本地生成结果，整个目录不提交 Git。正式阻抗要求保存在 `docs/production/IMPEDANCE_REQUIREMENTS.md`，不再依赖工作簿生成脚本。`simulation/` 中同样只保存本地生成结果；仿真脚本和可读结论分别保存在 `tools/` 与 `docs/verification/`，需要提交 Git。
 
 ## 生成物和工作流
 
