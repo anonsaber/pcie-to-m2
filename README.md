@@ -44,7 +44,8 @@
 4. `docs/production/JLC_CN_EVIDENCE.md`：查看每个料号和金手指结论的国内嘉立创证据；
 5. `docs/production/J1_BEVEL_REQUIREMENTS.md`：查看金手指斜边、内层禁铜和绝对禁止事项；
 6. `docs/design/DESIGN.md`：查看完整电气与机械要求；
-7. `docs/production/POWER_VALIDATION.md`：首板到货后的实测步骤。
+7. `docs/production/POWER_VALIDATION.md`：电源计算、模型结论和首板到货后的实测步骤；
+8. `docs/verification/ELECTRICAL_SIMULATION_2026-09-03.md`：电源平均模型与 PCIe 参数分析、结果和适用边界。
 
 项目以 `PCIe_to_M2.kicad_sch` 和 `PCIe_to_M2.kicad_pcb` 为正式设计。文档解释设计意图，BOM/CPL 告诉贴片厂购买和放置什么，Gerber/预览图属于可重新生成结果，不能反过来替代正式设计。
 
@@ -114,6 +115,7 @@
 | `docs/production/JLC_CN_EVIDENCE.md` | 嘉立创国内站元件/工艺证据、逐料号参数、J1 人工确认问题和首板放行边界。 |
 | `docs/production/JLC_ONLINE_CAM_2026-08-30.md` | 当前 99.3 mm 纯 CAM 包的在线任务、哈希、PTH/NPTH 分类和危险全零证据。 |
 | `docs/production/POWER_VALIDATION.md` | 电源架构、理论计算、原型测试计划、实测数据和电源验证结论。 |
+| `docs/verification/ELECTRICAL_SIMULATION_2026-09-03.md` | 可复现的 RT8296A 平均模型、PCIe Gen3 参数分析及不能替代的验证项目。 |
 | `docs/production/ASSEMBLY_ROUTES.md` | 嘉立创 SMT 可拆工艺边与人工装配两条首板技术路线、在线检查结果和各自 PASS 条件。 |
 | `docs/tracking/OPEN_ITEMS.md` | 首板下单阻塞项与首板后量产验证关卡的单一清单。 |
 | `docs/tracking/REJECTED_OPTIONS.md` | 已淘汰、替换、拒绝和未进入正式设计的历史方案及其影响。 |
@@ -138,6 +140,7 @@
 | `fabrication/` | Gerber、钻孔、阻抗要求等制造预览包；可从正式 PCB 重新生成。 |
 | `outputs/` | 工具生成的分析输出、阻抗工作簿和预览图；其中的生成脚本源码例外保留。 |
 | `review/` | 面向人工检查的 PCB 前后视 SVG/PNG 和讨论图；可重新生成。 |
+| `simulation/` | 电源平均模型和 PCIe 参数分析生成的 CSV、JSON、SVG；由 `tools/` 中脚本重新生成，仅本地保留。 |
 | `tools/` | 修改、布线、审计、BOM/CPL 生成、预览和机械同步校验脚本。 |
 
 ## 当前文件归属
@@ -176,12 +179,13 @@
 | `PCIe_to_M2.trace_pcb` / `.backup` | PCB 追踪/协作辅助状态及备份。 |
 | `PCIe_to_M2.trace_sch` / `.backup` | 原理图追踪/协作辅助状态及备份。 |
 
-`outputs/pcie-to-m2-jlc-impedance/build_impedance_requirement.mjs` 是生成脚本源码，不属于生成结果，因此保留在 Git；同目录下的工作簿、预览图和运行时依赖不提交。
+`outputs/pcie-to-m2-jlc-impedance/build_impedance_requirement.mjs` 是生成脚本源码，不属于生成结果，因此保留在 Git；同目录下的工作簿、预览图和运行时依赖不提交。`simulation/` 中只保存本地生成结果；仿真脚本和可读结论分别保存在 `tools/` 与 `docs/verification/`，需要提交 Git。
 
 ## 生成物和工作流
 
-- `audit/`、`bom/`、`fabrication/`、`outputs/` 和 `review/` 中的内容由工具或审查流程生成。
+- `audit/`、`bom/`、`fabrication/`、`outputs/`、`review/` 和 `simulation/` 中的内容由工具或审查流程生成。
 - 修改正式设计后，应按相关文档和 `tools/` 脚本重新生成这些本地产物。
+- 在线 DFM 下载的 JSON/ZIP 只作为本地缓存，不得用 `git add -f` 绕过忽略规则；Git 中只固化任务编号、输入包哈希、结论、关键数值和必要的可读截图。
 - 在安装了 KiCad 的机器上，运行 `python3 tools/generate_manufacturing_preview.py` 可先执行全部发布检查，再生成制造预览包；`MANIFEST.json` 会哈希原理图、PCB、DXF、正式文档、生产封装、验证工具、BOM/CPL 和制造输出，防止不同版本被误拼在一起。
 - `PCIe_to_M2.drc.rpt` 和 `PCIe_to_M2.erc.rpt` 是检查快照，不能替代重新运行 DRC/ERC。
 - `.git/` 等版本控制元数据和 `.DS_Store` 等操作系统元数据不属于项目交付内容。
@@ -193,7 +197,7 @@
 - 根目录或一级目录新增、删除、重命名，或目录职责发生变化。
 - 正式源文件、候选文件、历史文件和生成物之间的归属发生变化。
 - 文档、封装库、工具脚本或生成目录的路径发生变化。
-- 工具链改变了 `audit/`、`bom/`、`fabrication/`、`outputs/` 或 `review/` 的职责。
+- 工具链改变了 `audit/`、`bom/`、`fabrication/`、`outputs/`、`review/` 或 `simulation/` 的职责。
 - 新增可由正式设计和工具重新生成的报告、预览、缓存、备份或会话状态文件。
 - 日期命名的候选、审查和生成物保留本地历史版本；除非目录职责改变，否则不需要因单个生成物增删而修改本 README。
 

@@ -1,6 +1,8 @@
 *.swp
 .history/
 .DS_Store
+__pycache__/
+*.py[cod]
 
 # Local KiCad/editor state and historical snapshots
 *.backup
@@ -19,6 +21,7 @@ fabrication/
 outputs/
 review/
 artifacts/
+simulation/
 
 # The generator is source code; generated files beside it remain ignored.
 !outputs/
