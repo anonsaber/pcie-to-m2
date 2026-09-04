@@ -35,8 +35,9 @@ NON_PROJECT_RISK_NOTE = "stock KiCad / non-project library"
 # (loses the x8 mechanical outline) NOR the stock x8 (BUS_PCIexpress_x8: dummy area
 # would gain copper) is an equivalent substitute.
 CRITICAL_EXPORT_NOTES = {
-    "J1": "x8-mech/x4-active+x4-dummy 自定义封装；active 焊盘几何源自标准 x4（允许）；"
-          "dummy 区必须无铜；禁止整体替换为纯标准 x4（丢 x8 机械外形）或纯标准 x8（dummy 区生铜）",
+    "J1": "J1 = x8-mech 自定义封装；x4 active 焊盘几何源自标准 x4（允许）；"
+          "dummy 区必须无铜无金属；禁止整体替换为纯标准 x4（丢 x8 机械外形）"
+          "或纯标准 x8（dummy 区会生铜）",
 }
 
 # Pragmatic-safe stock libraries: colleague's real .epro import confirmed these

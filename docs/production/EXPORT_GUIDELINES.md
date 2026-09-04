@@ -66,7 +66,7 @@ python3 tools/verify_export_ready.py
 | 位号存在性 | 原理图有而 PCB 无（或反之）的位号列出（注意 H3/H4/H5 等仅机械安装孔可能合理，需人工确认） |
 
 **处理原则：**
-- 封装不一致（如 J1）：在原理图中把 `Footprint` 属性改为与 PCB 一致的 `Production:PCIe_x8_mech_x4_active_edge_candidate`（或反向，以 PCB 最终实物为准），然后重跑脚本至 PASS。**J1 严禁用标准 x4 封装替代**（机械外形 x8、x4-active+x4-dummy 语义，替代是机械级错误，且替代件可能在 dummy 区产生铜违反 `audit_j1_dummy_no_copper.py` 审计）。修复后须重跑 `audit_j1_dummy_no_copper.py` 确认 dummy 区仍无铜。
+- 封装不一致（如 J1）：在原理图中把 `Footprint` 属性改为与 PCB 一致的 `Production:PCIe_x8_mech_x4_active_edge_candidate`（或反向，以 PCB 最终实物为准），然后重跑脚本至 PASS。**J1 严禁用标准 x4 或标准 x8 封装替代**：J1 = x8-mech 自定义封装；x4 active 焊盘几何源自标准 x4（允许）；dummy 区必须无铜无金属；禁止整体替换为纯标准 x4（丢 x8 机械外形）或纯标准 x8（dummy 区会生铜）。替代是机械级错误且可能在 dummy 区产生铜，违反 `audit_j1_dummy_no_copper.py` 审计。修复后须重跑 `audit_j1_dummy_no_copper.py` 确认 dummy 区仍无铜。
 - 标准库引用（无源阻容 LED 等）：若仅使用标准封装，需将封装文件复制进项目库并在原理图中改引用；**不得**在未验证的情况下直接交付（即 $1I2 事故复演路径）。
 - 脚本为只读校验，不修改任何设计文件；修复动作在 KiCad GUI 中手动完成。
 
