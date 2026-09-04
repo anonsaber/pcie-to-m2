@@ -1,0 +1,46 @@
+# 全板元件四源交叉核对表（BOM_CROSSCHECK）
+
+> 生成日期：2026-09-04。比对源：① 原理图 `PCIe_to_M2.kicad_sch` 符号属性；② PCB `PCIe_to_M2.kicad_pcb` footprint 属性与 pad 网络（pcbnew 实测）；③ `docs/production/BOM.md` §1 汇总表；④ `tools/generate_jlc_bom_cpl.py` PARTS 权威定义。
+>
+> 背景：立创 EDA 导入器会把 KiCad 符号属性错位（Value 被放进「名称」列、同符号同封装元件之间值/料号互相串位、PCB 网络显示为「-」，详见 EXPORT_GUIDELINES.md §4.2）。在立创里「应用修改」后，用本表核对全板元件，可确认无静默串值。
+
+## 结论
+
+- **全部 22 个装配位号四源一致，未发现串值/串位错误。**
+- 原理图 netlist 与 PCB pad 网络逐节点精确匹配（178 节点；PCB 多出的 pad 均为 J2 机械孔与 H3–H5 安装孔，符合预期）。
+
+## 逐元件对照
+
+| 位号 | 功能 | 值 (原理图=PCB=BOM) | JLC 料号 | MPN | 封装 | PCB 网络 | 核对 |
+|---|---|---|---|---|---|---|---|
+| J2 | M.2 M-Key socket 4.2mm 67P right-angle | M2_M_Key_C601195 | C601195 | 91302-42-067RDM | UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195 | +3V3,DAS_DSS#,GND,PEDET,PER0_N,PER0_P,PER1_N,PER1_P,PER2_N,PER2_P,PER3_N,PER3_P,PERST#,PET0_N,PET0_P,PET1_N,PET1_P,PET2_N,PET2_P,PET3_N,PET3_P,PEWAKE#,REFCLK_N,REFCLK_P | ✅ 一致 |
+| J1 | PCIe x8 机械（mechanical）长度 / x4 有效（active）板边 | PCIe_x4_Edge | — | — | PCIe_x8_mech_x4_active_edge_candidate | +12V,GND,PCIE_3V3_SLOT,PER0_N,PER0_P,PER1_N,PER1_P,PER2_N,PER2_P,PER3_N,PER3_P,PERST#,PET0_N,PET0_P,PET1_N,PET1_P,PET2_N,PET2_P,PET3_N,PET3_P,PEWAKE#,PRSNT#,REFCLK_N,REFCLK_P | ✅ 预期差异（设计有意） |
+| U1 | RT8296AHZSP 3A synchronous buck | RT8296AHZSP | C259730 | RT8296AHZSP | RT8296AHZSP_SOP8_EP_Option1_JLC_C259730 | +12V,BS,COMP,EN,FB,GND,SS,SW | ✅ 一致 |
+| L1 | 10uH 4A Irms 5A Isat inductor | 10uH | C3002639 | CKST0603-10uH/M | L_CKST0603_7p4x6p6_JLC_C3002639 | +3V3,SW | ✅ 一致 |
+| CIN1 | 10uF 50V X7R 1206 | 10uF | C5449000 | TCC1206X7R106K500HT | C_1206_3216Metric | +12V,GND | ✅ 一致 |
+| CIN2 | 10uF 50V X7R 1206 | 10uF | C5449000 | TCC1206X7R106K500HT | C_1206_3216Metric | +12V,GND | ✅ 一致 |
+| COUT1 | 22uF 16V X5R 0805 | 22uF | C76637 | C2012X5R1C226KT000E | C_0805_2012Metric | +3V3,GND | ✅ 一致 |
+| COUT2 | 22uF 16V X5R 0805 | 22uF | C76637 | C2012X5R1C226KT000E | C_0805_2012Metric | +3V3,GND | ✅ 一致 |
+| CSS1 | 100nF 50V X7R 0603 | 100nF | C282519 | TCC0603X7R104K500CT | C_0603_1608Metric | GND,SS | ✅ 一致 |
+| CBOOT1 | 100nF 50V X7R 0603 | 100nF | C282519 | TCC0603X7R104K500CT | C_0603_1608Metric | BS,SW | ✅ 一致 |
+| CCOMP1 | 3.3nF 50V X7R 0603 | 3.3nF | C1613 | CL10B332KB8NNNC | C_0603_1608Metric | COMP_RC,GND | ✅ 一致 |
+| RCOMP1 | 13k 1% 0603 compensation resistor | 13k | C22797 | 0603WAF1302T5E | R_0603_1608Metric | COMP,COMP_RC | ✅ 一致 |
+| RFB1 | 75k 1% 0603 feedback resistor | 75k | C23242 | 0603WAF7502T5E | R_0603_1608Metric | +3V3,FB | ✅ 一致 |
+| RFB2 | 24k 1% 0603 feedback resistor | 24k | C23352 | 0603WAF2402T5E | R_0603_1608Metric | FB,GND | ✅ 一致 |
+| REN1 | 100k 1% 0603 enable resistor | 100k | C25803 | 0603WAF1003T5E | R_0603_1608Metric | +12V,EN | ✅ 一致 |
+| RACT1 | 2.2k 0603 activity LED resistor | 2.2k | C4190 | 0603WAF2201T5E | R_0603_1608Metric | +3V3,ACT_LED_A | ✅ 一致 |
+| RPEDET1 | 4.7k 0603 PEDET pull-up | 4.7k | C23162 | 0603WAF4701T5E | R_0603_1608Metric | +3V3,PEDET | ✅ 一致 |
+| DACT1 | Green activity LED 0603 | GREEN | C84267 | NCD0603G1 | LED_0603_1608Metric | ACT_LED_A,DAS_DSS# | ✅ 一致 |
+| C_M2_1 | 22uF 16V X5R 0805 | 22uF | C76637 | C2012X5R1C226KT000E | C_0805_2012Metric | +3V3,GND | ✅ 一致 |
+| C_M2_2 | 22uF 16V X5R 0805 | 22uF | C76637 | C2012X5R1C226KT000E | C_0805_2012Metric | +3V3,GND | ✅ 一致 |
+| C_M2_3 | 100nF 50V X7R 0603 | 100nF | C282519 | TCC0603X7R104K500CT | C_0603_1608Metric | +3V3,GND | ✅ 一致 |
+| C_M2_4 | 100nF 50V X7R 0603 | 100nF | C282519 | TCC0603X7R104K500CT | C_0603_1608Metric | +3V3,GND | ✅ 一致 |
+
+## 校验方法说明
+
+- **值**：原理图 `Value` 与 PCB `Value` 规范化（忽略大小写/空格/连字符）后相等。BOM 值列是描述性长文本，仅展示不参与判定。J1 除外：原理图 `PCIe_x4_Edge` vs PCB x8 机械/x4 电气封装名是**设计有意的命名差异**，标记为预期差异。
+- **JLC 料号**：原理图 `JLCPCB` 属性 == PARTS `cnum` == BOM 表料号列（三者严格相等）。PCB footprint 不携带 JLCPCB 属性（KiCad PCB 文件只存 Reference/Value），属正常。J1 为 PCB 制造特征（金手指无料号），豁免。
+- **封装**：原理图 `Footprint` 库名 == PCB footprint 库名（取 `:` 后短名比对）。
+- **网络**：PCB 每 pad 网络与原理图 netlist 逐节点比对，统一去掉层级前缀 `/` 并把 `unconnected-*` 归一为未连接。
+
+*本表与 EXPORT_GUIDELINES.md §4.2 配套维护；重新生成请运行 tools/ 下审计脚本或按本文方法更新。*
