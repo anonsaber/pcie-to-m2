@@ -11,7 +11,11 @@ import xml.etree.ElementTree as ET
 
 
 KICAD_ROOT = Path("/Applications/KiCad/KiCad.app/Contents")
-KICAD_CLI = KICAD_ROOT / "MacOS" / "kicad-cli"
+# Allow overriding kicad-cli on non-macOS hosts (mirrors the
+# PCIE_M2_KICAD_PYTHON escape hatch below; default is unchanged).
+KICAD_CLI = Path(
+    os.environ.get("PCIE_M2_KICAD_CLI", str(KICAD_ROOT / "MacOS" / "kicad-cli"))
+)
 KICAD_PYTHON = (
     KICAD_ROOT / "Frameworks/Python.framework/Versions/3.9/bin/python3.9"
 )

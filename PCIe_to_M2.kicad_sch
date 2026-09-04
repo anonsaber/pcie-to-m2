@@ -280,7 +280,7 @@
     (uuid fe6fe808-7e21-4bcc-9af8-33bd73cae818)
     (property "Reference" "J1" (at 58.73 148.87 0) (effects (font (size 1.27 1.27)) (justify left)))
     (property "Value" "PCIe_x4_Edge" (at 58.73 151.47 0) (effects (font (size 1.27 1.27)) (justify left)))
-    (property "Footprint" "Connector_PCBEdge:BUS_PCIexpress_x4" (at 60 150 0) (effects (font (size 1.27 1.27)) (hide yes)))
+    (property "Footprint" "Production:PCIe_x8_mech_x4_active_edge_candidate" (at 60 150 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" "~" (at 60 150 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "A1" (uuid 0193f0d1-f123-448d-838b-cd9997feb47f))
     (pin "A2" (uuid 725f7721-2359-4054-818c-6309f886a3c0))

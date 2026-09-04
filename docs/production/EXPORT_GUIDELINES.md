@@ -1,0 +1,136 @@
+# 导出规范：KiCad → 立创EDA专业版（.epro）
+
+> 适用范围：本仓库（PCIe x4 → M.2 M-Key）向外部同事交付 `.epro` 工程包前的检查、导出、验证全流程。
+> 本文件与 `verify_export_ready.py`（tools/）配套使用。导出前必须通过该校验脚本。
+
+## 1. $1I2 事故记录（J1 封装丢失）
+
+### 1.1 现象
+
+交付给同事的 `.epro`（立创EDA专业版）工程中，**J1（$1I2）封装丢失**：原理图符号还在，但 PCB 上 J1 无实体封装，无法布局布线。
+
+### 1.2 根因
+
+本地原理图 J1 的 `Footprint` 属性仍指向 KiCad 标准库：
+
+```
+Connector_PCBEdge:BUS_PCIexpress_x4        ← 原理图属性（KiCad 标准库）
+```
+
+而 PCB 实际使用的是项目本地自定义库：
+
+```
+Production:PCIe_x8_mech_x4_active_edge_candidate   ← PCB 实际封装（libraries/Production.pretty/）
+```
+
+导出/转换工具按**原理图 `Footprint` 属性**解析封装。KiCad 标准库引用在本地可用，但在立创EDA专业版环境中解析失败 → J1 封装被丢弃。U1/J2/L1 等指向 `Production:` / `Custom:` 项目库的元件均正常，进一步证明根因是"非项目库引用"而非转换器整体故障。
+
+### 1.2.1 J1 封装语义（务必理解，禁止替代）
+
+`Production:PCIe_x8_mech_x4_active_edge_candidate` 的真实定义：
+
+- **x8 豁口外形**：机械板边豁口按 x8 长度做（外形是 x8 形状）。
+- **x4 active**：前 x4 位置有铜（电气触点，连接 PCIe x4 信号）。
+- **x4 dummy**：后 x4 位置**无铜、无金属**（纯机械对齐，让板子能插进 x8 槽位）；该区由 `audit_j1_dummy_no_copper.py` 审计（dummy 区 x 84.15~99.30mm 禁止任何铜，通过 `J1_DUMMY_ALL_COPPER_KEEPOUT` 与 `J1_BEVEL_INNER_COPPER_KEEPOUT` 区强制）。
+- 标准 KiCad 库 `Connector_PCBEdge:BUS_PCIexpress_x4` 只是焊盘的"来源"（封装 descr 原文：pads copied from KiCad Connector_PCBEdge:BUS_PCIexpress_x4），**不是等效替代**。
+
+因此，本事故不是"丢了一个封装属性"那么简单，而是：
+
+1. **若导出后 J1 被标准 x4 封装替代 → 机械外形错误**（x4 长度，无法插入 x8 槽位），是**机械级别**的错误；**被纯标准 x8（BUS_PCIexpress_x8）替代同样违规**（dummy 区会生铜）。
+2. **dummy 区无铜是设计硬要求**：任何替代封装都**不允许在 dummy 区产生铜**（违反会破坏 x8 机械对齐与电气隔离）；替代/修复后必须重跑 `audit_j1_dummy_no_copper.py` 通过。active x4 焊盘几何源自标准 x4 是设计本意、允许。
+3. **原理图 `Footprint` 属性（`Connector_PCBEdge:BUS_PCIexpress_x4`）只是历史遗留引用**，与 PCB 实际封装语义不同，**不能作为导出依据**。
+
+### 1.3 教训
+
+1. **原理图封装属性 ≠ PCB 实际封装**是此类事故的源头。原理图 `Footprint` 字段是导出转换的唯一封装依据，必须与 PCB 最终使用的封装一致。
+2. **指向 KiCad 标准库的引用是导出风险项**：本地可解析 ≠ 目标环境可解析。交付外部前，原理图中所有封装引用必须落在随包分发的项目库（`fp-lib-table` 注册的 `Production:` / `Custom:`）内。
+3. **J1 这类带机械约束的自定义封装不可被标准件替代**：丢失/替代是机械级错误（无法插入目标槽位），且替代品可能在 dummy 区产生铜违反设计要求。
+4. 依赖"肉眼检查"不可靠：22+ 元件逐一核对成本高且易漏，必须用脚本自动校验（见 §2）。
+
+## 2. 导出前检查清单
+
+### 2.1 自动检查（必须全过）
+
+```bash
+cd /home/okabe/Repo/pcie-to-m2
+python3 tools/verify_export_ready.py
+```
+
+脚本输出 PASS 或 FAIL，FAIL 时退出码非零。检查项：
+
+| 检查项 | 说明 |
+| --- | --- |
+| 原理图 vs PCB 封装一致性 | 逐位号对比，任何不一致（如 J1 案例）即 FAIL |
+| 库注册与文件存在 | `fp-lib-table` 注册的库必须存在，且 `libraries/<lib>.pretty/<name>.kicad_mod` 文件存在 |
+| 导出风险项 | 指向 KiCad 标准库（`Connector_PCBEdge:`、`Resistor_SMD:`、`Capacitor_SMD:`、`LED_SMD:` 等非项目库）的元件全部列出；此类引用在立创EDA解析可能失败 |
+| 位号存在性 | 原理图有而 PCB 无（或反之）的位号列出（注意 H3/H4/H5 等仅机械安装孔可能合理，需人工确认） |
+
+**处理原则：**
+- 封装不一致（如 J1）：在原理图中把 `Footprint` 属性改为与 PCB 一致的 `Production:PCIe_x8_mech_x4_active_edge_candidate`（或反向，以 PCB 最终实物为准），然后重跑脚本至 PASS。**J1 严禁用标准 x4 封装替代**（机械外形 x8、x4-active+x4-dummy 语义，替代是机械级错误，且替代件可能在 dummy 区产生铜违反 `audit_j1_dummy_no_copper.py` 审计）。修复后须重跑 `audit_j1_dummy_no_copper.py` 确认 dummy 区仍无铜。
+- 标准库引用（无源阻容 LED 等）：若仅使用标准封装，需将封装文件复制进项目库并在原理图中改引用；**不得**在未验证的情况下直接交付（即 $1I2 事故复演路径）。
+- 脚本为只读校验，不修改任何设计文件；修复动作在 KiCad GUI 中手动完成。
+
+### 2.2 人工确认项
+
+- [ ] BOM 已生成且位号/数量与原理图一致（`docs/production/BOM.md` 或导出 BOM 文件）。
+- [ ] CPL（贴片坐标文件）已生成，坐标与 PCB 布局一致。
+- [ ] 设计文档已更新：本仓库 `docs/production/` 下 PRODUCTION / JLC_DFM_CONSTRAINTS / JLC_ONLINE_CAM 等与本次交付版本一致。
+- [ ] 原理图 ERC 无未处理错误；PCB DRC 无未处理违规。
+- [ ] 自定义库文件（`libraries/`）与原理图/PCB 引用完全同步（如 J1 用 `Production:PCIe_x8_mech_x4_active_edge_candidate`）。
+- [ ] J1 禁止整体替换：纯标准 x4（丢 x8 机械外形）❌；纯标准 x8（dummy 区生铜）❌；仅允许 x8-mech 自定义封装 ✅
+
+## 3. 导出步骤
+
+1. 在 KiCad 中打开工程（`.kicad_pro`），确认版本与导出机一致。
+2. 在原理图编辑器：`文件 → 导出 → 立创EDA专业版`（或等效插件/转换器）。**注意：KiCad 官方无内置立创导出，使用第三方转换器时先在本机验证输出**。
+3. 运行 §2 全部检查项。
+4. 打包整个工程目录为 zip：
+
+```
+PCIe_to_M2/                  ← 工程根目录（zip 顶层应含以下内容）
+├── PCIe_to_M2.kicad_pro
+├── PCIe_to_M2.kicad_sch
+├── PCIe_to_M2.kicad_pcb
+├── fp-lib-table
+├── sym-lib-table
+├── libraries/               ← 全部子目录（Custom.pretty / Production.pretty，含所有 .kicad_mod）
+├── datasheets/
+├── docs/                    ← 含 production/ 全部文档
+└── tools/                   ← 含 verify_export_ready.py 等脚本
+```
+
+5. 对 zip 内文件计算 SHA-256（与本地逐文件哈希比对，防止打包截断/漏文件）。
+
+## 4. KiCad → 立创EDA专业版导入注意事项
+
+1. **自定义库必须随包分发**：立创EDA专业版无法访问本机 KiCad 库路径；`Production:` / `Custom:` 的 `.kicad_mod` 必须包含在工程包内并在导入时选择正确目录。
+2. **导入后检查自定义封装是否存在**：重点检查 J1、U1、J2、L1（项目自定义库元件）。方法：在立创EDA专业版中打开导入工程的 PCB，搜索位号 J1，确认存在实体封装且外形/焊盘正确。
+3. **标准库引用元件**：导入后逐类抽检阻容（如 R1/C1 类）、LED、连接器是否有封装；若转换器对标准库做内置映射则正常，否则按 §2.1 处理。
+4. **不要依赖转换器的"自动修复"**：宁可导出前 FAIL 修复，不要导入后人工补救；修复动作需回到 KiCad 源文件完成，保证源工程是唯一事实源。
+5. 转换器对 KiCad 属性的支持有限（如文字方向、隐藏属性）：导入后对比位号/值/关键属性是否保留。
+
+## 5. 收件人验证步骤
+
+交付后请收件人（或我方远程确认）执行：
+
+1. 解压 zip，确认目录结构与 §3 一致。
+2. 用立创EDA专业版打开 `.epro`，进入 PCB 编辑器。
+3. 全板搜索以下位号，逐一确认有封装实体：**J1、J2、U1、L1**（自定义库件），以及任意 2~3 个阻容（C1 类、R1 类）。
+4. **J1 专项验证**（x8-mech/x4-active+x4-dummy 自定义封装，禁止用标准 x4 或标准 x8 替代）：确认 J1 封装板边豁口为 **x8 长度**（能对准 x8 槽位）；前 x4 位有铜触点；**后 x4 dummy 位无任何铜**；焊盘映射与原理图 $1I2 符号一致。任一不符即拒收该包（dummy 区有铜属设计违规，机械外形 x4 属无法使用）。
+5. 若任一封装缺失：停止使用该包，回报缺件位号，回到 §2.1 修复后重新导出。
+
+## 6. 常用命令
+
+```bash
+# 校验导出就绪
+python3 tools/verify_export_ready.py
+
+# 打包（示例）
+cd /path/to && zip -r PCIe_to_M2_export_$(date +%Y%m%d).zip PCIe_to_M2/
+
+# 校验包完整性
+sha256sum PCIe_to_M2_export_*.zip
+```
+
+---
+*本文档与 `tools/verify_export_ready.py` 配套维护；每次导出前至少执行一次自动校验。*
