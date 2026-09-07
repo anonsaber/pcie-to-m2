@@ -54,7 +54,6 @@ Production:PCIe_x8_mech_x4_active_edge_candidate   ← PCB 实际封装（librar
 ### 2.1 自动检查（必须全过）
 
 ```bash
-cd /home/okabe/Repo/pcie-to-m2
 python3 tools/verify_export_ready.py
 ```
 
@@ -85,7 +84,7 @@ python3 tools/verify_export_ready.py
 
 1. 在 KiCad 中打开工程（`.kicad_pro`），确认原理图、PCB 和项目库均能加载。
 2. 运行 §2 全部检查项。
-3. 使用 **KiCad 自带的项目归档/压缩功能**生成导入包；禁止把整个仓库目录直接压缩后当作立创导入包。KiCad 官方工程文件、原理图、PCB、项目库表和实际使用的自定义库必须在同一个归档中。
+3. 在仓库根目录运行 `python3 tools/package_lceda_import.py` 生成导入包。该脚本先执行导出就绪检查，再只打包 KiCad 工程、原理图、PCB、`fp-lib-table` 和表内注册的项目封装库，并校验 ZIP 文件清单和 CRC。也可以使用 **KiCad 自带的项目归档/压缩功能**生成等价归档；禁止把整个仓库目录直接压缩后当作立创导入包。
 4. 在立创 EDA 专业版开始页选择“导入 KiCad”，或先用官方“格式转换助手”转换，再导入转换结果。KiCad 没有“导出立创 EDA 专业版”的内置菜单；`.epro` 是立创侧导入/保存后的产物。
 5. 当前正式源文件由 KiCad 10 保存，而立创公开导入页面列出的直接支持版本仍是 KiCad 5.1/5.9。因此导入结果只能视为**待验证转换件**，不能因为导入成功就继承 KiCad 源工程的 PASS；必须完成 §4 和 §5 的封装、网络、铺铜与 BOM/CPL 复核。
 6. 仓库 `docs/`、`tools/`、证据和数据手册通过 Git 提交或单独的审核包交付，不混进给 EDA 解析器的 KiCad 导入包。对导入包和审核包分别记录 SHA-256，避免两者用途混淆。
@@ -168,9 +167,8 @@ python3 tools/verify_export_ready.py
 # 校验导出就绪
 python3 tools/verify_export_ready.py
 
-# 导入包必须由 KiCad 自带项目归档功能生成，不用 zip -r 手工打整个仓库。
-# 生成后校验包完整性
-sha256sum PCIe_to_M2_export_*.zip
+# 生成并自动校验立创 EDA 导入包；输出位于被 Git 忽略的 outputs/lceda/。
+python3 tools/package_lceda_import.py
 ```
 
 ---
