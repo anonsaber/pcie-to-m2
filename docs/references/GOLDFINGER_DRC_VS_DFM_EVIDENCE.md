@@ -5,7 +5,7 @@
 
 ## 1. 争议点
 
-- J1 焊盘 A11/A12/B11/B12 距板边约 0.2 mm，`footprint = PCIe_x8_mech_x4_active_edge_candidate`，焊盘层 `(B.Cu B.Mask)` —— 裸铜开窗、贴边，这是金手指设计本意。
+- J1 焊盘 A11/A12/B11/B12 距板边约 0.2 mm（实测 0.20 mm），`footprint = PCIe_x8_mech_x4_active_edge_candidate`。焊盘层**整行分列**：A 行 A1..A32 = `B.Cu`+`B.Mask`，B 行 B1..B32 = `F.Cu`+`F.Mask`——每个金手指接触焊盘只放在靠近板边的那个铜层并阻焊开窗（裸铜、贴边），这正是金手指设计本意。DRC 报「铜到板边」的实体是 A11/A12（`B.Cu`），B11/B12 几何同样 0.20mm 但在 `F.Cu`。
 - 立创 EDA DRC 用通用 1oz 铜厚规则（板边铜间距约 0.3 mm）报错。
 - 嘉立创在线 DFM（任务 `DFMP2608300272`）识别「金手指：有」，全部危险 = 0，放行。
 
