@@ -40,8 +40,11 @@ EOF
   --output artifacts/drc_report.rpt PCIe_to_M2.kicad_pcb
 
 # 3. 重导出 SPEC-PCIE-to-M.2.dxf + 双向校验
-#    （tools 脚本硬编码 macOS 路径：exec 前把 "ROOT = Path" 起至 "import pcbnew" 前的行删掉）
-#    → 参照本项目既有做法裁掉前导块后运行 export_mechanical_dxf.py、verify_outline_sync.py
+#    Linux 使用系统 pcbnew：
+PCIE_M2_KICAD_PYTHON=1 python3 tools/export_mechanical_dxf.py
+PCIE_M2_KICAD_PYTHON=1 python3 tools/verify_outline_sync.py
+#    macOS 可直接运行上述脚本，它们会自动切换到 KiCad 自带 Python。
+#    禁止为了运行而临时删改脚本前导代码。
 
 # 4. 提交推送
 git add PCIe_to_M2.kicad_pcb SPEC-PCIE-to-M.2.dxf

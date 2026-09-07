@@ -7,6 +7,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -17,12 +18,17 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-KICAD_CLI = Path("/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli")
+KICAD_CLI = Path(os.environ.get(
+    "PCIE_M2_KICAD_CLI",
+    "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli",
+))
 PCB = ROOT / "PCIe_to_M2.kicad_pcb"
 SCH = ROOT / "PCIe_to_M2.kicad_sch"
+PRO = ROOT / "PCIe_to_M2.kicad_pro"
 IMPEDANCE = ROOT / "docs/production/IMPEDANCE_REQUIREMENTS.md"
 AUDITS = (
     "verify_schematic_pcb_parity.py",
+    "verify_export_ready.py",
     "audit_external_pinmap.py",
     "audit_documented_bom.py",
     "audit_buck_footprint_thermal.py",
@@ -48,6 +54,9 @@ FORMAL_INPUTS = (
     "docs/mechanical/M2_2260_TO_2280_ADAPTER.md",
     "docs/production/ASSEMBLY_ROUTES.md",
     "docs/production/BOM.md",
+    "docs/production/BOM_CROSSCHECK.md",
+    "docs/production/EDGE_CUT_TRIM_PLAYBOOK.md",
+    "docs/production/EXPORT_GUIDELINES.md",
     "docs/production/JLC_CN_EVIDENCE.md",
     "docs/production/JLC_DFM_CONSTRAINTS.md",
     "docs/production/IMPEDANCE_REQUIREMENTS.md",
@@ -70,6 +79,7 @@ VERIFICATION_TOOLS = (
     "tools/generate_manufacturing_preview.py",
     "tools/generate_jlc_bom_cpl.py",
     "tools/export_mechanical_dxf.py",
+    "tools/mechanical_dxf_template.dxf",
     "tools/add_j1_bevel_inner_keepout.py",
     "tools/apply_jlc_dfm_constraints.py",
     "tools/apply_jlc_dfm_round2.py",
@@ -144,6 +154,17 @@ def main() -> None:
         for directory in (checks, gerbers, drill, package):
             directory.mkdir()
 
+        # Refill/save only a disposable board copy.  A preview build must never
+        # mutate the authoritative PCB merely because stored zone fills changed.
+        working_pcb = temp / PCB.name
+        shutil.copy2(PCB, working_pcb)
+        # KiCad resolves net classes and DRC minima from the same-basename
+        # project file.  Without it a temporary PCB silently falls back to
+        # generic defaults and reports hundreds of false PCIe violations.
+        shutil.copy2(PRO, temp / PRO.name)
+        shutil.copy2(ROOT / "fp-lib-table", temp / "fp-lib-table")
+        shutil.copytree(ROOT / "libraries", temp / "libraries")
+
         run(
             [
                 str(KICAD_CLI), "sch", "erc", "--exit-code-violations", "--severity-all",
@@ -154,7 +175,7 @@ def main() -> None:
             [
                 str(KICAD_CLI), "pcb", "drc", "--refill-zones", "--save-board",
                 "--exit-code-violations", "--severity-all", "--output", str(checks / "drc.rpt"),
-                str(PCB),
+                str(working_pcb),
             ]
         )
         for audit in AUDITS:
@@ -167,7 +188,7 @@ def main() -> None:
         run(
             [
                 str(KICAD_CLI), "pcb", "export", "gerbers", "--board-plot-params",
-                "--check-zones", "--output", str(gerbers) + "/", str(PCB),
+                "--check-zones", "--output", str(gerbers) + "/", str(working_pcb),
             ]
         )
         run(
@@ -176,7 +197,7 @@ def main() -> None:
                 "--excellon-units", "mm", "--excellon-separate-th",
                 "--generate-map", "--map-format", "gerberx2",
                 "--generate-report", "--report-path", str(drill / "PCIe_to_M2_drill_report.txt"),
-                "--output", str(drill) + "/", str(PCB),
+                "--output", str(drill) + "/", str(working_pcb),
             ]
         )
 

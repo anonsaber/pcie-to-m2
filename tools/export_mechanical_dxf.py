@@ -56,9 +56,13 @@ def main():
             # drawn (a 90deg fillet renders as 270deg and the outline breaks).
             p0, p1 = (b, a) if not item.IsClockwiseArc() else (a, b)
             put(0,"ARC"); put(5,f"{h:X}"); put(330,"1F"); put(100,"AcDbEntity"); put(8,"OUTLINE")
-            put(6,"Continuous"); put(370,40); put(100,"AcDbArc")
+            # ARC inherits the CIRCLE entity in the R2000+ DXF schema.  Some
+            # tolerant readers accept center/radius directly under AcDbArc,
+            # but Shapr3D drops those malformed arcs and leaves an open sketch.
+            put(6,"Continuous"); put(370,40); put(100,"AcDbCircle")
             put(10,f"{c[0]:.6f}"); put(20,f"{-c[1]:.6f}"); put(30,"0.0")
-            put(40,f"{mm(item.GetRadius()):.6f}"); put(50,f"{ang(p0):.6f}"); put(51,f"{ang(p1):.6f}")
+            put(40,f"{mm(item.GetRadius()):.6f}"); put(100,"AcDbArc")
+            put(50,f"{ang(p0):.6f}"); put(51,f"{ang(p1):.6f}")
         else: raise SystemExit(f"Unsupported Edge.Cuts shape: {item.GetShapeStr()}")
     for fp in board.GetFootprints():
         ref = fp.GetReference()

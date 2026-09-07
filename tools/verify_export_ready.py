@@ -4,7 +4,8 @@
 Pure-Python (stdlib only) text parser -- no KiCad Python or kicad-cli required.
 Detects the failure mode where a schematic symbol's Footprint property points at a
 KiCad stock library (resolvable locally, but not in the EasyEDA Pro import env),
-causing that footprint to be dropped on export/convert (the $1I2 / J1 incident).
+causing that footprint to be dropped on export/convert (the J1 incident, whose
+import report identified the affected object by Channel ID $1I2).
 
 J1 footprint semantics (Production:PCIe_x8_mech_x4_active_edge_candidate):
   - x8-length mechanical edge notch (mechanical shape is x8);
@@ -44,8 +45,9 @@ CRITICAL_EXPORT_NOTES = {
 # stock KiCad library references convert successfully into EasyEDA Pro (the
 # converter has built-in mappings for common R/C/LED footprints). Referencing them
 # is therefore a WARNING, not a FAIL. Any other (cold/rare, non-project) stock
-# library -- e.g. Connector_PCBEdge: -- stays a hard FAIL: it is the exact $1I2
-# failure mode (resolvable locally, dropped on EasyEDA Pro import).
+# library -- e.g. Connector_PCBEdge: -- stays a hard FAIL: it is the same class
+# of failure as the recorded J1 import incident (resolvable locally, dropped on
+# EasyEDA Pro import).  $1I2 is an import-local Channel ID, not a component name.
 PRAGMATIC_SAFE_LIBS = {
     "Resistor_SMD",
     "Capacitor_SMD",
@@ -247,8 +249,8 @@ def main():
                 # real .epro import confirmed these convert OK (built-in mapping).
                 warn_stock.append((ref, sfp, f"'{libname}' = pragmatic-safe stock lib"))
             else:
-                # cold/rare stock lib (e.g. Connector_PCBEdge): the $1I2 failure mode
-                # (resolvable locally, dropped on EasyEDA Pro import).
+                # Cold/rare stock lib (e.g. Connector_PCBEdge): the recorded J1
+                # failure class (resolvable locally, dropped on EasyEDA Pro import).
                 risk_stock.append((ref, sfp, f"'{libname}' = {NON_PROJECT_RISK_NOTE}"))
 
     for ref in sorted(pcb):
@@ -287,7 +289,7 @@ def main():
             lambda t: f"{t[0]}: '{t[1]}'  ({t[2]})")
     section("registered lib but .kicad_mod missing", missing_mod,
             lambda t: f"{t[0]}: '{t[1]}'  (want {t[2]})")
-    # stock-library risk: the exact $1I2 failure mode (must be visible, forces FAIL).
+    # Stock-library risk: the recorded J1 failure class (must be visible, forces FAIL).
     section("EXPORT RISK [FAIL]: cold/non-project stock library", risk_stock,
             lambda t: (f"{t[0]}: '{t[1]}'  ({t[2]})"
                        + (f"  *** {CRITICAL_EXPORT_NOTES[t[0]]}" if t[0] in CRITICAL_EXPORT_NOTES else "")))

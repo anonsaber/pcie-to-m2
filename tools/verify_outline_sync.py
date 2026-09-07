@@ -47,12 +47,25 @@ def parse_dxf(path):
         kind, data = entity["type"], entity["data"]
         layer = data.get("8", [""])[0]
         if kind == "LINE" and layer == "OUTLINE":
+            if data.get("100") != ["AcDbEntity", "AcDbLine"]:
+                raise RuntimeError(f"Malformed DXF LINE subclasses: {data.get('100')}")
             outline.append(("LINE", *ordered((float(data["10"][0]), -float(data["20"][0])), (float(data["11"][0]), -float(data["21"][0])))))
         elif kind == "ARC" and layer == "OUTLINE":
+            if data.get("100") != ["AcDbEntity", "AcDbCircle", "AcDbArc"]:
+                raise RuntimeError(f"Malformed DXF ARC subclasses: {data.get('100')}")
             center, radius = (float(data["10"][0]), -float(data["20"][0])), float(data["40"][0])
-            ends = [(center[0] + radius * math.cos(math.radians(a)), center[1] - radius * math.sin(math.radians(a))) for a in map(float, (data["50"][0], data["51"][0]))]
-            outline.append(("ARC", center, radius, *ordered(*ends)))
+            start_angle, end_angle = map(float, (data["50"][0], data["51"][0]))
+            sweep = (end_angle - start_angle) % 360.0
+            point_at = lambda angle: (
+                center[0] + radius * math.cos(math.radians(angle)),
+                center[1] - radius * math.sin(math.radians(angle)),
+            )
+            ends = [point_at(start_angle), point_at(end_angle)]
+            midpoint = point_at(start_angle + sweep / 2.0)
+            outline.append(("ARC", center, radius, midpoint, *ordered(*ends)))
         elif kind == "CIRCLE" and layer in {"PTH", "NPTH"}:
+            if data.get("100") != ["AcDbEntity", "AcDbCircle"]:
+                raise RuntimeError(f"Malformed DXF CIRCLE subclasses: {data.get('100')}")
             holes.append((layer, (float(data["10"][0]), -float(data["20"][0])), 2 * float(data["40"][0])))
         else: raise RuntimeError(f"Unexpected DXF entity/layer: {kind}/{layer}")
     return outline, holes
@@ -66,7 +79,10 @@ def read_board(path):
         if item.GetShape() == pcbnew.SHAPE_T_SEGMENT:
             outline.append(("LINE", *ordered(xy(item.GetStart()), xy(item.GetEnd()))))
         elif item.GetShape() == pcbnew.SHAPE_T_ARC:
-            outline.append(("ARC", xy(item.GetCenter()), pcbnew.ToMM(item.GetRadius()), *ordered(xy(item.GetStart()), xy(item.GetEnd()))))
+            outline.append((
+                "ARC", xy(item.GetCenter()), pcbnew.ToMM(item.GetRadius()),
+                xy(item.GetArcMid()), *ordered(xy(item.GetStart()), xy(item.GetEnd())),
+            ))
         else: raise RuntimeError(f"Unsupported Edge.Cuts shape: {item.GetShapeStr()}")
     holes = []
     for fp in board.GetFootprints():
@@ -84,7 +100,13 @@ def read_board(path):
 def same_shape(a, b):
     if a[0] != b[0]: return False
     if a[0] == "LINE": return dist(a[1], b[1]) <= TOL and dist(a[2], b[2]) <= TOL
-    return dist(a[1], b[1]) <= TOL and abs(a[2] - b[2]) <= TOL and dist(a[3], b[3]) <= TOL and dist(a[4], b[4]) <= TOL
+    return (
+        dist(a[1], b[1]) <= TOL
+        and abs(a[2] - b[2]) <= TOL
+        and dist(a[3], b[3]) <= TOL
+        and dist(a[4], b[4]) <= TOL
+        and dist(a[5], b[5]) <= TOL
+    )
 
 
 def same_hole(a, b): return a[0] == b[0] and dist(a[1], b[1]) <= TOL and abs(a[2] - b[2]) <= TOL
@@ -105,6 +127,31 @@ def check_closed(outline):
         p = points.pop(); indices = [i for i, q in enumerate(points) if dist(p, q) <= TOL]
         if len(indices) != 1: raise RuntimeError(f"Outline endpoint mate count is {len(indices)}: {p}")
         points.pop(indices[0])
+
+    # Degree-two endpoints can still form multiple independent closed loops.
+    # This project has one external outline; drill holes are separate CIRCLE
+    # entities and must not create additional OUTLINE components.
+    remaining = set(range(len(outline)))
+    components = 0
+    while remaining:
+        components += 1
+        stack = [remaining.pop()]
+        while stack:
+            current = stack.pop()
+            endpoints = outline[current][-2:]
+            neighbours = {
+                candidate
+                for candidate in remaining
+                if any(
+                    dist(a, b) <= TOL
+                    for a in endpoints
+                    for b in outline[candidate][-2:]
+                )
+            }
+            remaining.difference_update(neighbours)
+            stack.extend(neighbours)
+    if components != 1:
+        raise RuntimeError(f"OUTLINE contains {components} independent closed loops; expected 1")
 
 
 def main():
