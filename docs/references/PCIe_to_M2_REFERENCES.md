@@ -39,6 +39,7 @@
 | 嘉立创国内装配能力 | https://www.jlc-smt.com/vtechnology | PCBA 类别检查。 |
 | 嘉立创国内金手指斜边 | https://www.jlc.com/portal/t6i10579.html | 30°/45°、开窗、板厚和尺寸；项目负责人已采信 2026-07-25 官方回复，本板 110 x 38 x 1.6 mm 的尺寸加工能力为 PASS。30° 只能作为首板偏差。 |
 | 嘉立创金手指 CAM 开窗规则 | https://www.jlc.com/portal/q7i23451.html | 金手指默认开窗，识别区域会延伸到板边。 |
+| 嘉立创/JLCPCB 官方 PCB 能力 | https://jlcpcb.com/capabilities/pcb-capabilities | 官方明确把 "Castellated Holes"（PCB edges 上镀金属的半孔）与 "Plated Edges"（边缘镀铜+沉金）列为受支持制造特征——即贴边金属是官方认可的正规特征，并非 DRC 通用规则能一概而论的缺陷。 |
 | 嘉立创阻焊基本设计 | https://www.jlc.com/portal/q7i34402.html | 无铜区域开窗只露基材，表面处理只发生在与外层铜重合的区域。 |
 | 嘉立创无铜开窗官方回复 | https://www.jlc.com/portal/q1i54371.html | 明确说明无铜面只开窗得到未印阻焊油墨的玻纤基材。 |
 | 嘉立创 FR-4 板材说明 | https://www.jlc.com/portal/q7i42984.html | FR-4 具有优良电气绝缘性能；与无铜审计共同关闭 dummy 绿油阻塞。 |
