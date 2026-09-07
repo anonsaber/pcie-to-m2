@@ -25,8 +25,8 @@
 | `RACT1` | 活动指示灯电阻，`2.2 kOhm`，0603 | UNI-ROYAL | `0603WAF2201T5E` | `C4190` | `Resistor_SMD:R_0603_1608Metric` | `待原型实测`（设计工作已完成；原型亮度和活动信号待验证） |
 | `RPEDET1` | PEDET 上拉，`4.7 kOhm`，0603 | UNI-ROYAL | `0603WAF4701T5E` | `C23162` | `Resistor_SMD:R_0603_1608Metric` | `已锁定`（国内目录、原理图、PCB、BOM 和网络一致性检查均匹配） |
 | `DACT1` | 绿色活动指示灯，0603 | NationStar | `NCD0603G1` | `C84267` | `LED_SMD:LED_0603_1608Metric` | `待原型实测`（嘉立创已接受；CPL 已记录 Top/180°；原型亮度待验证） |
-| `C_M2_1`, `C_M2_2` | M.2 大容量去耦，`22 uF / 16 V` | TDK | `C2012X5R1C226KT000E` | `C76637` | `Capacitor_SMD:C_0805_2012Metric` | `待原型实测`（嘉立创已接受；原型电源纹波、瞬态和直流偏压待验证） |
-| `C_M2_3`, `C_M2_4` | M.2 高频去耦，`100 nF / 50 V` | CCTC | `TCC0603X7R104K500CT` | `C282519` | `Capacitor_SMD:C_0603_1608Metric` | `待原型实测`（嘉立创已接受；原型电源噪声和装配待验证） |
+| `C1`, `C2` | M.2 大容量去耦，`22 uF / 16 V` | TDK | `C2012X5R1C226KT000E` | `C76637` | `Capacitor_SMD:C_0805_2012Metric` | `待原型实测`（嘉立创已接受；原型电源纹波、瞬态和直流偏压待验证） |
+| `C3`, `C4` | M.2 高频去耦，`100 nF / 50 V` | CCTC | `TCC0603X7R104K500CT` | `C282519` | `Capacitor_SMD:C_0603_1608Metric` | `待原型实测`（嘉立创已接受；原型电源噪声和装配待验证） |
 
 ### 当前器件保留规则
 
@@ -34,7 +34,7 @@
 
 - `CIN1/CIN2`；
 - `COUT1/COUT2`；
-- `C_M2_1` 到 `C_M2_4`；
+- `C1` 到 `C4`；
 - `CBOOT1`、`CSS1`、`CCOMP1`；
 - `RFB1/RFB2`、`RCOMP1`、`REN1`、`RPEDET1`；
 - `RACT1/DACT1`。
@@ -54,8 +54,8 @@
 | `CBOOT1`, `CSS1`, `CCOMP1`, `CP` | 100 nF / 100 nF / 3.3 nF / DNP | 0603 陶瓷（ceramic） |
 | `RFB1`, `RFB2`, `RCOMP1`, `REN1`, `RACT1` | 电阻 | 0603 |
 | `DACT1` | 发光二极管（LED） | `LED_SMD:LED_0603_1608Metric` |
-| `C_M2_1`, `C_M2_2` | 22 uF / 16 V | `Capacitor_SMD:C_0805_2012Metric` |
-| `C_M2_3`, `C_M2_4` | 100 nF / 50 V | `Capacitor_SMD:C_0603_1608Metric` |
+| `C1`, `C2` | 22 uF / 16 V | `Capacitor_SMD:C_0805_2012Metric` |
+| `C3`, `C4` | 100 nF / 50 V | `Capacitor_SMD:C_0603_1608Metric` |
 
 ## 2. 降压稳压器 - RT8296AHZSP / C259730
 
@@ -235,7 +235,7 @@ SOP-8 裸露焊盘（exposed pad）的热性能高度取决于布局铜。必须
 - 在装配预览和原型上确认极性、CPL 旋转角度（rotation）和亮度。
 - 精简评审布局（review layout）中省略 +3.3 V 电源指示灯（power LED），除非后续证明其有用。
 
-### 5.8 M.2 本地去耦 — C_M2_1..4
+### 5.8 M.2 本地去耦 — C1..C4
 
 - M.2 插座附近的紧凑区域内放置四个小型去耦占位器件（placeholder）。
 - 不要过度填充连接器逃线区域（connector escape area）。

@@ -24,7 +24,7 @@
 
 PCB 中 `RACT1` 的 Value 字段曾被误写为 `13k`；原理图、正式 BOM 和 JLC 料号 `C4190` 均表明它应为 `2.2k`，现已修正 PCB 元数据。该修正不改变铜箔、焊盘或位置。
 
-复核还发现 `C_M2_1/2` 在 PCB 中沿用了早期 `candidate` 0805 封装，而原理图和 BOM 使用 KiCad 标准 0805。现已统一为 `Capacitor_SMD:C_0805_2012Metric`，并把两处焊盘改为相同的 IPC nominal 0805 几何。BOM/CPL 工具随后增加了数值、封装和料号硬校验，防止同类差异再次静默通过。
+复核还发现现位号 `C1/C2`（当时为 `C_M2_1/2`）在 PCB 中沿用了早期 `candidate` 0805 封装，而原理图和 BOM 使用 KiCad 标准 0805。现已统一为 `Capacitor_SMD:C_0805_2012Metric`，并把两处焊盘改为相同的 IPC nominal 0805 几何。BOM/CPL 工具随后增加了数值、封装和料号硬校验，防止同类差异再次静默通过。
 
 ## 3. 明确允许的 PCB-only 对象
 

@@ -229,10 +229,10 @@ def optimize_candidate_placement(board):
         "CCOMP1": (10.0000, 17.5000),
         "J2": (22.3500 + M2_X_SHIFT_MM, 14.0000),
         "H3": (81.0000 + M2_X_SHIFT_MM, 13.0000),
-        "C_M2_1": (31.0000 + M2_X_SHIFT_MM, 2.0000),
-        "C_M2_2": (35.0000 + M2_X_SHIFT_MM, 2.0000),
-        "C_M2_3": (39.0000 + M2_X_SHIFT_MM, 2.0000),
-        "C_M2_4": (43.0000 + M2_X_SHIFT_MM, 2.0000),
+        "C1": (31.0000 + M2_X_SHIFT_MM, 2.0000),
+        "C2": (35.0000 + M2_X_SHIFT_MM, 2.0000),
+        "C3": (39.0000 + M2_X_SHIFT_MM, 2.0000),
+        "C4": (43.0000 + M2_X_SHIFT_MM, 2.0000),
     }
     for reference, position in placements.items():
         footprint = board.FindFootprintByReference(reference)

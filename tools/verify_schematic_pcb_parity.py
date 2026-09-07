@@ -36,10 +36,10 @@ sys.path.insert(0, str(KICAD_SITE))
 import pcbnew  # noqa: E402
 
 
-# H3/H4/H5 are PCB-only mechanical hardware. J2 shell/mounting pads are
-# intentionally unnumbered and therefore do not masquerade as electrical pins.
+# H3-H7 are PCB-only mechanical hardware. H6/H7 preserve the two C601195
+# locating holes separately so J2 contains only schematic-mapped contacts.
 ALLOWED_PCB_ONLY = set()
-ALLOWED_PCB_ONLY_REFS = {"H3", "H4", "H5"}
+ALLOWED_PCB_ONLY_REFS = {"H3", "H4", "H5", "H6", "H7"}
 EXPECTED_J2_PINS = {str(number) for number in range(1, 59)} | {
     str(number) for number in range(67, 76)
 }
@@ -203,7 +203,7 @@ def main():
         f"all schematic pins={sum(len(item['pins']) for item in schematic_components.values())}; "
         f"connected schematic pins={len(schematic)}; net mismatches=0; "
         "J2 M-key contacts=67 (1-58,67-75); "
-        "allowed PCB-only items=H3,H4,H5 and unnumbered J2 mounting pads"
+        "allowed PCB-only items=H3,H4,H5,H6,H7"
     )
 
 

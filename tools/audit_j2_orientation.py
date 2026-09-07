@@ -24,6 +24,10 @@ import pcbnew  # noqa: E402
 
 BOARD = Path("PCIe_to_M2.kicad_pcb")
 J2_FOOTPRINT = "Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195"
+LOCATING_HOLES = {
+    "H6": ("Custom:J2_Locating_Hole_0p55mm", (26.85, 24.0), 0.55),
+    "H7": ("Custom:J2_Locating_Hole_0p80mm", (26.85, 4.0), 0.80),
+}
 
 
 def point_mm(item):
@@ -46,6 +50,29 @@ def main():
         findings.append("J2 is not on the front/component side")
     if not math.isclose(j2.GetOrientationDegrees(), 90.0, abs_tol=0.001):
         findings.append(f"J2 rotation is {j2.GetOrientationDegrees():.3f} deg, expected 90 deg")
+
+    unnumbered_j2_pads = [pad for pad in j2.Pads() if not pad.GetNumber()]
+    if unnumbered_j2_pads:
+        findings.append(f"J2 still contains {len(unnumbered_j2_pads)} unnumbered pads")
+
+    for reference, (footprint_id, expected_position, expected_drill) in LOCATING_HOLES.items():
+        hole = board.FindFootprintByReference(reference)
+        if hole is None:
+            findings.append(f"{reference} locating hole is missing")
+            continue
+        if hole.GetFPIDAsString() != footprint_id:
+            findings.append(f"{reference} footprint is {hole.GetFPIDAsString()}")
+        position = point_mm(hole)
+        if not all(math.isclose(actual, expected, abs_tol=0.001) for actual, expected in zip(position, expected_position)):
+            findings.append(f"{reference} position changed: {position} mm")
+        pads = list(hole.Pads())
+        if len(pads) != 1:
+            findings.append(f"{reference} must contain exactly one NPTH pad")
+            continue
+        pad = pads[0]
+        drill = pcbnew.ToMM(pad.GetDrillSize().x)
+        if pad.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH or not math.isclose(drill, expected_drill, abs_tol=0.001):
+            findings.append(f"{reference} is not the expected {expected_drill:.2f} mm NPTH")
 
     pin1 = j2.FindPadByNumber("1")
     pin75 = j2.FindPadByNumber("75")
@@ -72,7 +99,7 @@ def main():
         raise SystemExit(1)
     print(
         "Result: **PASS**. J2 is front-side/90 deg, pin 1 remains at the reviewed end, "
-        "and the M.2 insertion axis points from J2 toward the native 2260 standoff. "
+        "the two connector locating holes remain locked as H6/H7, and the M.2 insertion axis points from J2 toward the native 2260 standoff. "
         "The 2280 target uses the documented external adapter; physical fit still requires first-article testing."
     )
 

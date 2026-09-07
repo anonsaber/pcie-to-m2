@@ -56,7 +56,7 @@ def main():
         raise RuntimeError("Missing +3V3 or GND net")
 
     # Put the positive pads of all four M.2 capacitors toward the board top.
-    for reference in ("C_M2_3", "C_M2_4"):
+    for reference in ("C3", "C4"):
         footprint = board.FindFootprintByReference(reference)
         if footprint is None:
             raise RuntimeError(f"Missing footprint: {reference}")

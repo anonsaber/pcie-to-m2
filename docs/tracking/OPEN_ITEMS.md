@@ -8,7 +8,7 @@
 
 - 原理图 ERC：2026-08-25 在 KiCad 10.0.5 下独立重跑，结果为 `0` 个错误和 `0` 个警告。
 - PCB DRC：2026-08-30 在 KiCad 10.0.5 下对 99.3 mm 机械更新独立重跑，结果为 `0` 个违规、`0` 个未连接焊盘和 `0` 个封装错误。
-- 当前完整板级 BOM/CPL 可从正式 PCB 在 `bom/jlc_preview_current/` 下重新生成。`tools/generate_jlc_bom_cpl.py` 对照原理图、PCB 和 BOM 交叉检查 21 个装配位号的数值、封装和嘉立创料号。历史在线预览曾接受 14 条合并 BOM 行和 21 个贴装位置；L1 焊盘、C_M2_1/2 焊盘和 J1 dummy 禁铜在 2026-08-24 修正后，必须重新上传，旧预览不能作为当前版本的最终接受证据。
+- 当前完整板级 BOM/CPL 可从正式 PCB 在 `bom/jlc_preview_current/` 下重新生成。`tools/generate_jlc_bom_cpl.py` 对照原理图、PCB 和 BOM 交叉检查 21 个装配位号的数值、封装和嘉立创料号。历史在线预览曾接受 14 条合并 BOM 行和 21 个贴装位置；L1 焊盘、C1/C2 焊盘和 J1 dummy 禁铜在 2026-08-24 修正后，必须重新上传，旧预览不能作为当前版本的最终接受证据。
 - `tools/audit_external_pinmap.py` 已独立核对 J1/J2 与已审查的 PCIe/M.2 外部引脚表，并锁定 J1 A 面在 B.Cu、B 面在 F.Cu；它同时发现并促成修正了旧 `DESIGN.md` 中错误的高速焊盘编号/P/N 文字，正式铜线未改变。
 - `tools/audit_documented_bom.py` 已证明 21/21 个贴装位号和 14/14 个唯一 C-number 均在可读 BOM 与国内站证据矩阵中具有相同 MPN 和正式封装。
 - `tools/audit_buck_footprint_thermal.py` 已锁定 U1 的项目生产封装、2.4 x 2.4 mm 裸露焊盘和四个 0.30 mm GND 散热过孔；焊膏效果和热性能仍属于在线预览/首件验证。

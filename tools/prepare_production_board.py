@@ -96,7 +96,7 @@ def main():
         else:
             pad.SetNetCode(0)
 
-    for reference in ("C_M2_1", "C_M2_2"):
+    for reference in ("C1", "C2"):
         fp = board.FindFootprintByReference(reference)
         fp.SetFPIDAsString("Capacitor_SMD:C_0805_2012Metric")
         fp.SetValue("22uF 16V")
@@ -113,7 +113,7 @@ def main():
                 )
             )
             pad.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(1.0), pcbnew.FromMM(1.25)))
-    for reference in ("C_M2_3", "C_M2_4"):
+    for reference in ("C3", "C4"):
         fp = board.FindFootprintByReference(reference)
         fp.SetValue("100nF 50V")
 

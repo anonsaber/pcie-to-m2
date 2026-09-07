@@ -2,7 +2,7 @@
 		(layer "F.Cu")
 		(uuid "df01015f-a1dc-4bec-87b4-6393571df945")
 		(at 24.7 25.8 90)
-		(property "Reference" "C_M2_3" (at 0 -1.1 90) (layer "F.SilkS") (hide yes) (uuid "3ab4906b-781c-4cb5-821f-a457a8fc0fa5") (effects (font (size 0.8 0.8) (thickness 0.1))))
+		(property "Reference" "C3" (at 0 -1.1 90) (layer "F.SilkS") (hide yes) (uuid "3ab4906b-781c-4cb5-821f-a457a8fc0fa5") (effects (font (size 0.8 0.8) (thickness 0.1))))
 		(property "Value" "0.1uF" (at 0 1.1 90) (layer "F.Fab") (hide yes) (uuid "6a5e2e1b-2130-4150-b468-f26edd49f49d") (effects (font (size 0.8 0.8) (thickness 0.1))))
 		(pad "1" smd roundrect
 			(at -0.8 0 90)
