@@ -44,8 +44,9 @@
 4. `docs/production/JLC_CN_EVIDENCE.md`：查看每个料号和金手指结论的国内嘉立创证据；
 5. `docs/production/J1_BEVEL_REQUIREMENTS.md`：查看金手指斜边、内层禁铜和绝对禁止事项；
 6. `docs/design/DESIGN.md`：查看完整电气与机械要求；
-7. `docs/production/POWER_VALIDATION.md`：电源计算、模型结论和首板到货后的实测步骤；
-8. `docs/verification/ELECTRICAL_SIMULATION_2026-09-03.md`：电源平均模型与 PCIe 参数分析、结果和适用边界。
+7. `docs/design/EDA_INTEROPERABILITY_RULES.md`：查看位号、机械对象、制造层表达、跨 EDA 导入和证据分级的硬规则；
+8. `docs/production/POWER_VALIDATION.md`：电源计算、模型结论和首板到货后的实测步骤；
+9. `docs/verification/ELECTRICAL_SIMULATION_2026-09-03.md`：电源平均模型与 PCIe 参数分析、结果和适用边界。
 
 项目以 `PCIe_to_M2.kicad_sch` 和 `PCIe_to_M2.kicad_pcb` 为正式设计。文档解释设计意图，BOM/CPL 告诉贴片厂购买和放置什么，Gerber/预览图属于可重新生成结果，不能反过来替代正式设计。
 
@@ -109,6 +110,7 @@
 | `README.md` | 项目简介、规格、主要器件、正式文件入口、仓库结构和维护规则。 |
 | `docs/design/DESIGN.md` | 电气设计规格、机械约束、PCIe/M.2 引脚映射、供电预算和验收条件。 |
 | `docs/design/LAYOUT.md` | 层叠、阻抗、差分对、回流路径、布线、DRC 和 J1/DXF 同步规则。 |
+| `docs/design/EDA_INTEROPERABILITY_RULES.md` | 位号与对象命名、机械/电气对象分离、制造层表达、跨 EDA 导入和证据化放行规则。 |
 | `docs/mechanical/M2_2260_TO_2280_ADAPTER.md` | 99.3 mm 板框、2260 支撑、两个 M3 孔和 2280 打印转接件的尺寸接口。 |
 | `docs/production/BOM.md` | 当前正式 BOM、Buck 电源设计、封装核对、JLC/LCSC 采购策略和风险。 |
 | `docs/production/PRODUCTION.md` | 嘉立创制造方案、生产就绪度、BOM/CPL、Gerber、金手指和下单前检查。 |
