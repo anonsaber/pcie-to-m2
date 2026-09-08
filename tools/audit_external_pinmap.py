@@ -8,7 +8,11 @@ import re
 import sys
 
 
-KICAD_ROOT = Path("/Applications/KiCad/KiCad.app/Contents")
+# Overridable so this audit also runs on Linux hosts (/usr/share/kicad layout).
+# The macOS bundle path stays the default for the original developer machine.
+KICAD_ROOT = Path(os.environ.get("PCIE_M2_KICAD_ROOT", "/Applications/KiCad/KiCad.app/Contents"))
+KICAD_SYMBOLS = Path(os.environ.get(
+    "PCIE_M2_KICAD_SYMBOLS", str(KICAD_ROOT / "SharedSupport/symbols")))
 KICAD_PYTHON = KICAD_ROOT / "Frameworks/Python.framework/Versions/3.9/bin/python3.9"
 KICAD_SITE = KICAD_ROOT / "Frameworks/Python.framework/Versions/3.9/lib/python3.9/site-packages"
 if os.environ.get("PCIE_M2_KICAD_PYTHON") != "1":
@@ -26,7 +30,7 @@ import pcbnew  # noqa: E402
 
 BOARD = Path("PCIe_to_M2.kicad_pcb")
 DESIGN = Path("docs/design/DESIGN.md")
-KICAD_CONNECTOR_SYMBOLS = KICAD_ROOT / "SharedSupport/symbols/Connector.kicad_sym"
+KICAD_CONNECTOR_SYMBOLS = KICAD_SYMBOLS / "Connector.kicad_sym"
 
 # Reviewed against the standard PCIe card-edge assignment and M.2 Socket 3
 # pinout cited in docs/references/PCIe_to_M2_REFERENCES.md. Signal names use

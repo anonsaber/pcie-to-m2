@@ -6,6 +6,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import os
 import subprocess
 import tempfile
 from pathlib import Path
@@ -15,7 +16,10 @@ ROOT = Path(__file__).resolve().parents[1]
 PCB = ROOT / "PCIe_to_M2.kicad_pcb"
 SCH = ROOT / "PCIe_to_M2.kicad_sch"
 OUT = ROOT / "bom" / "jlc_preview_current"
-KICAD_CLI = Path("/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli")
+# Overridable so this also runs on Linux hosts; the macOS bundle path stays the
+# default for the original developer machine.
+KICAD_CLI = Path(os.environ.get(
+    "PCIE_M2_KICAD_CLI", "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"))
 
 
 PARTS = [

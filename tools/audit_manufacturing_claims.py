@@ -50,7 +50,11 @@ def main() -> None:
     require("docs/production/ASSEMBLY_ROUTES.md", "最坏高度为 `38.2 mm`")
     require("docs/tracking/OPEN_ITEMS.md", "V-cut 最大正公差结果为 `38.4 mm`")
     require("docs/production/ASSEMBLY_ROUTES.md", "仅“客户可以自行打磨”不能作为本项目 PASS 证据")
-    require("docs/tracking/OPEN_ITEMS.md", "在线默认上下各 16 mm 工艺边会占用 J1")
+    # The 16 mm process-edge fact now lives authoritatively in ASSEMBLY_ROUTES.md:
+    # commit dfdde61 closed assembly route A and rewrote the OPEN_ITEMS.md row, so
+    # requiring it in OPEN_ITEMS.md here would force a duplicate of a statement the
+    # repo has already relocated.  Keep the requirement, just point it at the source.
+    require("docs/production/ASSEMBLY_ROUTES.md", "自动生成的上下各 16 mm 工艺边已经明确为 **FAIL**")
     forbid("docs/tracking/OPEN_ITEMS.md", "项目偏差待接受")
     forbid("docs/tracking/OPEN_ITEMS.md", "盖绿油待在线预览")
     forbid("README.md", "确认 dummy 盖绿油")

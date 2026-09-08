@@ -257,6 +257,8 @@ def main() -> None:
             },
             "first_board_order_blockers": [
                 "order lock to JLC04161H-3313, 1 oz outer / 0.5 oz inner copper, and 85-ohm +/-20% controlled impedance (the only tier offered for 85 ohm)",
+                "surface finish: ENIG 1 µin soft gold (project-lead choice of 2026-09-08 to stay inside the 2-4 layer ENIG coupon; 2 µin carries an extra plating fee). Soft gold of either thickness does not meet the PCIe CEM hard-gold insertion-durability requirement, so this board is a low-insertion-count first prototype only",
+                "J1 gold-finger 30-degree bevel within the 1.60 mm inner-layer maximum keep-out band, and green solder mask",
                 "one assembly route closed per docs/production/ASSEMBLY_ROUTES.md: JLC SMT with an approved removable panel that does not touch J1 plus server-side BOM/CPL preview, or PCB-only with BOM, assembly method, and pre-power checks explicitly approved",
             ],
             "production_release_gates_after_first_board": [

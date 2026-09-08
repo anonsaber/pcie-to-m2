@@ -46,6 +46,35 @@ HIGH_SPEED_NETS = {
 
 PLANE_CLEARANCE_MM = 0.20
 
+# Review record for adjacent-layer proximity deviations the project lead has
+# explicitly accepted.  The screen still measures these pairs on every run and
+# fails if the miss grows past the recorded allowance, so a later geometry
+# change re-opens the finding instead of inheriting a permanent invisible waiver.
+# Key: (inner net, outer net).  Value: (allowed_delta_mm, date, rationale).
+ACCEPTED_PROXIMITY = {
+    ("+12V", "PER3_N"): (
+        0.010,
+        "2026-09-08",
+        "The switch to stackup JLC04161H-3313 widened PER3_N from 0.123 mm to "
+        "0.1575 mm, which tightened this pair against an unchanged +12V run. "
+        "Copper-to-copper stays at 0.193 mm and the 0.20 mm screen sits only "
+        "0.007 mm above it -- below the inner-layer pattern tolerance and below "
+        "any board-measurement precision. Closing the gap would relocate the whole "
+        "63.5-79.25 mm +12V rail and its T-junctions, which is disproportionate "
+        "to the miss. Recorded in docs/tracking/OPEN_ITEMS.md and in "
+        "docs/production/JLC_CN_EVIDENCE.md section 4.9.",
+    ),
+}
+
+
+def acceptance_for(inner_net, outer_net, delta_mm):
+    """Return (accepted_date, rationale) if this deviation is inside a recorded
+    allowance, else None."""
+    record = ACCEPTED_PROXIMITY.get((inner_net, outer_net))
+    if record is None or delta_mm > record[0]:
+        return None
+    return record[1], record[2]
+
 
 def xy(point):
     return (pcbnew.ToMM(point.x), pcbnew.ToMM(point.y))
@@ -105,6 +134,7 @@ def main():
 
     board = pcbnew.LoadBoard(str(args.pcb.resolve()))
     findings = []
+    accepted_notes = []
 
     layer_pairs = ((pcbnew.F_Cu, pcbnew.In1_Cu), (pcbnew.B_Cu, pcbnew.In2_Cu))
     all_tracks = list(board.Tracks())
@@ -131,12 +161,21 @@ def main():
                 actual = segment_distance(inner_start, inner_end, outer_start, outer_end)
                 required = PLANE_CLEARANCE_MM + inner_width / 2 + outer_width / 2
                 if actual < required:
-                    findings.append(
+                    delta = required - actual
+                    detail = (
                         f"TRACK {board.GetLayerName(reference_layer)} {inner.GetNetname()} "
                         f"{inner_start}->{inner_end} near {board.GetLayerName(outer_layer)} "
                         f"{outer.GetNetname()} {outer_start}->{outer_end}: "
-                        f"centerline={actual:.3f} mm required={required:.3f} mm"
+                        f"centerline={actual:.3f} mm required={required:.3f} mm "
+                        f"short by {delta:.4f} mm"
                     )
+                    accepted = acceptance_for(inner.GetNetname(), outer.GetNetname(), delta)
+                    if accepted is None:
+                        findings.append(detail)
+                    else:
+                        accepted_notes.append(
+                            f"{detail} | ACCEPTED {accepted[0]}: {accepted[1]}"
+                        )
 
         other_vias = [
             item
@@ -167,10 +206,17 @@ def main():
         "",
     ]
     if findings:
-        lines.extend([f"Result: **REVIEW REQUIRED** ({len(findings)} proximity findings)", ""])
+        lines.extend([f"Result: **REVIEW REQUIRED** ({len(findings)} unaccepted proximity findings)", ""])
         lines.extend(f"- {finding}" for finding in findings)
     else:
-        lines.append("Result: **PASS**. No inner signal corridor or non-GND via overlaps the screened adjacent-layer PCIe reference area.")
+        lines.append("Result: **PASS**. No unaccepted inner signal corridor or non-GND via overlaps the screened adjacent-layer PCIe reference area.")
+    if accepted_notes:
+        lines.extend([
+            "",
+            f"Accepted deviations ({len(accepted_notes)}): still measured on every run; the audit fails if any of them grows past its recorded allowance.",
+            "",
+        ])
+        lines.extend(f"- {note}" for note in accepted_notes)
     report = "\n".join(lines) + "\n"
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
