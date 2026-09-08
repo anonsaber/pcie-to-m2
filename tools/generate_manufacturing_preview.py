@@ -69,6 +69,8 @@ FORMAL_INPUTS = (
     "docs/tracking/SCHEMATIC_PARITY_REVIEW.md",
     "libraries/Custom.pretty/M2_2260_standoff_GND_H3.kicad_mod",
     "libraries/Custom.pretty/M3_NPTH_3.4mm.kicad_mod",
+    "libraries/Custom.pretty/J2_Locating_Hole_0p55mm.kicad_mod",
+    "libraries/Custom.pretty/J2_Locating_Hole_0p80mm.kicad_mod",
     "libraries/Production.pretty/L_CKST0603_7p4x6p6_JLC_C3002639.kicad_mod",
     "libraries/Production.pretty/PCIe_x8_mech_x4_active_edge_candidate.kicad_mod",
     "libraries/Production.pretty/RT8296AHZSP_SOP8_EP_Option1_JLC_C259730.kicad_mod",

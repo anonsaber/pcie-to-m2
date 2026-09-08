@@ -17,6 +17,7 @@ import pcbnew  # noqa: E402
 
 TOL = 0.002
 BOUNDS = (0.0, 0.0, 99.3, 38.0)
+MECHANICAL_HOLE_REFS = {"H3", "H4", "H5", "H6", "H7"}
 HOLE_CONTRACT = {
     ("NPTH", 26.85, 4.0, 0.8), ("NPTH", 26.85, 24.0, 0.55),
     ("PTH", 84.0, 13.0, 3.2), ("NPTH", 92.0, 7.0, 3.4),
@@ -90,7 +91,7 @@ def read_board(path):
         for pad in fp.Pads():
             drill = pad.GetDrillSize()
             if drill.x <= 0 or drill.y <= 0: continue
-            if not (ref in {"H3", "H4", "H5"} or (ref == "J2" and pad.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH)): continue
+            if ref not in MECHANICAL_HOLE_REFS: continue
             if drill.x != drill.y: raise RuntimeError(f"Round hole required for DXF: {ref}")
             kind = "NPTH" if pad.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH else "PTH"
             holes.append((kind, xy(pad.GetPosition()), pcbnew.ToMM(drill.x)))

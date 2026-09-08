@@ -259,6 +259,22 @@ def main():
         if ref not in sch:
             if ref in KNOWN_MECHANICAL_PCB_ONLY:
                 pcb_extra_known.append(ref)
+                footprint = pcb[ref]
+                if ":" not in footprint:
+                    risk_stock.append((ref, footprint, "no library prefix"))
+                    continue
+                libname, modname = footprint.split(":", 1)
+                if libname not in libs:
+                    risk_stock.append(
+                        (ref, footprint, f"'{libname}' = {NON_PROJECT_RISK_NOTE}")
+                    )
+                    continue
+                uri = resolve_lib_uri(libs[libname], root)
+                modfile = uri / (modname + ".kicad_mod")
+                if not uri.is_dir():
+                    unregistered.append((ref, footprint, f"lib dir not found: {uri}"))
+                elif not modfile.is_file():
+                    missing_mod.append((ref, footprint, f"{modfile}"))
             else:
                 pcb_extra.append(ref)
 

@@ -12,6 +12,8 @@ if os.environ.get("PCIE_M2_KICAD_PYTHON") != "1":
 sys.path.insert(0, str(SITE))
 import pcbnew  # noqa: E402
 
+MECHANICAL_HOLE_REFS = {"H3", "H4", "H5", "H6", "H7"}
+
 
 def mm(value): return pcbnew.ToMM(value)
 def xy(value): return mm(value.x), mm(value.y)
@@ -69,7 +71,7 @@ def main():
         for pad in fp.Pads():
             drill = pad.GetDrillSize()
             if drill.x <= 0 or drill.y <= 0: continue
-            if not (ref in {"H3", "H4", "H5"} or (ref == "J2" and pad.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH)): continue
+            if ref not in MECHANICAL_HOLE_REFS: continue
             if drill.x != drill.y: raise SystemExit(f"Round hole required for DXF: {ref}")
             lay = "NPTH" if pad.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH else "PTH"
             c = xy(pad.GetPosition()); h += 1

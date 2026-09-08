@@ -94,20 +94,27 @@ def main():
     else:
         smd_pads = [pad for pad in j2.Pads() if pad.GetAttribute() == pcbnew.PAD_ATTRIB_SMD]
         custom = [pad for pad in smd_pads if pad.GetShape() == pcbnew.PAD_SHAPE_CUSTOM]
-        if len(smd_pads) != 73 or {pad.GetNumber() for pad in custom} != {"1", "75"}:
+        if len(smd_pads) != 67 or {pad.GetNumber() for pad in custom} != {"1", "75"}:
             findings.append("J2 must contain the reviewed end unions and logical GND anchors")
-        paste_only = [pad for pad in smd_pads if set(pad.GetLayerSet().Seq()) == {pcbnew.F_Paste}]
-        paste_sizes = sorted(
-            (round(mm(pad.GetSize().x), 3), round(mm(pad.GetSize().y), 3))
-            for pad in paste_only
-        )
+        unnumbered = [pad for pad in j2.Pads() if not pad.GetNumber()]
+        if unnumbered:
+            findings.append(f"J2 contains {len(unnumbered)} unnumbered pads")
+        paste_graphics = [
+            item for item in j2.GraphicalItems()
+            if item.GetLayer() == pcbnew.F_Paste
+            and item.GetShape() == pcbnew.SHAPE_T_RECT
+        ]
+        paste_sizes = []
+        for item in paste_graphics:
+            box = item.GetBoundingBox()
+            dimensions = sorted((mm(box.GetWidth()), mm(box.GetHeight())))
+            paste_sizes.append(tuple(round(value, 3) for value in dimensions))
+        paste_sizes.sort()
         if paste_sizes != [
             (0.3, 1.55), (0.3, 1.55), (0.3, 1.55), (0.3, 1.55),
             (1.2, 2.75), (1.2, 2.75),
         ]:
-            findings.append(f"J2 end paste-only lands differ from vendor geometry: {paste_sizes}")
-        if any(pad.GetNetname() for pad in paste_only):
-            findings.append("J2 paste-only lands must not create logical electrical pins")
+            findings.append(f"J2 end paste graphics differ from vendor geometry: {paste_sizes}")
         for pad in custom:
             if set(pad.GetLayerSet().Seq()) != {pcbnew.F_Cu, pcbnew.F_Mask}:
                 findings.append(f"J2 union pad {pad.GetNumber()} must be copper plus mask")
@@ -192,7 +199,7 @@ def main():
     print(
         "Result: **PASS**. The PCB retains 0.123 mm controlled-impedance runs, "
         "uses no high-speed escape below 0.105 mm, represents each J2 end GND group "
-        "as one copper/mask object with separate vendor-sized paste lands, preserves "
+        "as one copper/mask object with separate vendor-sized paste graphics, preserves "
         "logical pin anchors, removes the reviewed same-net copper/mask slivers, and keeps "
         "ordinary vias outside U1's exposed solder land, and removes the eight reviewed "
         "pre-round5 acute vertices. Online JLC DFM remains "
