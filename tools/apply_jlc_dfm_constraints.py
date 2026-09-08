@@ -23,7 +23,10 @@ HIGH_SPEED_NETS = {
     "PER3_P", "PER3_N", "PET0_P", "PET0_N", "PET1_P", "PET1_N",
     "PET2_P", "PET2_N", "PET3_P", "PET3_N", "REFCLK_P", "REFCLK_N",
 }
-IMPEDANCE_WIDTH_MM = 0.123
+# JLC04161H-3313: 85 ohm @ 6 mil pair gap on the JLC impedance calculator.
+# Defined for traceability; this script only widens narrow escapes below
+# MIN_DFM_ESCAPE_WIDTH_MM, it does not resize controlled-impedance runs.
+IMPEDANCE_WIDTH_MM = 0.1575
 # JLC DFM marks exactly 0.100 mm as danger.  The 0.105 mm escape width is the
 # smallest value that also preserves the existing 0.127 mm KiCad clearance in
 # the connector reorder area.  It is only for short uncoupled escapes.

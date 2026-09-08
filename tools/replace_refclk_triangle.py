@@ -23,7 +23,7 @@ def add_track(board, net, start, end):
     track = pcbnew.PCB_TRACK(board)
     track.SetStart(point(*start))
     track.SetEnd(point(*end))
-    track.SetWidth(pcbnew.FromMM(0.123))
+    track.SetWidth(pcbnew.FromMM(0.1575))  # JLC04161H-3313 85 ohm @ 6 mil
     track.SetLayer(pcbnew.F_Cu)
     track.SetNet(net)
     board.Add(track)

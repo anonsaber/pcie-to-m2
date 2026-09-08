@@ -25,21 +25,25 @@ HIGH_SPEED_NETS = {
     "PET2_P", "PET2_N", "PET3_P", "PET3_N", "REFCLK_P", "REFCLK_N",
 }
 MIN_ESCAPE_WIDTH_MM = 0.105
-CONTROLLED_WIDTH_MM = 0.123
+# JLC04161H-3313: 85 ohm @ 6 mil pair gap on the JLC impedance calculator.
+CONTROLLED_WIDTH_MM = 0.1575
 J2_MASK_MARGIN_MM = 0.020
 COMP_MASK_MARGIN_MM = 0.020
 U1_EXTERNAL_THERMAL_VIAS = {
     (7.3, 12.6), (8.1, 12.6), (7.3, 16.2), (8.1, 16.2),
 }
+# Pre-round5 acute vertices on the 3313 geometry. The 1080 values sat at
+# half-spacing 0.136 mm; 3313's 0.15495 mm pushes each P/N side outward by
+# 0.019 mm, so N-side F.Cu corners drop 0.019 and P-side B.Cu corners rise 0.019.
 PROHIBITED_SHARP_VERTICES = {
-    ("PER0_N", pcbnew.F_Cu, (36.0, 30.664)),
-    ("PER1_N", pcbnew.F_Cu, (34.0, 29.164)),
-    ("PER2_N", pcbnew.F_Cu, (32.0, 27.664)),
-    ("PER3_N", pcbnew.F_Cu, (30.0, 26.164)),
-    ("REFCLK_P", pcbnew.B_Cu, (33.0, 7.636)),
-    ("PET0_P", pcbnew.B_Cu, (37.0, 13.436)),
-    ("PET1_P", pcbnew.B_Cu, (41.0, 16.436)),
-    ("PET2_P", pcbnew.B_Cu, (45.0, 19.436)),
+    ("PER0_N", pcbnew.F_Cu, (36.0, 30.645)),
+    ("PER1_N", pcbnew.F_Cu, (34.0, 29.145)),
+    ("PER2_N", pcbnew.F_Cu, (32.0, 27.645)),
+    ("PER3_N", pcbnew.F_Cu, (30.0, 26.145)),
+    ("REFCLK_P", pcbnew.B_Cu, (33.0, 7.655)),
+    ("PET0_P", pcbnew.B_Cu, (37.0, 13.455)),
+    ("PET1_P", pcbnew.B_Cu, (41.0, 16.455)),
+    ("PET2_P", pcbnew.B_Cu, (45.0, 19.455)),
 }
 
 
@@ -72,7 +76,7 @@ def main():
         findings.append(f"{len(too_narrow)} high-speed segments are below {MIN_ESCAPE_WIDTH_MM:.3f} mm")
     controlled = [item for item in high_speed_tracks if math.isclose(mm(item.GetWidth()), CONTROLLED_WIDTH_MM, abs_tol=0.0005)]
     if not controlled:
-        findings.append("No 0.123 mm controlled-impedance high-speed segments remain")
+        findings.append(f"No {CONTROLLED_WIDTH_MM:.4f} mm controlled-impedance high-speed segments remain")
     remaining_sharp_vertices = set()
     for track in high_speed_tracks:
         for endpoint in endpoints(track):
@@ -197,7 +201,7 @@ def main():
             print(f"- {finding}")
         raise SystemExit(1)
     print(
-        "Result: **PASS**. The PCB retains 0.123 mm controlled-impedance runs, "
+        f"Result: **PASS**. The PCB retains {CONTROLLED_WIDTH_MM:.4f} mm controlled-impedance runs, "
         "uses no high-speed escape below 0.105 mm, represents each J2 end GND group "
         "as one copper/mask object with separate vendor-sized paste graphics, preserves "
         "logical pin anchors, removes the reviewed same-net copper/mask slivers, and keeps "

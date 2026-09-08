@@ -20,10 +20,15 @@ def forbid(path: str, needle: str) -> None:
 
 
 def main() -> None:
-    require("PCIe_to_M2.kicad_sch", "JLC04161H-1080")
-    require("PCIe_to_M2.kicad_sch", "W=0.123mm, gap=0.1524mm")
-    forbid("PCIe_to_M2.kicad_sch", "JLC04161H-3313")
+    require("PCIe_to_M2.kicad_sch", "JLC04161H-3313")
+    require("PCIe_to_M2.kicad_sch", "W=0.1575mm, gap=0.1524mm")
+    require("PCIe_to_M2.kicad_sch", "Impedance control: +/-20%")
+    forbid("PCIe_to_M2.kicad_sch", "JLC04161H-1080")
+    forbid("PCIe_to_M2.kicad_sch", "W=0.123mm, gap=0.1524mm")
     forbid("PCIe_to_M2.kicad_sch", "W=0.145mm, gap=0.127mm")
+    # +/-10% is not offered for 85 ohm (the order page limits it to <50 ohm),
+    # so a stale +/-10% claim here would describe an unobtainable guarantee.
+    forbid("PCIe_to_M2.kicad_sch", "Impedance control: +/-10%")
 
     require("docs/production/JLC_CN_EVIDENCE.md", "x4 electrical / x8 mechanical")
     require("docs/production/JLC_CN_EVIDENCE.md", "沉金软金")

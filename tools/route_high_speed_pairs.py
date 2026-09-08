@@ -21,17 +21,40 @@ import pcbnew  # noqa: E402
 
 
 # JLCPCB calculator result for 85-ohm non-coplanar differential pairs on
-# JLC04161H-1080, 1.6 mm nominal, 1 oz outer / 0.5 oz inner copper, with a
-# 6 mil pair gap is 4.86 mil (0.1234 mm). Keep the generated center spacing
-# close to 0.275 mm so the physical gap remains approximately 6 mil.
-TRACE_WIDTH_MM = 0.123
+# JLC04161H-3313 (0.0994 mm prepreg per side, 1.2650 mm core, 1.5642 mm
+# finished thickness), 1 oz outer / 0.5 oz inner copper, with a 6 mil
+# (0.1524 mm) pair gap: 6.2 mil (0.1575 mm). JLC rejects the paid 1080 stackup
+# for free prototyping; 3313 is the only free stackup whose required width fits
+# this board, because 7628 needs 0.2896 mm (1.84x wider). The +/-10% tolerance
+# tier is not offered for 85 ohm (the order page limits it to below 50 ohm), so
+# the order carries 85 ohm +/-20%, which costs no impedance-control fee.
+TRACE_WIDTH_MM = 0.1575
+# The 6 mil gap is unchanged from the 1080 revision. It stays far above the
+# 0.12 mm JLC DFM warning line and keeps the coupled geometry directly
+# comparable to the already-validated 1080 routing.
+PAIR_GAP_MM = 0.1524
+# Half of the coupled-section center spacing (width + gap = 0.3099 mm). Every
+# P/N offset in this file derives from this single value, so a future stackup
+# switch is one edit. The 1080 revision used 0.136, i.e. a 0.149 mm gap rather
+# than the exact 0.1524 mm; on 3313 the gap is held exactly at 6 mil.
+HALF_CENTER_SPACING_MM = (TRACE_WIDTH_MM + PAIR_GAP_MM) / 2
 # The first online JLC DFM run classified exactly 0.100 mm as dangerous.  Use
-# 0.105 mm only for short uncoupled escapes; coupled runs stay at 0.123 mm.
+# 0.105 mm only for short uncoupled escapes; coupled runs stay at TRACE_WIDTH_MM.
 FANOUT_TRACE_WIDTH_MM = 0.105
 VIA_DIAMETER_MM = 0.6
 VIA_DRILL_MM = 0.3
 M2_X_SHIFT_MM = 3.0
 RIGHT_EDGE_EXTENSION_MM = 0.0
+
+# The nine differential pairs this generator owns. Scoping the input guard to
+# these nets lets the generator replace the high-speed routing in place on a
+# board whose power, signal and DFM cleanup are already routed, instead of
+# forcing a full reset-and-reroute through prepare_production_board.py.
+HIGH_SPEED_PAIR_NETS = frozenset(
+    f"{pair}_{polarity}"
+    for pair in ("PER0", "PER1", "PER2", "PER3", "REFCLK", "PET0", "PET1", "PET2", "PET3")
+    for polarity in ("P", "N")
+)
 
 
 def mm_point(x_mm, y_mm):
@@ -114,7 +137,7 @@ def offset_polyline(points, offset):
     return result
 
 
-def add_offset_pair(board, p_net, n_net, layer, centerline, half_spacing=0.136):
+def add_offset_pair(board, p_net, n_net, layer, centerline, half_spacing=HALF_CENTER_SPACING_MM):
     add_path(board, p_net, layer, offset_polyline(centerline, half_spacing))
     add_path(board, n_net, layer, offset_polyline(centerline, -half_spacing))
 
@@ -278,7 +301,7 @@ def shift_local_routes(board, net_names, x_limit=36.0):
 def route_per3(board):
     """Route PER3 on F.Cu around the bottom of the M.2 connector.
 
-    The 0.2754 mm center spacing in the coupled section is 0.123 mm copper plus
+    The 0.3099 mm center spacing in the coupled section is 0.1575 mm copper plus
     a 0.1524 mm gap. The short endpoint fans match the connector and edge-pad
     pitches; they are intentionally kept outside the long coupled section.
     """
@@ -566,7 +589,7 @@ def route_rx_combined(board):
         ("PER2_P", "PER2_N", 19.0000, 17.0000, 27.8000, 32.0, 23.5500, 73.1500),
         ("PER3_P", "PER3_N", 22.0000, 18.0000, 26.3000, 30.0, 22.8900, 77.1500),
     )
-    d = 0.136
+    d = HALF_CENTER_SPACING_MM
 
     for p_net, n_net, source_y, turn_x, local_y, switch_x, channel_y, target_x in definitions:
         p_pad = (18.5751 + M2_X_SHIFT_MM, source_y - 0.2502)
@@ -600,7 +623,11 @@ def route_rx_combined(board):
         add_via(board, n_net, n_mid_via)
 
         back_y = channel_y
-        run_y = back_y - 0.04 if p_net == "PER0_P" else back_y
+        # PER0 needs a downward nudge so the P-side coupled trunk clears the
+        # board edge by at least 0.200 mm. The 0.04 mm value was tuned for the
+        # 1080 0.123 mm trunk; 3313's 0.1575 mm trunk puts the copper edge
+        # 0.1863 mm from the edge, so 0.06 mm restores 0.2063 mm of clearance.
+        run_y = back_y - 0.06 if p_net == "PER0_P" else back_y
         trunk_x = 42.0
         coupled_x = 44.0
         p_wide = (trunk_x, back_y + 0.19)
@@ -682,7 +709,7 @@ def route_tx_pair(
 ):
     """Route one J2 TX/clock pair on B.Cu using a nested left-side U-turn."""
 
-    d = 0.136
+    d = HALF_CENTER_SPACING_MM
     p_pad = (18.5751 + M2_X_SHIFT_MM, source_center_y - 0.2501)
     n_pad = (18.5751 + M2_X_SHIFT_MM, source_center_y + 0.2499)
     p_via = (17.2000 + M2_X_SHIFT_MM, source_center_y - 0.3500)
@@ -865,7 +892,10 @@ def route_tx_all(board):
     route_tx_pair(board, "PET0_P", "PET0_N", 11.5000, 66.1500, 17.2000, 13.3000, radius=0.9, switch_x=37.0, reorder_y=23.2)
     route_tx_pair(board, "PET1_P", "PET1_N", 14.5000, 71.1500, 14.5000, 16.3000, radius=0.9, switch_x=41.0, reorder_y=22.6)
     route_tx_pair(board, "PET2_P", "PET2_N", 17.5000, 75.1500, 14.5000, 19.3000, radius=0.9, switch_x=45.0, reorder_y=22.0)
-    route_tx_pair(board, "PET3_P", "PET3_N", 20.5000, 79.1500, 14.5000, 22.3000, radius=0.9, n_tune=0.393, tune_x=55.0, tune_direction=-1)
+    # PET3's channel drops 0.02 mm on 3313: its 0.1575 mm B.Cu run otherwise
+    # sits 0.1138 mm from PER3_N's 0.105 mm fanout drop at (42, 22.70), below
+    # the 0.127 mm rule. 22.2800 restores 0.1338 mm of clearance.
+    route_tx_pair(board, "PET3_P", "PET3_N", 20.5000, 79.1500, 14.5000, 22.2800, radius=0.9, n_tune=0.393, tune_x=55.0, tune_direction=-1)
 
 
 def route_tx_named(board, name):
@@ -904,13 +934,27 @@ def main():
         ),
         default="PER3",
     )
+    parser.add_argument(
+        "--keep-placement",
+        action="store_true",
+        help=(
+            "Skip optimize_candidate_placement(). Use when regenerating the high-speed "
+            "nets on a board that is already fully routed, so a later pass such as "
+            "add_component_ccl_cups.py does not have its CCOMP1 placement reverted."
+        ),
+    )
     args = parser.parse_args()
 
     board = pcbnew.LoadBoard(str(args.input.resolve()))
-    if list(board.GetTracks()):
-        raise RuntimeError("Input board must not contain existing tracks or vias")
+    leftover = [track for track in board.GetTracks() if track.GetNetname() in HIGH_SPEED_PAIR_NETS]
+    if leftover:
+        raise RuntimeError(
+            f"Input board still contains {len(leftover)} tracks on high-speed nets "
+            f"({sorted(track.GetNetname() for track in leftover)[:5]}); remove them first"
+        )
 
-    optimize_candidate_placement(board)
+    if not args.keep_placement:
+        optimize_candidate_placement(board)
 
     rx_nets = set()
     if args.pair in ("PER0", "RX_ALL"):

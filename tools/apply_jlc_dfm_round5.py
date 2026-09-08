@@ -25,15 +25,24 @@ import pcbnew  # noqa: E402
 
 
 # net, layer, start of long horizontal, acute vertex, fixed endpoint/via
+#
+# Coordinates below are the JLC04161H-3313 values: 0.1575 mm width, 6 mil
+# gap, half-spacing 0.15495 mm. Measured from the 3313 regeneration, they
+# differ from the 1080 values only in the vertex Y (the P/N side offset moves
+# outward by 0.019 mm, so N-side F.Cu corners drop 0.019 and P-side B.Cu
+# corners rise 0.019) and in the PER_N start X (the arc offset is recomputed
+# to X.464182 from X.456333). The fixed endpoints are vias/pads and do not
+# move. round5 verifies both old tracks and the equal-length solution, so a
+# wrong value here fails loudly rather than corrupting the board.
 ROUTES = (
-    ("PER0_N", pcbnew.F_Cu, (15.456333, 30.664), (36.0, 30.664), (35.276, 30.3)),
-    ("PER1_N", pcbnew.F_Cu, (16.456333, 29.164), (34.0, 29.164), (33.448999, 28.8)),
-    ("PER2_N", pcbnew.F_Cu, (17.456333, 27.664), (32.0, 27.664), (31.527, 27.3)),
-    ("PER3_N", pcbnew.F_Cu, (18.456333, 26.164), (30.0, 26.164), (29.574, 25.8)),
-    ("REFCLK_P", pcbnew.B_Cu, (16.5, 7.636), (33.0, 7.636), (32.5, 8.0)),
-    ("PET0_P", pcbnew.B_Cu, (19.2, 13.436), (37.0, 13.436), (36.5, 13.8)),
-    ("PET1_P", pcbnew.B_Cu, (16.5, 16.436), (41.0, 16.436), (40.5, 16.8)),
-    ("PET2_P", pcbnew.B_Cu, (16.5, 19.436), (45.0, 19.436), (44.5, 19.8)),
+    ("PER0_N", pcbnew.F_Cu, (15.464182, 30.645049), (36.0, 30.645049), (35.276, 30.3)),
+    ("PER1_N", pcbnew.F_Cu, (16.464182, 29.14505), (34.0, 29.14505), (33.448999, 28.8)),
+    ("PER2_N", pcbnew.F_Cu, (17.464182, 27.64505), (32.0, 27.64505), (31.527, 27.3)),
+    ("PER3_N", pcbnew.F_Cu, (18.464182, 26.145049), (30.0, 26.145049), (29.574, 25.8)),
+    ("REFCLK_P", pcbnew.B_Cu, (16.5, 7.65495), (33.0, 7.65495), (32.5, 8.0)),
+    ("PET0_P", pcbnew.B_Cu, (19.2, 13.45495), (37.0, 13.45495), (36.5, 13.8)),
+    ("PET1_P", pcbnew.B_Cu, (16.5, 16.45495), (41.0, 16.45495), (40.5, 16.8)),
+    ("PET2_P", pcbnew.B_Cu, (16.5, 19.45495), (45.0, 19.45495), (44.5, 19.8)),
 )
 
 

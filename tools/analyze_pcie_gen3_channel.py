@@ -95,8 +95,13 @@ def main():
         row["mean_length_mm"] = (row["p_length_mm"] + row["n_length_mm"]) / 2.0
         row["estimated_flight_time_ps"] = row["mean_length_mm"] * delay_ps_per_mm
 
-    impedance = np.linspace(76.5, 93.5, 341)
-    reflection = np.abs((impedance - 85.0) / (impedance + 85.0))
+    # The order page offers 85 ohm only in the +/-20% tier (+/-10% is limited to
+    # impedance below 50 ohm), so 68..102 ohm is the delivered window.  The
+    # +/-10% window is kept as the previously documented, tighter bound.
+    impedance_20pct = np.linspace(68.0, 102.0, 681)
+    reflection_20pct = np.abs((impedance_20pct - 85.0) / (impedance_20pct + 85.0))
+    impedance_10pct = np.linspace(76.5, 93.5, 341)
+    reflection_10pct = np.abs((impedance_10pct - 85.0) / (impedance_10pct + 85.0))
     summary = {
         "analysis": "bounded geometry and impedance sensitivity; not PCIe compliance simulation",
         "source": "PCIe_to_M2.kicad_pcb via tools/audit_high_speed_lengths.py",
@@ -108,8 +113,12 @@ def main():
         "maximum_pair_skew_UI_percent": max(row["skew_UI_percent"] for row in rows),
         "longest_mean_copper_length_mm": max(row["mean_length_mm"] for row in rows),
         "maximum_vias_per_conductor": max(max(row["p_vias"], row["n_vias"]) for row in rows),
-        "85ohm_plus_minus_10pct_reflection_coefficient_max": float(reflection.max()),
-        "85ohm_plus_minus_10pct_return_loss_dB_min": float(-20.0 * np.log10(reflection.max())),
+        "85ohm_plus_minus_20pct_window_ohm": [68.0, 102.0],
+        "85ohm_plus_minus_20pct_reflection_coefficient_max": float(reflection_20pct.max()),
+        "85ohm_plus_minus_20pct_return_loss_dB_min": float(-20.0 * np.log10(reflection_20pct.max())),
+        "85ohm_plus_minus_10pct_window_ohm": [76.5, 93.5],
+        "85ohm_plus_minus_10pct_reflection_coefficient_max": float(reflection_10pct.max()),
+        "85ohm_plus_minus_10pct_return_loss_dB_min": float(-20.0 * np.log10(reflection_10pct.max())),
         "not_modeled": [
             "host and endpoint IBIS-AMI transmitter/receiver behavior",
             "J1 and J2 connector S-parameters",
@@ -125,9 +134,11 @@ def main():
         writer.writerows(rows)
     with (OUT / "impedance_sensitivity.csv").open("w", newline="", encoding="utf-8") as stream:
         writer = csv.writer(stream)
-        writer.writerow(("differential_impedance_ohm", "reflection_coefficient", "return_loss_dB"))
-        for z, gamma in zip(impedance, reflection):
-            writer.writerow((f"{z:.3f}", f"{gamma:.9f}", f"{-20*math.log10(max(gamma,1e-15)):.6f}"))
+        writer.writerow(("differential_impedance_ohm", "reflection_coefficient", "return_loss_dB", "tolerance_tier"))
+        for z, gamma in zip(impedance_20pct, reflection_20pct):
+            writer.writerow((f"{z:.3f}", f"{gamma:.9f}", f"{-20*math.log10(max(gamma,1e-15)):.6f}", "+/-20%"))
+        for z, gamma in zip(impedance_10pct, reflection_10pct):
+            writer.writerow((f"{z:.3f}", f"{gamma:.9f}", f"{-20*math.log10(max(gamma,1e-15)):.6f}", "+/-10%"))
     (OUT / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     make_svg(rows, OUT / "pair_skew.svg")
     print(json.dumps(summary, indent=2))
