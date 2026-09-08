@@ -50,6 +50,17 @@ def main() -> None:
     forbid("docs/tracking/OPEN_ITEMS.md", "盖绿油待在线预览")
     forbid("README.md", "确认 dummy 盖绿油")
 
+    goldfinger_evidence = "docs/references/GOLDFINGER_DRC_VS_DFM_EVIDENCE.md"
+    easyeda_evidence = "docs/references/EASYEDA_DRC_GOLDFINGER_EVIDENCE.md"
+    export_guidelines = "docs/production/EXPORT_GUIDELINES.md"
+    forbid(goldfinger_evidence, "与本项目情形完全同构")
+    forbid(goldfinger_evidence, "说明这属于普遍现象")
+    forbid(export_guidelines, "公开放行过 2.4mil")
+    require(goldfinger_evidence, "缺少搜索结果不能证明该现象普遍")
+    require(easyeda_evidence, "缺少搜索结果不能证明现象普遍")
+    require(export_guidelines, "工程会削掉部分金手指以避免斜边时露铜")
+    require(export_guidelines, "不证明原始几何会原样保留或接触风险已经消除")
+
     print("PASS: authoritative manufacturing claims are current and evidence-bounded")
 
 
