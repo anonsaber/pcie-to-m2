@@ -1,5 +1,7 @@
 # 嘉立创在线 CAM/DFM 复核记录（2026-08-30）
 
+> **归档状态：已废弃路线。** 本记录对应旧 `JLC04161H-1080` 走线的 Gerber，只用于审计追溯。任务 `DFMP2608300272` 和其 SHA-256 不得用于当前 3313 制造包放行。
+
 ## 1. 本次放行对象
 
 - 在线任务：`DFMP2608300272`
@@ -54,10 +56,10 @@ PTH 与 NPTH 也不得合并为一个 MixedPlating 钻孔文件。本次首次�
 
 ## 4. 证据文件
 
-- 概述截图：`../assets/jlc_dfm_2026-08-30/DFMP2608300272_overview.png`
-- 全部结果截图：`../assets/jlc_dfm_2026-08-30/DFMP2608300272_all_results.png`
-- 顶层 2D CAM：`../assets/jlc_dfm_2026-08-30/DFMP2608300272_2d.png`
-- 底层 2D CAM：`../assets/jlc_dfm_2026-08-30/DFMP2608300272_2d_bottom.png`
+- 概述截图：`assets/jlc_dfm_2026-08-30/DFMP2608300272_overview.png`
+- 全部结果截图：`assets/jlc_dfm_2026-08-30/DFMP2608300272_all_results.png`
+- 顶层 2D CAM：`assets/jlc_dfm_2026-08-30/DFMP2608300272_2d.png`
+- 底层 2D CAM：`assets/jlc_dfm_2026-08-30/DFMP2608300272_2d_bottom.png`
 - 本地缓存目录：`audit/jlc_dfm_2026-08-30/DFMP2608300272/`。其中的在线分析 JSON/ZIP 可以从对应任务重新下载或通过重新上传当前 CAM 包取得，不属于 Git 交付内容。
 - 本地缓存哈希：`dfm.zip` 为 `fb71c23d...fbaddb0af41`，`dfm.json` 为 `de13cd20...42337ed8f`，`web.zip` 为 `b306e5d8...083c795c8a`，`web.json` 为 `5d826dd4...820219cfe9`。完整值保留在本地 `SHA256SUMS` 中。
 

@@ -1,5 +1,7 @@
 # 嘉立创在线 CAM/DFM 复核记录（2026-08-28）
 
+> **归档状态：已废弃路线。** 本记录对应旧 `JLC04161H-1080` 设计及其历史 Gerber，只用于审计追溯，不得作为当前 3313 制造包的放行证据。
+
 ## 1. 在线基线绑定对象
 
 - 在线基线任务：`DFMP2608280361`
@@ -44,16 +46,16 @@
 
 优化前对照图片（任务 `DFMP2608280303`）：
 
-- `../assets/jlc_dfm_2026-08-28/overview.png`
-- `../assets/jlc_dfm_2026-08-28/all_results.png`
-- `../assets/jlc_dfm_2026-08-28/2d_top.png`
-- `../assets/jlc_dfm_2026-08-28/2d_bottom.png`
+- `assets/jlc_dfm_2026-08-28/overview.png`
+- `assets/jlc_dfm_2026-08-28/all_results.png`
+- `assets/jlc_dfm_2026-08-28/2d_top.png`
+- `assets/jlc_dfm_2026-08-28/2d_bottom.png`
 
 在线基线图片（任务 `DFMP2608280361`）：
 
-- `../assets/jlc_dfm_2026-08-28/overview_round4.png`
-- `../assets/jlc_dfm_2026-08-28/all_results_round4.png`
-- `../assets/jlc_dfm_2026-08-28/all_results_round4_lower.png`
+- `assets/jlc_dfm_2026-08-28/overview_round4.png`
+- `assets/jlc_dfm_2026-08-28/all_results_round4.png`
+- `assets/jlc_dfm_2026-08-28/all_results_round4_lower.png`
 
 ## 4. 警告优化判定
 
@@ -91,10 +93,10 @@
 
 本轮证据：
 
-- 概述截图：`../assets/jlc_dfm_2026-08-28/overview_round5.png`
-- 全部结果截图：`../assets/jlc_dfm_2026-08-28/all_results_round5.png`
-- 全部结果下半部：`../assets/jlc_dfm_2026-08-28/all_results_round5_lower.png`
-- 官方分析包：`../../audit/jlc_dfm_2026-08-28/DFMP2608280817/dfm.zip`
-- 官方分析数据：`../../audit/jlc_dfm_2026-08-28/DFMP2608280817/dfm.json`
+- 概述截图：`assets/jlc_dfm_2026-08-28/overview_round5.png`
+- 全部结果截图：`assets/jlc_dfm_2026-08-28/all_results_round5.png`
+- 全部结果下半部：`assets/jlc_dfm_2026-08-28/all_results_round5_lower.png`
+- 官方分析包（本地缓存，不提交）：`../../../../audit/jlc_dfm_2026-08-28/DFMP2608280817/dfm.zip`
+- 官方分析数据（本地缓存，不提交）：`../../../../audit/jlc_dfm_2026-08-28/DFMP2608280817/dfm.json`
 
 本轮修形脚本为 `tools/apply_jlc_dfm_round5.py`，用于固定坐标、长度守恒和可复现性。在线 PASS 只绑定上述任务和完整 SHA-256；任何 PCB/Gerber 变化后必须重新检查。

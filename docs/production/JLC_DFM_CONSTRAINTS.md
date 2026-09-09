@@ -62,9 +62,9 @@
 
 ## 5. 证据入口
 
-- 首次在线结果及整改对象：`JLC_ONLINE_CAM_2026-08-25.md`
-- 2026-08-28 危险全零结果、警告映射和操作顺序：`JLC_ONLINE_CAM_2026-08-28.md`
-- 2026-08-30 当前 99.3 mm 板框、分离 PTH/NPTH 和危险全零结果：`JLC_ONLINE_CAM_2026-08-30.md`
+- 首次在线结果及整改对象（历史）：`../archive/abandoned_routes/jlc_1080_cam/JLC_ONLINE_CAM_2026-08-25.md`
+- 2026-08-28 危险全零结果、警告映射和操作顺序（历史）：`../archive/abandoned_routes/jlc_1080_cam/JLC_ONLINE_CAM_2026-08-28.md`
+- 2026-08-30 旧 1080 Gerber 的 99.3 mm 板框、分离 PTH/NPTH 和危险全零历史结果：`../archive/abandoned_routes/jlc_1080_cam/JLC_ONLINE_CAM_2026-08-30.md`；当前 3313 Gerber 必须重新检查
 - 嘉立创国内工艺、阻抗、阻焊与金手指证据：`JLC_CN_EVIDENCE.md`
 - UMAX C601195 原始图纸：`../../datasheets/umax/C601195_UMAX_91302-42-067RDM_lcsc.pdf`
 - 布局和阻抗规则：`../design/LAYOUT.md`

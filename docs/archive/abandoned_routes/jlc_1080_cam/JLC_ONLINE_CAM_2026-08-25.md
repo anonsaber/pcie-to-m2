@@ -1,5 +1,7 @@
 # 嘉立创在线 CAM/DFM 检查记录（2026-08-25）
 
+> **归档状态：已废弃路线。** 本记录对应旧 `JLC04161H-1080` 设计及其历史 Gerber，只用于审计追溯，不得作为当前 3313 制造包的放行证据。
+
 ## 1. 结论
 
 当前 Gerber 已完成一次嘉立创国内在线 DFM 检查，但检查结果为 **未放行（FAIL）**。板框、层映射、沉金和 J1 金手指/dummy 的视觉结果通过；在线 DFM 同时报告多项“危险”，因此当前包仍保持 `PREVIEW_ONLY_NOT_RELEASED`，不得用于下单。
@@ -30,10 +32,10 @@
 
 视觉证据：
 
-- `../assets/jlc_dfm_2026-08-25/overview.png`
-- `../assets/jlc_dfm_2026-08-25/2d_top.png`
-- `../assets/jlc_dfm_2026-08-25/2d_bottom.png`
-- `../assets/jlc_dfm_2026-08-25/all_results.png`
+- `assets/jlc_dfm_2026-08-25/overview.png`
+- `assets/jlc_dfm_2026-08-25/2d_top.png`
+- `assets/jlc_dfm_2026-08-25/2d_bottom.png`
+- `assets/jlc_dfm_2026-08-25/all_results.png`
 
 ## 4. 未通过的在线 DFM 项
 

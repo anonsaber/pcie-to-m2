@@ -37,7 +37,7 @@
 | --- | --- | --- |
 | 嘉立创国内 PCB 能力 | https://www.jlc.com/portal/vtechnology.html | 下单前重新核查。 |
 | 嘉立创国内装配能力 | https://www.jlc-smt.com/vtechnology | PCBA 类别检查。 |
-| 嘉立创国内金手指斜边 | https://www.jlc.com/portal/t6i10579.html | 30°/45°、开窗、板厚和尺寸；项目负责人已采信 2026-07-25 官方回复，本板 110 x 38 x 1.6 mm 的尺寸加工能力为 PASS。30° 只能作为首板偏差。 |
+| 嘉立创国内金手指斜边 | https://www.jlc.com/portal/t6i10579.html | 30°/45°、开窗、板厚和尺寸；项目负责人已采信 2026-07-25 官方回复，本板尺寸加工能力为 PASS。2026-09-09 当前免费券首板决定不做厚度方向斜边；该资料保留作风险基线和未来版本参考。 |
 | 嘉立创金手指 CAM 开窗规则 | https://www.jlc.com/portal/q7i23451.html | 金手指默认开窗，识别区域会延伸到板边。 |
 | 嘉立创/JLCPCB 官方 PCB 能力 | https://jlcpcb.com/capabilities/pcb-capabilities | Castellated Holes 与 Plated Edges 是不同于 PCIe 金手指的工艺，只作能力背景，不作为 J1 板边间距的直接放行证据。 |
 | 嘉立创阻焊基本设计 | https://www.jlc.com/portal/q7i34402.html | 无铜区域开窗只露基材，表面处理只发生在与外层铜重合的区域。 |
@@ -58,5 +58,5 @@
 - 完整 PCIe Gen3 x4 转 M-key 设计。
 - 对于预期的 MT7916 方向，RT8296AHZSP / C259730 / 3 A 是合理的首个原型电源设计，但不是通用电源轨方案。
 - 用户已确认目标 MT7916 卡采用标准 M.2 M-Key 2280 外形；确切 PCIe 功能和热行为在首板后验证，作为量产放行关卡而非首板下单阻塞项。
-- J1 为 x8 机械（mechanical）/ x4 有效（active）；PCIe CEM 明确允许电气长度小于机械外形，因此标准结构为 PASS。dummy 无铜/不镀金/保持绝缘为证据 PASS，盖绿油或露 FR-4 均可接受。嘉立创 30°、2 µin 沉金首板已由项目负责人接受为低插拔次数偏差。
+- J1 为 x8 机械（mechanical）/ x4 有效（active）；PCIe CEM 明确允许电气长度小于机械外形，因此标准结构为 PASS。dummy 无铜/不镀金/保持绝缘为证据 PASS，盖绿油或露 FR-4 均可接受。2026-09-09 当前首板采用不做厚度方向斜边、1 µin 沉金的低插拔次数方案；不得声明 CEM 合规或量产耐久通过。
 - J2 使用 C601195；已记录的 JLC BOM/CPL 预览接受所观察到的文件，但下单前必须重新检查当前库存/装配状态以及首件的实际配合情况。
