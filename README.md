@@ -120,6 +120,7 @@
 | `docs/production/POWER_VALIDATION.md` | 电源架构、理论计算、原型测试计划、实测数据和电源验证结论。 |
 | `docs/verification/ELECTRICAL_SIMULATION_2026-09-03.md` | 可复现的 RT8296A 平均模型、PCIe Gen3 参数分析及不能替代的验证项目。 |
 | `docs/production/ASSEMBLY_ROUTES.md` | 嘉立创 SMT 可拆工艺边与人工装配两条首板技术路线、在线检查结果和各自 PASS 条件。 |
+| `docs/production/HAND_ASSEMBLY_MANUAL.md` | 可直接交给焊接人员的首板人工装配手册，包含 21 个贴装位号、定位图、极性、DNP 禁装规则和首次上电检查。 |
 | `docs/tracking/OPEN_ITEMS.md` | 首板下单阻塞项与首板后量产验证关卡的单一清单。 |
 | `docs/tracking/REJECTED_OPTIONS.md` | 已淘汰、替换、拒绝和未进入正式设计的历史方案及其影响。 |
 | `docs/tracking/SCHEMATIC_PARITY_REVIEW.md` | 原理图/PCB 网络交叉检查、PCB-only 对象和元数据差异记录。 |

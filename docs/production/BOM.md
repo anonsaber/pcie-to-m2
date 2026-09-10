@@ -17,7 +17,7 @@
 | `CBOOT1` | `100 nF` 自举电容，0603，50 V，X7R | CCTC | `TCC0603X7R104K500CT` | `C282519` | `Capacitor_SMD:C_0603_1608Metric` | `待原型实测`（设计工作已完成；嘉立创已接受；启动和稳定性待验证） |
 | `CSS1` | `0.1 uF` 软启动电容，0603，50 V，X7R | CCTC | `TCC0603X7R104K500CT` | `C282519` | `Capacitor_SMD:C_0603_1608Metric` | `待原型实测`（设计工作已完成；嘉立创已接受；软启动待验证） |
 | `CCOMP1` | `3.3 nF` 补偿电容，0603，50 V，X7R | Samsung | `CL10B332KB8NNNC` | `C1613` | `Capacitor_SMD:C_0603_1608Metric` | `待原型实测`（设计值已由资料确认；嘉立创最终预览和原型稳定性待验证） |
-| `CP` | DNP / 开路 | — | — | — | `Capacitor_SMD:C_0603_1608Metric` 占位封装 | `待原型实测`（未装配；只有稳定性验证明确需要时才重新评估） |
+| `CP`（历史预留） | DNP / 开路 | — | — | — | 当前正式原理图和 PCB 均无实体器件/焊盘 | `已淘汰`（旧补偿预留概念；当前采购、焊接和飞线均禁止，只有稳定性验证明确需要且重新完成设计审查后才能引入） |
 | `RFB1` | `75 kOhm` 反馈上拉，0603，1% | UNI-ROYAL | `0603WAF7502T5E` | `C23242` | `Resistor_SMD:R_0603_1608Metric` | `已锁定`（国内目录、原理图、PCB、BOM 和网络一致性检查均匹配；库存仍须下单时复核） |
 | `RFB2` | `24 kOhm` 反馈下拉，0603，1% | UNI-ROYAL | `0603WAF2402T5E` | `C23352` | `Resistor_SMD:R_0603_1608Metric` | `已锁定`（国内目录、原理图、PCB、BOM 和网络一致性检查均匹配；库存仍须下单时复核） |
 | `RCOMP1` | `13 kOhm` 补偿电阻，0603，1% | UNI-ROYAL | `0603WAF1302T5E` | `C22797` | `Resistor_SMD:R_0603_1608Metric` | `待原型实测`（设计值已由资料确认；嘉立创最终预览和原型稳定性待验证） |
@@ -51,7 +51,9 @@
 | `L1` | 10 uH | `Production:L_CKST0603_7p4x6p6_JLC_C3002639`；国内图纸推荐焊盘中心距 6.05 mm、单焊盘 2.35×3.5 mm |
 | `CIN1`, `CIN2` | 10 uF / 50 V | 1206 陶瓷（ceramic） |
 | `COUT1`, `COUT2` | 22 uF | 0805 陶瓷（ceramic） |
-| `CBOOT1`, `CSS1`, `CCOMP1`, `CP` | 100 nF / 100 nF / 3.3 nF / DNP | 0603 陶瓷（ceramic） |
+| `CBOOT1`, `CSS1`, `CCOMP1` | 100 nF / 100 nF / 3.3 nF | 0603 陶瓷（ceramic） |
+
+`CP` 只存在于历史设计说明中；当前正式原理图、PCB、采购 BOM 和 CPL 均不包含该位号。对当前首板装配而言，`CP` 的唯一允许处理是 DNP/不安装，不得把其他空白、测试点或相邻焊盘识别成 `CP`。
 | `RFB1`, `RFB2`, `RCOMP1`, `REN1`, `RACT1` | 电阻 | 0603 |
 | `DACT1` | 发光二极管（LED） | `LED_SMD:LED_0603_1608Metric` |
 | `C1`, `C2` | 22 uF / 16 V | `Capacitor_SMD:C_0805_2012Metric` |
@@ -113,7 +115,7 @@
 | `RFB2` | `24 kOhm` | 下方反馈电阻；结合典型 0.8 V 参考值（reference），目标为 3.3 V。 |
 | `RCOMP1` | `13 kOhm` | RT8296A 数据手册（datasheet）的 3.3 V 应用值（application value）。 |
 | `CCOMP1` | `3.3 nF` | RT8296A 数据手册（datasheet）的 3.3 V 补偿值（compensation value）。 |
-| `CP` | DNP / 开路 | 可选的 COMP-to-GND 电容 |
+| `CP`（历史预留） | DNP / 开路 | 当前正式设计未实例化，不采购、不焊接、不飞线增加 |
 | `CBOOT1` | `100 nF` | 来自 Richtek 参考电路（reference circuit）的 BOOT-to-SW 自举电容（bootstrap capacitor）。 |
 | `CSS1` | `0.1 uF` | 软启动电容；典型软启动时间约 13.5 ms。 |
 | `REN1` | `100 kOhm` | VIN-to-EN 上拉（pull-up），用于自动启动。 |
