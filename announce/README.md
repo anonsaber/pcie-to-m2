@@ -13,3 +13,4 @@
 |---|---|---|
 | 01 | [01-device-nature.md](01-device-nature.md) | 设备性质与电气/机械形态 |
 | 02 | [02-default-installation.md](02-default-installation.md) | 默认安装规格（2260） |
+| 03 | [03-no-protocol-conversion.md](03-no-protocol-conversion.md) | 无协议转换（不支持 SATA 盘） |
