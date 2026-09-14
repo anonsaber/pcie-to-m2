@@ -87,7 +87,14 @@ def main():
     j2_pos = point_mm(j2)
     h3_pos = point_mm(h3)
     axis = (h3_pos[0] - j2_pos[0], h3_pos[1] - j2_pos[1])
-    if not (math.isclose(axis[0], 58.65, abs_tol=0.05) and math.isclose(axis[1], 0.0, abs_tol=0.05)):
+    # 基准链（勿再改错）：本值是「J2 封装原点 -> H3」= 59.75 mm，不是连接器图上的 DIM.P。
+    #   连接器定位柱线 x = 26.85（= 孔 H6/H7 中心）
+    #   Foxconn 317-0000-2273 sheet3 TYPE/DIM.P 表：2260 -> DIM.P = 58.25（基准 = 定位柱线）
+    #   J2 封装原点 x = 25.35（= 两排焊盘场中心），与定位柱线相差 26.85 - 25.35 = 1.50
+    #   故 J2 原点 -> H3 = 58.25 + 1.50 = 59.75 mm
+    # 历史坑：曾用 58.65（= 把 DIM.P 直接当成 J2 原点基准）把 H3 锁在 (84,14)，
+    # 比正确值少 1.10 mm；本条断言会把该错误锁成 PASS，务必保持 59.75。
+    if not (math.isclose(axis[0], 59.75, abs_tol=0.05) and math.isclose(axis[1], 0.0, abs_tol=0.05)):
         findings.append(f"J2-to-H3 insertion axis changed: delta={axis} mm")
 
     print("# J2 C601195 Orientation Audit\n")

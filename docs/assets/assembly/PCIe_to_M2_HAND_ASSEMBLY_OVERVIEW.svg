@@ -23,7 +23,7 @@ stroke-linecap:round; stroke-linejoin:round;"
  transform="translate(0 0) scale(1 1)">
 </g>
 <g style="fill:#C83434; fill-opacity:1.0000; stroke:none;">
-<circle cx="84.0000" cy="14.0000" r="3.0000" /> 
+<circle cx="85.1000" cy="14.0000" r="3.0000" /> 
 <path style="fill:#C83434; fill-opacity:1.0000; stroke:none;fill-rule:evenodd;"
 d="M 9.6000,11.2200
 9.6091,11.1741
@@ -1533,12 +1533,14 @@ d="M 14.4500,2.4550
 14.4500,3.5450
 Z" /> 
 <circle cx="29.2370" cy="27.0500" r="0.3000" /> 
+<circle cx="76.3000" cy="20.6500" r="0.3000" /> 
 <circle cx="46.0000" cy="4.0000" r="0.3000" /> 
 <circle cx="61.3000" cy="29.1000" r="0.3000" /> 
 <circle cx="31.2130" cy="28.5500" r="0.3000" /> 
 <circle cx="35.5000" cy="11.8000" r="0.3000" /> 
 <circle cx="6.0000" cy="17.3000" r="0.3000" /> 
 <circle cx="80.2000" cy="29.7000" r="0.3000" /> 
+<circle cx="22.9000" cy="18.2000" r="0.3000" /> 
 <circle cx="6.0000" cy="20.4000" r="0.3000" /> 
 <circle cx="38.0000" cy="4.0000" r="0.3000" /> 
 <circle cx="12.4500" cy="10.8000" r="0.3000" /> 
@@ -5478,12 +5480,14 @@ L98.9162 37.8838
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="29.2370" cy="27.0500" r="0.1500" /> 
+<circle cx="76.3000" cy="20.6500" r="0.1500" /> 
 <circle cx="46.0000" cy="4.0000" r="0.1500" /> 
 <circle cx="61.3000" cy="29.1000" r="0.1500" /> 
 <circle cx="31.2130" cy="28.5500" r="0.1500" /> 
 <circle cx="35.5000" cy="11.8000" r="0.1500" /> 
 <circle cx="6.0000" cy="17.3000" r="0.1500" /> 
 <circle cx="80.2000" cy="29.7000" r="0.1500" /> 
+<circle cx="22.9000" cy="18.2000" r="0.1500" /> 
 <circle cx="6.0000" cy="20.4000" r="0.1500" /> 
 <circle cx="38.0000" cy="4.0000" r="0.1500" /> 
 <circle cx="12.4500" cy="10.8000" r="0.1500" /> 
@@ -5565,7 +5569,7 @@ L98.9162 37.8838
 <circle cx="4.8000" cy="3.2000" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="84.0000" cy="14.0000" r="1.6000" /> 
+<circle cx="85.1000" cy="14.0000" r="1.6000" /> 
 </g>
 <g style="fill:#000000; fill-opacity:1.0000; stroke:none;">
 <circle cx="92.0000" cy="20.0000" r="1.7000" /> 

@@ -1,0 +1,29 @@
+sheet 2 of UMAX_91302-42-067RDM_drawing_official.pdf rendered at 300 dpi -> 3509x2481 px (rendered frame, /Rotate applied)
+
+CONTACT FIELD (window x=1000..2450, y=700..1000)
+  vertical edges (x, runlen px):
+    [(1008.0, 121), (1019.0, 78), (1031.0, 121), (1046.0, 121), (1057.0, 78), (1068.0, 121), (1084.0, 121), (1106.0, 121), (1122.0, 121), (1144.0, 121), (1160.0, 121), (1182.0, 121)] ...
+  consecutive edge spacings (px): [11.0, 12.0, 15.0, 11.0, 11.0, 16.0, 22.0, 16.0, 22.0, 16.0]
+
+  horizontal edge lines (y, runlen px): [(753.0, 27), (871.0, 27), (931.0, 18), (945.0, 27), (962.0, 27), (976.0, 302), (997.5, 19)] ...
+
+END-FIX PAD (window x=860..1000, y=700..1050)
+  vertical edges (x, runlen px): [(890.0, 212), (981.0, 212)]
+  horizontal edges (y, runlen px): [(767.0, 94), (976.0, 94)]
+  pad rectangle = 91 px (X) x 209 px (Y)
+
+CALIBRATION: contact bar height (vertical edge run) 123 px = 1.55 mm -> 79.4 px/mm
+  cross-check: contact bar width should then be ~24 px (0.30 mm);
+               the two bounding edges of one bar are 22 px apart.
+
+CONTACT BAR: X extent 22 px, Y extent 123 px -> LONG side is VERTICAL (Y)
+  => contacts repeat along X, so X is the connector LONG / array axis
+  => the contact pad's 1.55 mm long side runs ALONG Y = ACROSS the connector
+  end-fix pad = 1.147 mm (X) x 2.634 mm (Y)
+  end-fix pad LONG side is VERTICAL = ACROSS the connector (Y)
+
+VERDICT: the contact pad and the end-fix pad both have their
+         LONG side running along Y (across the connector).
+         The end-fix pad long side is PARALLEL to the contact
+         pad long side -- i.e. it runs ACROSS the connector,
+         NOT along it.

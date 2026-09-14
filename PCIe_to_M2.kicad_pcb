@@ -161,7 +161,7 @@
 	(footprint "Custom:M2_2260_standoff_GND_H3"
 		(layer "F.Cu")
 		(uuid "019e77f7-a1a9-4327-a183-506a4c3ac2bb")
-		(at 84 14)
+		(at 85.1 14)
 		(property "Reference" "H3"
 			(at 0 -3.4 0)
 			(layer "F.SilkS")
