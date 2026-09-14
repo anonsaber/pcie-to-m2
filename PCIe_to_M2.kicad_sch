@@ -1347,7 +1347,7 @@
     (effects (font (size 1.27 1.27)))
     (uuid ff5cd6ba-1933-43a3-a3f9-ccbc85366d17)
   )
-  (text "4-Layer Stackup (JLC JLC04161H-3313)\n  L1 F.Cu  — B-side PCIe pairs / components\n  L2 In1   — solid GND reference plane\n  L3 In2   — solid GND reference plane\n  L4 B.Cu  — A-side PCIe pairs\n  +3V3 uses wide outer-layer copper, not a split reference plane\n\nImpedance targets (JLC calculator):\n  PCIe diff pair: nominal 85 ohm, W=0.1575mm, gap=0.1524mm\n  Order option: +/-20%; verify exact delivery meaning on final order\n  Via: 0.6mm OD / 0.3mm drill\n  Edge finish: JLC ENIG 1u, low insertion count prototype\n  No thickness-direction bevel for this prototype; retain top-view edge corner cuts" (at 10 120 0)
+  (text "4-Layer Stackup (JLC JLC04161H-3313)\n  L1 F.Cu  — B-side PCIe pairs / components\n  L2 In1   — solid GND reference plane\n  L3 In2   — solid GND reference plane\n  L4 B.Cu  — A-side PCIe pairs\n  +3V3 uses wide outer-layer copper, not a split reference plane\n\nImpedance targets (JLC calculator):\n  PCIe diff pair: nominal 85 ohm, W=0.1575mm, gap=0.1524mm\n  Order option: +/-10% via paid impedance control; verify exact delivery meaning on final order\n  Via: 0.6mm OD / 0.3mm drill\n  Edge finish: JLC ENIG 1u, low insertion count prototype\n  No thickness-direction bevel for this prototype; retain top-view edge corner cuts" (at 10 120 0)
     (effects (font (size 1.27 1.27)))
     (uuid 6b70fc58-2cc9-42af-acc2-1189a344d672)
   )

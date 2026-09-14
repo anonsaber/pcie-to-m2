@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Add first-pass GND return vias around PCIe layer transitions."""
+"""Add first-pass GND return vias around PCIe layer transitions.
+
+Idempotent: points that already carry a GND via are left alone, so the script
+can be re-run over a stitched board without duplicating vias.
+"""
 
 from pathlib import Path
 import argparse
@@ -18,7 +22,6 @@ STITCH_POINTS_MM = (
     # J2-side paired transitions.
     (17.50, 10.75),
     # TX/REFCLK reorder transitions.
-    (31.40, 6.70),
     (35.50, 11.80),
     (39.50, 14.80),
     (43.50, 17.80),
@@ -26,7 +29,20 @@ STITCH_POINTS_MM = (
     (61.30, 29.10),
     (67.80, 31.50),
     (80.20, 29.70),
+    # RX (PER0-3) layer-transition return paths.  The B.Cu fans of the four RX
+    # pairs start at (36.000,31.300)/(35.276,30.300) ... (30.000,26.800)/
+    # (29.574,25.800); before these vias existed the nearest GND via was
+    # (23.600,24.000), i.e. 6.239-14.389 mm away.  Each point below keeps a
+    # >=0.20 mm modelled clearance to every non-GND item and lands within
+    # 1.36 mm of both vias of its pair (TI spraar7j asks for <=5.08 mm).
+    (36.338, 30.150),  # PER0_P / PER0_N
+    (33.224, 30.050),  # PER1_P / PER1_N
+    (31.213, 28.550),  # PER2_P / PER2_N
+    (29.237, 27.050),  # PER3_P / PER3_N
 )
+
+VIA_DIAMETER_MM = 0.60
+VIA_DRILL_MM = 0.30
 
 
 def main():
@@ -40,16 +56,31 @@ def main():
     if gnd is None:
         raise RuntimeError("Missing GND net")
 
+    existing = []
+    for track in board.GetTracks():
+        if track.GetClass() != "PCB_VIA" or track.GetNetname() != "GND":
+            continue
+        pos = track.GetPosition()
+        existing.append((pcbnew.ToMM(pos.x), pcbnew.ToMM(pos.y)))
+
+    added = 0
     for x_mm, y_mm in STITCH_POINTS_MM:
+        # The script is re-run against already-stitched boards, so never stack a
+        # second via on a point that already carries one.
+        if any(abs(x_mm - x) < 0.05 and abs(y_mm - y) < 0.05 for x, y in existing):
+            continue
         via = pcbnew.PCB_VIA(board)
         via.SetPosition(
             pcbnew.VECTOR2I(pcbnew.FromMM(x_mm), pcbnew.FromMM(y_mm))
         )
-        via.SetWidth(pcbnew.FromMM(0.60))
-        via.SetDrill(pcbnew.FromMM(0.30))
+        via.SetWidth(pcbnew.FromMM(VIA_DIAMETER_MM))
+        via.SetDrill(pcbnew.FromMM(VIA_DRILL_MM))
         via.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu)
         via.SetNet(gnd)
         board.Add(via)
+        existing.append((x_mm, y_mm))
+        added += 1
+    print(f"added {added} GND stitching via(s)")
 
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     args.output.parent.mkdir(parents=True, exist_ok=True)

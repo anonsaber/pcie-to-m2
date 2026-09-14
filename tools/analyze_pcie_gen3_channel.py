@@ -95,9 +95,10 @@ def main():
         row["mean_length_mm"] = (row["p_length_mm"] + row["n_length_mm"]) / 2.0
         row["estimated_flight_time_ps"] = row["mean_length_mm"] * delay_ps_per_mm
 
-    # The order page offers 85 ohm only in the +/-20% tier (+/-10% is limited to
-    # impedance below 50 ohm), so 68..102 ohm is the delivered window.  The
-    # +/-10% window is kept as the previously documented, tighter bound.
+    # The project selected the paid impedance-control +/-10% tier on the order
+    # page (+/-10% is only offered once "需要阻抗管控" is chosen), so 76.5..93.5
+    # ohm is the delivered tolerance tier.  The wider +/-20% window is retained
+    # as a reference bound for sensitivity comparison.
     impedance_20pct = np.linspace(68.0, 102.0, 681)
     reflection_20pct = np.abs((impedance_20pct - 85.0) / (impedance_20pct + 85.0))
     impedance_10pct = np.linspace(76.5, 93.5, 341)

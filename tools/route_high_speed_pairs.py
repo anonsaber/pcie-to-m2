@@ -9,6 +9,7 @@ validated before it is repeated across all four lanes.
 from pathlib import Path
 import argparse
 import math
+import re
 import sys
 
 KICAD_SITE = Path(
@@ -25,9 +26,10 @@ import pcbnew  # noqa: E402
 # finished thickness), 1 oz outer / 0.5 oz inner copper, with a 6 mil
 # (0.1524 mm) pair gap: 6.2 mil (0.1575 mm). JLC rejects the paid 1080 stackup
 # for free prototyping; 3313 is the only free stackup whose required width fits
-# this board, because 7628 needs 0.2896 mm (1.84x wider). The +/-10% tolerance
-# tier is not offered for 85 ohm (the order page limits it to below 50 ohm), so
-# the order carries 85 ohm +/-20%, which costs no impedance-control fee.
+# this board, because 7628 needs 0.2896 mm (1.84x wider). The project lead
+# selected the paid impedance-control 85 ohm +/-10% tier (a ￥200 add-on that
+# does not incur a stackup fee and keeps free-prototyping eligibility), so the
+# order carries 85 ohm +/-10%.
 TRACE_WIDTH_MM = 0.1575
 # The 6 mil gap is unchanged from the 1080 revision. It stays far above the
 # 0.12 mm JLC DFM warning line and keeps the coupled geometry directly
@@ -106,14 +108,14 @@ def add_arc(board, net_name, layer, start, mid, end):
     board.Add(arc)
 
 
-def add_via(board, net_name, position):
+def add_via(board, net_name, position, diameter_mm=None):
     net = board.FindNet(net_name)
     if net is None:
         raise RuntimeError(f"Missing board net: {net_name}")
 
     via = pcbnew.PCB_VIA(board)
     via.SetPosition(mm_point(*position))
-    via.SetWidth(pcbnew.FromMM(VIA_DIAMETER_MM))
+    via.SetWidth(pcbnew.FromMM(diameter_mm if diameter_mm is not None else VIA_DIAMETER_MM))
     via.SetDrill(pcbnew.FromMM(VIA_DRILL_MM))
     via.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu)
     via.SetNet(net)
@@ -257,6 +259,39 @@ def add_horizontal_tuning_triangle(points, extra_length, x_start, direction):
     return result
 
 
+def add_vertical_tuning_triangle(points, extra_length, y_start, direction):
+    """Add an exact-length triangular bump to a top-to-bottom vertical segment."""
+
+    if extra_length <= 0:
+        return points
+    amplitude = extra_length / (2 * (math.sqrt(2) - 1))
+    y_end = y_start + 2 * amplitude
+    result = []
+    inserted = False
+    for start, end in zip(points, points[1:]):
+        if not result:
+            result.append(start)
+        if (
+            not inserted
+            and abs(start[0] - end[0]) < 1e-6
+            and start[1] <= y_start
+            and end[1] >= y_end
+        ):
+            x = start[0]
+            result.extend(
+                [
+                    (x, y_start),
+                    (x + direction * amplitude, y_start + amplitude),
+                    (x, y_end),
+                ]
+            )
+            inserted = True
+        result.append(end)
+    if not inserted:
+        raise ValueError("No vertical segment can hold the tuning triangle")
+    return result
+
+
 def optimize_candidate_placement(board):
     """Open a via corridor left of J2 without changing the formal PCB."""
 
@@ -266,7 +301,7 @@ def optimize_candidate_placement(board):
         "COUT2": (18.0000, 3.0000),
         "CCOMP1": (10.0000, 17.5000),
         "J2": (22.3500 + M2_X_SHIFT_MM, 14.0000),
-        "H3": (81.0000 + M2_X_SHIFT_MM, 13.0000),
+        "H3": (81.0000 + M2_X_SHIFT_MM, 14.0000),
         "C1": (31.0000 + M2_X_SHIFT_MM, 2.0000),
         "C2": (35.0000 + M2_X_SHIFT_MM, 2.0000),
         "C3": (39.0000 + M2_X_SHIFT_MM, 2.0000),
@@ -599,14 +634,17 @@ def route_rx_combined(board):
     """Route the J1 B-side PET* pairs around the A-side reorder corridor."""
 
     definitions = (
-        ("PET0_P", "PET0_N", 13.0000, 15.0000, 30.8000, 36.0, 24.8700, 64.1500),
-        ("PET1_P", "PET1_N", 16.0000, 16.0000, 29.3000, 34.0, 24.2100, 69.1500),
-        ("PET2_P", "PET2_N", 19.0000, 17.0000, 27.8000, 32.0, 23.5500, 73.1500),
-        ("PET3_P", "PET3_N", 22.0000, 18.0000, 26.3000, 30.0, 22.8900, 77.1500),
+        ("PER0_P", "PER0_N", 13.0000, 15.0000, 30.8000, 36.0, 24.8700, 66.1500, 0.65),
+        ("PER1_P", "PER1_N", 16.0000, 16.0000, 29.3000, 34.0, 24.2100, 71.1500, 0.65),
+        ("PER2_P", "PER2_N", 19.0000, 17.0000, 27.8000, 32.0, 23.5500, 75.1500, 0.65),
+        # PER3's terminal column is pulled back from 0.65 to 0.15 because the
+        # 0.65 overshoot put its N terminal within 0.25 mm of the existing GND
+        # stitching via at (80.2, 29.7).
+        ("PER3_P", "PER3_N", 22.0000, 18.0000, 26.3000, 30.0, 22.8900, 79.1500, 0.15),
     )
     d = HALF_CENTER_SPACING_MM
 
-    for p_net, n_net, source_y, turn_x, local_y, switch_x, channel_y, target_x in definitions:
+    for p_net, n_net, source_y, turn_x, local_y, switch_x, channel_y, target_x, over in definitions:
         p_pad = (18.5751 + M2_X_SHIFT_MM, source_y - 0.2502)
         n_pad = (18.5751 + M2_X_SHIFT_MM, source_y + 0.2498)
         centerline = [
@@ -625,10 +663,10 @@ def route_rx_combined(board):
         add_path(board, n_net, pcbnew.F_Cu, n_front)
 
         n_via_dx = {
-            "PET0_P": -0.724,
-            "PET1_P": -0.551,
-            "PET2_P": -0.473,
-            "PET3_P": -0.426,
+            "PER0_P": -0.724,
+            "PER1_P": -0.551,
+            "PER2_P": -0.473,
+            "PER3_P": -0.426,
         }[p_net]
         p_mid_via = (switch_x, local_y + 0.5)
         n_mid_via = (switch_x + n_via_dx, local_y - 0.5)
@@ -638,11 +676,11 @@ def route_rx_combined(board):
         add_via(board, n_net, n_mid_via)
 
         back_y = channel_y
-        # PET0 needs a downward nudge so the P-side coupled trunk clears the
+        # PER0 needs a downward nudge so the P-side coupled trunk clears the
         # board edge by at least 0.200 mm. The 0.04 mm value was tuned for the
         # 1080 0.123 mm trunk; 3313's 0.1575 mm trunk puts the copper edge
         # 0.1863 mm from the edge, so 0.06 mm restores 0.2063 mm of clearance.
-        run_y = back_y - 0.06 if p_net == "PET0_P" else back_y
+        run_y = back_y - 0.06 if p_net == "PER0_P" else back_y
         trunk_x = 42.0
         coupled_x = 44.0
         p_wide = (trunk_x, back_y + 0.19)
@@ -665,40 +703,30 @@ def route_rx_combined(board):
         )
         back_centerline = [
             (coupled_x, run_y),
-            (target_x + 0.25, run_y),
-            (target_x + 0.65, run_y + 0.4),
-            (target_x + 0.65, 27.8),
+            (target_x + over - 0.4, run_y),
+            (target_x + over, run_y + 0.4),
+            (target_x + over, 27.8),
         ]
         p_back = offset_polyline(back_centerline, d)
         n_back = offset_polyline(back_centerline, -d)
         add_path(board, p_net, pcbnew.B_Cu, p_back)
         add_path(board, n_net, pcbnew.B_Cu, n_back)
 
-        if p_net == "PET0_P":
-            p_out_via = (target_x + 0.17, 30.1)
-            n_out_via = (target_x + 0.95, 30.1)
-            output_width = FANOUT_TRACE_WIDTH_MM
-        else:
-            p_out_via = (target_x + 0.15, 28.8)
-            n_out_via = (target_x + 1.15, 28.8)
-            output_width = TRACE_WIDTH_MM
-        add_path(board, p_net, pcbnew.B_Cu, [p_back[-1], p_out_via])
-        add_path(board, n_net, pcbnew.B_Cu, [n_back[-1], n_out_via])
-        add_via(board, p_net, p_out_via)
-        add_via(board, n_net, n_out_via)
+        # PER* terminate on the J1 A-row pads, which sit on B.Cu, so the trunk
+        # stays on B.Cu all the way down instead of via-ing up to the F.Cu
+        # B-row pads.  P is steered to the left pad and N to the right pad
+        # without the two terminal segments crossing.
         add_path(
             board,
             p_net,
-            pcbnew.F_Cu,
-            [p_out_via, (target_x - 0.5, 32.4)],
-            output_width,
+            pcbnew.B_Cu,
+            [p_back[-1], (target_x - 0.5, 32.4)],
         )
         add_path(
             board,
             n_net,
-            pcbnew.F_Cu,
-            [n_out_via, (target_x + 0.5, 32.4)],
-            output_width,
+            pcbnew.B_Cu,
+            [n_back[-1], (target_x + 0.5, 32.4)],
         )
 
 
@@ -721,8 +749,26 @@ def route_tx_pair(
     n_tune=0.0,
     tune_x=24.0,
     tune_direction=1,
+    end_layer=None,
+    out_via_y=30.6,
+    out_via_diameter=None,
+    p_out_via=None,
+    n_out_via=None,
+    p_mid_via=None,
+    n_mid_via=None,
+    fan_direct=False,
+    p_fan_tune=0.0,
+    p_fan_foot_y=30.0000,
 ):
-    """Route one J1 A-side PER*/clock pair using a nested left-side U-turn."""
+    """Route one J1-side pair using a nested left-side U-turn.
+
+    The default terminates on B.Cu (J1 A-row pads, used by PER*/REFCLK).
+    ``end_layer=pcbnew.F_Cu`` terminates on F.Cu instead for the PET* pairs
+    that land on the J1 B-row pads.
+    """
+
+    if end_layer is None:
+        end_layer = pcbnew.B_Cu
 
     d = HALF_CENTER_SPACING_MM
     p_pad = (18.5751 + M2_X_SHIFT_MM, source_center_y - 0.2501)
@@ -802,14 +848,46 @@ def route_tx_pair(
         centerline.append((switch_x, channel_y))
         p_back = offset_polyline(centerline, d)
         n_back = offset_polyline(centerline, -d)
+        # Length trim is applied to the long B.Cu trunk: a short switch_x riser
+        # (PET3) has no horizontal F.Cu run long enough to hold a triangle.
+        p_back = add_horizontal_tuning_triangle(p_back, p_tune, tune_x, tune_direction)
+        n_back = add_horizontal_tuning_triangle(n_back, n_tune, tune_x, tune_direction)
         add_path(board, p_net, pcbnew.B_Cu, p_back)
         add_path(board, n_net, pcbnew.B_Cu, n_back)
-        p_mid_via = (switch_x - 0.5, channel_y + 0.5)
-        n_mid_via = (switch_x + 0.5, channel_y - 0.5)
+        p_mid_via = (switch_x - 0.5, channel_y + 0.5) if p_mid_via is None else p_mid_via
+        n_mid_via = (switch_x + 0.5, channel_y - 0.5) if n_mid_via is None else n_mid_via
         add_path(board, p_net, pcbnew.B_Cu, [p_back[-1], p_mid_via])
         add_path(board, n_net, pcbnew.B_Cu, [n_back[-1], n_mid_via])
         add_via(board, p_net, p_mid_via)
         add_via(board, n_net, n_mid_via)
+
+        if fan_direct:
+            # Over-constrained terminal: each net drops straight down its own
+            # F.Cu column from its transition via.  The shared coupled fan
+            # cannot be used here because the two B.Cu connectors have to stay
+            # planar while the pads sit in the P-left / N-right order.
+            fan_foot_y = p_fan_foot_y
+            p_fan = [p_mid_via, (p_mid_via[0], fan_foot_y)]
+            p_fan = add_vertical_tuning_triangle(
+                p_fan, p_fan_tune, p_mid_via[1] + 0.6000, -1
+            )
+            add_path(
+                board,
+                p_net,
+                pcbnew.F_Cu,
+                p_fan + [(target_center_x - 0.5000, 32.4000)],
+            )
+            add_path(
+                board,
+                n_net,
+                pcbnew.F_Cu,
+                [
+                    n_mid_via,
+                    (n_mid_via[0], fan_foot_y),
+                    (target_center_x + 0.5000, 32.4000),
+                ],
+            )
+            return
 
         coupled_start_y = channel_y + 1.0
         p_coupled_start = (switch_x - d, coupled_start_y)
@@ -827,16 +905,29 @@ def route_tx_pair(
         ]
         p_front = offset_polyline(front_centerline, d)
         n_front = offset_polyline(front_centerline, -d)
-        p_front = add_horizontal_tuning_triangle(p_front, p_tune, tune_x, tune_direction)
-        n_front = add_horizontal_tuning_triangle(n_front, n_tune, tune_x, tune_direction)
         add_path(board, p_net, pcbnew.F_Cu, p_front)
         add_path(board, n_net, pcbnew.F_Cu, n_front)
-        p_out_via = (target_center_x - 0.5, 30.6)
-        n_out_via = (target_center_x + 0.5, 30.6)
+        if end_layer == pcbnew.F_Cu:
+            # PET* land directly on the F.Cu J1 B-row pads.
+            add_path(
+                board,
+                p_net,
+                pcbnew.F_Cu,
+                [p_front[-1], (target_center_x - 0.5000, 32.4000)],
+            )
+            add_path(
+                board,
+                n_net,
+                pcbnew.F_Cu,
+                [n_front[-1], (target_center_x + 0.5000, 32.4000)],
+            )
+            return
+        p_out_via = p_out_via or (target_center_x - 0.5, out_via_y)
+        n_out_via = n_out_via or (target_center_x + 0.5, out_via_y)
         add_path(board, p_net, pcbnew.F_Cu, [p_front[-1], p_out_via])
         add_path(board, n_net, pcbnew.F_Cu, [n_front[-1], n_out_via])
-        add_via(board, p_net, p_out_via)
-        add_via(board, n_net, n_out_via)
+        add_via(board, p_net, p_out_via, out_via_diameter)
+        add_via(board, n_net, n_out_via, out_via_diameter)
         add_path(
             board,
             p_net,
@@ -881,6 +972,28 @@ def route_tx_pair(
     n_points = add_horizontal_tuning_triangle(
         offset_polyline(centerline, -d), n_tune, tune_x, tune_direction
     )
+    if end_layer == pcbnew.F_Cu:
+        # Terminate on the J1 B-row F.Cu pads: run the long trunk on B.Cu, then
+        # via up at the foot of the B-row pad column and finish on F.Cu.
+        p_out_via = (target_center_x - 0.5000, 31.8000)
+        n_out_via = (target_center_x + 0.5000, 31.8000)
+        add_path(board, p_net, pcbnew.B_Cu, p_points + [p_out_via])
+        add_path(board, n_net, pcbnew.B_Cu, n_points + [n_out_via])
+        add_via(board, p_net, p_out_via, out_via_diameter)
+        add_via(board, n_net, n_out_via, out_via_diameter)
+        add_path(
+            board,
+            p_net,
+            pcbnew.F_Cu,
+            [p_out_via, (target_center_x - 0.5000, 32.4000)],
+        )
+        add_path(
+            board,
+            n_net,
+            pcbnew.F_Cu,
+            [n_out_via, (target_center_x + 0.5000, 32.4000)],
+        )
+        return
     add_path(board, p_net, pcbnew.B_Cu, p_points)
     add_path(board, n_net, pcbnew.B_Cu, n_points)
     add_path(
@@ -900,28 +1013,100 @@ def route_tx_pair(
 def route_tx_all(board):
     # The source and edge-pad orders are reversed around the board boundary.
     # Staggered F.Cu crossover columns perform that permutation explicitly.
-    route_tx_pair(board, "REFCLK_P", "REFCLK_N", 10.0000, 63.1500, 14.5000, 7.5000, loop_up=True, radius=1.25, switch_x=33.0, reorder_y=23.8)
+    # REFCLK_N's default output column (target_center_x + 0.5 = 63.65) is the
+    # same column PET0_P descends through on F.Cu, and its via shorted PET0_P's
+    # terminal at (63.995, 30.0)-(63.65, 32.4).  Both REFCLK output vias are
+    # shifted one column left (1.0 mm apart, still one millimetre left of
+    # PET0_P's via column) so the F.Cu terminals clear PET0_P.
+    route_tx_pair(
+        board,
+        "REFCLK_P",
+        "REFCLK_N",
+        10.0000,
+        63.1500,
+        14.5000,
+        7.5000,
+        loop_up=True,
+        radius=1.25,
+        switch_x=33.0,
+        reorder_y=23.8,
+        p_out_via=(62.6000, 30.6),
+        n_out_via=(63.3300, 30.6),
+    )
     replace_horizontal_with_straight_bumps(
         board, "REFCLK_P", pcbnew.F_Cu, 52.0, 1.790
     )
-    route_tx_pair(board, "PER0_P", "PER0_N", 11.5000, 66.1500, 17.2000, 13.3000, radius=0.9, switch_x=37.0, reorder_y=23.2)
-    route_tx_pair(board, "PER1_P", "PER1_N", 14.5000, 71.1500, 14.5000, 16.3000, radius=0.9, switch_x=41.0, reorder_y=22.6)
-    route_tx_pair(board, "PER2_P", "PER2_N", 17.5000, 75.1500, 14.5000, 19.3000, radius=0.9, switch_x=45.0, reorder_y=22.0)
-    # PER3's channel drops 0.02 mm on 3313: its 0.1575 mm B.Cu run otherwise
-    # sits 0.1138 mm from PET3_N's 0.105 mm fanout drop at (42, 22.70), below
-    # the 0.127 mm rule. 22.2800 restores 0.1338 mm of clearance.
-    route_tx_pair(board, "PER3_P", "PER3_N", 20.5000, 79.1500, 14.5000, 22.2800, radius=0.9, n_tune=0.393, tune_x=55.0, tune_direction=-1)
+    route_tx_pair(board, "PET0_P", "PET0_N", 11.5000, 64.1500, 17.2000, 13.3000, radius=0.9, switch_x=37.0, reorder_y=23.2, end_layer=pcbnew.F_Cu)
+    route_tx_pair(board, "PET1_P", "PET1_N", 14.5000, 69.1500, 14.5000, 16.3000, radius=0.9, switch_x=41.0, reorder_y=22.6, end_layer=pcbnew.F_Cu)
+    route_tx_pair(board, "PET2_P", "PET2_N", 17.5000, 73.1500, 14.5000, 19.3000, radius=0.9, switch_x=45.0, reorder_y=22.0, end_layer=pcbnew.F_Cu)
+    # PET3 descends on B.Cu below PER3 rather than crossing the In1.Cu +12V
+    # rail on F.Cu.  PER3 therefore owns the upper B.Cu band (channel_y 22.20)
+    # and PET3 the lower one (22.89), mirroring the arrangement that passes
+    # tools/audit_reference_continuity.py; the pair only rises to F.Cu at
+    # y=26.60/25.60, i.e. below the rail's (79.25,25.25)-(74.75,20.75)
+    # diagonal, and finishes with a short fan into the B27/B28 pads.  The N-side
+    # transition via sits 1.00 mm above the P-side one, so P carries a matching
+    # vertical tuning bump to keep the pair skew-free.
+    route_tx_pair(board, "PET3_P", "PET3_N", 20.5000, 77.1500, 14.5000, 22.2000, radius=0.9, tune_x=55.0, tune_direction=-1, switch_x=76.0, reorder_y=23.70, p_mid_via=(77.10, 21.90), n_mid_via=(77.65, 20.50), fan_direct=True, p_fan_tune=1.463400, p_fan_foot_y=30.0000, end_layer=pcbnew.F_Cu)
 
 
 def route_tx_named(board, name):
     definitions = {
         "REFCLK": ("REFCLK_P", "REFCLK_N", 10.0000, 63.1500, 7.5000, 22.5000, False),
-        "PER0": ("PER0_P", "PER0_N", 11.5000, 66.1500, 9.0000, 21.8000, False),
-        "PER1": ("PER1_P", "PER1_N", 14.5000, 71.1500, 10.5000, 21.1000, False),
-        "PER2": ("PER2_P", "PER2_N", 17.5000, 75.1500, 12.0000, 20.4000, False),
-        "PER3": ("PER3_P", "PER3_N", 20.5000, 79.1500, 13.5000, 19.7000, True),
+        "PER0": ("PER0_P", "PER0_N", 13.0000, 66.1500, 9.0000, 21.8000, False),
+        "PER1": ("PER1_P", "PER1_N", 16.0000, 71.1500, 10.5000, 21.1000, False),
+        "PER2": ("PER2_P", "PER2_N", 19.0000, 75.1500, 12.0000, 20.4000, False),
+        "PER3": ("PER3_P", "PER3_N", 22.0000, 79.1500, 13.5000, 19.7000, True),
     }
     route_tx_pair(board, *definitions[name])
+
+
+# pcbnew rewrites the physical stackup on every save and fills KiCad's built-in
+# FR4 defaults (epsilon_r 4.5 / loss_tangent 0.02) into any prepreg that carries
+# no explicit value.  The prepregs here are JLC04161H-3313, whose dielectric
+# constants JLC does not publish; the impedance record is kept on the already
+# published 1080 data (epsilon_r 3.91 / loss_tangent 0.018), so those fields are
+# restored explicitly after saving and the material string records the source.
+PREPREG_EPSILON_R = "3.91"
+PREPREG_LOSS_TANGENT = "0.018"
+PREPREG_MATERIAL = "3313（εr/loss 沿用既有 1080 叠构数据，非 3313 官方公开值）"
+
+_PREPREG_RE = re.compile(
+    r'(?P<head>\(layer "dielectric \d+"\n'
+    r'\s*\(type "prepreg"\)\n'
+    r'\s*\(thickness [^)]*\)\n'
+    r'\s*\(material ")[^"]*'
+    r'(?P<mid1>"\)\n\s*\(epsilon_r )[0-9.]+'
+    r'(?P<mid2>\)\n\s*\(loss_tangent )[0-9.]+'
+    r'(?P<tail>\))'
+)
+
+
+def restore_prepreg_dielectrics(path):
+    """Put the 1080-derived epsilon_r/loss_tangent back into the 3313 prepregs.
+
+    pcbnew always writes its own defaults, so this runs after every save to keep
+    the stackup record reproducible instead of silently drifting to 4.5 / 0.02.
+    """
+    text = Path(path).read_text(encoding="utf-8")
+    text, replaced = _PREPREG_RE.subn(
+        lambda m: "".join(
+            (
+                m.group("head"),
+                PREPREG_MATERIAL,
+                m.group("mid1"),
+                PREPREG_EPSILON_R,
+                m.group("mid2"),
+                PREPREG_LOSS_TANGENT,
+                m.group("tail"),
+            )
+        ),
+        text,
+    )
+    if replaced == 0:
+        raise RuntimeError(f"no prepreg dielectric block found in {path}")
+    Path(path).write_text(text, encoding="utf-8")
+    return replaced
 
 
 def main():
@@ -995,6 +1180,7 @@ def main():
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     pcbnew.SaveBoard(str(args.output.resolve()), board)
+    restore_prepreg_dielectrics(args.output.resolve())
 
 
 if __name__ == "__main__":
