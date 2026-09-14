@@ -17,6 +17,8 @@ sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
 
+from route_high_speed_pairs import restore_prepreg_dielectrics  # noqa: E402
+
 
 STITCH_POINTS_MM = (
     # J2-side paired transitions.
@@ -39,6 +41,15 @@ STITCH_POINTS_MM = (
     (33.224, 30.050),  # PER1_P / PER1_N
     (31.213, 28.550),  # PER2_P / PER2_N
     (29.237, 27.050),  # PER3_P / PER3_N
+    # PET2/PET3 layer-transition return paths.  After the 3313 re-route moved
+    # the PET pairs to the outer layers their transition vias sat 6.946-9.547 mm
+    # from the nearest GND via.  Each point below keeps a >=0.20 mm modelled
+    # clearance to every non-GND item and lands within 3.92 mm of both vias of
+    # its pair (TI spraar7j asks for <=5.08 mm):
+    #   PET2_P (20.200,17.150) / PET2_N (19.000,17.850) -> 2.897 / 3.916 mm
+    #   PET3_P (77.100,21.900) / PET3_N (77.650,20.500) -> 1.484 / 1.358 mm
+    (22.900, 18.200),  # PET2_P / PET2_N
+    (76.300, 20.650),  # PET3_P / PET3_N
 )
 
 VIA_DIAMETER_MM = 0.60
@@ -85,6 +96,9 @@ def main():
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     args.output.parent.mkdir(parents=True, exist_ok=True)
     pcbnew.SaveBoard(str(args.output.resolve()), board)
+    # SaveBoard rewrites the stackup and can pollute the pre-preg dielectric
+    # fields; restore the intended 3313 values afterwards.
+    restore_prepreg_dielectrics(args.output.resolve())
 
 
 if __name__ == "__main__":
