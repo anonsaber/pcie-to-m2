@@ -17,7 +17,7 @@
 | `In2.Cu` | 次级 GND 参考平面。12 V 主干仅通过经过检查的走廊在 In1/In2 之间换层，并通过相邻层参考审计。 |
 | `B.Cu` | 仅在有助于逃线/布线时进行次级布线；换层时保持参考连续性。 |
 
-当前正式 PCB 在 `In1.Cu` 和 `In2.Cu` 上包含已填充的 `GND_L2` 和 `GND_L3` 覆铜区。经过验证的高速换层走廊周围放置了 GND 回流过孔，并已连接 M.2/J1 的 GND 扇出。PERST#/PEWAKE# 在 REFCLK 调谐区域之前下降换层；较短的 PRSNT# In1 下行线位于所有较长 F.Cu 主干的左侧。DAS/DSS# 及其 3.3 V LED 供电使用安静的外围走廊。0.8 mm 的 12 V 主干使用三个经过检查的 In1/In2 换层，以避开两个外层 PCIe 参考区域。完整正式电路板通过了 `tools/audit_reference_continuity.py`，无未接受问题；原有一个 0.007 mm 筛查偏差经评估三方案后，采用方案 1 于 2026-09-14 搬迁 `In1.Cu` 的 +12V 东侧环路（从 PET3 F.Cu 扇出下方 y=19.50 通过），该项已消除，详见 `REFERENCE_PLANE_CONTINUITY_EVALUATION.md` 与 `../tracking/OPEN_ITEMS.md`。
+当前正式 PCB 在 `In1.Cu` 和 `In2.Cu` 上包含已填充的 `GND_L2` 和 `GND_L3` 覆铜区。经过验证的高速换层走廊周围放置了 GND 回流过孔，并已连接 M.2/J1 的 GND 扇出。PERST#/PEWAKE# 在 REFCLK 调谐区域之前下降换层；较短的 PRSNT# In1 下行线位于所有较长 F.Cu 主干的左侧。DAS/DSS# 及其 3.3 V LED 供电使用安静的外围走廊。0.8 mm 的 12 V 主干使用三个经过检查的 In1/In2 换层，以避开两个外层 PCIe 参考区域。完整正式电路板通过了 `tools/audit_reference_continuity.py`，无未接受问题；原有一个 0.007 mm 筛查偏差经评估三方案后，采用方案 1 于 2026-09-14 搬迁 `In1.Cu` 的 +12V 东侧环路（从 PET3 F.Cu 扇出下方 y=19.50 通过），该项已消除，详见 `REFERENCE_PLANE_CONTINUITY_EVALUATION.md` 与 `../tracking/OPEN_ITEMS.md`。另有 1 项与 +12V 无关的 `DAS_DSS#` 过孔 0.034 mm 筛查偏差，按审计的记录机制带证据登记（每次运行重新测量），见 `../tracking/OPEN_ITEMS.md`。
 
 ## 2. 布线规则
 
