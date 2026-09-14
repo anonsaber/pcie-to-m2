@@ -143,6 +143,7 @@
 - 复测：`extracts/end_pad_layers_after_2026-09-14.txt`（`to_local()` 自检全 `ok=True`）
   端固定三层 = `1.2000 × 2.7500`，与原厂双源方向吻合；改前状态存证 `end_pad_layers_before_2026-09-14.txt`。
 - `kicad-cli pcb drc --refill-zones` = **0 error / 0 warning**（连接颈加设后归零）。
+- **提交**：`4d1cb21`（`anonsabr <ares@motofans.club>`），已推送 `origin/main`；本修正的几何落点、证据存证与文档同属该提交。
 - **本项状态：已整改并关闭**（关闭语义 = 已按原厂推荐旋转修正；本文不写「误报/放行/豁免」）。
 - UMAX 矢量 land pattern 索取稿（`umax_vector_landpattern_request.md`）**保持未发**，仅作后备复核渠道。
 
