@@ -1,4 +1,4 @@
-board     : PCIe_to_M2.kicad_pcb
+board     : /tmp/beforestate/board_before.kicad_pcb
 footprint : UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
 at        : (25.3500, 14.0000) rot 90.0
 坐标系    : 本地 X = 长轴(触点步进) / 本地 Y = 宽轴(两排排列)
