@@ -229,5 +229,6 @@
 - TE `1-2199230-5`：https://www.te.com/en/product-1-2199230-5.html
 - 嘉立创国内 `C601195` / UMAX `91302-42-067RDM`：https://www.jlc-smt.com/lcsc/detail/C601195.html
 - 本地 UMAX/JLC 图纸：`datasheets/umax/C601195_UMAX_91302-42-067RDM_lcsc.pdf`
+- J2 端固定焊盘方向未决项（`2.75(长轴)×1.20(宽轴)` 与原厂推荐 `1.21(长轴)×2.74(宽轴)` 相差 90°，待 UMAX 矢量 land pattern）：见 `../tracking/OPEN_ITEMS.md` 2026-09-14 条目；取证与量线脚本 `../reference/m2_j2_land_pattern/`。
 - RT8296AHZSP 嘉立创国内页面：https://www.jlc-smt.com/lcsc/detail/C259730.html
 - RT8296A 数据手册：`datasheets/richtek/RT8296A_DS8296A-07.pdf`

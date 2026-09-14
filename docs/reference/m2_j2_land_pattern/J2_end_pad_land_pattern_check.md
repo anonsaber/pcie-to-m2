@@ -75,10 +75,26 @@
 - 即原厂推荐布局中该焊盘为 **1.20 mm 沿长轴 × 2.75 mm 沿宽轴**，中心 (±10.35, −3.00)。
 - 复现：`extracts/measure_end_pad_orientation.py`（输出见 `extracts/end_pad_orientation_measurement.txt`）。
 
-### 3.3 结论
+### 3.3 官方来源复核（任务 01a09f72 新增）
+
+C 来源为 LCSC 转发的原厂图纸。为避免「转发放大」疑虑，本次进一步从**原厂官网**直接取得官方原件并复核：
+
+- **官方 2D 图纸**：`vendor/UMAX_91302-42-067RDM_drawing_official.pdf`
+  （来源 `https://www.umaxconn.com/uploadfiles/2025/01/20250106152530955.pdf`；pdfinfo Title `C-91302-42 Rev_C (4.2H) Model`）。
+  用**同一量线脚本**对其 150 dpi 渲染量测，结果与 C **逐像素一致**：
+  - 左端矩形 `x 444..490 (46 px = 1.21 mm 长轴) × y 383..487 (104 px = 2.74 mm 宽轴)`
+  - 右端矩形 `x 1230..1276 (46 px = 1.21 mm 长轴) × y 383..487 (104 px = 2.74 mm 宽轴)`
+  - 输出：`extracts/official_drawing_measurement.txt`
+- **官方 3D 模型**：`vendor/UMAX_91302-42-067RDM_3D.zip`（内含 `4.2H M key.STEP`）。
+  解析包围盒 `X ±10.925（长轴 21.85） × Y −3.55..1.15（宽轴 4.70） × Z −3.803..4.60`，
+  最低面仅触点焊尾端面细条 ⇒ **为连接器本体模型，不含 PCB land pattern**。
+- 详见 `extracts/official_umax_source_info.txt`。
+
+### 3.4 结论
 
 - **中心位置、偏置、两个边长（2.75 / 1.20）三方一致**；
-- **矩形的长边方向：本工程 = 沿长轴，原厂与厂商数据 = 沿宽轴 ⇒ 相差 90°**，两个独立第三方来源互相印证，方向差异成立。
+- **矩形的长边方向：本工程 = 沿长轴，原厂（LCSC 版与官网原件一致）与厂商数据 = 沿宽轴 ⇒ 相差 90°**，两个独立第三方来源互相印证，方向差异成立；
+- 官方来源复核确认：**官网亦无矢量 land pattern 可下载**（只有栅格图纸 + 本体 STEP），故仍无法「一眼判对错」，需人工索取（见 §5.3 与 `umax_vector_landpattern_request.md`）。
 - 该差异**不属于**第 1 节的归因问题；按「客观差异项」记录。
 
 ---
@@ -91,6 +107,7 @@
 | 2 | 厂商 EasyEDA 数据的**封装**为**姊妹型号 `91302-32-067RDM`**（器件标题才是 `91302-42-067RDM`） | 单独引用 B 不足以裁决；本节结论之所以成立，是因为 **B 与 C 相互独立且一致** |
 | 3 | LCSC 产品页**未提供 land pattern 推荐图**（只有实物照 3 张、EasyEDA 模型入口、datasheet PDF 链接） | 无第四条独立来源 |
 | 4 | 实物照仅能确认端固定焊盘的存在与约 2.3:1 的长宽比，**无法精确到 0.01 mm，也不能作为 90° 方向的裁决依据** | 仅作旁证 |
+| 5 | 原厂官网（2026-09-14 核查）**亦无矢量 land pattern 可下载**：仅提供栅格 2D PDF（`Print To PDF` 生成、无矢量路径）与**连接器本体** STEP（不含 PCB 焊盘） | 说明公开渠道拿不到权威矢量 land pattern，须**人工索取**才能最终裁决 |
 
 ⇒ 因此本项**不写「误报」**（无权威原厂矢量 land pattern 可直接判「对/错」），也不回头指控审查报告；按「**已按设计记录 + 可核查对照（存在 90° 方向差异，边界如上）**」记录，交设计确认。
 
@@ -99,8 +116,10 @@
 ## 5. 建议（供 lead/设计裁决，非本任务执行项）
 
 1. 若以**原厂推荐布局图**为准：端固定焊盘应旋转 90°，改为 1.20（长）× 2.75（宽），中心 (±10.35, −3.00) 不变。
-2. 若确认现设计（2.75 沿长轴，末端超出本体约 0.8 mm）是刻意为之（如为壳体焊尾外伸留铜），应在封装/设计文档中写明理由，并同步更新 DRU/装配说明。
-3. 建议向 UMAX 索取**矢量版 land pattern 图**（DWG/PDF 矢量）以最终关闭该项。
+2. 若确认现设计（2.75 沿长轴，末端超出本体约 0.8 mm）是刻意为之（如为壳体焊尾外伸留铜），应在封装/设计文档中写明理由，并同步更新 DRU/装配说明；**注意：本条为待确认选项，在拿到原厂矢量 land pattern 或书面确认前，不得作为既定结论写入文档**（用户 2026-09-14 指示「不要 b」）。
+3. 建议向 UMAX 索取**矢量版 land pattern 图**（DWG/DXF/STEP/矢量 PDF）以最终关闭该项：
+   索取邮件/工单**英文草稿**已备于 `umax_vector_landpattern_request.md`（含料号、姊妹型号、所需内容、90° 疑问、用途）；
+   **是否/何时发出由项目负责人决定，本目录不代发。**
 
 ---
 
@@ -109,11 +128,17 @@
 ```
 docs/reference/m2_j2_land_pattern/
 ├── J2_end_pad_land_pattern_check.md        本报告
+├── umax_vector_landpattern_request.md      UMAX 矢量 land pattern 索取草稿（英文，待负责人决定是否发出）
+├── vendor/
+│   ├── UMAX_91302-42-067RDM_drawing_official.pdf   原厂官网 2D 图纸（栅格）
+│   └── UMAX_91302-42-067RDM_3D.zip                  原厂官网 3D 模型（连接器本体 STEP）
 ├── extracts/
 │   ├── vendor_easyeda_landpattern_extract.txt       B 来源摘录与 mil→mm 换算
 │   ├── our_footprint_local_coords.txt               A 来源本地坐标量测
-│   ├── measure_end_pad_orientation.py               C 来源量线复现脚本
+│   ├── measure_end_pad_orientation.py               量线复现脚本（C 与官方原件通用）
 │   ├── end_pad_orientation_measurement.txt          C 来源量线输出
+│   ├── official_drawing_measurement.txt             官方原件量线输出（与 C 逐像素一致）
+│   ├── official_umax_source_info.txt                原厂官方来源/渠道调研与 3D 模型解析
 │   └── repo_grep_attribution_check.txt              归因检索 0 命中记录
 └── screenshots/
     ├── umax_sheet1..5_150dpi.png                    原厂 PDF 五页 150 dpi 渲染（存证）
@@ -123,3 +148,4 @@ docs/reference/m2_j2_land_pattern/
 ```
 
 - 源 CAD / 目标 CAD：本项为**封装 land pattern 与厂商资料核对**，不涉及 DXF 交付，故不适用 DXF 互通规则（无 ARC 扫向/子类继承/孤立块问题）。
+- 官方 PDF 为 `Print To PDF` 生成的**栅格**文件，`pdffonts` 空、无文本层、无矢量路径；量线仍按像素标定（同一脚本、同一标定 38.0 px/mm 于 150 dpi）。
