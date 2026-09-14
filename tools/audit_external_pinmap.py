@@ -34,21 +34,24 @@ KICAD_CONNECTOR_SYMBOLS = KICAD_SYMBOLS / "Connector.kicad_sym"
 
 # Reviewed against the standard PCIe card-edge assignment and M.2 Socket 3
 # pinout cited in docs/references/PCIe_to_M2_REFERENCES.md. Signal names use
-# the endpoint perspective: PET is endpoint transmit and PER is endpoint receive.
+# the host/platform perspective (matching CEM and the KiCad Bus_M.2_Socket_M
+# symbol): PET is the host transmitter (J1 B-side), PER is the host receiver
+# (J1 A-side). J1 A9/A10/B8/B10 are deliberately unconnected: the board is
+# 12V-powered and does not use the 3.3V / 3.3Vaux slot rails.
 J1_NETS = {
     "A1": "PRSNT#", "A2": "+12V", "A3": "+12V", "A4": "GND",
-    "A9": "PCIE_3V3_SLOT", "A10": "PCIE_3V3_SLOT", "A11": "PERST#",
+    "A11": "PERST#",
     "A12": "GND", "A13": "REFCLK_P", "A14": "REFCLK_N", "A15": "GND",
-    "A16": "PET0_P", "A17": "PET0_N", "A18": "GND", "A20": "GND",
-    "A21": "PET1_P", "A22": "PET1_N", "A23": "GND", "A24": "GND",
-    "A25": "PET2_P", "A26": "PET2_N", "A27": "GND", "A28": "GND",
-    "A29": "PET3_P", "A30": "PET3_N", "A31": "GND",
+    "A16": "PER0_P", "A17": "PER0_N", "A18": "GND", "A20": "GND",
+    "A21": "PER1_P", "A22": "PER1_N", "A23": "GND", "A24": "GND",
+    "A25": "PER2_P", "A26": "PER2_N", "A27": "GND", "A28": "GND",
+    "A29": "PER3_P", "A30": "PER3_N", "A31": "GND",
     "B1": "+12V", "B2": "+12V", "B3": "+12V", "B4": "GND",
-    "B7": "GND", "B8": "PCIE_3V3_SLOT", "B10": "PCIE_3V3_SLOT",
-    "B11": "PEWAKE#", "B13": "GND", "B14": "PER0_P", "B15": "PER0_N",
-    "B16": "GND", "B18": "GND", "B19": "PER1_P", "B20": "PER1_N",
-    "B21": "GND", "B22": "GND", "B23": "PER2_P", "B24": "PER2_N",
-    "B25": "GND", "B26": "GND", "B27": "PER3_P", "B28": "PER3_N",
+    "B7": "GND",
+    "B11": "PEWAKE#", "B13": "GND", "B14": "PET0_P", "B15": "PET0_N",
+    "B16": "GND", "B18": "GND", "B19": "PET1_P", "B20": "PET1_N",
+    "B21": "GND", "B22": "GND", "B23": "PET2_P", "B24": "PET2_N",
+    "B25": "GND", "B26": "GND", "B27": "PET3_P", "B28": "PET3_N",
     "B29": "GND", "B31": "PRSNT#", "B32": "GND",
 }
 
@@ -74,8 +77,8 @@ KICAD_J1_NAMES = {
 J2_NETS = {
     "1": "GND", "2": "+3V3", "3": "GND", "4": "+3V3",
     "5": "PER3_N", "7": "PER3_P", "9": "GND", "10": "DAS_DSS#",
-    "11": "PET3_N", "12": "+3V3", "13": "PET3_P", "15": "GND",
-    "17": "PER2_N", "18": "+3V3", "19": "PER2_P", "21": "GND",
+    "11": "PET3_N", "12": "+3V3", "13": "PET3_P", "14": "+3V3", "15": "GND",
+    "16": "+3V3", "17": "PER2_N", "18": "+3V3", "19": "PER2_P", "21": "GND",
     "23": "PET2_N", "25": "PET2_P", "27": "GND", "29": "PER1_N",
     "31": "PER1_P", "33": "GND", "35": "PET1_N", "37": "PET1_P",
     "39": "GND", "41": "PER0_N", "43": "PER0_P", "45": "GND",
@@ -86,14 +89,14 @@ J2_NETS = {
 }
 
 DOCUMENTED_ROWS = (
-    "| PCIe 通道 0 端点 TX | A16 / A17 | `PET0_P` / `PET0_N` | 49 / 47 |",
-    "| PCIe 通道 0 端点 RX | B14 / B15 | `PER0_P` / `PER0_N` | 43 / 41 |",
-    "| PCIe 通道 1 端点 TX | A21 / A22 | `PET1_P` / `PET1_N` | 37 / 35 |",
-    "| PCIe 通道 1 端点 RX | B19 / B20 | `PER1_P` / `PER1_N` | 31 / 29 |",
-    "| PCIe 通道 2 端点 TX | A25 / A26 | `PET2_P` / `PET2_N` | 25 / 23 |",
-    "| PCIe 通道 2 端点 RX | B23 / B24 | `PER2_P` / `PER2_N` | 19 / 17 |",
-    "| PCIe 通道 3 端点 TX | A29 / A30 | `PET3_P` / `PET3_N` | 13 / 11 |",
-    "| PCIe 通道 3 端点 RX | B27 / B28 | `PER3_P` / `PER3_N` | 7 / 5 |",
+    "| PCIe 通道 0 主机 TX | B14 / B15 | `PET0_P` / `PET0_N` | 49 / 47 |",
+    "| PCIe 通道 0 主机 RX | A16 / A17 | `PER0_P` / `PER0_N` | 43 / 41 |",
+    "| PCIe 通道 1 主机 TX | B19 / B20 | `PET1_P` / `PET1_N` | 37 / 35 |",
+    "| PCIe 通道 1 主机 RX | A21 / A22 | `PER1_P` / `PER1_N` | 31 / 29 |",
+    "| PCIe 通道 2 主机 TX | B23 / B24 | `PET2_P` / `PET2_N` | 25 / 23 |",
+    "| PCIe 通道 2 主机 RX | A25 / A26 | `PER2_P` / `PER2_N` | 19 / 17 |",
+    "| PCIe 通道 3 主机 TX | B27 / B28 | `PET3_P` / `PET3_N` | 13 / 11 |",
+    "| PCIe 通道 3 主机 RX | A29 / A30 | `PER3_P` / `PER3_N` | 7 / 5 |",
     "| 参考时钟 | A13 / A14 | `REFCLK_P` / `REFCLK_N` | 55 / 53 |",
 )
 

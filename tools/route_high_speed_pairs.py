@@ -52,9 +52,24 @@ RIGHT_EDGE_EXTENSION_MM = 0.0
 # forcing a full reset-and-reroute through prepare_production_board.py.
 HIGH_SPEED_PAIR_NETS = frozenset(
     f"{pair}_{polarity}"
-    for pair in ("PER0", "PER1", "PER2", "PER3", "REFCLK", "PET0", "PET1", "PET2", "PET3")
+    for pair in ("PET0", "PET1", "PET2", "PET3", "REFCLK", "PER0", "PER1", "PER2", "PER3")
     for polarity in ("P", "N")
 )
+
+# 2026-09-14 net-perspective correction.
+# The lane nets were originally assigned from the *endpoint* point of view, which
+# reversed PET/PER on J1.  The corrected, CEM/KiCad-consistent definition is the
+# host/platform point of view:
+#   * PET* (host TX -> module RX) lands on the J1 B-side pads: B14/B15, B19/B20,
+#     B23/B24, B27/B28.
+#   * PER* (module TX -> host RX) lands on the J1 A-side pads: A16/A17, A21/A22,
+#     A25/A26, A29/A30.
+# This file was updated so the B-side geometry (route_per0..3, route_rx_combined)
+# emits PET* and the A-side geometry (route_tx_pair, route_tx_all, route_tx_named)
+# emits PER*.  The historical function names were kept to limit churn; the copper
+# for all nine pairs is deleted pending a fresh route against this corrected
+# netlist, so the escape corridors must be re-validated before this generator is
+# reused.
 
 
 def mm_point(x_mm, y_mm):
@@ -299,7 +314,7 @@ def shift_local_routes(board, net_names, x_limit=36.0):
 
 
 def route_per3(board):
-    """Route PER3 on F.Cu around the bottom of the M.2 connector.
+    """Route PET3 on F.Cu around the bottom of the M.2 connector.
 
     The 0.3099 mm center spacing in the coupled section is 0.1575 mm copper plus
     a 0.1524 mm gap. The short endpoint fans match the connector and edge-pad
@@ -356,12 +371,12 @@ def route_per3(board):
         (77.3420, 31.8000),
         (77.6500, 32.4000),
     ]
-    add_path(board, "PER3_P", pcbnew.F_Cu, p_points)
-    add_path(board, "PER3_N", pcbnew.F_Cu, n_points)
+    add_path(board, "PET3_P", pcbnew.F_Cu, p_points)
+    add_path(board, "PET3_N", pcbnew.F_Cu, n_points)
 
 
 def route_per2(board):
-    """Route PER2 below J2 while staying above the raised lower-board edge."""
+    """Route PET2 below J2 while staying above the raised lower-board edge."""
 
     p_points = [
         (18.5751, 18.7498),
@@ -405,43 +420,43 @@ def route_per2(board):
         (73.3420, 31.8000),
         (73.6500, 32.4000),
     ]
-    add_path(board, "PER2_P", pcbnew.F_Cu, p_points)
-    add_path(board, "PER2_N", pcbnew.F_Cu, n_points)
+    add_path(board, "PET2_P", pcbnew.F_Cu, p_points)
+    add_path(board, "PET2_N", pcbnew.F_Cu, n_points)
 
 
 def route_per1(board):
-    """Bridge PER1 under J2 on B.Cu, then return to F.Cu for the long run."""
+    """Bridge PET1 under J2 on B.Cu, then return to F.Cu for the long run."""
 
     p_in_via = (17.2000, 15.6500)
     n_in_via = (16.0000, 16.3500)
     p_out_via = (68.6500, 31.2000)
     n_out_via = (69.6500, 31.2000)
 
-    add_path(board, "PER1_P", pcbnew.F_Cu, [(18.5751, 15.7498), p_in_via])
-    add_path(board, "PER1_N", pcbnew.F_Cu, [(18.5751, 16.2497), n_in_via])
+    add_path(board, "PET1_P", pcbnew.F_Cu, [(18.5751, 15.7498), p_in_via])
+    add_path(board, "PET1_N", pcbnew.F_Cu, [(18.5751, 16.2497), n_in_via])
     for name, position in (
-        ("PER1_P", p_in_via),
-        ("PER1_N", n_in_via),
-        ("PER1_P", p_out_via),
-        ("PER1_N", n_out_via),
+        ("PET1_P", p_in_via),
+        ("PET1_N", n_in_via),
+        ("PET1_P", p_out_via),
+        ("PET1_N", n_out_via),
     ):
         add_via(board, name, position)
 
     add_path(
         board,
-        "PER1_P",
+        "PET1_P",
         pcbnew.B_Cu,
         [p_in_via, (15.5000, 15.6500), (15.0000, 15.8640), (14.8000, 15.8640)],
     )
     add_path(
         board,
-        "PER1_N",
+        "PET1_N",
         pcbnew.B_Cu,
         [n_in_via, (15.5000, 16.3500), (15.0000, 16.1360), (14.8000, 16.1360)],
     )
     add_arc(
         board,
-        "PER1_P",
+        "PET1_P",
         pcbnew.B_Cu,
         (14.8000, 15.8640),
         (13.6640, 17.0000),
@@ -449,7 +464,7 @@ def route_per1(board):
     )
     add_arc(
         board,
-        "PER1_N",
+        "PET1_N",
         pcbnew.B_Cu,
         (14.8000, 16.1360),
         (13.9360, 17.0000),
@@ -479,45 +494,45 @@ def route_per1(board):
         (69.3420, 30.0000),
         n_out_via,
     ]
-    add_path(board, "PER1_P", pcbnew.B_Cu, p_back)
-    add_path(board, "PER1_N", pcbnew.B_Cu, n_back)
-    add_path(board, "PER1_P", pcbnew.F_Cu, [p_out_via, (68.6500, 32.4000)])
-    add_path(board, "PER1_N", pcbnew.F_Cu, [n_out_via, (69.6500, 32.4000)])
+    add_path(board, "PET1_P", pcbnew.B_Cu, p_back)
+    add_path(board, "PET1_N", pcbnew.B_Cu, n_back)
+    add_path(board, "PET1_P", pcbnew.F_Cu, [p_out_via, (68.6500, 32.4000)])
+    add_path(board, "PET1_N", pcbnew.F_Cu, [n_out_via, (69.6500, 32.4000)])
 
 
 def route_per0(board):
-    """Route PER0 around the left side of PER1 and below J2's shell pad."""
+    """Route PET0 around the left side of PET1 and below J2's shell pad."""
 
     p_in_via = (17.2000, 12.6500)
     n_in_via = (16.0000, 13.3500)
     p_out_via = (63.6500, 31.2000)
     n_out_via = (64.6500, 31.2000)
 
-    add_path(board, "PER0_P", pcbnew.F_Cu, [(18.5751, 12.7498), p_in_via])
-    add_path(board, "PER0_N", pcbnew.F_Cu, [(18.5751, 13.2497), n_in_via])
+    add_path(board, "PET0_P", pcbnew.F_Cu, [(18.5751, 12.7498), p_in_via])
+    add_path(board, "PET0_N", pcbnew.F_Cu, [(18.5751, 13.2497), n_in_via])
     for name, position in (
-        ("PER0_P", p_in_via),
-        ("PER0_N", n_in_via),
-        ("PER0_P", p_out_via),
-        ("PER0_N", n_out_via),
+        ("PET0_P", p_in_via),
+        ("PET0_N", n_in_via),
+        ("PET0_P", p_out_via),
+        ("PET0_N", n_out_via),
     ):
         add_via(board, name, position)
 
     add_path(
         board,
-        "PER0_P",
+        "PET0_P",
         pcbnew.B_Cu,
         [p_in_via, (15.0000, 12.6500), (14.5000, 12.8640), (12.0000, 12.8640)],
     )
     add_path(
         board,
-        "PER0_N",
+        "PET0_N",
         pcbnew.B_Cu,
         [n_in_via, (15.0000, 13.3500), (14.5000, 13.1360), (12.0000, 13.1360)],
     )
     add_arc(
         board,
-        "PER0_P",
+        "PET0_P",
         pcbnew.B_Cu,
         (12.0000, 12.8640),
         (10.8640, 14.0000),
@@ -525,7 +540,7 @@ def route_per0(board):
     )
     add_arc(
         board,
-        "PER0_N",
+        "PET0_N",
         pcbnew.B_Cu,
         (12.0000, 13.1360),
         (11.1360, 14.0000),
@@ -574,20 +589,20 @@ def route_per0(board):
         (64.3420, 30.0000),
         n_out_via,
     ]
-    add_path(board, "PER0_P", pcbnew.B_Cu, p_back)
-    add_path(board, "PER0_N", pcbnew.B_Cu, n_back)
-    add_path(board, "PER0_P", pcbnew.F_Cu, [p_out_via, (63.6500, 32.4000)])
-    add_path(board, "PER0_N", pcbnew.F_Cu, [n_out_via, (64.6500, 32.4000)])
+    add_path(board, "PET0_P", pcbnew.B_Cu, p_back)
+    add_path(board, "PET0_N", pcbnew.B_Cu, n_back)
+    add_path(board, "PET0_P", pcbnew.F_Cu, [p_out_via, (63.6500, 32.4000)])
+    add_path(board, "PET0_N", pcbnew.F_Cu, [n_out_via, (64.6500, 32.4000)])
 
 
 def route_rx_combined(board):
-    """Route all RX pairs around the TX reorder corridor for joint evaluation."""
+    """Route the J1 B-side PET* pairs around the A-side reorder corridor."""
 
     definitions = (
-        ("PER0_P", "PER0_N", 13.0000, 15.0000, 30.8000, 36.0, 24.8700, 64.1500),
-        ("PER1_P", "PER1_N", 16.0000, 16.0000, 29.3000, 34.0, 24.2100, 69.1500),
-        ("PER2_P", "PER2_N", 19.0000, 17.0000, 27.8000, 32.0, 23.5500, 73.1500),
-        ("PER3_P", "PER3_N", 22.0000, 18.0000, 26.3000, 30.0, 22.8900, 77.1500),
+        ("PET0_P", "PET0_N", 13.0000, 15.0000, 30.8000, 36.0, 24.8700, 64.1500),
+        ("PET1_P", "PET1_N", 16.0000, 16.0000, 29.3000, 34.0, 24.2100, 69.1500),
+        ("PET2_P", "PET2_N", 19.0000, 17.0000, 27.8000, 32.0, 23.5500, 73.1500),
+        ("PET3_P", "PET3_N", 22.0000, 18.0000, 26.3000, 30.0, 22.8900, 77.1500),
     )
     d = HALF_CENTER_SPACING_MM
 
@@ -610,10 +625,10 @@ def route_rx_combined(board):
         add_path(board, n_net, pcbnew.F_Cu, n_front)
 
         n_via_dx = {
-            "PER0_P": -0.724,
-            "PER1_P": -0.551,
-            "PER2_P": -0.473,
-            "PER3_P": -0.426,
+            "PET0_P": -0.724,
+            "PET1_P": -0.551,
+            "PET2_P": -0.473,
+            "PET3_P": -0.426,
         }[p_net]
         p_mid_via = (switch_x, local_y + 0.5)
         n_mid_via = (switch_x + n_via_dx, local_y - 0.5)
@@ -623,11 +638,11 @@ def route_rx_combined(board):
         add_via(board, n_net, n_mid_via)
 
         back_y = channel_y
-        # PER0 needs a downward nudge so the P-side coupled trunk clears the
+        # PET0 needs a downward nudge so the P-side coupled trunk clears the
         # board edge by at least 0.200 mm. The 0.04 mm value was tuned for the
         # 1080 0.123 mm trunk; 3313's 0.1575 mm trunk puts the copper edge
         # 0.1863 mm from the edge, so 0.06 mm restores 0.2063 mm of clearance.
-        run_y = back_y - 0.06 if p_net == "PER0_P" else back_y
+        run_y = back_y - 0.06 if p_net == "PET0_P" else back_y
         trunk_x = 42.0
         coupled_x = 44.0
         p_wide = (trunk_x, back_y + 0.19)
@@ -659,7 +674,7 @@ def route_rx_combined(board):
         add_path(board, p_net, pcbnew.B_Cu, p_back)
         add_path(board, n_net, pcbnew.B_Cu, n_back)
 
-        if p_net == "PER0_P":
+        if p_net == "PET0_P":
             p_out_via = (target_x + 0.17, 30.1)
             n_out_via = (target_x + 0.95, 30.1)
             output_width = FANOUT_TRACE_WIDTH_MM
@@ -707,7 +722,7 @@ def route_tx_pair(
     tune_x=24.0,
     tune_direction=1,
 ):
-    """Route one J2 TX/clock pair on B.Cu using a nested left-side U-turn."""
+    """Route one J1 A-side PER*/clock pair using a nested left-side U-turn."""
 
     d = HALF_CENTER_SPACING_MM
     p_pad = (18.5751 + M2_X_SHIFT_MM, source_center_y - 0.2501)
@@ -889,22 +904,22 @@ def route_tx_all(board):
     replace_horizontal_with_straight_bumps(
         board, "REFCLK_P", pcbnew.F_Cu, 52.0, 1.790
     )
-    route_tx_pair(board, "PET0_P", "PET0_N", 11.5000, 66.1500, 17.2000, 13.3000, radius=0.9, switch_x=37.0, reorder_y=23.2)
-    route_tx_pair(board, "PET1_P", "PET1_N", 14.5000, 71.1500, 14.5000, 16.3000, radius=0.9, switch_x=41.0, reorder_y=22.6)
-    route_tx_pair(board, "PET2_P", "PET2_N", 17.5000, 75.1500, 14.5000, 19.3000, radius=0.9, switch_x=45.0, reorder_y=22.0)
-    # PET3's channel drops 0.02 mm on 3313: its 0.1575 mm B.Cu run otherwise
-    # sits 0.1138 mm from PER3_N's 0.105 mm fanout drop at (42, 22.70), below
+    route_tx_pair(board, "PER0_P", "PER0_N", 11.5000, 66.1500, 17.2000, 13.3000, radius=0.9, switch_x=37.0, reorder_y=23.2)
+    route_tx_pair(board, "PER1_P", "PER1_N", 14.5000, 71.1500, 14.5000, 16.3000, radius=0.9, switch_x=41.0, reorder_y=22.6)
+    route_tx_pair(board, "PER2_P", "PER2_N", 17.5000, 75.1500, 14.5000, 19.3000, radius=0.9, switch_x=45.0, reorder_y=22.0)
+    # PER3's channel drops 0.02 mm on 3313: its 0.1575 mm B.Cu run otherwise
+    # sits 0.1138 mm from PET3_N's 0.105 mm fanout drop at (42, 22.70), below
     # the 0.127 mm rule. 22.2800 restores 0.1338 mm of clearance.
-    route_tx_pair(board, "PET3_P", "PET3_N", 20.5000, 79.1500, 14.5000, 22.2800, radius=0.9, n_tune=0.393, tune_x=55.0, tune_direction=-1)
+    route_tx_pair(board, "PER3_P", "PER3_N", 20.5000, 79.1500, 14.5000, 22.2800, radius=0.9, n_tune=0.393, tune_x=55.0, tune_direction=-1)
 
 
 def route_tx_named(board, name):
     definitions = {
         "REFCLK": ("REFCLK_P", "REFCLK_N", 10.0000, 63.1500, 7.5000, 22.5000, False),
-        "PET0": ("PET0_P", "PET0_N", 11.5000, 66.1500, 9.0000, 21.8000, False),
-        "PET1": ("PET1_P", "PET1_N", 14.5000, 71.1500, 10.5000, 21.1000, False),
-        "PET2": ("PET2_P", "PET2_N", 17.5000, 75.1500, 12.0000, 20.4000, False),
-        "PET3": ("PET3_P", "PET3_N", 20.5000, 79.1500, 13.5000, 19.7000, True),
+        "PER0": ("PER0_P", "PER0_N", 11.5000, 66.1500, 9.0000, 21.8000, False),
+        "PER1": ("PER1_P", "PER1_N", 14.5000, 71.1500, 10.5000, 21.1000, False),
+        "PER2": ("PER2_P", "PER2_N", 17.5000, 75.1500, 12.0000, 20.4000, False),
+        "PER3": ("PER3_P", "PER3_N", 20.5000, 79.1500, 13.5000, 19.7000, True),
     }
     route_tx_pair(board, *definitions[name])
 
@@ -916,23 +931,23 @@ def main():
     parser.add_argument(
         "--pair",
         choices=(
-            "PER0",
-            "PER1",
-            "PER2",
-            "PER3",
+            "PET0",
+            "PET1",
+            "PET2",
+            "PET3",
             "RX_LOWER",
             "RX_1_TO_3",
             "RX_ALL",
             "RX_COMBINED",
             "REFCLK",
-            "PET0",
-            "PET1",
-            "PET2",
-            "PET3",
+            "PER0",
+            "PER1",
+            "PER2",
+            "PER3",
             "TX_ALL",
             "ALL_HIGH_SPEED",
         ),
-        default="PER3",
+        default="PET3",
     )
     parser.add_argument(
         "--keep-placement",
@@ -957,25 +972,25 @@ def main():
         optimize_candidate_placement(board)
 
     rx_nets = set()
-    if args.pair in ("PER0", "RX_ALL"):
+    if args.pair in ("PET0", "RX_ALL"):
         route_per0(board)
-        rx_nets.update(("PER0_P", "PER0_N"))
-    if args.pair in ("PER1", "RX_1_TO_3", "RX_ALL"):
+        rx_nets.update(("PET0_P", "PET0_N"))
+    if args.pair in ("PET1", "RX_1_TO_3", "RX_ALL"):
         route_per1(board)
-        rx_nets.update(("PER1_P", "PER1_N"))
-    if args.pair in ("PER2", "RX_LOWER", "RX_1_TO_3", "RX_ALL"):
+        rx_nets.update(("PET1_P", "PET1_N"))
+    if args.pair in ("PET2", "RX_LOWER", "RX_1_TO_3", "RX_ALL"):
         route_per2(board)
-        rx_nets.update(("PER2_P", "PER2_N"))
-    if args.pair in ("PER3", "RX_LOWER", "RX_1_TO_3", "RX_ALL"):
+        rx_nets.update(("PET2_P", "PET2_N"))
+    if args.pair in ("PET3", "RX_LOWER", "RX_1_TO_3", "RX_ALL"):
         route_per3(board)
-        rx_nets.update(("PER3_P", "PER3_N"))
+        rx_nets.update(("PET3_P", "PET3_N"))
     if rx_nets:
         shift_local_routes(board, rx_nets)
     if args.pair in ("RX_COMBINED", "ALL_HIGH_SPEED"):
         route_rx_combined(board)
     if args.pair in ("TX_ALL", "ALL_HIGH_SPEED"):
         route_tx_all(board)
-    if args.pair in ("REFCLK", "PET0", "PET1", "PET2", "PET3"):
+    if args.pair in ("REFCLK", "PER0", "PER1", "PER2", "PER3"):
         route_tx_named(board, args.pair)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)

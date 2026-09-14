@@ -2,6 +2,8 @@
 
 > 生成日期：2026-09-04。比对源：① 原理图 `PCIe_to_M2.kicad_sch` 符号属性；② PCB `PCIe_to_M2.kicad_pcb` footprint 属性与 pad 网络（pcbnew 实测）；③ `docs/production/BOM.md` §1 汇总表；④ `tools/generate_jlc_bom_cpl.py` PARTS 权威定义。
 >
+> **2026-09-14 说明（部分失效）**：本表快照早于当日「PCIe 通道方向修正 + 3V3/3V3aux 拆分 + J2 14/16 补接」。J1 不再有 `PCIE_3V3_SLOT` 网络（A9/A10/B8/B10 已改为 NC），J2 14/16 增加 `+3V3`；下文 178 节点等计数以及 J1 行网络列表需重新生成本表后才能作为比对依据。
+>
 > 背景：立创 EDA 导入器会把 KiCad 符号属性错位（Value 被放进「名称」列、同符号同封装元件之间值/料号互相串位、PCB 网络显示为「-」，详见 EXPORT_GUIDELINES.md §4.2）。在立创里「应用修改」后，用本表核对全板元件，可确认无静默串值。
 
 ## 结论
@@ -14,7 +16,7 @@
 | 位号 | 功能 | 值 (原理图=PCB=BOM) | JLC 料号 | MPN | 封装 | PCB 网络 | 核对 |
 |---|---|---|---|---|---|---|---|
 | J2 | M.2 M-Key socket 4.2mm 67P right-angle | M2_M_Key_C601195 | C601195 | 91302-42-067RDM | UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195 | +3V3,DAS_DSS#,GND,PEDET,PER0_N,PER0_P,PER1_N,PER1_P,PER2_N,PER2_P,PER3_N,PER3_P,PERST#,PET0_N,PET0_P,PET1_N,PET1_P,PET2_N,PET2_P,PET3_N,PET3_P,PEWAKE#,REFCLK_N,REFCLK_P | ✅ 一致 |
-| J1 | PCIe x8 机械（mechanical）长度 / x4 有效（active）板边 | PCIe_x4_Edge | — | — | PCIe_x8_mech_x4_active_edge_candidate | +12V,GND,PCIE_3V3_SLOT,PER0_N,PER0_P,PER1_N,PER1_P,PER2_N,PER2_P,PER3_N,PER3_P,PERST#,PET0_N,PET0_P,PET1_N,PET1_P,PET2_N,PET2_P,PET3_N,PET3_P,PEWAKE#,PRSNT#,REFCLK_N,REFCLK_P | ✅ 预期差异（设计有意） |
+| J1 | PCIe x8 机械（mechanical）长度 / x4 有效（active）板边 | PCIe_x4_Edge | — | — | PCIe_x8_mech_x4_active_edge_candidate | +12V,GND,PER0_N,PER0_P,PER1_N,PER1_P,PER2_N,PER2_P,PER3_N,PER3_P,PERST#,PET0_N,PET0_P,PET1_N,PET1_P,PET2_N,PET2_P,PET3_N,PET3_P,PEWAKE#,PRSNT#,REFCLK_N,REFCLK_P | ✅ 预期差异（设计有意）；2026-09-14 起 A9/A10/B8/B10 为 NC，不再出现 PCIE_3V3_SLOT |
 | U1 | RT8296AHZSP 3A synchronous buck | RT8296AHZSP | C259730 | RT8296AHZSP | RT8296AHZSP_SOP8_EP_Option1_JLC_C259730 | +12V,BS,COMP,EN,FB,GND,SS,SW | ✅ 一致 |
 | L1 | 10uH 4A Irms 5A Isat inductor | 10uH | C3002639 | CKST0603-10uH/M | L_CKST0603_7p4x6p6_JLC_C3002639 | +3V3,SW | ✅ 一致 |
 | CIN1 | 10uF 50V X7R 1206 | 10uF | C5449000 | TCC1206X7R106K500HT | C_1206_3216Metric | +12V,GND | ✅ 一致 |

@@ -65,20 +65,21 @@ def main():
     j1_nets = {
         "A1": "PRSNT#",
         "A2": "+12V", "A3": "+12V", "A4": "GND",
-        "A9": "PCIE_3V3_SLOT", "A10": "PCIE_3V3_SLOT",
+        # A9/A10/B8/B10 (3.3V / 3.3Vaux slot rails) are intentionally left
+        # unconnected: this board is 12V-powered and does not use those rails.
         "A11": "PERST#", "A12": "GND",
         "A13": "REFCLK_P", "A14": "REFCLK_N", "A15": "GND",
-        "A16": "PET0_P", "A17": "PET0_N", "A18": "GND", "A20": "GND",
-        "A21": "PET1_P", "A22": "PET1_N", "A23": "GND", "A24": "GND",
-        "A25": "PET2_P", "A26": "PET2_N", "A27": "GND", "A28": "GND",
-        "A29": "PET3_P", "A30": "PET3_N", "A31": "GND",
+        "A16": "PER0_P", "A17": "PER0_N", "A18": "GND", "A20": "GND",
+        "A21": "PER1_P", "A22": "PER1_N", "A23": "GND", "A24": "GND",
+        "A25": "PER2_P", "A26": "PER2_N", "A27": "GND", "A28": "GND",
+        "A29": "PER3_P", "A30": "PER3_N", "A31": "GND",
         "B1": "+12V", "B2": "+12V", "B3": "+12V", "B4": "GND",
-        "B7": "GND", "B8": "PCIE_3V3_SLOT", "B10": "PCIE_3V3_SLOT",
+        "B7": "GND",
         "B11": "PEWAKE#", "B13": "GND",
-        "B14": "PER0_P", "B15": "PER0_N", "B16": "GND", "B18": "GND",
-        "B19": "PER1_P", "B20": "PER1_N", "B21": "GND", "B22": "GND",
-        "B23": "PER2_P", "B24": "PER2_N", "B25": "GND", "B26": "GND",
-        "B27": "PER3_P", "B28": "PER3_N", "B29": "GND",
+        "B14": "PET0_P", "B15": "PET0_N", "B16": "GND", "B18": "GND",
+        "B19": "PET1_P", "B20": "PET1_N", "B21": "GND", "B22": "GND",
+        "B23": "PET2_P", "B24": "PET2_N", "B25": "GND", "B26": "GND",
+        "B27": "PET3_P", "B28": "PET3_N", "B29": "GND",
         "B31": "PRSNT#", "B32": "GND",
     }
     for pad in j1.Pads():
