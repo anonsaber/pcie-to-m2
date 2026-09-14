@@ -51,20 +51,15 @@ PLANE_CLEARANCE_MM = 0.20
 # fails if the miss grows past the recorded allowance, so a later geometry
 # change re-opens the finding instead of inheriting a permanent invisible waiver.
 # Key: (inner net, outer net).  Value: (allowed_delta_mm, date, rationale).
-ACCEPTED_PROXIMITY = {
-    ("+12V", "PER3_N"): (
-        0.010,
-        "2026-09-08",
-        "The switch to stackup JLC04161H-3313 widened PER3_N from 0.123 mm to "
-        "0.1575 mm, which tightened this pair against an unchanged +12V run. "
-        "Copper-to-copper stays at 0.193 mm and the 0.20 mm screen sits only "
-        "0.007 mm above it -- below the inner-layer pattern tolerance and below "
-        "any board-measurement precision. Closing the gap would relocate the whole "
-        "63.5-79.25 mm +12V rail and its T-junctions, which is disproportionate "
-        "to the miss. Recorded in docs/tracking/OPEN_ITEMS.md and in "
-        "docs/production/JLC_CN_EVIDENCE.md section 4.9.",
-    ),
-}
+#
+# 2026-09-14: the former ("+12V", "PER3_N") record (0.010 mm allowance) is
+# retired.  It was keyed to PER3_N while the live screen reported the 0.007 mm
+# miss against the F.Cu PET3_N fan-out, and the whole +12V east loop has since
+# been relocated clear of the PCIe fan-out (option 1 of
+# docs/design/REFERENCE_PLANE_CONTINUITY_EVALUATION.md, implemented by
+# tools/reroute_12v_clear_pet3_fanout.py).  No +12V/high-speed pair deviates now,
+# so the allowance is no longer needed.  See docs/tracking/OPEN_ITEMS.md.
+ACCEPTED_PROXIMITY = {}
 
 
 def acceptance_for(inner_net, outer_net, delta_mm):

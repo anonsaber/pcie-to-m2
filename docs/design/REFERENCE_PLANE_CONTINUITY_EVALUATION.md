@@ -204,7 +204,7 @@ PCIe Gen3：UI=125 ps，Nyquist f=4 GHz；串联电感的局部反射 `|Γ| = ω
 4. **根因治本**：把扇出段的参考面从"+12V 隔断"恢复为连续 GND pour，返回路径变好而非仅仅"合规"。
 5. 方案 3 在无通道级仿真证据前**不可接受**；而工程上并无"必须接受"的约束（方案 1 成本很低）。
 
-F5（DAS_DSS# via 0.034 mm）与 +12V 无关，建议**随方案 1 一并在阶段二复核 pour 清理**；若清理后仍 ≤0.05 mm，再按既有 `ACCEPTED_PROXIMITY` 机制按流程登记（带 date/rationale，非裸写"豁免"）。
+F5（DAS_DSS# via 0.034 mm）与 +12V 无关，建议**随方案 1 一并在阶段二复核 pour 清理**；若清理后仍 ≤0.05 mm，再按既有 `ACCEPTED_PROXIMITY` 机制登记为日期与理由齐备的已记录偏差。
 
 ---
 
@@ -220,6 +220,51 @@ F5（DAS_DSS# via 0.034 mm）与 +12V 无关，建议**随方案 1 一并在阶�
 7. commit（identity `anonsabr <ares@motofans.club>`）+ push，并在 `docs/tracking/OPEN_ITEMS.md` 收口本项。
 
 若采纳方案 3（不推荐）：须先补通道级量化（全波/Sierra/Saturn，带来源与文件），再走 `ACCEPTED_PROXIMITY` 正式登记流程。
+
+---
+
+## 8. 阶段二执行结果（2026-09-14，已实施）
+
+**裁决**：项目负责人批准**方案 1**（搬迁 In1.Cu +12V 东侧环路），授权动铜。
+
+**落地坐标**（仅 `In1.Cu` / `+12V` / 宽 0.80 mm）：
+
+| 动作 | 线段 |
+|---|---|
+| 改短西行段 | `(46.00,20.75)→(73.50,20.75)`（原至 74.75） |
+| 45° 下折 | `(73.50,20.75)→(74.75,19.50)` |
+| 扇出下方东行 | `(74.75,19.50)→(79.25,19.50)` |
+| 竖段延长 | `(79.25,19.50)→(79.25,31.75)`（原 25.25→31.75） |
+| 顶部改直角 | `(79.25,31.75)→(79.25,33.25)→(77.75,33.25)` |
+| 删除 | 斜段 `(74.75,20.75)→(79.25,25.25)`、收角段 `(79.25,31.75)→(77.75,33.25)` |
+
+**牵连复盘**：
+- `In2.Cu`：其 12 V 主干在 x≤46 西侧，本次未触碰，无牵连；
+- 机械孔：H3(84,14)/H4(92,8)/H5(92,20) 在东侧但远离 x≤79.5；H6/H7 在 x=26.85 西侧；均未触碰；
+- 热/IR-drop：+12V 该段长度变化 <10%（约 29 mm → 约 27 mm 量级），可忽略；
+- 回流：扇出段参考面由「被 +12V 隔断」恢复为连续 In1.Cu GND pour，返回路径改善；
+- 低点间距：距扇出最低的 PET3_N 过孔 `(77.65,20.5)`（半径 0.3）1.00 mm ≥ 要求 0.90 mm。
+
+**实施脚本**：`tools/reroute_12v_clear_pet3_fanout.py`（幂等：已搬迁则为 no-op；保存后调用 `restore_prepreg_dielectrics` 防叠构被改写）。
+
+**验收输出**：
+
+| 门槛 | 结果 |
+|---|---|
+| `kicad-cli pcb drc --refill-zones` | **0 violations / 0 unconnected** |
+| `kicad-cli sch erc --severity-all` | **0** |
+| `tools/audit_reference_continuity.py` | 原 5 条 → **剩 1 条**：全部 4 条 +12V/PET3 项消失；剩余 1 条为与 +12V 无关的 `DAS_DSS#` 过孔 0.034 mm |
+| `verify_export_ready.py` | PASS |
+| `audit_manufacturing_claims.py` | PASS |
+| `verify_outline_sync.py` | PASS |
+| `audit_jlc_dfm_constraints.py` | PASS |
+| `audit_external_pinmap.py` | PASS |
+| 9 对内 skew（`audit_high_speed_lengths`） | 与改前逐项一致：PET3 ≈0.000001 mm、PER3 0.089297 mm、最大仍 PER2 0.170376 mm |
+| 叠构 εr/loss | 保存后仍为 3.91 / 0.018，PP 0.0994、core 1.2650 未被改写 |
+
+**残留项（独立于本次改动）**：`DAS_DSS#` 过孔 `(30.4,21.5)` vs `B.Cu PET3_N` 水平段，0.545 / 0.579（少 0.034 mm）。已如实记录于 `../tracking/OPEN_ITEMS.md`；是否微调过孔或按流程登记为已记录偏差待确认，未擅自处理。
+
+**同步记录**：`ACCEPTED_PROXIMITY` 中旧的 `("+12V","PER3_N")` 记录（0.010 mm）已退役并注明原因——它当初键在 `PER3_N` 上，而实时筛查实际报在 `PET3_N` 扇出上；+12V 环路搬迁后该对不再偏差。
 
 ---
 

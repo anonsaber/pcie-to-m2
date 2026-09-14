@@ -1041,12 +1041,18 @@ def route_tx_all(board):
     route_tx_pair(board, "PET2_P", "PET2_N", 17.5000, 73.1500, 14.5000, 19.3000, radius=0.9, switch_x=45.0, reorder_y=22.0, end_layer=pcbnew.F_Cu)
     # PET3 descends on B.Cu below PER3 rather than crossing the In1.Cu +12V
     # rail on F.Cu.  PER3 therefore owns the upper B.Cu band (channel_y 22.20)
-    # and PET3 the lower one (22.89), mirroring the arrangement that passes
-    # tools/audit_reference_continuity.py; the pair only rises to F.Cu at
-    # y=26.60/25.60, i.e. below the rail's (79.25,25.25)-(74.75,20.75)
-    # diagonal, and finishes with a short fan into the B27/B28 pads.  The N-side
-    # transition via sits 1.00 mm above the P-side one, so P carries a matching
-    # vertical tuning bump to keep the pair skew-free.
+    # and PET3 the lower one (22.89).  The pair rises to F.Cu at y=21.90/20.50
+    # (p/n mid vias), then climbs to the B27/B28 pads.  The N-side transition
+    # via sits 1.40 mm above the P-side one, so P carries a matching vertical
+    # tuning bump to keep the pair skew-free.
+    #
+    # The F.Cu fan-out used to cross the In1.Cu +12V rail's 45-degree diagonal
+    # (74.75,20.75)-(79.25,25.25), which left the pair without a continuous GND
+    # reference (audit_reference_continuity.py, centerline 0.000).  On 2026-09-14
+    # the rail was relocated to pass below the fan-out at y=19.50 (option 1 of
+    # docs/design/REFERENCE_PLANE_CONTINUITY_EVALUATION.md; see
+    # tools/reroute_12v_clear_pet3_fanout.py), so the fan-out now references a
+    # continuous In1.Cu GND pour.
     route_tx_pair(board, "PET3_P", "PET3_N", 20.5000, 77.1500, 14.5000, 22.2000, radius=0.9, tune_x=55.0, tune_direction=-1, switch_x=76.0, reorder_y=23.70, p_mid_via=(77.10, 21.90), n_mid_via=(77.65, 20.50), fan_direct=True, p_fan_tune=1.463400, p_fan_foot_y=30.0000, end_layer=pcbnew.F_Cu)
 
 

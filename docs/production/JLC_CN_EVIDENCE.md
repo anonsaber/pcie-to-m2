@@ -231,7 +231,7 @@ PCIe CEM 5.1 Section 11.2 明确允许“电气长度小于机械板外形”。
 **仍然未决**：
 
 1. 全部历史在线任务号（`DFMP2608250193`、`DFMP2608250262`、`DFMP2608280303`、`DFMP2608300272`）绑定 1080 时期的 Gerber SHA-256，按第 1 节“在线结论只绑定上传文件哈希”的规则已失效。必须用 3313 的 Gerber 重新上传并重新完成在线 CAM/DFM，拿到新的任务号和全类别危险 `0` 之后，首板制造包才可从 `PREVIEW_ONLY_NOT_RELEASED` 状态推进。
-2. `tools/audit_reference_continuity.py` 报告 1 项发现：`In1.Cu` 的 `+12V` 与 `F.Cu` 的 `PER3_N` 中心线距离 0.672 mm，比规则要求的 0.679 mm 少 0.007 mm。规则按铜边到铜边计算（0.20 mm 加两线各半宽）；3313 的 0.1575 mm 走线比 1080 的 0.123 mm 宽 0.0345 mm，使该侧半宽增加 0.01725 mm，因此同一组未移动的走线在 3313 上更紧。铜边到铜边距离为 0.193 mm，0.007 mm 低于本项目任何测量与工艺精度。项目负责人已接受该项并记录在 `../tracking/OPEN_ITEMS.md`，属于已记录的已知偏差，不是隐藏缺陷。
+2. `tools/audit_reference_continuity.py` 原报告的 `In1.Cu` +12V 与 `F.Cu` 高速扇出的相邻层发现（0.007 mm 及 `centerline 0.000` 的重叠项）已于 2026-09-14 处理：经评估三方案后采用方案 1 搬迁 `In1.Cu` 的 +12V 东侧环路，使其从 PET3 F.Cu 扇出下方 y=19.50 通过，全部 4 条 +12V/PET3 发现消失，9 对差分线长度与 skew 不变。评估与实施证据见 `../design/REFERENCE_PLANE_CONTINUITY_EVALUATION.md`、`../tracking/OPEN_ITEMS.md` 与 `tools/reroute_12v_clear_pet3_fanout.py`。另有一项与 +12V 无关的 `DAS_DSS#` 过孔 0.034 mm 筛查项独立保留，已在 `../tracking/OPEN_ITEMS.md` 如实记录。
 3. 下单仍须人工核对：层叠、铜厚、85 ohm、阻抗管控 `+/-10%`、不做厚度方向斜边、1 µin 沉金和绿色阻焊。
 
 ### 4.10 2026-09-08 沉金厚度由 2 µin 改为 1 µin
