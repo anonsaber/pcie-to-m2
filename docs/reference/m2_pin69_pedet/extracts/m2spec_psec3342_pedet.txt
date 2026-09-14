@@ -1,0 +1,29 @@
+                                                                                            Electrical Specifications
+
+
+
+3.3.4.2.         PEDET
+The interface detect can be used by the host computer to determine the communication protocol
+that the M.2 card uses; SATA signaling (low) or PCIe signaling (high) in conjunction with a platform
+located pull-up resistor.
+
+3.3.4.3.         Reserved for MFG Clock & Data
+There are two module pins that are dedicated as SSD Manufacturing pins. Their purpose is
+dependent on implementation of the vendor. These pins must be no-connect on the motherboard.
+
+
+3.3.5.           Socket 3 Connector Pin-out Definitions
+       All pinout tables in this section are written from the module point of view when referencing signal
+       directions.
+
+
+
+Table 34 and Table 35 list the signal pin-outs for the module edge card connector. Table 34 lists the
+SATA based solution pinout. Table 35 lists the PCIe Multi-Lane based solution pinout.
+
+
+
+
+PCI Express M.2 Specification                                                                                  | 138
+Revision 1.0, November 1, 2013
+

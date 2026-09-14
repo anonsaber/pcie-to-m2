@@ -1,0 +1,28 @@
+Application Note
+
+
+4.3       Design Notes
+         The reference design above (Figure 3) shows an M.2 Socket 3 – Key M used to connect
+         PCIe or SATA based storage devices.
+         The PEDET signal enables the appropriate host interface. The M.2 expansion card connects
+         the PEDET signal accordingly:
+         •    PEDET low enables SATA (M.2 expansion card connects PEDET signal to GND)
+         •    PEDET high enables PCIe (PEDET signal not connected on M.2 expansion card)
+         For maximum bandwidth, combine the four PCIe lanes to a x4 link.
+
+
+        Note
+
+         As the PEDET signal is not connected on the M.2 expansion card when PCIe is enabled,
+         a pull-up resistor is required on the carrier board.
+         If the M.2 socket is used for a SATA based storage device, pin 43 must be connected
+         to the negative signal of the differential pair used for SATA Rx.
+         If the M.2 socket is used for a PCIe based storage device, pin 43 must be connected
+         to the positive signal of the differential pair used for PCIe Rx.
+
+
+
+
+Copyright © 2020 congatec AG          AN43 M.2 Pinout Descriptions and Reference Designs   14/14
+Printed versions of this document are not under revision control
+
