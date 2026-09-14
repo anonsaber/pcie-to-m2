@@ -145,7 +145,7 @@
 - `kicad-cli pcb drc --refill-zones` = **0 error / 0 warning**（连接颈加设后归零）。
 - **提交**：`4d1cb21`（`anonsabr <ares@motofans.club>`），已推送 `origin/main`；本修正的几何落点、证据存证与文档同属该提交。
 - **本项状态：已整改并关闭**（关闭语义 = 已按原厂推荐旋转修正；本文不写「误报/放行/豁免」）。
-- UMAX 矢量 land pattern 索取稿（`umax_vector_landpattern_request.md`）**保持未发**，仅作后备复核渠道。
+- UMAX 矢量 land pattern 索取稿（`umax_vector_landpattern_request.md`）**保持未发**；该后备复核渠道**因原厂双源证据（官方图纸 + EasyEDA 机器可读封装）已闭合而不再启用**，索取稿状态改为「归档」（2026-09-14 项目负责人确认）。
 
 ---
 
