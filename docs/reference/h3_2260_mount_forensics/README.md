@@ -131,7 +131,7 @@ pdftotext -layout vendor/Foxconn_317-0000-2273_M2_NGFF_connector_customer_drawin
 - UMAX `91302-42-067RDM` 官方图纸为**纯光栅**（`pdffonts` 为空），页内 `1.75` 只能目视/像素判读；
   本次按"单源目视 + 数值闭合"记为**支持**，不作为独立确认。
 
-## 8. 遗留矛盾（仅记录，本任务不动）
+## 8. 遗留矛盾（历史条目，均已消解/转入整改）
 
 1. **F.Fab 遗留注释矩形** `(21,2)-(101,24)`（80 × 22 mm，带文字 `2280 module body; adapter-supported`）：
    其左边 `x=21` 落在连接器本体之外（F.Fab 本体 `21.6..29.4`），y 中心 `13` 偏离模块中线 `y=14` 达 `1.0 mm`，
@@ -140,8 +140,14 @@ pdftotext -layout vendor/Foxconn_317-0000-2273_M2_NGFF_connector_customer_drawin
    `docs/mechanical/M2_2260_TO_2280_ADAPTER.md` 与 announce 以权威口径覆盖），本条矛盾随之消解。
 2. **2280 目标中心的同源偏差**：设计端曾用 `104.0000`，按 `DIM.P` 应为 `105.1000`，
    **同样是 -1.10 mm**（同一根因，非随机误差）。H3 → 2280 中心距 `20.0 mm` 不变；
-   2280 伸出板边量 `4.70 -> 5.80 mm`。本次仅在文档层面记录与修正坐标，
-   **不**改动 2280 转接件 DXF / 打印件本体（牵连装配文档，另行任务）。
+   2280 伸出板边量 `4.70 -> 5.80 mm`。
+   **后记（2026-09-14 整改⑧）**：仓库内随动件已同步——`SPEC-PCIE-to-M.2.dxf` 复核确认**不含 2280 特征**
+   （无 x ≥ 100 实体；H3 = `(85.10,-14.00)`、H4/H5 `x=92.00` 不变），转接件接口示意图
+   `docs/assets/mechanical/m2_2260_to_2280_adapter.svg` 已改为 H3 `85.10` / 2280 目标 `105.10` / 跨度 `20.0`。
+   **2280 转接件 DXF 与打印件本体（STL/STEP）均不在本仓库**，库内无可改工件；其几何必须以
+   `docs/mechanical/M2_2260_TO_2280_ADAPTER.md` 的 `(105.1000,14.0000)` 为唯一权威口径。
+   回归脚本 `tools/verify_2280_adapter_sync.py`，存证 `2280_adapter_sync_2026-09-14.txt`。
+   本条第 1 项（F.Fab 注释矩形）已按用户裁决整体删除。
 
 ## 9. 交叉源
 
@@ -157,3 +163,9 @@ pdftotext -layout vendor/Foxconn_317-0000-2273_M2_NGFF_connector_customer_drawin
 
 见 `docs/tracking/OPEN_ITEMS.md` 与任务 `01a0a071`（H3 已移至 `(85.10,14)`，护栏常数
 `58.65 -> 59.75`，DXF 同步重出）。本取证报告的结论为整改依据。
+
+- **整改⑥（任务 `01a0a071`，commit `4d1cb21`）**：J2 端固定焊盘三层旋转 90°（详见
+  `docs/reference/m2_j2_land_pattern/J2_end_fix_pad_orientation_recheck_2026-09-14.md`）。
+- **整改⑧（任务 `01a0a0bb`）**：2280 转接件口径同步至 `105.10`——仓库内工件（`SPEC-PCIE-to-M.2.dxf` 复核、
+  接口示意图 SVG）已对齐；转接件 DXF 与打印件本体不在本仓库，记录在案。校验脚本
+  `tools/verify_2280_adapter_sync.py`。
