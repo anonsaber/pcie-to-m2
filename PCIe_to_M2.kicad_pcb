@@ -3754,17 +3754,6 @@
 		(layer "F.Fab")
 		(uuid "24101da2-f706-40eb-9b46-64565786872f")
 	)
-	(gr_rect
-		(start 21 2)
-		(end 101 24)
-		(stroke
-			(width 0.08)
-			(type default)
-		)
-		(fill no)
-		(layer "F.Fab")
-		(uuid "b02785a9-886d-4dd6-8e4a-dc80d17e2b89")
-	)
 	(gr_text "RT8296AHZSP 3A BUCK"
 		(at 12 3 0)
 		(layer "Dwgs.User")
@@ -3989,18 +3978,6 @@
 			(font
 				(size 1.1 1.1)
 				(thickness 0.132)
-			)
-			(justify left bottom)
-		)
-	)
-	(gr_text "2280 module body; adapter-supported"
-		(at 48 23.2 0)
-		(layer "F.Fab")
-		(uuid "529d70b9-7deb-45aa-8908-b97e6a286715")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.096)
 			)
 			(justify left bottom)
 		)
