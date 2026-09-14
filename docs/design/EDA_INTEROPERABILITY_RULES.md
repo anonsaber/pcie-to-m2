@@ -66,8 +66,8 @@
 ### 4.2 J2 定位孔
 
 - 插座的两个定位柱孔必须作为独立 PCB-only 机械封装保存：
-  - `H6`：`Custom:J2_Locating_Hole_0p55mm`；
-  - `H7`：`Custom:J2_Locating_Hole_0p80mm`。
+  - `H6`：`Custom:J2_Locating_Hole_1p10mm`（PIN1 端）；
+  - `H7`：`Custom:J2_Locating_Hole_1p60mm`（PIN75 端）。
 - H6/H7 必须排除 BOM 和 CPL，不能出现在原理图中，也不能获得虚假的电气网络。
 - H6/H7 的封装、孔径和坐标由 `tools/audit_j2_orientation.py` 锁定。移动 J2 时必须把定位孔作为同一机械组件同步处理，并重新运行该审计。
 - 新增任何 PCB-only 对象时，必须有清楚用途、稳定合法位号，并加入相应的网表一致性允许列表；不能用匿名对象规避检查。

@@ -25,8 +25,8 @@ import pcbnew  # noqa: E402
 BOARD = Path("PCIe_to_M2.kicad_pcb")
 J2_FOOTPRINT = "Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195"
 LOCATING_HOLES = {
-    "H6": ("Custom:J2_Locating_Hole_0p55mm", (26.85, 24.0), 0.55),
-    "H7": ("Custom:J2_Locating_Hole_0p80mm", (26.85, 4.0), 0.80),
+    "H6": ("Custom:J2_Locating_Hole_1p10mm", (26.85, 24.0), 1.10),
+    "H7": ("Custom:J2_Locating_Hole_1p60mm", (26.85, 4.0), 1.60),
 }
 
 
@@ -87,7 +87,7 @@ def main():
     j2_pos = point_mm(j2)
     h3_pos = point_mm(h3)
     axis = (h3_pos[0] - j2_pos[0], h3_pos[1] - j2_pos[1])
-    if not (math.isclose(axis[0], 58.65, abs_tol=0.05) and math.isclose(axis[1], -1.0, abs_tol=0.05)):
+    if not (math.isclose(axis[0], 58.65, abs_tol=0.05) and math.isclose(axis[1], 0.0, abs_tol=0.05)):
         findings.append(f"J2-to-H3 insertion axis changed: delta={axis} mm")
 
     print("# J2 C601195 Orientation Audit\n")

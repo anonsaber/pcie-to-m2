@@ -63,8 +63,8 @@ KNOWN_MECHANICAL_PCB_ONLY = {
     "H3",  # Custom:M2_2260_standoff_GND_H3  (M2 standoff, PCB-only)
     "H4",  # Custom:M3_NPTH_3.4mm            (M3 NPTH,   PCB-only)
     "H5",  # Custom:M3_NPTH_3.4mm            (M3 NPTH,   PCB-only)
-    "H6",  # Custom:J2_Locating_Hole_0p55mm  (J2 peg,    PCB-only)
-    "H7",  # Custom:J2_Locating_Hole_0p80mm  (J2 peg,    PCB-only)
+    "H6",  # Custom:J2_Locating_Hole_1p10mm  (J2 peg,    PCB-only)
+    "H7",  # Custom:J2_Locating_Hole_1p60mm  (J2 peg,    PCB-only)
 }
 
 

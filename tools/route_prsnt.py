@@ -58,12 +58,13 @@ def main():
     # F.Cu above the recess and below the high-speed bundle.
     add_track(board, prsnt, (48.65, 32.40), (48.65, 27.50), pcbnew.B_Cu)
     add_via(board, prsnt, (48.65, 27.50))
-    add_path(board, prsnt, [(48.65, 27.50), (48.65, 24.80), (27.60, 24.80)], pcbnew.F_Cu)
+    add_path(board, prsnt, [(48.65, 27.50), (48.65, 24.80), (27.80, 24.80)], pcbnew.F_Cu)
 
-    # A short In1 drop at x=27 mm is left of every long F.Cu PCIe trunk.
-    add_via(board, prsnt, (27.60, 24.80))
-    add_track(board, prsnt, (27.60, 24.80), (27.60, 18.00), pcbnew.In1_Cu)
-    add_via(board, prsnt, (27.60, 18.00))
+    # A short In1 drop at x=27.8 mm is left of every long F.Cu PCIe trunk
+    # (offset from 27.6 to keep >=0.25 mm copper clearance to the enlarged H6 peg hole).
+    add_via(board, prsnt, (27.80, 24.80))
+    add_track(board, prsnt, (27.80, 24.80), (27.80, 18.00), pcbnew.In1_Cu)
+    add_via(board, prsnt, (27.80, 18.00))
 
     # The B.Cu y=18 mm corridor lies between PET1 and PET2. Move beyond the
     # rightmost PCIe fanout before returning toward the edge connector.
@@ -71,7 +72,7 @@ def main():
         board,
         prsnt,
         [
-            (27.60, 18.00),
+            (27.80, 18.00),
             (42.50, 18.00),
             (43.20, 17.20),
             (43.80, 17.20),

@@ -1,0 +1,14 @@
+(footprint "J2_Locating_Hole_1p10mm"
+	(layer "F.Cu")
+	(property "Reference" "H6" (at 0 -1.2 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+	(property "Value" "J2_locating_hole_1.10mm_NPTH" (at 0 1.2 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+	(property "Description" "C601195 connector locating peg hole (PIN1 end); 1.10 mm NPTH; geometry owned by J2 drawing")
+	(attr exclude_from_pos_files exclude_from_bom)
+	(pad "" np_thru_hole circle
+		(at 0 0)
+		(size 1.1 1.1)
+		(drill 1.1)
+		(layers "*.Cu" "*.Mask")
+	)
+	(embedded_fonts no)
+)
