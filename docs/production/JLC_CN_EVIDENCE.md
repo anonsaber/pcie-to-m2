@@ -45,7 +45,7 @@
 | `RCOMP1` | [`C22797`](https://www.jlc-smt.com/lcsc/detail/C22797.html) / UNI-ROYAL `0603WAF1302T5E` | 13 kOhm +/-1%，0.1 W，75 V | 0603 | 原理图/PCB/BOM 一致；补偿网络稳定性需实测 | `国内目录已核验` + `需首板实测` |
 | `REN1` | [`C25803`](https://www.jlc-smt.com/lcsc/detail/C25803.html) / UNI-ROYAL `0603WAF1003T5E` | 100 kOhm +/-1%，0.1 W，75 V | 0603 | 原理图/PCB/BOM 一致；启动行为需实测 | `国内目录已核验` + `需首板实测` |
 | `RACT1` | [`C4190`](https://www.jlc-smt.com/lcsc/detail/C4190.html) / UNI-ROYAL `0603WAF2201T5E` | 2.2 kOhm +/-1%，0.1 W，75 V | 0603 | 原理图、PCB 元数据和 BOM 已统一为 2.2 kOhm | `国内目录已核验` |
-| `RPEDET1` | [`C23162`](https://www.jlc-smt.com/lcsc/detail/C23162.html) / UNI-ROYAL `0603WAF4701T5E` | 4.7 kOhm +/-1%，0.1 W，75 V | 0603 | 原理图/PCB/BOM 和 PEDET 网络一致 | `国内目录已核验` |
+| `RPEDET1` | [`C23162`](https://www.jlc-smt.com/lcsc/detail/C23162.html) / UNI-ROYAL `0603WAF4701T5E` | 4.7 kOhm +/-1%，0.1 W，75 V | 0603 | 原理图/PCB/BOM 和 PEDET 网络一致；平台侧 PEDET 上拉（规范要求），**必须贴装**（依据 `docs/reference/m2_pin69_pedet/PEDET_forensics_report.md`） | `国内目录已核验` |
 | `DACT1` | [`C84267`](https://www.jlc-smt.com/lcsc/detail/C84267.html) / NationStar `NCD0603G1` | 翠绿色 LED，Vf 2.6-3.6 V，20 mA 测试，72 mW，515-530 nm | 0603 | 原理图/PCB/BOM 一致；CPL 为 Top/180°；实际极性、亮度和活动行为需首件确认 | `国内目录已核验` + `需首板实测` |
 
 `CP` 是历史 DNP（不装配）补偿预留概念；当前正式原理图和 PCB 已无该实体位号，因此它也不出现在装配 BOM/CPL 中。当前首板不得采购、焊接或用飞线增加 `CP`。

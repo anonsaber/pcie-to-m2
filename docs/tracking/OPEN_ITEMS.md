@@ -118,7 +118,7 @@
 - `ACT_LED_A`、`BS`、`SS` 和 `EN` 现已走线。一次试走线显示 `FB`、`COMP` 和 `COMP_RC` 会与当前小型无源器件布局相交，因此该试走线被拒绝，未强行写入正式板。
 - 引脚兼容的 RT8296A 反馈/补偿无源器件保留了已走线的 `FB`、`COMP`、`COMP_RC`、`SW`、本地 +12 V/+3.3 V 和本地 GND 拓扑。M.2 3.3 V 电源轨向右移动 1.0 mm，以保留边带扇出（sideband breakout）空间。
 - M.2 接地扇出（fanout）现在使用带两个平面过孔的中心 F.Cu 接地总线。J1 接地触点使用本地 F/B 接地覆铜，并连接到现有接地缝合过孔（stitching vias）。PCIe 插槽 3.3 V 触点在本地连接，但仍与降压（buck）生成的 M.2 3.3 V 电源轨隔离。
-- 主 PCIe 12 V、M.2 3.3 V 以及 DAS/DSS# 活动信号（activity）走线已存在。`RPEDET1` 已移至 J2 69 脚旁边，现在使用两条短顶层连接。
+- 主 PCIe 12 V、M.2 3.3 V 以及 DAS/DSS# 活动信号（activity）走线已存在。`RPEDET1` 已移至 J2 69 脚旁边，现在使用两条短顶层连接。2026-09-14 经规范核验：本卡为 M.2 插座平台侧，平台侧 PEDET 上拉为必需项，**保留贴装**（不得 DNP）；核验结论来源 `docs/reference/m2_pin69_pedet/PEDET_forensics_report.md`（PCI Express M.2 Spec §3.3.4.2 / congatec AN43 p14）。
 - 移除可选 H1 安装孔后，`REN1` 被移入释放出的左上区域。其 +12 V 供电使用安静的左侧边界，EN 使用底层上边缘路径；所有降压本地（buck-local）网络现在均已连接且无几何违规。
 - `PERST#` 和 `PEWAKE#` 现在共享位于 F.Cu 高速主干下方的狭窄 `In1.Cu` 走廊，在 REFCLK 调校弯折前下降，然后返回各自原生的 J1 侧。自动相邻平面筛查对两个网络均无发现。边带（sideband）间距清理后，在 `(52.5, 28.5)` 处新增的 GND 接地缝合过孔（stitching）重新连接了左侧 J1 边缘覆铜凸瓣。
 - `PRSNT#` 现在绕过高速束线：F.Cu 在左侧板凹口上方跨越，位于 `x=27.6 mm` 的短 `In1.Cu` 下行保持在长 F.Cu 主干左侧，B.Cu 使用空闲的 `y=18 mm` 走廊，然后从 J1 扇出（fanout）右侧返回。

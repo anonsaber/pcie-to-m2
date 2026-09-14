@@ -158,7 +158,7 @@
 | 复位 | A11 | `PERST#` | 50 | 直接连接。 |
 | 时钟请求 | 标准全尺寸 PCIe 插槽没有对应触点 | M.2 52 脚接 `GND` | 52 | 低电平表示始终请求参考时钟；不得把它误写成来自 J1 的直连信号。 |
 | 唤醒 | B11 | `PEWAKE#` | 54 | 直接连接。 |
-| PCIe 检测 | 本地 3.3V 上拉/绑带 | `PEDET` | 69 | 按 M.2 Socket 3 PCIe 模式的要求使用上拉。 |
+| PCIe 检测 | 本地 3.3V 上拉/绑带 | `PEDET` | 69 | 本卡在电气上为 M.2 插座的**平台/载板侧**。按 PCI Express M.2 Spec §3.3.4.2，端接上拉由平台侧提供（"platform located pull-up resistor"）；模块侧在 PCIe 模式下该脚为 `NC`（Table 35 `PEDET (NC-PCIe)`）。本板以 `RPEDET1`（4.7 kΩ 上拉到 `+3V3`）落实该要求，**必须贴装**，不得标 DNP。取证依据：`docs/reference/m2_pin69_pedet/PEDET_forensics_report.md`。 |
 | 活动指示灯 | M.2 焊盘 10 | `DAS_DSS#` | LED 电路 | 活动指示灯通过电阻连接到 3.3V。 |
 | 存在检测 | PCIe 存在检测引脚 | `PRSNT#` | 本地板边行为 | 按 x4 卡预期连接存在检测引脚。 |
 

@@ -23,7 +23,7 @@
 | `RCOMP1` | `13 kOhm` 补偿电阻，0603，1% | UNI-ROYAL | `0603WAF1302T5E` | `C22797` | `Resistor_SMD:R_0603_1608Metric` | `待原型实测`（设计值已由资料确认；嘉立创最终预览和原型稳定性待验证） |
 | `REN1` | `100 kOhm` 使能上拉，0603，1% | UNI-ROYAL | `0603WAF1003T5E` | `C25803` | `Resistor_SMD:R_0603_1608Metric` | `待原型实测`（设计工作已完成；嘉立创最终预览和原型启动待验证） |
 | `RACT1` | 活动指示灯电阻，`2.2 kOhm`，0603 | UNI-ROYAL | `0603WAF2201T5E` | `C4190` | `Resistor_SMD:R_0603_1608Metric` | `待原型实测`（设计工作已完成；原型亮度和活动信号待验证） |
-| `RPEDET1` | PEDET 上拉，`4.7 kOhm`，0603 | UNI-ROYAL | `0603WAF4701T5E` | `C23162` | `Resistor_SMD:R_0603_1608Metric` | `已锁定`（国内目录、原理图、PCB、BOM 和网络一致性检查均匹配） |
+| `RPEDET1` | PEDET 上拉，`4.7 kOhm`，0603 | UNI-ROYAL | `0603WAF4701T5E` | `C23162` | `Resistor_SMD:R_0603_1608Metric` | `已锁定`（国内目录、原理图、PCB、BOM 和网络一致性检查均匹配；**必须贴装**——本卡为 M.2 插座平台侧，平台侧 PEDET 上拉为规范要求，见 `docs/reference/m2_pin69_pedet/PEDET_forensics_report.md`） |
 | `DACT1` | 绿色活动指示灯，0603 | NationStar | `NCD0603G1` | `C84267` | `LED_SMD:LED_0603_1608Metric` | `待原型实测`（嘉立创已接受；CPL 已记录 Top/180°；原型亮度待验证） |
 | `C1`, `C2` | M.2 大容量去耦，`22 uF / 16 V` | TDK | `C2012X5R1C226KT000E` | `C76637` | `Capacitor_SMD:C_0805_2012Metric` | `待原型实测`（嘉立创已接受；原型电源纹波、瞬态和直流偏压待验证） |
 | `C3`, `C4` | M.2 高频去耦，`100 nF / 50 V` | CCTC | `TCC0603X7R104K500CT` | `C282519` | `Capacitor_SMD:C_0603_1608Metric` | `待原型实测`（嘉立创已接受；原型电源噪声和装配待验证） |
@@ -36,7 +36,7 @@
 - `COUT1/COUT2`；
 - `C1` 到 `C4`；
 - `CBOOT1`、`CSS1`、`CCOMP1`；
-- `RFB1/RFB2`、`RCOMP1`、`REN1`、`RPEDET1`；
+- `RFB1/RFB2`、`RCOMP1`、`REN1`、`RPEDET1`（其中 `RPEDET1` 为 M.2 插座平台侧的 PEDET 上拉，规范要求，**必须贴装**）；
 - `RACT1/DACT1`。
 
 任何修改这些器件的提案都必须先说明对 PCB、原理图、BOM、CPL、电源稳定性和生产资料的影响，并得到明确授权。

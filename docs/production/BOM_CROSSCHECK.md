@@ -31,12 +31,14 @@
 | RFB2 | 24k 1% 0603 feedback resistor | 24k | C23352 | 0603WAF2402T5E | R_0603_1608Metric | FB,GND | ✅ 一致 |
 | REN1 | 100k 1% 0603 enable resistor | 100k | C25803 | 0603WAF1003T5E | R_0603_1608Metric | +12V,EN | ✅ 一致 |
 | RACT1 | 2.2k 0603 activity LED resistor | 2.2k | C4190 | 0603WAF2201T5E | R_0603_1608Metric | +3V3,ACT_LED_A | ✅ 一致 |
-| RPEDET1 | 4.7k 0603 PEDET pull-up | 4.7k | C23162 | 0603WAF4701T5E | R_0603_1608Metric | +3V3,PEDET | ✅ 一致 |
+| RPEDET1 | 4.7k 0603 PEDET pull-up（M.2 平台侧必需上拉，必须贴装） | 4.7k | C23162 | 0603WAF4701T5E | R_0603_1608Metric | +3V3,PEDET | ✅ 一致 |
 | DACT1 | Green activity LED 0603 | GREEN | C84267 | NCD0603G1 | LED_0603_1608Metric | ACT_LED_A,DAS_DSS# | ✅ 一致 |
 | C1 | 22uF 16V X5R 0805 | 22uF | C76637 | C2012X5R1C226KT000E | C_0805_2012Metric | +3V3,GND | ✅ 一致 |
 | C2 | 22uF 16V X5R 0805 | 22uF | C76637 | C2012X5R1C226KT000E | C_0805_2012Metric | +3V3,GND | ✅ 一致 |
 | C3 | 100nF 50V X7R 0603 | 100nF | C282519 | TCC0603X7R104K500CT | C_0603_1608Metric | +3V3,GND | ✅ 一致 |
 | C4 | 100nF 50V X7R 0603 | 100nF | C282519 | TCC0603X7R104K500CT | C_0603_1608Metric | +3V3,GND | ✅ 一致 |
+
+> 说明：`RPEDET1` 为 M.2 插座平台侧的 PEDET 上拉。按 PCI Express M.2 Spec §3.3.4.2，端接上拉由平台侧提供；模块侧 PCIe 模式下 PEDET 为 `NC`。本卡即该插座的平台侧，**必须贴装**。取证依据：`docs/reference/m2_pin69_pedet/PEDET_forensics_report.md`。
 
 ## 校验方法说明
 
