@@ -83,7 +83,7 @@
 |---|---|---|---|
 | **V1** | `missing_courtyard` 26 → 2，且仅 `H6`/`H7` | BEFORE 26 条；AFTER 2 条，位号为 `H6`、`H7`（原始 DRC 见证据包 §A.1/§A.2/§A.6） | 通过 |
 | **V2** | `courtyards_overlap` = 0 且 `malformed_courtyard` = 0 | 改动前后均为 0 条 | 通过 |
-| **V3** | 铜层 Gerber 逐字节一致 | `F_Cu`/`B_Cu`/`In1_Cu`/`In2_Cu` 归一化后一致；归一化后唯一不同文件为 `PCIe_to_M2-F_Courtyard.gbr`（本次新增层，属预期）；钻孔集合一致 | 通过 |
+| **V3** | 铜层 Gerber 逐字节一致 | `F_Cu`/`B_Cu`/`In1_Cu`/`In2_Cu` 归一化后一致；钻孔集合一致。注：本次比对导出用了**显式层表**，故额外产出 `PCIe_to_M2-F_Courtyard.gbr`；该文件**不属于生产层集**，亦从未进入制造包——见 **§3.1**。 | 通过 |
 | **V4** | 丝印零差异 | `F_Silkscreen`/`B_Silkscreen` 归一化后一致（未出现在差异清单） | 通过 |
 | **V5** | 原理图/PCB 一致性 4 类仍为 0 | `net mismatches=0`；未连接焊盘 0；封装错误 0；`verify_schematic_pcb_parity` = PASS | 通过 |
 | **V6** | 几何零漂移 | footprints 27/27、pads 183/183、tracks 456/456、vias 88/88、zones 6/6、nets 34/34，逐项一致；走线总长 2184.351561 mm 与铜填充面积 6131.679898 mm² 差值 0 | 通过 |
@@ -95,6 +95,23 @@
 - 严重度恢复后，交付口径 DRC（仅两条恢复为 `warning`）报告共 4 条 `warning`：2 条 `missing_courtyard`（`H6`/`H7`）+ 2 条 `npth_inside_courtyard`（`H6`/`H7`），无 Error。
 - V3/V4 以 `tools/compare_gerber_exports.py` 的**归一化**结果为权威判定（md5 直接比对会包含每次导出的时间戳表头，不能作为判定依据）。
 - 证据包 §H 给出全部复现命令。
+
+### 3.1 澄清：courtyard **不会进入生产 Gerber**（口径更正）
+
+上文 V3 提到的 `PCIe_to_M2-F_Courtyard.gbr` **不代表制造包多出一层**，应予澄清。实测事实如下（Lead 独立复核 + 本节复现）：
+
+- **生产层集固定为 11 层**，由 `PCIe_to_M2.kicad_pro` 的 `board-plot-params` 决定，**根本不含 `F.Courtyard`**：
+  `F_Cu`、`In1_Cu`、`In2_Cu`、`B_Cu`、`F_Mask`、`B_Mask`、`F_Paste`、`B_Paste`、`F_Silkscreen`、`B_Silkscreen`、`Edge_Cuts`（+ `gbrjob`）。
+- 以生产路径 `kicad-cli pcb export gerbers --board-plot-params` 对 `9849566^` 与 `9849566` 各导一次：**11 个 `.gbr` 去掉日期行后逐字节一致，difflines = 0**（`F_Cu`、`B_Silkscreen` 等归一化内容哈希完全相同）。
+- `fabrication/jlcdfm_preview_*/`（`gerbers/` 与 `package/`）历来只有上述 11 层 + 钻孔（`-PTH.drl`/`-NPTH.drl`），**从未存在 Courtyard 文件**。
+- 因此 `F_Courtyard.gbr` 只是**比对导出**使用显式层表时的副产物；courtyard 图形在制造路径上**不可能到达板厂**。
+
+> 复现：
+> ```bash
+> kicad-cli pcb export gerbers --board-plot-params -o <out>/ <board>   # 仅 11 层，无 Courtyard
+> find fabrication -iname '*courtyard*'                                # 0 命中
+> ```
+> 原文抽取：`extracts/courtyard_apply_2026-09-15.txt`（该文件为 immutable 原始抽取，本节不修改其内容，仅作口径澄清）。
 
 ---
 
