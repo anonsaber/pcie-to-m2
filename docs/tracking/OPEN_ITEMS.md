@@ -216,7 +216,7 @@
 | ① courtyard 与库一致性 | **做**（按预案 (a) + (b)，冲突按 **A-1**：H6/H7 视作机械孔，只消 24 项，余 2 项另行登记） | ✅ **已完成** commit `9849566`（整改⑪）——见下方「① 完成登记」 |
 | ② 为 18 个无源器件重建本地封装并改指库引用 | **只记录、不实施，作为待定，以后再考虑** | 见下方「② 待定登记」 |
 | ③ `RPEDET1` | **维持「必须贴装」**，并出具**给审核人员的书面理由** | 任务 `01a0a4fd-371d-7710-9b08-e5514371e9d5`（整改⑫，④ 的注记）；书面答复 `docs/reference/external_audit_round4/RESPONSE_RPEDET1_2026-09-15.md` |
-| ④ CLKREQ# 注记与测试项 | **做**（替换注记文字；「空闲后再访问」「睡眠恢复」列入首板后测试项） | 同上任务（整改⑫），注记受 `PCIe_to_M2.kicad_sch` 改动，测试项登记见下方「④ 测试项」 |
+| ④ CLKREQ# 注记与测试项 | **做**（替换注记文字；「空闲后再访问」「睡眠恢复」列入首板后测试项） | ✅ **已完成** commit `5ae347c`（整改⑫，注记文字）；测试项登记见下方「④ 测试项」 |
 
 > 本节裁决与既有口径一致：**① 的 (b) 只补 `F.CrtYd` 图形（不进 Gerber）、不做铜层改动**；③ 的维持结论附书面理由后即可答复审核方，不需改板；② 属「记录在案、未实施」，不产生任何设计改动。
 
@@ -262,11 +262,34 @@
 
 **若日后重启**，前置条件是：逐位号实测板内 vs 待建库的焊盘签名，并同时以「DRC 告警消除 + Gerber 逐字节零差异 + 几何零漂移」三项验收。细则见 `docs/reference/external_audit_round4/PLAN_B_library_refs_2026-09-15.md`。
 
+#### ④ 完成登记（整改⑫，commit `5ae347c`，已 push origin/main）
+
+**做了什么**：仅替换 `PCIe_to_M2.kicad_sch` 中 `(text ...)`（uuid `ff5cd6ba-1933-43a3-a3f9-ccbc85366d17`）`Control:` 段里关于 `J2.52 CLKREQ#` 的一句说明。**只改文字，不改连接、网络名、引脚。**
+
+- 改前：`J2.52 CLKREQ# strapped low (clock always requested); …`
+- 改后：说明 `J2.52` 与 `J2.51` 均接 GND ⇒ 模块始终看到 `CLKREQ#` 为低、参考时钟保持使能（不由模块门控）；并写明 PCIe CEM x4 边（J1）**在本板的引脚表中没有 `CLKREQ#` 落点**（`J1.A19`/`J1.B12` 为保留脚、未连接），故**主机驱动的 `CLKREQ#` 交接在本适配卡上不可用**，接地为**有意选择**（`deliberate choice`）。
+
+**负责人独立复核**（逐项自跑）：
+
+| 项 | 结论 | 复核方式 |
+| --- | --- | --- |
+| C-V1 连接零变化 | ✓ **最强证据**：对 `5ae347c^` 与 `5ae347c` 各导出一次 KiCad 网表，去掉 uuid/tstamp/日期后**逐行一致**（唯一差异是我自己 /tmp 副本文件名） | `kicad-cli sch export netlist` 前后对比 |
+| C-V4 铜层零变化 | ✓ **由构造保证**：`git diff 5ae347c^ 5ae347c -- PCIe_to_M2.kicad_pcb .kicad_pro libraries/` = **0 行**，PCB 未动 ⇒ Gerber 必然逐字节相同 | 直接检查改动范围 |
+| C-V6 文本自检 | ✓ `grep -c 'clock always requested' PCIe_to_M2.kicad_sch` = **0**；`deliberate choice` 存在 | grep |
+| C-V2 ERC | ✓ `kicad-cli sch erc --severity-all` = **0 violations** | 独立跑 |
+| C-V3 一致性 | ✓ parity 门禁 PASS | `verify_schematic_pcb_parity.py` |
+| C-V5 引脚表 | ✓ `audit_external_pinmap` PASS（`J1.A19`/`J1.B12` 仍为 RSVD，与注记文字一致） | 独立跑 |
+| C-V7 门禁 | ✓ 相关门禁 exit=0 | 独立跑 verify_export_ready / audit_manufacturing_claims / verify_outline_sync 等 |
+
+**证据与产物**：`RESULT_C_clkreq_note_2026-09-15.md`、`extracts/clkreq_note_apply_2026-09-15.txt`。
+
+**未闭合项**：无。注记文字属**描述性更正**，不产生任何电气或几何后果。
+
 #### ④ 测试项登记（首板后执行）
 
 以下两项由 ④ 决议加入首板后验证关卡，**在实测之前不承诺任何省电兼容性结论**：
 
-1. **空闲后再访问**：确认本板「时钟始终请求」的实现下，模块进入空闲后仍可被再次访问（不会因链路省电导致唤醒失败）。
+1. **空闲后再访问**：确认本板 `CLKREQ#` 固定接地的实现下，模块进入空闲后仍可被再次访问（不会因链路省电导致唤醒失败）。
 2. **睡眠恢复**：确认主机侧睡眠/恢复后 NVMe 正常重新枚举。
 
 两项均属首板实测事项，不阻塞首板投样，也不产生本次设计改动。
