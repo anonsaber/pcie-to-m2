@@ -7,7 +7,7 @@
 | 记录 / 复测 | Copper（队友槽位），2026-09-15 |
 | 评估对象 | ① SW 节点背面 6.10 mm 段改走正面；② RPEDET1 上拉取电简化 |
 | 基线 revision | `7aeddb2`（复测时 HEAD；本任务零几何改动） |
-| 归档文档 commit | `<待回填>` |
+| 归档文档 commit | `5a79eb5`（创建本文件的 commit；其后的哈希回填见 `git log` 本文件） |
 
 > 本目录（`docs/archive/declined_optimizations/`）只保存「已经评估、决定不做、但仍有审计价值」的记录，
 > **不是当前生产输入**，不得据此修改 `.kicad_pcb` / `.kicad_sch` / `fabrication/**`。
