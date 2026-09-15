@@ -100,7 +100,7 @@
 | `external_audit_round4/PLAN_A_courtyard_2026-09-15.md` | 预案 A：为 26 个缺 `F.CrtYd` 的封装补 courtyard（**未执行**，含 H6/H7↔J2 冲突的三条处理路径）。 |
 | `external_audit_round4/PLAN_B_library_refs_2026-09-15.md` | 预案 B：18 个无源器件的库引用核对与改指可行性（**未执行**）。 |
 | `external_audit_round4/PLAN_C_clkreq_note_2026-09-15.md` | 预案 C：`CLKREQ#` 原理图注记的建议替换文本（**未执行**）。 |
-| `external_audit_round4/RESPONSE_RPEDET1_2026-09-15.md` | 致审核方：关于 `RPEDET1` 是否可精简的**书面答复**（结论：维持必须贴装，含规范/厂商原文依据）。 |
+| `external_audit_round4/RESPONSE_RPEDET1_2026-09-15.md` | 致审核方：关于 `RPEDET1` 是否可精简的**书面答复**（结论：维持必须贴装）。**自包含**——可直接转交，不含任何内部路径引用，仅援引可独立获取的公开出处（PCI-SIG 规范、congatec AN43 公开 PDF）。 |
 
 ### assets/
 
