@@ -10,4 +10,44 @@
 		(layers "*.Cu" "*.Mask")
 	)
 	(embedded_fonts no)
-)
+		(fp_line
+			(start -1.95 -1.95)
+			(end 1.95 -1.95)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "a7f9ec15-5996-5d3c-92be-131752e41c22")
+		)
+		(fp_line
+			(start 1.95 -1.95)
+			(end 1.95 1.95)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "70773ebb-89ee-576c-9352-6f9ccebc9c2b")
+		)
+		(fp_line
+			(start 1.95 1.95)
+			(end -1.95 1.95)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "3fa45e31-dc0a-5c2e-bbe3-f56ac8852f68")
+		)
+		(fp_line
+			(start -1.95 1.95)
+			(end -1.95 -1.95)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "b1b69526-d23f-506a-b9b9-cecd875e58ee")
+		)
+	)

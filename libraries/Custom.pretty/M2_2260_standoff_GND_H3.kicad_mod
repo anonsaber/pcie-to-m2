@@ -13,4 +13,44 @@
 		(uuid "95f0a8c7-b280-4e34-8b68-0843fc181ff6")
 	)
 	(embedded_fonts no)
-)
+		(fp_line
+			(start -3.25 -3.25)
+			(end 3.25 -3.25)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "cfc8d827-0c93-5ac9-b953-1aaff60fe666")
+		)
+		(fp_line
+			(start 3.25 -3.25)
+			(end 3.25 3.25)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "7b0846d5-1e38-56c4-9084-2996c82dcbb6")
+		)
+		(fp_line
+			(start 3.25 3.25)
+			(end -3.25 3.25)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "a363cb5e-3f54-592f-bbe6-dce01e660c59")
+		)
+		(fp_line
+			(start -3.25 3.25)
+			(end -3.25 -3.25)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "7b5d2765-ff70-517a-864a-14587fe2b509")
+		)
+	)
