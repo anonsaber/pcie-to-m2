@@ -13,6 +13,7 @@
 | `m2_j2_land_pattern/` | J2 端固定焊盘 land pattern 查证、方向归因修正与库焊盘角修复 | `J2_end_pad_land_pattern_check.md` 等 |
 | `schematic_parity_fix/` | 整改⑨原理图一致性 170 项修复与复现脚本 | `SCHEMATIC_PARITY_FIX_2026-09-15.md` |
 | `independent_review_response/` | 独立审查报告 ↔ 修复状态对照总表（终版） | `REPORT_TO_FIX_STATUS.md` |
+| `external_audit_round4/` | 第四轮外部审核 4 条的评估证据与待裁决项预案（**含 `PLAN_A/B/C`，均未执行**） | `README.md` |
 
 ## 证据包内部约定
 
