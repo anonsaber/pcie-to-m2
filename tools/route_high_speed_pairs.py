@@ -27,10 +27,10 @@ from kicad_net_names import find_net, net_of
 # finished thickness), 1 oz outer / 0.5 oz inner copper, with a 6 mil
 # (0.1524 mm) pair gap: 6.2 mil (0.1575 mm). JLC rejects the paid 1080 stackup
 # for free prototyping; 3313 is the only free stackup whose required width fits
-# this board, because 7628 needs 0.2896 mm (1.84x wider). The project lead
-# selected the paid impedance-control 85 ohm +/-10% tier (a ￥200 add-on that
-# does not incur a stackup fee and keeps free-prototyping eligibility), so the
-# order carries 85 ohm +/-10%.
+# this board, because 7628 needs 0.2896 mm (1.84x wider). The order uses the free
+# impedance-control 85 ohm +/-20% tier (2026-09-15 decision, revoking the 09-14
+# paid +/-10% ￥200 tier; ±20% does not incur an add-on or stackup fee and keeps
+# free-prototyping eligibility), so the order carries 85 ohm +/-20%.
 TRACE_WIDTH_MM = 0.1575
 # The 6 mil gap is unchanged from the 1080 revision. It stays far above the
 # 0.12 mm JLC DFM warning line and keeps the coupled geometry directly
