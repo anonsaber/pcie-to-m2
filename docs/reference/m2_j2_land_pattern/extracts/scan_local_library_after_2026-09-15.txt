@@ -1,0 +1,132 @@
+== board: 27 footprints; J2 pose = (25.3500, 14.0000) rot 90.0 deg
+
+== A. J2 库 ↔ 板内嵌副本 等价比较 ==
+  pads: board=67 lib=67 padset_equal=True
+  角度不匹配: 0
+  位置不匹配: 0
+  焊盘签名不匹配（尺寸/形状/属性/层归属/余量/钻孔/偏移）: 无
+  F.Cu 有效多边形最大对称差 = 0.000000000 mm^2 ; 超阈值焊盘 0
+  逐层封装图形（数量 board/lib, 并集对称差 mm^2）:
+      F.Paste   n= 6/6  symdiff=0.000000000
+      F.Fab     n=13/13 symdiff=0.000000000
+      F.Courtyard n= 4/4  symdiff=0.000000000
+
+== A2. pad 5 / pad 7（PER3_N / PER3_P）铜重叠 + 独立交叉校验 ==
+  board           bool=0.000000 mm^2 | grid=0.000000 mm^2 | pad5 bbox=1.5500 x 0.3000 | pad5 rot=90.0
+  library-reload  bool=0.000000 mm^2 | grid=0.000000 mm^2 | pad5 bbox=1.5500 x 0.3000 | pad5 rot=90.0
+  解析预期（+90° 错位时）: (1.55-0.5001)*0.30 = 0.314970 mm^2
+
+== A3. 端固定焊盘 pad 1 / pad 75：逐层归属 + 余量 + 封装级钢网图形 ==
+  pad 1   board  layers=000003     mask_margin=20000 paste_margin=None F.Cu bbox=2.9249 x 2.3502
+  pad 1   lib    layers=000003     mask_margin=20000 paste_margin=None F.Cu bbox=2.9249 x 2.3502
+      F.Cu symdiff = 0.000000000 mm^2
+  pad 75  board  layers=000003     mask_margin=20000 paste_margin=None F.Cu bbox=2.9249 x 2.3500
+  pad 75  lib    layers=000003     mask_margin=20000 paste_margin=None F.Cu bbox=2.9249 x 2.3500
+      F.Cu symdiff = 0.000000000 mm^2
+  封装级 F.Paste 图形矩形（本工程 09-14 整改目标）：
+      board  rect (20.8001,4.8998)-(22.3501,4.5998)  1.5500 x 0.3000
+      board  rect (20.8001,5.4000)-(22.3501,5.1000)  1.5500 x 0.3000
+      board  rect (20.8001,22.8998)-(22.3501,22.5998)  1.5500 x 0.3000
+      board  rect (20.8001,23.3999)-(22.3501,23.0999)  1.5500 x 0.3000
+      board  rect (20.9750,4.2500)-(23.7250,3.0500)  2.7500 x 1.2000
+      board  rect (20.9750,24.9500)-(23.7250,23.7500)  2.7500 x 1.2000
+      lib    rect (20.9750,24.9500)-(23.7250,23.7500)  2.7500 x 1.2000
+      lib    rect (20.8001,23.3999)-(22.3501,23.0999)  1.5500 x 0.3000
+      lib    rect (20.8001,22.8998)-(22.3501,22.5998)  1.5500 x 0.3000
+      lib    rect (20.8001,5.4000)-(22.3501,5.1000)  1.5500 x 0.3000
+      lib    rect (20.8001,4.8998)-(22.3501,4.5998)  1.5500 x 0.3000
+      lib    rect (20.9750,4.2500)-(23.7250,3.0500)  2.7500 x 1.2000
+
+== B. 本地库扩展扫描 ==
+
+  -- B1. 板内已放置的本地库封装：库重放 vs 板内副本 --
+  Custom      J2_Locating_Hole_1p10mm                            ref=H6   angmis=0  posmis=0  sigmis=0  Cu=0.000000000 gfx_bad=none
+  Custom      J2_Locating_Hole_1p60mm                            ref=H7   angmis=0  posmis=0  sigmis=0  Cu=0.000000000 gfx_bad=none
+  Custom      M2_2260_standoff_GND_H3                            ref=H3   angmis=0  posmis=0  sigmis=0  Cu=0.000000000 gfx_bad=none
+  Custom      M3_NPTH_3.4mm                                      ref=H5   angmis=0  posmis=0  sigmis=0  Cu=0.000000000 gfx_bad=none
+  Custom      M3_NPTH_3.4mm                                      ref=H4   angmis=0  posmis=0  sigmis=0  Cu=0.000000000 gfx_bad=none
+  Production  L_CKST0603_7p4x6p6_JLC_C3002639                    ref=L1   angmis=0  posmis=0  sigmis=0  Cu=0.000000000 gfx_bad=[('F.Courtyard', 1.519452106126)]
+        层 F.Courtyard 对称差 1.519452 mm^2
+  Production  PCIe_x8_mech_x4_active_edge_candidate              ref=J1   angmis=0  posmis=0  sigmis=0  Cu=0.000000000 gfx_bad=none
+  Production  RT8296AHZSP_SOP8_EP_Option1_JLC_C259730            ref=U1   angmis=0  posmis=0  sigmis=0  Cu=0.000000000 gfx_bad=[('F.SilkS', 0.629633360962), ('F.Fab', 1.777824082864), ('F.Courtyard', 1.209452106126)]
+        层 F.SilkS   对称差 0.629633 mm^2
+        层 F.Fab     对称差 1.777824 mm^2
+        层 F.Courtyard 对称差 1.209452 mm^2
+  Production  UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195    ref=J2   angmis=0  posmis=0  sigmis=0  Cu=0.000000000 gfx_bad=none
+
+  -- B2. 全部本地库封装：四姿态同层焊盘互相重叠（放置无关） --
+  Custom      0603_review_CBOOT                                    worst=0.000000 mm^2 @rotNone -     OK
+  Custom      0603_review_CCOMP                                    worst=0.000000 mm^2 @rotNone -     OK
+  Custom      0603_review_CIN1                                     worst=0.000000 mm^2 @rotNone -     OK
+  Custom      0603_review_CIN2                                     worst=0.000000 mm^2 @rotNone -     OK
+  Custom      0603_review_COUT1                                    worst=0.000000 mm^2 @rotNone -     OK
+  Custom      0603_review_COUT2                                    worst=0.000000 mm^2 @rotNone -     OK
+  Custom      0603_review_CSS                                      worst=0.000000 mm^2 @rotNone -     OK
+  Custom      0603_review_C_M2_1                                   worst=0.000000 mm^2 @rotNone -     OK
+  Custom      0603_review_C_M2_2                                   worst=0.000000 mm^2 @rotNone -     OK
+  Custom      0603_review_C_M2_3                                   worst=0.000000 mm^2 @rotNone -     OK
+  Custom      0603_review_C_M2_4                                   worst=0.000000 mm^2 @rotNone -     OK
+  Custom      0603_review_D_ACT                                    worst=0.000000 mm^2 @rotNone -     OK
+  Custom      0603_review_L1                                       worst=0.000000 mm^2 @rotNone -     OK
+  Custom      0603_review_RCOMP                                    worst=0.000000 mm^2 @rotNone -     OK
+  Custom      0603_review_REN                                      worst=0.000000 mm^2 @rotNone -     OK
+  Custom      0603_review_RFB1                                     worst=0.000000 mm^2 @rotNone -     OK
+  Custom      0603_review_RFB2                                     worst=0.000000 mm^2 @rotNone -     OK
+  Custom      0603_review_R_ACT                                    worst=0.000000 mm^2 @rotNone -     OK
+  Custom      0603_review_R_PEDET                                  worst=0.000000 mm^2 @rotNone -     OK
+  Custom      DXF_NPTH_3mm_H1                                      worst=0.000000 mm^2 @rotNone -     OK
+  Custom      DXF_NPTH_3mm_H2                                      worst=0.000000 mm^2 @rotNone -     OK
+  Custom      J2_Locating_Hole_1p10mm                              worst=0.000000 mm^2 @rotNone -     OK
+  Custom      J2_Locating_Hole_1p60mm                              worst=0.000000 mm^2 @rotNone -     OK
+  Custom      M2_2260_standoff_GND_H3                              worst=0.000000 mm^2 @rotNone -     OK
+  Custom      M2_M_Key_2280_socket_review                          worst=0.000000 mm^2 @rotNone -     OK
+  Custom      M3_NPTH_3.4mm                                        worst=0.000000 mm^2 @rotNone -     OK
+  Custom      PCIe_x4_edge_review                                  worst=0.000000 mm^2 @rotNone -     OK
+  Custom      SOIC-8-EP_buck_review                                worst=0.000000 mm^2 @rotNone -     OK
+  Production  L_CKST0603_7p4x6p6_JLC_C3002639                      worst=0.000000 mm^2 @rotNone -     OK
+  Production  PCIe_x8_mech_x4_active_edge_candidate                worst=0.000000 mm^2 @rotNone -     OK
+  Production  RT8296AHZSP_SOP8_EP_Option1_JLC_C259730              worst=0.000000 mm^2 @rotNone -     OK
+  Production  TE_1-2199230-5_M2_M-Key_4.2mm_LCSC_C590854           worst=0.000000 mm^2 @rotNone -     OK
+  Production  UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195      worst=0.010000 mm^2 @rot0    F.Cu  *** OVERLAP ***
+
+  -- B2 detail --
+  Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195  0.010000 mm^2 @rot0 on F.Cu
+      A = 1(pos 3.7749,-9.2499 size 0.100 x 0.100 rot 270.0)
+      B = 3(pos 3.7749,-8.7498 size 0.100 x 0.100 rot 270.0)
+
+  -- B3. 全部本地库封装：焊盘相对角分布（静态签名） --
+  Custom      0603_review_CBOOT                                    n=2   angles={90.0: 2}
+  Custom      0603_review_CCOMP                                    n=2   angles={0.0: 2}
+  Custom      0603_review_CIN1                                     n=2   angles={90.0: 2}
+  Custom      0603_review_CIN2                                     n=2   angles={90.0: 2}
+  Custom      0603_review_COUT1                                    n=2   angles={90.0: 2}
+  Custom      0603_review_COUT2                                    n=2   angles={90.0: 2}
+  Custom      0603_review_CSS                                      n=2   angles={0.0: 2}
+  Custom      0603_review_C_M2_1                                   n=2   angles={90.0: 2}
+  Custom      0603_review_C_M2_2                                   n=2   angles={90.0: 2}
+  Custom      0603_review_C_M2_3                                   n=2   angles={90.0: 2}
+  Custom      0603_review_C_M2_4                                   n=2   angles={90.0: 2}
+  Custom      0603_review_D_ACT                                    n=2   angles={0.0: 2}
+  Custom      0603_review_L1                                       n=2   angles={0.0: 2}
+  Custom      0603_review_RCOMP                                    n=2   angles={0.0: 2}
+  Custom      0603_review_REN                                      n=2   angles={90.0: 2}
+  Custom      0603_review_RFB1                                     n=2   angles={0.0: 2}
+  Custom      0603_review_RFB2                                     n=2   angles={0.0: 2}
+  Custom      0603_review_R_ACT                                    n=2   angles={0.0: 2}
+  Custom      0603_review_R_PEDET                                  n=2   angles={0.0: 2}
+  Custom      DXF_NPTH_3mm_H1                                      n=1   angles={0.0: 1}
+  Custom      DXF_NPTH_3mm_H2                                      n=1   angles={0.0: 1}
+  Custom      J2_Locating_Hole_1p10mm                              n=1   angles={0.0: 1}
+  Custom      J2_Locating_Hole_1p60mm                              n=1   angles={0.0: 1}
+  Custom      M2_2260_standoff_GND_H3                              n=1   angles={0.0: 1}
+  Custom      M2_M_Key_2280_socket_review                          n=67  angles={0.0: 67}
+  Custom      M3_NPTH_3.4mm                                        n=1   angles={0.0: 1}
+  Custom      PCIe_x4_edge_review                                  n=64  angles={0.0: 64}
+  Custom      SOIC-8-EP_buck_review                                n=9   angles={0.0: 9}
+  Production  L_CKST0603_7p4x6p6_JLC_C3002639                      n=2   angles={0.0: 2}
+  Production  PCIe_x8_mech_x4_active_edge_candidate                n=64  angles={0.0: 64}
+  Production  RT8296AHZSP_SOP8_EP_Option1_JLC_C259730              n=9   angles={0.0: 9}
+  Production  TE_1-2199230-5_M2_M-Key_4.2mm_LCSC_C590854           n=71  angles={0.0: 71}
+  Production  UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195      n=67  angles={0.0: 67}
+
+== 完成 ==
