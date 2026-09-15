@@ -22,13 +22,14 @@ def forbid(path: str, needle: str) -> None:
 def main() -> None:
     require("PCIe_to_M2.kicad_sch", "JLC04161H-3313")
     require("PCIe_to_M2.kicad_sch", "W=0.1575mm, gap=0.1524mm")
-    require("PCIe_to_M2.kicad_sch", "Order option: +/-10% via paid impedance control; verify exact delivery meaning on final order")
+    require("PCIe_to_M2.kicad_sch", "Order option: +/-20% impedance control (free tier); verify exact delivery meaning on final order")
     forbid("PCIe_to_M2.kicad_sch", "JLC04161H-1080")
     forbid("PCIe_to_M2.kicad_sch", "W=0.123mm, gap=0.1524mm")
     forbid("PCIe_to_M2.kicad_sch", "W=0.145mm, gap=0.127mm")
-    # The order tolerance moved from the free +/-20% tier to the paid impedance
-    # control +/-10% tier, so the stale +/-20% claim must be forbidden.
-    forbid("PCIe_to_M2.kicad_sch", "Order option: +/-20%")
+    # 2026-09-15: the project owner moved the order tolerance back to the free
+    # +/-20% impedance-control tier, superseding the 2026-09-14 paid +/-10%
+    # decision, so the stale +/-10% claim must be forbidden.
+    forbid("PCIe_to_M2.kicad_sch", "Order option: +/-10%")
     # Keep the schematic note bounded to the selected order option. It must not
     # turn either page option into an unsupported finished-board guarantee.
     forbid("PCIe_to_M2.kicad_sch", "Impedance control: +/-20%")
