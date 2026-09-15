@@ -16,6 +16,7 @@ if os.environ.get("PCIE_M2_KICAD_PYTHON") != "1":
 sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 
 BOARD = Path("PCIe_to_M2.kicad_pcb")
@@ -69,7 +70,7 @@ def main():
 
     high_speed_tracks = [
         item for item in board.Tracks()
-        if not isinstance(item, pcbnew.PCB_VIA) and item.GetNetname() in HIGH_SPEED_NETS
+        if not isinstance(item, pcbnew.PCB_VIA) and net_of(item) in HIGH_SPEED_NETS
     ]
     too_narrow = [item for item in high_speed_tracks if mm(item.GetWidth()) < MIN_ESCAPE_WIDTH_MM - 0.0005]
     if too_narrow:
@@ -82,7 +83,7 @@ def main():
         for endpoint in endpoints(track):
             for net, layer, vertex in PROHIBITED_SHARP_VERTICES:
                 if (
-                    track.GetNetname() == net
+                    net_of(track) == net
                     and track.GetLayer() == layer
                     and math.dist(endpoint, vertex) <= 0.002
                 ):
@@ -136,7 +137,7 @@ def main():
             if set(pad.GetLayerSet().Seq()) != {pcbnew.F_Cu}:
                 findings.append(f"J2 logical anchor {number} must be F.Cu-only inside the union")
             size = (round(mm(pad.GetSize().x), 3), round(mm(pad.GetSize().y), 3))
-            if size != (0.1, 0.1) or pad.GetNetname() != "GND":
+            if size != (0.1, 0.1) or net_of(pad) != "GND":
                 findings.append(f"J2 logical anchor {number} differs from the reviewed GND anchor")
 
     for reference in ("CCOMP1", "RCOMP1"):
@@ -152,7 +153,7 @@ def main():
     power_y = {5.0, 5.5, 6.0, 22.5, 23.0}
     merged_power = []
     for item in board.Tracks():
-        if isinstance(item, pcbnew.PCB_VIA) or item.GetNetname() != "+3V3":
+        if isinstance(item, pcbnew.PCB_VIA) or net_of(item) != "+3V3":
             continue
         ends = list(endpoints(item))
         if len(ends) == 2 and {ends[0][0], ends[1][0]} == {29.1249, 31.5} and ends[0][1] == ends[1][1] in power_y:
@@ -187,7 +188,7 @@ def main():
         actual = {
             location(item) for item in board.Tracks()
             if isinstance(item, pcbnew.PCB_VIA)
-            and item.GetNetname() == "GND"
+            and net_of(item) == "GND"
             and location(item) in U1_EXTERNAL_THERMAL_VIAS
         }
         if actual != U1_EXTERNAL_THERMAL_VIAS:

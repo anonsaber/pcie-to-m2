@@ -12,6 +12,7 @@ KICAD_SITE = Path(
 sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 
 def move(board, reference, x_mm, y_mm, rotation_degrees):
@@ -32,7 +33,7 @@ def main():
 
     board = pcbnew.LoadBoard(str(args.input.resolve()))
     for net_name in ("FB", "COMP", "COMP_RC"):
-        if any(track.GetNetname() == net_name for track in board.GetTracks()):
+        if any(net_of(track) == net_name for track in board.GetTracks()):
             raise RuntimeError(f"Refusing to move already-routed net: {net_name}")
 
     # RCOMP1 runs vertically beside U1. CCOMP1 sits immediately above it so

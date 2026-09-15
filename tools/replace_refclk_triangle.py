@@ -13,6 +13,7 @@ KICAD_SITE = Path(
 sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 
 def point(x_mm, y_mm):
@@ -36,14 +37,14 @@ def main():
     args = parser.parse_args()
 
     board = pcbnew.LoadBoard(str(args.input.resolve()))
-    net = board.FindNet("REFCLK_P")
+    net = find_net(board, "REFCLK_P")
     if net is None:
         raise RuntimeError("Missing REFCLK_P net")
 
     for item in list(board.Tracks()):
         if (
             not isinstance(item, pcbnew.PCB_VIA)
-            and item.GetNetname() == "REFCLK_P"
+            and net_of(item) == "REFCLK_P"
             and item.GetLayer() == pcbnew.F_Cu
         ):
             xs = (pcbnew.ToMM(item.GetStart().x), pcbnew.ToMM(item.GetEnd().x))

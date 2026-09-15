@@ -23,6 +23,7 @@ KICAD_SITE = Path(
 sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 
 # Switch-node geometry (mm).
@@ -110,8 +111,8 @@ def main():
     args = parser.parse_args()
 
     board = pcbnew.LoadBoard(str(args.board.resolve()))
-    sw = board.FindNet("SW")
-    rail = board.FindNet("+12V")
+    sw = find_net(board, "SW")
+    rail = find_net(board, "+12V")
     if sw is None or rail is None:
         raise RuntimeError("board has no SW / +12V net")
 

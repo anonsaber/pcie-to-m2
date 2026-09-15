@@ -15,6 +15,7 @@ KICAD_SITE = Path(
 sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,7 +24,7 @@ PRODUCTION_LIB = ROOT / "libraries" / "Production.pretty"
 
 
 def net(board, name):
-    item = board.FindNet(name)
+    item = find_net(board, name)
     if item is None:
         raise RuntimeError(f"Missing board net: {name}")
     return item

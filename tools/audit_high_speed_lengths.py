@@ -20,6 +20,7 @@ if os.environ.get("PCIE_M2_KICAD_PYTHON") != "1":
 sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 
 PAIRS = (
@@ -39,7 +40,7 @@ def net_metrics(board, net_name):
     copper_length = 0.0
     via_count = 0
     for item in board.Tracks():
-        if item.GetNetname() != net_name:
+        if net_of(item) != net_name:
             continue
         if isinstance(item, pcbnew.PCB_VIA):
             via_count += 1

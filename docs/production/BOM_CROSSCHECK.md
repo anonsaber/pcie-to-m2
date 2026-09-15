@@ -16,7 +16,7 @@
 | 位号 | 功能 | 值 (原理图=PCB=BOM) | JLC 料号 | MPN | 封装 | PCB 网络 | 核对 |
 |---|---|---|---|---|---|---|---|
 | J2 | M.2 M-Key socket 4.2mm 67P right-angle | M2_M_Key_C601195 | C601195 | 91302-42-067RDM | UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195 | +3V3,DAS_DSS#,GND,PEDET,PER0_N,PER0_P,PER1_N,PER1_P,PER2_N,PER2_P,PER3_N,PER3_P,PERST#,PET0_N,PET0_P,PET1_N,PET1_P,PET2_N,PET2_P,PET3_N,PET3_P,PEWAKE#,REFCLK_N,REFCLK_P | ✅ 一致 |
-| J1 | PCIe x8 机械（mechanical）长度 / x4 有效（active）板边 | PCIe_x4_Edge | — | — | PCIe_x8_mech_x4_active_edge_candidate | +12V,GND,PER0_N,PER0_P,PER1_N,PER1_P,PER2_N,PER2_P,PER3_N,PER3_P,PERST#,PET0_N,PET0_P,PET1_N,PET1_P,PET2_N,PET2_P,PET3_N,PET3_P,PEWAKE#,PRSNT#,REFCLK_N,REFCLK_P | ✅ 预期差异（设计有意）；2026-09-14 起 A9/A10/B8/B10 为 NC，不再出现 PCIE_3V3_SLOT |
+| J1 | PCIe x8 机械（mechanical）长度 / x4 有效（active）板边 | PCIe_x8_mech_x4_active_edge | — | — | PCIe_x8_mech_x4_active_edge_candidate | +12V,GND,PER0_N,PER0_P,PER1_N,PER1_P,PER2_N,PER2_P,PER3_N,PER3_P,PERST#,PET0_N,PET0_P,PET1_N,PET1_P,PET2_N,PET2_P,PET3_N,PET3_P,PEWAKE#,PRSNT#,REFCLK_N,REFCLK_P | ✅ 预期差异（设计有意）；2026-09-14 起 A9/A10/B8/B10 为 NC，不再出现 PCIE_3V3_SLOT；2026-09-15 起原理图侧 Value 由 `PCIe_x4_Edge` 对齐为 PCB 侧封装条目名 `PCIe_x8_mech_x4_active_edge` |
 | U1 | RT8296AHZSP 3A synchronous buck | RT8296AHZSP | C259730 | RT8296AHZSP | RT8296AHZSP_SOP8_EP_Option1_JLC_C259730 | +12V,BS,COMP,EN,FB,GND,SS,SW | ✅ 一致 |
 | L1 | 10uH 4A Irms 5A Isat inductor | 10uH | C3002639 | CKST0603-10uH/M | L_CKST0603_7p4x6p6_JLC_C3002639 | +3V3,SW | ✅ 一致 |
 | CIN1 | 10uF 50V X7R 1206 | 10uF | C5449000 | TCC1206X7R106K500HT | C_1206_3216Metric | +12V,GND | ✅ 一致 |
@@ -42,8 +42,8 @@
 
 ## 校验方法说明
 
-- **值**：原理图 `Value` 与 PCB `Value` 规范化（忽略大小写/空格/连字符）后相等。BOM 值列是描述性长文本，仅展示不参与判定。J1 除外：原理图 `PCIe_x4_Edge` vs PCB x8 机械/x4 电气封装名是**设计有意的命名差异**，标记为预期差异。
-- **JLC 料号**：原理图 `JLCPCB` 属性 == PARTS `cnum` == BOM 表料号列（三者严格相等）。PCB footprint 不携带 JLCPCB 属性（KiCad PCB 文件只存 Reference/Value），属正常。J1 为 PCB 制造特征（金手指无料号），豁免。
+- **值**：原理图 `Value` 与 PCB `Value` 规范化（忽略大小写/空格/连字符）后相等。BOM 值列是描述性长文本，仅展示不参与判定。J1 自 2026-09-15 起两侧统一为封装库条目名 `PCIe_x8_mech_x4_active_edge`（原原理图侧 `PCIe_x4_Edge` 与 PCB 侧不一致，已按「原理图 → PCB」方向对齐到 PCB 侧权威值；该值也是 `tools/prepare_production_board.py` 写板时使用的值）。
+- **JLC 料号**：原理图 `JLCPCB` 属性 == PARTS `cnum` == BOM 表料号列（三者严格相等）。2026-09-15 起 PCB footprint 也携带与原理图一致的 `JLCPCB` 字段并同步 `Datasheet`（此前仅原理图侧有，导致 KiCad 原生 parity 报 21 项字段差异，已按「从原理图更新 PCB（含字段更新）」补齐）。J1 是 PCB 板边金手指、不是采购件，无料号，且已按此设为「排除 BOM / 排除坐标文件」。
 - **封装**：原理图 `Footprint` 库名 == PCB footprint 库名（取 `:` 后短名比对）。
 - **网络**：PCB 每 pad 网络与原理图 netlist 逐节点比对，统一去掉层级前缀 `/` 并把 `unconnected-*` 归一为未连接。
 

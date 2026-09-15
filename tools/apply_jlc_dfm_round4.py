@@ -21,6 +21,7 @@ if os.environ.get("PCIE_M2_KICAD_PYTHON") != "1":
 sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 
 def point(x, y):
@@ -39,7 +40,7 @@ def move_via_and_connected_tracks(board, old, new, expected_net):
             if location(item.GetPosition()) == old:
                 via = item
             continue
-        if item.GetNetname() != expected_net:
+        if net_of(item) != expected_net:
             continue
         if location(item.GetStart()) == old:
             item.SetStart(point(*new))
@@ -47,7 +48,7 @@ def move_via_and_connected_tracks(board, old, new, expected_net):
         if location(item.GetEnd()) == old:
             item.SetEnd(point(*new))
             connected += 1
-    if via is None or via.GetNetname() != expected_net:
+    if via is None or net_of(via) != expected_net:
         raise RuntimeError(f"Missing {expected_net} via at {old}")
     if connected != 2:
         raise RuntimeError(f"Expected two {expected_net} tracks at {old}, found {connected}")

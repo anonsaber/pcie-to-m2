@@ -18,6 +18,7 @@ sys.path.insert(0, str(KICAD_SITE))
 import pcbnew  # noqa: E402
 
 from route_high_speed_pairs import restore_prepreg_dielectrics  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 
 STITCH_POINTS_MM = (
@@ -63,13 +64,13 @@ def main():
     args = parser.parse_args()
 
     board = pcbnew.LoadBoard(str(args.input.resolve()))
-    gnd = board.FindNet("GND")
+    gnd = find_net(board, "GND")
     if gnd is None:
         raise RuntimeError("Missing GND net")
 
     existing = []
     for track in board.GetTracks():
-        if track.GetClass() != "PCB_VIA" or track.GetNetname() != "GND":
+        if track.GetClass() != "PCB_VIA" or net_of(track) != "GND":
             continue
         pos = track.GetPosition()
         existing.append((pcbnew.ToMM(pos.x), pcbnew.ToMM(pos.y)))

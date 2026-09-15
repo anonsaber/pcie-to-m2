@@ -19,6 +19,7 @@ KICAD_SITE = Path(
 sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 
 # JLCPCB calculator result for 85-ohm non-coplanar differential pairs on
@@ -79,7 +80,7 @@ def mm_point(x_mm, y_mm):
 
 
 def add_path(board, net_name, layer, points, width_mm=TRACE_WIDTH_MM):
-    net = board.FindNet(net_name)
+    net = find_net(board, net_name)
     if net is None:
         raise RuntimeError(f"Missing board net: {net_name}")
 
@@ -94,7 +95,7 @@ def add_path(board, net_name, layer, points, width_mm=TRACE_WIDTH_MM):
 
 
 def add_arc(board, net_name, layer, start, mid, end):
-    net = board.FindNet(net_name)
+    net = find_net(board, net_name)
     if net is None:
         raise RuntimeError(f"Missing board net: {net_name}")
 
@@ -109,7 +110,7 @@ def add_arc(board, net_name, layer, start, mid, end):
 
 
 def add_via(board, net_name, position, diameter_mm=None):
-    net = board.FindNet(net_name)
+    net = find_net(board, net_name)
     if net is None:
         raise RuntimeError(f"Missing board net: {net_name}")
 
@@ -176,7 +177,7 @@ def replace_horizontal_with_straight_bumps(
     for item in list(board.Tracks()):
         if (
             not isinstance(item, pcbnew.PCB_VIA)
-            and item.GetNetname() == net_name
+            and net_of(item) == net_name
             and item.GetLayer() == layer
         ):
             start = (
@@ -333,7 +334,7 @@ def shift_local_routes(board, net_names, x_limit=36.0):
     delta = mm_point(M2_X_SHIFT_MM, 0)
     limit = pcbnew.FromMM(x_limit)
     for item in board.GetTracks():
-        if item.GetNetname() not in net_names:
+        if net_of(item) not in net_names:
             continue
         if isinstance(item, pcbnew.PCB_VIA):
             if item.GetPosition().x < limit:
@@ -1158,11 +1159,11 @@ def main():
     args = parser.parse_args()
 
     board = pcbnew.LoadBoard(str(args.input.resolve()))
-    leftover = [track for track in board.GetTracks() if track.GetNetname() in HIGH_SPEED_PAIR_NETS]
+    leftover = [track for track in board.GetTracks() if net_of(track) in HIGH_SPEED_PAIR_NETS]
     if leftover:
         raise RuntimeError(
             f"Input board still contains {len(leftover)} tracks on high-speed nets "
-            f"({sorted(track.GetNetname() for track in leftover)[:5]}); remove them first"
+            f"({sorted(net_of(track) for track in leftover)[:5]}); remove them first"
         )
 
     if not args.keep_placement:

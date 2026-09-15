@@ -16,6 +16,7 @@ KICAD_SITE = Path(
 sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 
 HIGH_SPEED_NETS = {
@@ -96,7 +97,7 @@ def delete_via_and_retarget(board, old, target):
 
 
 def track_matches(track, start, end, net_name):
-    if isinstance(track, pcbnew.PCB_VIA) or track.GetNetname() != net_name:
+    if isinstance(track, pcbnew.PCB_VIA) or net_of(track) != net_name:
         return False
     a = (round(pcbnew.ToMM(track.GetStart().x), 4), round(pcbnew.ToMM(track.GetStart().y), 4))
     b = (round(pcbnew.ToMM(track.GetEnd().x), 4), round(pcbnew.ToMM(track.GetEnd().y), 4))
@@ -108,7 +109,7 @@ def add_track_once(board, start, end, width, layer, net_name):
         if track_matches(item, start, end, net_name):
             item.SetWidth(mm(width))
             return
-    net = board.FindNet(net_name)
+    net = find_net(board, net_name)
     if net is None:
         raise RuntimeError(f"Missing net {net_name}")
     track = pcbnew.PCB_TRACK(board)
@@ -125,14 +126,14 @@ def apply(board):
     for item in board.GetTracks():
         if isinstance(item, pcbnew.PCB_VIA):
             continue
-        if item.GetNetname() in HIGH_SPEED_NETS and pcbnew.ToMM(item.GetWidth()) < MIN_DFM_ESCAPE_WIDTH_MM - 0.0005:
+        if net_of(item) in HIGH_SPEED_NETS and pcbnew.ToMM(item.GetWidth()) < MIN_DFM_ESCAPE_WIDTH_MM - 0.0005:
             item.SetWidth(mm(MIN_DFM_ESCAPE_WIDTH_MM))
             widened_high_speed += 1
 
     merged_power = 0
     power_y = {5.0, 5.5, 6.0, 22.5, 23.0}
     for item in board.GetTracks():
-        if isinstance(item, pcbnew.PCB_VIA) or item.GetNetname() != "+3V3":
+        if isinstance(item, pcbnew.PCB_VIA) or net_of(item) != "+3V3":
             continue
         start = (round(pcbnew.ToMM(item.GetStart().x), 4), round(pcbnew.ToMM(item.GetStart().y), 4))
         end = (round(pcbnew.ToMM(item.GetEnd().x), 4), round(pcbnew.ToMM(item.GetEnd().y), 4))

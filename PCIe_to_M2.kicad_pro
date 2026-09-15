@@ -588,27 +588,27 @@
     "netclass_patterns": [
       {
         "netclass": "Power",
-        "pattern": "+12V"
+        "pattern": "/+12V"
       },
       {
         "netclass": "Power",
-        "pattern": "+3V3"
+        "pattern": "/+3V3"
       },
       {
         "netclass": "Power",
-        "pattern": "SW"
+        "pattern": "/SW"
       },
       {
         "netclass": "PCIE_DIFF",
-        "pattern": "PET*"
+        "pattern": "/PET*"
       },
       {
         "netclass": "PCIE_DIFF",
-        "pattern": "PER*"
+        "pattern": "/PER*"
       },
       {
         "netclass": "PCIE_DIFF",
-        "pattern": "REFCLK*"
+        "pattern": "/REFCLK*"
       }
     ]
   },

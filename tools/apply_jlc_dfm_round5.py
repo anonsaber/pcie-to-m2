@@ -22,6 +22,7 @@ if os.environ.get("PCIE_M2_KICAD_PYTHON") != "1":
 sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 
 # net, layer, start of long horizontal, acute vertex, fixed endpoint/via
@@ -70,7 +71,7 @@ def replace_cusp(board, net, layer, start, vertex, end, epsilon):
     for track in board.GetTracks():
         if isinstance(track, pcbnew.PCB_VIA):
             continue
-        if track.GetNetname() != net or track.GetLayer() != layer:
+        if net_of(track) != net or track.GetLayer() != layer:
             continue
         if same_segment(track, start, vertex) or same_segment(track, vertex, end):
             old_tracks.append(track)

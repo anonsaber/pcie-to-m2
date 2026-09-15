@@ -44,14 +44,51 @@ PCB 中 `RACT1` 的 Value 字段曾被误写为 `13k`；原理图、正式 BOM �
 ## 5. 明确保留的结构差异
 
 - J1 的电气符号只表达有效 x4 引脚；PCB 额外表达 x8 机械舌片和 dummy 四层禁铜区。该差异不能用于放宽 A/B 面或网络检查。
-- H3/H4/H5 只存在于 PCB，是不进入 SMT BOM/CPL 的机械对象。
+- H3/H4/H5（以及 C601195 两个定位孔在 PCB 上的独立表达 H6/H7）只存在于 PCB，是不进入 SMT BOM/CPL 的机械对象。2026-09-15 起这 5 个封装显式带 `board_only`（不在原理图中）+ `exclude_from_pos_files` + `exclude_from_bom` 属性（H3/H4/H5 由 `0`、H6/H7 由 `12` 统一为 `28`），把原本只在文档中声明的意图落到文件属性上，与 KiCad 原生 parity 对「仅 PCB 存在的机械件」的判据一致。
 - 除上述 J1 机械表达和 PCB-only 对象外，21 个贴装位号的 Value、Footprint 和 C-number 不允许存在未记录差异。
 
-## 6. 重跑方法
+## 6. 2026-09-15 原生 parity 修复记录（整改⑨）
+
+第三轮独立审计用 **KiCad 原生 parity**（`kicad-cli pcb drc --schematic-parity`）报出 170 项。该工具与本仓
+`tools/verify_schematic_pcb_parity.py` 不是同一把尺子：本仓脚本对网络名做 `lstrip("/")` 归一化，并以
+`ALLOWED_PCB_ONLY_REFS` 允许 H3–H7，因此它在本次修复前就已是 PASS；本节的 170 → 0 指**原生 parity**的计数。
+
+修复前的四类（基线 revision `4861609`）：
+
+| 类别 | 数量 | 根因 |
+| --- | --- | --- |
+| `net_conflict` | 141 | PCB 网络名存为短名 `GND`/`+3V3`…，KiCad 规范名为带根图纸路径的 `/GND`/`/+3V3`… |
+| `footprint_symbol_field_mismatch` | 22 | 21 个封装缺 `JLCPCB` 字段；J1 `Datasheet` 与符号侧不同 |
+| `extra_footprint` | 5 | H3–H7 仅 PCB 有，且未声明 `board_only` |
+| `footprint_symbol_mismatch` | 2 | J1 的 `Value`（`J1` vs 符号侧 `PCIe_x8_mech_x4_active_edge`）与「排除 BOM」属性不一致 |
+
+采用的规范做法（等价于「从原理图更新 PCB」，方向为 **原理图 → PCB**，未反向修改原理图迁就 PCB）：
+
+1. 先给 H3–H7 设 `board_only` + 排除 BOM + 排除坐标文件，再用原理图网表同步，避免它们被当作多余封装删除；
+2. 用 `kicad-cli sch export netlist` 导出网表同步 PCB 的字段（全量字段，不止 `JLCPCB`）；
+3. 网络名统一补齐根图纸前缀（`/GND`、`/+3V3`、`/PET*`、`/PER*`…），并同步 `.kicad_pro` 的 `netclass_patterns`（该模式按完整网络名匹配，漏改会导致网络类静默掉档）；
+4. J1 判定：J1 是 PCB 自身的板边金手指、不是采购件，故 `in_bom no` + 排除坐标文件，`Value` 取封装库条目名 `PCIe_x8_mech_x4_active_edge`（`tools/prepare_production_board.py` 本就按此值写板）。
+
+结果：四类计数全部为 **0**；PCB 封装/焊盘/走线/过孔/铺铜/网络与基线逐项一致（唯一文件级改动是 H3–H7 的属性位）；Gerber 与钻孔在归一化时间戳与网络名注释后逐行一致。
+
+因为 H3–H7 在原生 parity 中已由 `board_only` 表达「仅 PCB 存在」的语义，本仓脚本的
+`ALLOWED_PCB_ONLY_REFS = {H3,H4,H5,H6,H7}` 仍需保留（二者是同一语义的两种表达）；J2 的
+`67-contact (1-58, 67-75)` 计数与 BOM/CPL 语义未变。完整证据、零漂移对照表与复现脚本见
+`../reference/schematic_parity_fix/SCHEMATIC_PARITY_FIX_2026-09-15.md`。
+
+## 7. 重跑方法
 
 ```sh
 /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3 \
   tools/verify_schematic_pcb_parity.py PCIe_to_M2.kicad_sch PCIe_to_M2.kicad_pcb
+```
+
+KiCad 原生 parity（Linux；与审计者同一把尺子）：
+
+```sh
+PCIE_M2_KICAD_CLI=/usr/bin/kicad-cli PCIE_M2_KICAD_PYTHON=1 \
+  kicad-cli pcb drc --schematic-parity --severity-all --format json \
+  -o /tmp/parity.json PCIe_to_M2.kicad_pcb
 ```
 
 任何原理图连接、PCB 网络、封装引脚或位号变更后，都必须重跑本检查、外部引脚映射、文档 BOM 覆盖、ERC、DRC、J1 dummy 审计和 BOM/CPL 验证。没有 KiCad 的文档编辑环境不得把检查状态更新为 PASS。

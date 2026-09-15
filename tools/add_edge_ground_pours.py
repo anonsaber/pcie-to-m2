@@ -12,6 +12,7 @@ KICAD_SITE = Path(
 sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 
 ZONE_NAMES = ("J1_GND_TOP", "J1_GND_BOTTOM")
@@ -52,7 +53,7 @@ def main():
     if any(zone.GetZoneName() in ZONE_NAMES for zone in board.Zones()):
         raise RuntimeError("J1 ground pours already exist")
 
-    gnd = board.FindNet("GND")
+    gnd = find_net(board, "GND")
     if gnd is None:
         raise RuntimeError("Missing GND net")
 

@@ -1,0 +1,2 @@
+kicad-cli pcb drc --refill-zones --severity-all : violations 0 / unconnected 0 / parity 0
+kicad-cli sch erc --severity-all                : violations 0（图纸 1 张）

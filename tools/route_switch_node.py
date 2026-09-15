@@ -12,6 +12,7 @@ KICAD_SITE = Path(
 sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 
 def point(x_mm, y_mm):
@@ -50,10 +51,10 @@ def main():
     args = parser.parse_args()
 
     board = pcbnew.LoadBoard(str(args.input.resolve()))
-    net = board.FindNet("SW")
+    net = find_net(board, "SW")
     if net is None:
         raise RuntimeError("Missing SW net")
-    if any(track.GetNetname() == "SW" for track in board.GetTracks()):
+    if any(net_of(track) == "SW" for track in board.GetTracks()):
         raise RuntimeError("SW already has routed copper")
 
     lower_via = (4.40, 15.40)

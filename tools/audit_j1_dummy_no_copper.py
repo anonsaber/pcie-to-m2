@@ -20,6 +20,7 @@ if os.environ.get("PCIE_M2_KICAD_PYTHON") != "1":
 sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 
 BOARD = Path("PCIe_to_M2.kicad_pcb")
@@ -164,12 +165,12 @@ def main():
     for item in board.Tracks():
         if overlaps_dummy(item):
             kind = "via" if isinstance(item, pcbnew.PCB_VIA) else "track"
-            findings.append(f"{kind} {item.GetNetname()} overlaps dummy span")
+            findings.append(f"{kind} {net_of(item)} overlaps dummy span")
         if overlaps_bevel(item) and (
             isinstance(item, pcbnew.PCB_VIA) or item.GetLayer() in INNER_LAYERS
         ):
             kind = "via" if isinstance(item, pcbnew.PCB_VIA) else "inner-layer track"
-            findings.append(f"{kind} {item.GetNetname()} overlaps J1 bevel band")
+            findings.append(f"{kind} {net_of(item)} overlaps J1 bevel band")
 
     for item in board.GetDrawings():
         if item.GetLayer() in COPPER_LAYERS + MASK_LAYERS and overlaps_dummy(item):
@@ -190,7 +191,7 @@ def main():
                     point = pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y))
                     if zone.HitTestFilledArea(layer, point):
                         findings.append(
-                            f"Filled zone {zone.GetZoneName() or zone.GetNetname()} on "
+                            f"Filled zone {zone.GetZoneName() or net_of(zone)} on "
                             f"{board.GetLayerName(layer)} reaches dummy span near ({x:.2f},{y:.2f}) mm"
                         )
                         y = DUMMY_Y_MAX_MM
@@ -212,7 +213,7 @@ def main():
                     point = pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y))
                     if zone.HitTestFilledArea(layer, point):
                         findings.append(
-                            f"Filled zone {zone.GetZoneName() or zone.GetNetname()} on "
+                            f"Filled zone {zone.GetZoneName() or net_of(zone)} on "
                             f"{board.GetLayerName(layer)} reaches J1 bevel band near "
                             f"({x:.2f},{y:.2f}) mm"
                         )

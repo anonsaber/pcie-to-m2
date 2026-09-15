@@ -12,6 +12,7 @@ KICAD_SITE = Path(
 sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 
 def point(x_mm, y_mm):
@@ -19,10 +20,10 @@ def point(x_mm, y_mm):
 
 
 def add_segments(board, net_name, paths, width_mm):
-    net = board.FindNet(net_name)
+    net = find_net(board, net_name)
     if net is None:
         raise RuntimeError(f"Missing board net: {net_name}")
-    if any(track.GetNetname() == net_name for track in board.GetTracks()):
+    if any(net_of(track) == net_name for track in board.GetTracks()):
         raise RuntimeError(f"Net already has routed copper: {net_name}")
 
     for points in paths:

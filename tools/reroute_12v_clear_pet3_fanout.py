@@ -58,6 +58,7 @@ import pcbnew  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from route_high_speed_pairs import restore_prepreg_dielectrics  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 NET_NAME = "+12V"
 LAYER = pcbnew.In1_Cu
@@ -127,7 +128,7 @@ def main():
     args = parser.parse_args()
 
     board = pcbnew.LoadBoard(str(args.input.resolve()))
-    net = board.FindNet(NET_NAME)
+    net = find_net(board, NET_NAME)
     if net is None:
         raise RuntimeError(f"Missing {NET_NAME} net")
 
@@ -135,7 +136,7 @@ def main():
         item
         for item in board.Tracks()
         if not isinstance(item, pcbnew.PCB_VIA)
-        and item.GetNetname() == NET_NAME
+        and net_of(item) == NET_NAME
         and item.GetLayer() == LAYER
         and abs(pcbnew.ToMM(item.GetWidth()) - WIDTH_MM) <= TOL
     ]

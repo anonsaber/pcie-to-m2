@@ -21,6 +21,7 @@ if os.environ.get("PCIE_M2_KICAD_PYTHON") != "1":
 sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 
 HIGH_SPEED_NETS = {
@@ -155,14 +156,14 @@ def main():
             for item in all_tracks
             if not isinstance(item, pcbnew.PCB_VIA)
             and item.GetLayer() == outer_layer
-            and item.GetNetname() in HIGH_SPEED_NETS
+            and net_of(item) in HIGH_SPEED_NETS
         ]
         inner_signals = [
             item
             for item in all_tracks
             if not isinstance(item, pcbnew.PCB_VIA)
             and item.GetLayer() == reference_layer
-            and item.GetNetname() != "GND"
+            and net_of(item) != "GND"
         ]
 
         for inner in inner_signals:
@@ -174,13 +175,13 @@ def main():
                 if actual < required:
                     delta = required - actual
                     detail = (
-                        f"TRACK {board.GetLayerName(reference_layer)} {inner.GetNetname()} "
+                        f"TRACK {board.GetLayerName(reference_layer)} {net_of(inner)} "
                         f"{inner_start}->{inner_end} near {board.GetLayerName(outer_layer)} "
-                        f"{outer.GetNetname()} {outer_start}->{outer_end}: "
+                        f"{net_of(outer)} {outer_start}->{outer_end}: "
                         f"centerline={actual:.3f} mm required={required:.3f} mm "
                         f"short by {delta:.4f} mm"
                     )
-                    accepted = acceptance_for(inner.GetNetname(), outer.GetNetname(), delta)
+                    accepted = acceptance_for(net_of(inner), net_of(outer), delta)
                     if accepted is None:
                         findings.append(detail)
                     else:
@@ -192,8 +193,8 @@ def main():
             item
             for item in all_tracks
             if isinstance(item, pcbnew.PCB_VIA)
-            and item.GetNetname() not in HIGH_SPEED_NETS
-            and item.GetNetname() != "GND"
+            and net_of(item) not in HIGH_SPEED_NETS
+            and net_of(item) != "GND"
         ]
         for via in other_vias:
             position = xy(via.GetPosition())
@@ -205,11 +206,11 @@ def main():
                 if actual < required:
                     delta = required - actual
                     detail = (
-                        f"VIA {via.GetNetname()} at {position} near {board.GetLayerName(outer_layer)} "
-                        f"{outer.GetNetname()} {outer_start}->{outer_end}: "
+                        f"VIA {net_of(via)} at {position} near {board.GetLayerName(outer_layer)} "
+                        f"{net_of(outer)} {outer_start}->{outer_end}: "
                         f"centerline={actual:.3f} mm required={required:.3f} mm"
                     )
-                    accepted = acceptance_for(via.GetNetname(), outer.GetNetname(), delta)
+                    accepted = acceptance_for(net_of(via), net_of(outer), delta)
                     if accepted is None:
                         findings.append(detail)
                     else:

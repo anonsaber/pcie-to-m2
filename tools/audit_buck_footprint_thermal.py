@@ -18,6 +18,7 @@ if os.environ.get("PCIE_M2_KICAD_PYTHON") != "1":
 sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 
 BOARD = Path("PCIe_to_M2.kicad_pcb")
@@ -80,8 +81,8 @@ def main():
         thermal_vias = []
     else:
         width, height = mm(ep.GetSize().x), mm(ep.GetSize().y)
-        if ep.GetNetname() != "GND":
-            findings.append(f"U1.9 net is {ep.GetNetname()}, expected GND")
+        if net_of(ep) != "GND":
+            findings.append(f"U1.9 net is {net_of(ep)}, expected GND")
         if not math.isclose(width, 2.4, abs_tol=0.001) or not math.isclose(
             height, 2.4, abs_tol=0.001
         ):
@@ -89,7 +90,7 @@ def main():
         box = ep.GetBoundingBox()
         vias_in_pad = []
         for track in board.Tracks():
-            if not isinstance(track, pcbnew.PCB_VIA) or track.GetNetname() != "GND":
+            if not isinstance(track, pcbnew.PCB_VIA) or net_of(track) != "GND":
                 continue
             if box.Contains(track.GetPosition()):
                 vias_in_pad.append(track)
@@ -100,7 +101,7 @@ def main():
 
         thermal_vias = []
         for track in board.Tracks():
-            if not isinstance(track, pcbnew.PCB_VIA) or track.GetNetname() != "GND":
+            if not isinstance(track, pcbnew.PCB_VIA) or net_of(track) != "GND":
                 continue
             pos = track.GetPosition()
             location = (round(mm(pos.x), 3), round(mm(pos.y), 3))
@@ -127,7 +128,7 @@ def main():
         }
         actual_necks = set()
         for track in board.Tracks():
-            if isinstance(track, pcbnew.PCB_VIA) or track.GetNetname() != "GND":
+            if isinstance(track, pcbnew.PCB_VIA) or net_of(track) != "GND":
                 continue
             start = (round(mm(track.GetStart().x), 3), round(mm(track.GetStart().y), 3))
             end = (round(mm(track.GetEnd().x), 3), round(mm(track.GetEnd().y), 3))

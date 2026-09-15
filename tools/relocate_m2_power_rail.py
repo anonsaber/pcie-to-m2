@@ -12,6 +12,7 @@ KICAD_SITE = Path(
 sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 
 OLD_X = 30.50
@@ -48,7 +49,7 @@ def main():
     args = parser.parse_args()
 
     board = pcbnew.LoadBoard(str(args.input.resolve()))
-    rail = board.FindNet("+3V3")
+    rail = find_net(board, "+3V3")
     if rail is None:
         raise RuntimeError("Missing +3V3 net")
 
@@ -56,7 +57,7 @@ def main():
     # deletion also preserves the exact widths and connectivity of each track.
     moved = 0
     for item in board.Tracks():
-        if isinstance(item, pcbnew.PCB_VIA) or item.GetNetname() != "+3V3":
+        if isinstance(item, pcbnew.PCB_VIA) or net_of(item) != "+3V3":
             continue
         start = xy(item, item.GetStart)
         end = xy(item, item.GetEnd)
@@ -75,7 +76,7 @@ def main():
     # within the same open ground area; it has no component or signal role.
     shifted_ground_via = False
     for item in board.Tracks():
-        if not isinstance(item, pcbnew.PCB_VIA) or item.GetNetname() != "GND":
+        if not isinstance(item, pcbnew.PCB_VIA) or net_of(item) != "GND":
             continue
         x_mm, y_mm = xy(item, item.GetPosition)
         if near(x_mm, 31.40) and near(y_mm, 6.70):

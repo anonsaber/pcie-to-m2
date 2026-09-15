@@ -12,6 +12,7 @@ KICAD_SITE = Path(
 sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 
 def point(x_mm, y_mm):
@@ -50,8 +51,8 @@ def main():
     args = parser.parse_args()
 
     board = pcbnew.LoadBoard(str(args.input.resolve()))
-    rail_12v = board.FindNet("+12V")
-    en = board.FindNet("EN")
+    rail_12v = find_net(board, "+12V")
+    en = find_net(board, "EN")
     if rail_12v is None or en is None:
         raise RuntimeError("Missing +12V or EN net")
 
@@ -61,7 +62,7 @@ def main():
 
     # Replace the old EN route to the resistor's former position.
     for item in list(board.Tracks()):
-        if not isinstance(item, pcbnew.PCB_VIA) and item.GetNetname() == "EN":
+        if not isinstance(item, pcbnew.PCB_VIA) and net_of(item) == "EN":
             board.Remove(item)
     add_track(board, en, (10.30, 13.765), (11.00, 13.765), 0.20, pcbnew.F_Cu)
     add_via(board, en, (11.00, 13.765))

@@ -12,6 +12,7 @@ KICAD_SITE = Path(
 sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 
 def point(x_mm, y_mm):
@@ -40,12 +41,12 @@ def main():
     args = parser.parse_args()
 
     board = pcbnew.LoadBoard(str(args.input.resolve()))
-    nets = {name: board.FindNet(name) for name in ("PERST#", "PEWAKE#")}
+    nets = {name: find_net(board, name) for name in ("PERST#", "PEWAKE#")}
     if any(net is None for net in nets.values()):
         raise RuntimeError("Missing sideband net")
 
     for item in list(board.Tracks()):
-        if not isinstance(item, pcbnew.PCB_VIA) and item.GetNetname() in nets:
+        if not isinstance(item, pcbnew.PCB_VIA) and net_of(item) in nets:
             board.Delete(item)
 
     perst = nets["PERST#"]

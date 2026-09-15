@@ -20,6 +20,7 @@ if os.environ.get("PCIE_M2_KICAD_PYTHON") != "1":
 sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 
 LIBRARY_DIR = Path("libraries/Production.pretty")
@@ -132,7 +133,7 @@ def move_via(board, old, new):
 
 
 def add_track(board, start, end, width, layer, net_name):
-    net = board.FindNet(net_name)
+    net = find_net(board, net_name)
     if net is None:
         raise RuntimeError(f"Missing net {net_name}")
     track = pcbnew.PCB_TRACK(board)
@@ -148,7 +149,7 @@ def delete_track(board, start, end, net_name):
     target = frozenset((start, end))
     victims = []
     for item in board.GetTracks():
-        if isinstance(item, pcbnew.PCB_VIA) or item.GetNetname() != net_name:
+        if isinstance(item, pcbnew.PCB_VIA) or net_of(item) != net_name:
             continue
         if frozenset((xy_position(item.GetStart()), xy_position(item.GetEnd()))) == target:
             victims.append(item)
@@ -185,7 +186,7 @@ def remove_old_j2_bridges(board):
     }
     victims = []
     for item in board.GetTracks():
-        if isinstance(item, pcbnew.PCB_VIA) or item.GetNetname() != "GND":
+        if isinstance(item, pcbnew.PCB_VIA) or net_of(item) != "GND":
             continue
         pair = frozenset((xy_position(item.GetStart()), xy_position(item.GetEnd())))
         if pair in endpoints:
@@ -208,7 +209,7 @@ def apply_board(board):
     power_y = {5.0, 5.5, 6.0, 22.5, 23.0}
     adjusted_power = 0
     for item in board.GetTracks():
-        if isinstance(item, pcbnew.PCB_VIA) or item.GetNetname() != "+3V3":
+        if isinstance(item, pcbnew.PCB_VIA) or net_of(item) != "+3V3":
             continue
         start = xy_position(item.GetStart())
         end = xy_position(item.GetEnd())
@@ -220,7 +221,7 @@ def apply_board(board):
 
     move_via(board, (23.0, 24.0), (23.6, 24.0))
     for item in board.GetTracks():
-        if isinstance(item, pcbnew.PCB_VIA) or item.GetNetname() != "GND":
+        if isinstance(item, pcbnew.PCB_VIA) or net_of(item) != "GND":
             continue
         pair = frozenset((xy_position(item.GetStart()), xy_position(item.GetEnd())))
         if pair == frozenset(((23.0, 4.25), (23.6, 24.0))):

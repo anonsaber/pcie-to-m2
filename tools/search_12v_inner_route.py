@@ -14,6 +14,7 @@ KICAD_SITE = Path(
 sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 
 STEP_MM = 0.25
@@ -118,7 +119,7 @@ def build_blocked(board):
                 blocked[1].add((ix, iy))
 
     for item in board.Tracks():
-        if item.GetNetname() == "+12V":
+        if net_of(item) == "+12V":
             continue
         if isinstance(item, pcbnew.PCB_VIA):
             radius = VIA_DIAMETER_MM / 2 + pcbnew.ToMM(item.GetWidth(pcbnew.F_Cu)) / 2 + CLEARANCE_MM
@@ -136,7 +137,7 @@ def build_blocked(board):
 
             if (
                 item.GetLayer() == ADJACENT_HIGH_SPEED[layer]
-                and item.GetNetname().startswith(HIGH_SPEED_PREFIXES)
+                and net_of(item).startswith(HIGH_SPEED_PREFIXES)
             ):
                 radius = TRACK_WIDTH_MM / 2 + pcbnew.ToMM(item.GetWidth()) / 2 + CLEARANCE_MM
                 rasterize_segment(blocked, layer_index, xy(item.GetStart()), xy(item.GetEnd()), radius)
@@ -269,13 +270,13 @@ def add_via(board, net, position):
 
 
 def apply_path(board, path, start_position, goal_position):
-    net = board.FindNet("+12V")
+    net = find_net(board, "+12V")
     if net is None:
         raise RuntimeError("Missing +12V net")
     for item in list(board.Tracks()):
         if (
             not isinstance(item, pcbnew.PCB_VIA)
-            and item.GetNetname() == "+12V"
+            and net_of(item) == "+12V"
             and item.GetLayer() in LAYERS
         ):
             board.Delete(item)

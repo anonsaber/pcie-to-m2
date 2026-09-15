@@ -12,6 +12,7 @@ KICAD_SITE = Path(
 sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 
 def point(x_mm, y_mm):
@@ -35,14 +36,14 @@ def main():
     args = parser.parse_args()
 
     board = pcbnew.LoadBoard(str(args.input.resolve()))
-    net = board.FindNet("+3V3")
+    net = find_net(board, "+3V3")
     if net is None:
         raise RuntimeError("Missing +3V3 net")
 
     for item in list(board.Tracks()):
         if (
             not isinstance(item, pcbnew.PCB_VIA)
-            and item.GetNetname() == "+3V3"
+            and net_of(item) == "+3V3"
             and item.GetLayer() == pcbnew.In2_Cu
         ):
             board.Delete(item)

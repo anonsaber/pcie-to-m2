@@ -12,6 +12,7 @@ KICAD_SITE = Path(
 sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 
 TRACE_WIDTH_MM = 0.20
@@ -55,9 +56,9 @@ def main():
     args = parser.parse_args()
 
     board = pcbnew.LoadBoard(str(args.input.resolve()))
-    perst = board.FindNet("PERST#")
-    pewake = board.FindNet("PEWAKE#")
-    gnd = board.FindNet("GND")
+    perst = find_net(board, "PERST#")
+    pewake = find_net(board, "PEWAKE#")
+    gnd = find_net(board, "GND")
     if perst is None or pewake is None or gnd is None:
         raise RuntimeError("Missing PERST#, PEWAKE#, or GND net")
 

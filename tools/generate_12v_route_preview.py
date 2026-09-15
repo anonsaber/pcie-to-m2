@@ -13,6 +13,7 @@ KICAD_SITE = Path(
 sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 
 COLORS = {
@@ -45,7 +46,7 @@ def main():
     tracks = []
     all_vias = []
     for item in board.Tracks():
-        if item.GetNetname() != "+12V":
+        if net_of(item) != "+12V":
             continue
         if isinstance(item, pcbnew.PCB_VIA):
             all_vias.append(xy(item.GetPosition()))

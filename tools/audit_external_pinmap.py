@@ -26,6 +26,7 @@ if os.environ.get("PCIE_M2_KICAD_PYTHON") != "1":
 sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 
 BOARD = Path("PCIe_to_M2.kicad_pcb")
@@ -106,7 +107,7 @@ def pad_map(footprint):
 
 
 def check_nets(reference, pads, expected, findings):
-    actual_connected = {number: pad.GetNetname() for number, pad in pads.items() if pad.GetNetname()}
+    actual_connected = {number: net_of(pad) for number, pad in pads.items() if net_of(pad)}
     if actual_connected != expected:
         for number in sorted(set(actual_connected) | set(expected)):
             if actual_connected.get(number) != expected.get(number):

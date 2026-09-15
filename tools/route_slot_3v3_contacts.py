@@ -20,6 +20,7 @@ KICAD_SITE = Path(
 sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
+from kicad_net_names import find_net, net_of
 
 
 def main():
@@ -29,7 +30,7 @@ def main():
     args = parser.parse_args()
 
     board = pcbnew.LoadBoard(str(args.input.resolve()))
-    net = board.FindNet("PCIE_3V3_SLOT")
+    net = find_net(board, "PCIE_3V3_SLOT")
     if net is None:
         raise SystemExit(
             "PCIE_3V3_SLOT no longer exists: J1 A9/A10/B8/B10 are intentionally "
