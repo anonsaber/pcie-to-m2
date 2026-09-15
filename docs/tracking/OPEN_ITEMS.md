@@ -44,7 +44,7 @@
 - **2026-09-14 已整改并关闭：J2 端固定焊盘 90° 方向差异——已按原厂推荐旋转修正（本条取代同日「勘误与复测：未决」条目与更早的 90° 未决记录，二者保留作历史）。** 项目负责人裁决采纳原厂推荐布局（第二轮独立审计整改项 2 亦要求修正铜/阻焊/钢网），实施：`libraries/Production.pretty/UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195.kicad_mod`（4 处：端固定 F.Paste 两处 fp_rect + pad1/pad75 焊盘原语内的端固定铜翼两处 gr_poly）与板内封装实例副本同步旋转 90°——矩形由 `2.750（沿长轴） × 1.200（沿宽轴）` 改为 **`1.200（沿长轴） × 2.750（沿宽轴）`**，中心 `(±10.3500, −3.0000)` 不变；触点 paste 四条 `0.3000 × 1.5500` 与其余几何零改动（F.Mask 自焊盘铜形随动）。**DRC 合规（新，已披露）**：铜翼旋转后不再与原触脚铜相交，而 KiCad 自定义焊盘要求原语并集闭合为单一多边形，故在不改变端固定矩形与触脚几何的前提下，pad1/pad75 各加一处 `0.4001 × 1.2500 mm` 同网（GND）**连接颈**（仅 F.Cu + 随动 F.Mask，不进 F.Paste），`kicad-cli pcb drc --refill-zones` = 0 error / 0 warning。复测（`extracts/measure_footprint_end_pad_layers.py`，`to_local()` 自检 pad1/3/73/75 全部 ok=True）：端固定三层 F.Cu/F.Mask/F.Paste 均为 `1.2000（长轴 X） × 2.7500（宽轴 Y）`，输出存证 `extracts/end_pad_layers_after_2026-09-14.txt`（改前为 `extracts/end_pad_layers_before_2026-09-14.txt`）；与原厂双源（官方图纸 sheet2 `1.21 长 × 2.74 宽`、厂商 EasyEDA pad76 `1.200 × 2.750` 沿长轴/宽轴一致）**方向吻合**。全局视角（J2 rot 90°）：X = 2.75、Y = 1.20，与第二轮审计要求的「全局 X 方向 2.75、Y 方向 1.20」一致。依据/措辞：原厂推荐以「同源内部比较法」复现（见 `../reference/m2_j2_land_pattern/J2_end_fix_pad_orientation_recheck_2026-09-14.md`）；UMAX 矢量 land pattern 索取稿（`../reference/m2_j2_land_pattern/umax_vector_landpattern_request.md`）**保持未发**，仅作后备；该后备渠道**因原厂双源证据已闭合而不再启用**（2026-09-14 项目负责人确认，索取稿状态改为「归档」，见 `../reference/m2_j2_land_pattern/umax_vector_landpattern_request.md`）。本项不写「误报/放行/豁免」。
 
 - **2026-09-15 登记（已知构造特征，不作修改）：J2 pad 1 ↔ pad 3 铜重叠 `0.010000 mm²`。** 来源：第三轮独立审计修复后的**独立复核 + 本地库同类缺陷扩展扫描**（commit `4eeb45c`，`../reference/m2_j2_land_pattern/J2_library_scan_2026-09-15.md`）。成因：`pad 1` 是「端固定 + 触点」复合自定义焊盘，其 F.Cu 原语含 pin 3 触点铜一片（0.3 × 1.55），而 `pad 3`（0.1 × 0.1 锚点、仅 F.Cu、**无 F.Mask/F.Paste**）整体落在该原语内 → 交集 0.1 × 0.1。板上两盘**同为 GND 网络**，不构成短路；pad 3 无阻焊开窗与钢网开口，pin 3 可焊面积不受影响；同网络叠加铜不改变蚀刻/阻焊/钢网数据。修复前后同值（0.010000 mm²，与本次 90° 修复无关）。**处置：不修改库文件**，仅登记为已知构造特征，供后续替换连接器型号时对照。
-- **2026-09-15 登记（已知做法 + 检查能力缺口）：板内封装副本统一不携带 F.Courtyard/F.Fab/部分 F.SilkS。** 同来源（commit `4eeb45c`）。实测：板内 27 个封装中 25 个不含任何封装级图形，L1 仅 1 个 F.Fab，只有 J2 保留完整图形 → 与库文件相比 L1/U1 存在非生产层对称差（L1 Courtyard 1.519452 mm²；U1 SilkS 0.629633 + Fab 1.777824 + Courtyard 1.209452 mm²），而**铜/阻焊/钢网与焊盘签名零差异**。唯一实质影响：**courtyard 重叠 DRC 对 L1/U1 等不生效**（检查能力缺口，非几何缺陷）。**处置：维持现状并登记本做法**；后续动作（下次动板或换封装前执行）：用 `Update Footprints from Library` 补齐图形层，随后重跑 DRC 与装配/丝印导出，避免后续复核反复重复发现同一现象。
+- **2026-09-15 登记（已知做法 + 检查能力缺口）：板内封装副本统一不携带 F.Courtyard/F.Fab/部分 F.SilkS。** 同来源（commit `4eeb45c`）。实测：板内 27 个封装中 25 个不含任何封装级图形，L1 仅 1 个 F.Fab，只有 J2 保留完整图形 → 与库文件相比 L1/U1 存在非生产层对称差（L1 Courtyard 1.519452 mm²；U1 SilkS 0.629633 + Fab 1.777824 + Courtyard 1.209452 mm²），而**铜/阻焊/钢网与焊盘签名零差异**。唯一实质影响：**courtyard 重叠 DRC 对 L1/U1 等不生效**（检查能力缺口，非几何缺陷）。**处置：维持现状并登记本做法**；后续动作（下次动板或换封装前执行）：用 `Update Footprints from Library` 补齐图形层，随后重跑 DRC 与装配/丝印导出，避免后续复核反复重复发现同一现象。 **（2026-09-15 后续：本条已被整改⑪ commit `9849566` 处理——已为 24 个封装补 `F.CrtYd`（H6/H7 除外，A-1 例外）、并回写本地库；上文「25 个不含任何封装级图形」「courtyard 重叠 DRC 对 L1/U1 不生效」为**该时点**状态，现已不成立。原计划用的 `Update Footprints from Library` **未采用**（会把板内铜改回官方库几何，属静默改铜）；改用仅补 `F.CrtYd` 图形的做法。详见本节末「① 完成登记」。）**
 - **2026-09-15 登记（启用前必做）：无板内副本的 2 个库封装需补 B1 式比对。** 同来源。`Production:TE_1-2199230-5_M2_M_Key_4.2mm_LCSC_C590854` 与 `Custom:M2_M_Key_2280_socket_review` 当前不在板上，本次仅以静态签名 + 重叠筛（未发现异常）覆盖，**不等价于严格判据**。若将来启用其中任一封装投板，**必须先补一次「库重放 ↔ 板内副本」等价比对**（方法见 `tools/verify_j2_library_equivalence.py` 与 `../reference/m2_j2_land_pattern/extracts/scan_local_library_equivalence_2026-09-15.py`）。
 - **2026-09-15 新增并已修复关闭：J2 本地封装库焊盘角多 90°（库重放会短接 PER3_N/PER3_P）——第三轮独立审计问题 2。** 现象：用 KiCad 从 `libraries/Production.pretty/` 重新加载当前 J2 封装并按板上相同姿态 `(25.35,14)` / `90°` 放置后，**全部 67 个焊盘放置角与板内嵌副本相差 90°**，pad 5/7（`PER3_N`/`PER3_P`）实铜**重叠 `0.31497 mm²`**（本仓库复现值与报告逐位一致）。根因：`.kicad_mod` 库文件的焊盘角是**相对角**，`.kicad_pcb` 板内嵌副本写的是**绝对角**（= 相对角 + 放置旋转）；J2 放置旋转 `90°`，板内绝对角 `90°` 的**等价相对角应为 `0°`**，而库文件 67 个焊盘全写成 `90°`。几何后果：金手指长边 `1.55 mm` 被转到 `0.5 mm` 排列轴上，相邻焊盘（中心距 `0.5001`）重叠 `(1.55−0.5001)×0.30 = 0.31497 mm²`。**影响边界**：当前 PCB、Gerber、钻孔、钢网均**不受影响**（使用板内嵌副本，渲染正确，第三轮报告亦确认当前板与 Gerber 无此问题）；风险仅在"从库更新/重新放置/用库重建板"路径上，且工程把 `lib_footprint_mismatch` 设为 `ignore`，自动 DRC 不提示。**非本轮整改引入**：`148026d`、`77dba2c`、`4d1cb21`、`ccc8b66` 各版本库文件中该 67 个 `90°` 角均存在。修复：库文件 67 个焊盘相对角 `90° → 0°`（位置/尺寸/自定义原语/丝印/`F.Paste` 全部不动），PCB 侧零改动。回归：新增 `tools/verify_j2_library_equivalence.py`（加载库→同姿态放置→逐焊盘比较角度/全局位置/`F.Cu` 多边形对称差 + pad 5/7 重叠断言），修复后全 PASS（最大对称差 `≤1e-9 mm²`、重叠 `0.000000 mm²`、pad 5 外框 `1.5500 × 0.3000 mm`），把库换回 `HEAD` 版时返回 `FAIL (4)`（重叠 `0.314970 mm²`），有检出能力。`lib_footprint_mismatch` 临时改 `error` 实测 23 项不匹配**均为标准库漂移、J2 已不在其中**，故维持 `ignore`，由该显式回归脚本承担 J2 校验；详见 `../reference/m2_j2_land_pattern/J2_library_pad_angle_fix_2026-09-15.md`。本项记录不使用「误报/放行/豁免」表述。
 - **2026-09-15 已整改并关闭：叠层材料常数误用（CAD 记录 εr=3.91 实为 1080 的值，3313 应为 4.1）——第三轮独立审计问题 3 的可执行部分。** 经查嘉立创官方页面：能力页 `https://jlcpcb.com/capabilities/pcb-stackup`（FR-4 Dielectric Constants：**7628 = 4.4、3313 = 4.1、2116 = 4.16、两层板 = 4.5**）与阻抗页 `https://jlcpcb.com/impedance` 介电常数表（另含 **1080 = 3.91**、Core = 4.6、阻焊 CEr = 3.8）→ 确认工程中 `εr 3.91` 是 1080 的值，3313 官方公开值为 **4.1**。处置：`PCIe_to_M2.kicad_pcb` 两处 prepreg 叠层定义 + 布线脚本 `tools/route_high_speed_pairs.py` 常量 `PREPREG_EPSILON_R`（否则下次重布写回旧值）+ `../production/IMPEDANCE_REQUIREMENTS.md` 三处同步更正为 `4.1` 并记录来源；loss tangent 无官方值，`0.018` 保持非官方占位并在材料串标注。**几何零改动**：`0.1575/0.1524 mm` 本就取自官方计算器在**选中 `JLC04161H-3313`** 时的 85 ohm 结果，已含 3313 材料参数；按 √εeff 口径该常数更正对阻抗影响约 1–2 ohm（<±10% 带宽，亦远小于 ±20% 交付窗口），不构成几何调整依据。**免费叠构实况（复核）**：3313 属免费通用叠构——无叠构费、保持免费打样资格（1080 已被在线系统拒绝免费打样；A 系列 `3313A/7628A/1080A` 为付费叠构约 ¥301.89）；阻抗管控官方能力页标准公差 **±10%**（±5% 需特别申请）；本工程档位经 2026-09-14 付费 ±10%（￥200）后，于 **2026-09-15 改回免费 ±20% 档**（见本日「档位改回」条目），不产生附加费与叠构费。**仍未闭合、依赖板厂**（不因本次更正消失）：实际压合后介质厚度与成品铜厚、成品线宽/间距对应关系、3313 实测 Dk/loss、阻抗报告或测试条——见 `../production/IMPEDANCE_REQUIREMENTS.md`「3313 官方参数复核」末节。
@@ -162,7 +162,7 @@
 规则值（`PCIe_to_M2.kicad_pro`）：`courtyards_overlap`、`malformed_courtyard` = error；`missing_courtyard`、`pth_inside_courtyard`、`npth_inside_courtyard` = ignore；`lib_footprint_issues` = warning、`lib_footprint_mismatch` = ignore。
 
 - 将上述严重度临时恢复为提醒后在工程副本上重跑本地 DRC，新增 `missing_courtyard 26` + `lib_footprint_mismatch 23` + `npth_inside_courtyard 2` = 51 项；在基线 `4861609` 复跑得到同样的 23/26/2，故属**既有状态，不是整改⑨引入**。
-- 全板共 27 个封装，其中**只有 J2 具备 `F.CrtYd`**，其余 26 个缺失，与 `missing_courtyard 26` 一致（lead 独立核验）。
+- 全板共 27 个封装，其中**只有 J2 具备 `F.CrtYd`**，其余 26 个缺失，与 `missing_courtyard 26` 一致（lead 独立核验）。**（2026-09-15 后续：此为整改⑪前状态；整改⑪后 24 个封装已补 `F.CrtYd`，仅余 H6/H7（A-1 例外）。）**
 - 27 个封装的库引用分布（lead 独立核验）：本地 `Custom:` 5（H3/H4/H5/H6/H7）、本地 `Production:` 4（J1/J2/U1/L1）、官方全局库 **18**，且这 18 个全部是无源器件（`C_0603`×5、`R_0603`×6、`LED_0603`×1、`C_1206`×2、`C_0805`×4）。因此复核稿中的「19 个无源器件」应更正为 **18**；19 是 `libraries/Custom.pretty/0603_review_*.kicad_mod` 的**文件数**，不是板内实例数。
 - 这 18 个是**真实铜层差异**，lead 独立实测（板内焊盘 vs 官方库）：
   - `CSS1`（`Capacitor_SMD:C_0603_1608Metric`）：板内 `1.00×0.60 mm @ ±0.80 mm`、`roundrect_rratio 0.2`；官方库 `0.90×0.95 mm @ ±0.775 mm`、`rratio 0.25`。其余 0603 同形。
@@ -170,7 +170,7 @@
   - 故对它们执行「从库更新封装」会**静默改变铜层**。
   - lead 独立核验本地库实例：`L1`、`U1`、`J1` 的板内焊盘与其库文件**逐条一致**（`H3`–`H7` 为无焊盘机械件），因此这些位号的库↔板差异只出现在 CrtYd/Fab/SilkS 等图形层。唯一例外是 `J2` 的 pad 1（`0.10×0.10 mm` 标记焊盘）角度在板内标为 `90`、库文件为 `0`；因该焊盘为正方形，对铜层几何无影响。
 - 本地 `Custom:0603_review_*` **不是**可直接套用的现成替换件：`0603_review_CIN1`/`0603_review_COUT1` 为 `1.40×0.90`、`0603_review_CIN2`/`0603_review_COUT2` 为 `1.00×0.60`，均与板内 `CIN1/CIN2`（`1.20×1.60`）、`COUT1/COUT2`（`1.00×1.25`）不符；`C1`/`C2`（`1.00×1.45`）没有本地副本。只有板内 0603 尺寸（`1.00×0.60`）的那 12 个在本地方案里有同几何副本（如 `0603_review_CSS` 与板内 `CSS1` 的焊盘几何与 pad UUID 均一致）。任何改指都必须**逐位号**比对焊盘几何。
-- 待裁决：是否 (a) 把 `missing_courtyard`、`npth_inside_courtyard` 恢复为提醒；(b) 以**仅补 `F.CrtYd` 图形**的方式给 26 个封装补 courtyard（`F.CrtYd` 不进 Gerber），并附「Gerber 零差异 + 仅 courtyard 类告警变化」的证据；(c) 是否为这 18 个无源器件建立与板内现状**逐字一致**的本地封装并把库引用改指过去。
+- 待裁决：是否 (a) 把 `missing_courtyard`、`npth_inside_courtyard` 恢复为提醒；(b) 以**仅补 `F.CrtYd` 图形**的方式给 26 个封装补 courtyard（`F.CrtYd` 不进 Gerber），并附「Gerber 零差异 + 仅 courtyard 类告警变化」的证据；(c) 是否为这 18 个无源器件建立与板内现状**逐字一致**的本地封装并把库引用改指过去。 **（2026-09-15 后续：负责人已裁决——(a)+(b) 做、(c) 只记录待定。执行结果见本节末「① 完成登记」与「② 待定登记」。）**
 
 **证据包与预案**：`docs/reference/external_audit_round4/`（`README.md` + `extracts/drc_severity_restore_2026-09-15.txt`（51 条原始 DRC 全文）+ `extracts/pads_board_vs_official_lib_2026-09-15.txt` + `extracts/courtyard_sizes_suggested_2026-09-15.txt` + `PLAN_A/B/C`，commit `4036ecd`）。落实后新增的实测结论：
 
@@ -178,7 +178,7 @@
 - **`0603_review_*` 是「板内转储」而非规范库封装**：19 个文件全部含 `(net …)` 与封装级 `(at x y)`。实测把 18 个 `lib_id` 全改指同名本地副本后，DRC 仍为 51（18 条 mismatch 仍在，仅库名变 `Custom`）；再把板内封装回写成 `.kicad_mod` 后仍为 23。→ **只改 `lib_id` 不能消除该告警**，必须走 KiCad 的库更新流程，且只能以「重跑 DRC」验收。
 - **方向性结论**：18/18 的板内焊盘与官方库都不一致（含 `rratio 0.20 vs 0.25`、1206 的 `1.20×1.60 vs 0.90×0.95`），故只能**把库改成板内**，**不得**对这批器件执行「从库更新封装」。
 - **10 与 12 的口径差别（保留两种记法，避免互相矛盾）**：按「pad 号 + 位置 + 尺寸 + 形状 + rratio + 层」逐字比对，有 **10** 个存在同定义本地副本；但其中 `C3`/`C4` 等差异仅为 pad 存储角度与封装级旋转的复合（矩形为 2 重对称，等效角相差 180° 时几何相同），按**几何等效**口径可达 **12** 个。此前记录的「12 个同几何副本」与复核的「10 个同定义」是两种口径，不冲突。**任何改指动作前必须逐位号实测，并以「改指后重跑 DRC + 铜层 Gerber 零差异」为唯一验收。**
-- 预案 A/B/C 均自带验收判据（铜层 Gerber 逐字节零差异、丝印零差异、`missing_courtyard` 归零或裁决目标值、`courtyards_overlap`/`malformed_courtyard` 保持 0、parity 四类保持 0、几何零漂移、库文件同步、无残留旧措辞）。**三项均未执行。**
+- 预案 A/B/C 均自带验收判据（铜层 Gerber 逐字节零差异、丝印零差异、`missing_courtyard` 归零或裁决目标值、`courtyards_overlap`/`malformed_courtyard` 保持 0、parity 四类保持 0、几何零漂移、库文件同步、无残留旧措辞）。**预案 A 已于 2026-09-15 执行（整改⑪ `9849566`）；预案 B 按负责人裁决只记录待定、未执行；预案 C 待执行（整改⑫）。**
 
 ### ② SW 走线散热
 
@@ -213,12 +213,40 @@
 
 | 项 | 裁决 | 落地 |
 | --- | --- | --- |
-| ① courtyard 与库一致性 | **做**（按预案 (a) + (b)，冲突按 **A-1**：H6/H7 视作机械孔，只消 24 项，余 2 项另行登记） | 任务 `01a0a4fd-1b9d-7960-8e06-f1a7a125530d`（整改⑪） |
+| ① courtyard 与库一致性 | **做**（按预案 (a) + (b)，冲突按 **A-1**：H6/H7 视作机械孔，只消 24 项，余 2 项另行登记） | ✅ **已完成** commit `9849566`（整改⑪）——见下方「① 完成登记」 |
 | ② 为 18 个无源器件重建本地封装并改指库引用 | **只记录、不实施，作为待定，以后再考虑** | 见下方「② 待定登记」 |
 | ③ `RPEDET1` | **维持「必须贴装」**，并出具**给审核人员的书面理由** | 任务 `01a0a4fd-371d-7710-9b08-e5514371e9d5`（整改⑫，④ 的注记）；书面答复 `docs/reference/external_audit_round4/RESPONSE_RPEDET1_2026-09-15.md` |
 | ④ CLKREQ# 注记与测试项 | **做**（替换注记文字；「空闲后再访问」「睡眠恢复」列入首板后测试项） | 同上任务（整改⑫），注记受 `PCIe_to_M2.kicad_sch` 改动，测试项登记见下方「④ 测试项」 |
 
 > 本节裁决与既有口径一致：**① 的 (b) 只补 `F.CrtYd` 图形（不进 Gerber）、不做铜层改动**；③ 的维持结论附书面理由后即可答复审核方，不需改板；② 属「记录在案、未实施」，不产生任何设计改动。
+
+#### ① 完成登记（整改⑪，commit `9849566`，已 push origin/main）
+
+**做了什么**：`PCIe_to_M2.kicad_pro` 恢复 `missing_courtyard`、`npth_inside_courtyard` 两条严重度为 `warning`（仅此两行；`courtyards_overlap`/`malformed_courtyard` 保持 `error`，`lib_footprint_*` 未动）；为 24 个封装补 `F.CrtYd`（4 段闭合矩形、线宽 0.05mm）；回写本地库 `Custom.pretty`（H3；H4/H5 共用 `M3_NPTH_3.4mm`）与 `Production.pretty`（J1/U1/L1）。
+
+**courtyard 口径**：默认 = 本体（`F.Fab` 外框 ∪ 焊盘外包）外扩 0.25mm，对齐 0.05mm 栅格；高密度区 12 个位号收紧至 0.10mm（部分改用焊盘外包法或本体法），逐位号迭代到 `courtyards_overlap` = 0。**未通过降级规则来掩盖重叠。**
+
+**A-1 例外登记**：`H6`/`H7` 视为机械孔、不设 courtyard ⇒ `missing_courtyard` 保留 2 条；其 NPTH 落在 J2 courtyard 内 ⇒ `npth_inside_courtyard` 2 条（与改动前**未增减**，属结构必然）。交付态 DRC = **4 条 warning、0 Error、0 unconnected**。
+
+**负责人独立复核**（不采信执行方结论，逐项自跑）：
+
+| 项 | 结论 | 复核方式 |
+| --- | --- | --- |
+| V1 告警面 | ✓ 复现：4 warning = 2 `missing_courtyard`(H6/H7) + 2 `npth_inside_courtyard`(H6/H7) | 独立跑 `kicad-cli pcb drc --refill-zones --severity-all` |
+| V2 重叠 | ✓ `courtyards_overlap` = 0、`malformed_courtyard` = 0 | 同上 |
+| V3 制造零影响 | ✓ **且强于执行方口径**：生产层集（`--board-plot-params`）= **11 层、不含 F.Courtyard**；对 `9849566^` 与 `9849566` 各导一次，11 个文件去头行后**逐字节一致** | 直接走生产导出路径实测 + `fabrication/jlcdfm_preview_*/package/` 历史包从无 Courtyard 文件 |
+| V4 丝印零差异 | ✓ 丝印属上述 11 层，逐字节一致 | 同上 |
+| V5 一致性 | ✓ 四类 parity 全 0 | 独立跑 `verify_schematic_pcb_parity.py`（PASS） |
+| V6 几何零漂移 | ✓ `git diff` 全部新增行仅 `fp_line`(96) 及其 `stroke/width/type/layer/uuid`；唯一删除行是 1 条 `(embedded_fonts no)` 的重新序列化；footprints 27/27、pads 183/183、vias 88/88、zones 6/6 不变 | 逐行归类 diff + 计数 |
+| V7 库↔板一致 | ✓ PASS（H3/H4/H5/J1/U1/L1 焊盘签名 + courtyard 矩形逐项一致） | 独立跑 `verify_courtyard_lib_equivalence.py` |
+| V8 门禁 | ✓ 14/14 exit=0 | 独立逐个跑全部 14 个门禁 |
+| 库回写边界 | ✓ 系统库未被改：`find /usr/share/kicad -newermt 2026-09-10 -type f` = **0**；本地库仅 5 个 `.kicad_mod` 新增 `F.CrtYd` | 文件系统实测 |
+
+**口径澄清（防后人误读）**：执行方早期回报称「Gerber 归一化后唯一不同文件 = `PCIe_to_M2-F_Courtyard.gbr`，即本任务新增层」。该表述源于**比对导出使用了显式层表**，**不代表生产包多出一层**。实测生产路径层集固定 11 层且不含 F.Courtyard，故 courtyard 改动**在制造路径上不可能到达板厂**。
+
+**证据与产物**（均在 `docs/reference/external_audit_round4/`）：`RESULT_A_courtyard_2026-09-15.md`、`extracts/courtyard_apply_2026-09-15.txt`、工具 `apply_courtyard.py` / `apply_courtyard_final.sh` / `writeback_courtyard_libs.sh` / `verify_courtyard_lib_equivalence.py`。
+
+**未闭合项**：无（`missing_courtyard` 余 2、`npth_inside_courtyard` 2 为 A-1 显式登记的例外，非缺陷）。
 
 #### ② 待定登记（仅记录，未实施）
 

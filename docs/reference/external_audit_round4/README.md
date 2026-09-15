@@ -201,11 +201,11 @@ rm -rf /tmp/audit4 && cp -r <repo> /tmp/audit4 && rm -rf /tmp/audit4/.git
 
 | 预案 | 文件 | 对应条目 | 是否触碰设计 |
 | --- | --- | --- | --- |
-| A | `PLAN_A_courtyard_2026-09-15.md` | ① courtyard | 预案（未执行）；执行时仅加 `F.CrtYd` 图形 |
-| B | `PLAN_B_library_refs_2026-09-15.md` | ① 库一致性 | 预案（未执行）；执行时改 `lib_id` 与本地库文件 |
-| C | `PLAN_C_clkreq_note_2026-09-15.md` | ④ CLKREQ# | 预案（未执行）；仅原理图注记文字 |
+| A | `PLAN_A_courtyard_2026-09-15.md` | ① courtyard | **已执行**（commit `9849566`，整改⑪）→ 结果见 `RESULT_A_courtyard_2026-09-15.md`；仅加 `F.CrtYd` 图形 |
+| B | `PLAN_B_library_refs_2026-09-15.md` | ① 库一致性 | **未执行**（负责人 2026-09-15 裁决「只记录、待定」）；执行时会改 `lib_id` 与本地库文件 |
+| C | `PLAN_C_clkreq_note_2026-09-15.md` | ④ CLKREQ# | 待执行（整改⑫）；仅原理图注记文字 |
 
-三份预案均为**可执行方案 + 验收条件**，**本任务未执行其中任何一步**。
+三份预案均为**可执行方案 + 验收条件**。**A 已执行**（结果与逐项复核见 `RESULT_A_courtyard_2026-09-15.md` 与 `docs/tracking/OPEN_ITEMS.md`「① 完成登记」）；**B 按裁决不执行**；**C 待执行**。
 
 配套只读脚本：
 
