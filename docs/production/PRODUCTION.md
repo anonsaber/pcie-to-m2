@@ -32,14 +32,16 @@
 - JLC 贴装审查暴露并允许修正活动指示灯极性：`DACT1` 在 CPL 中为 180 度，1 脚/阴极位于 `DAS_DSS#`，2 脚/阳极位于电阻馈电的 `ACT_LED_A` 网络。
 - 项目记录的下单流程可以到达最终报价页面，没有 BOM 或贴装阻塞。2026-08-18 观察到的五板 PCB+装配报价为 USD 179.21；没有保存到购物车，也没有下单。
 - `fabrication/jlcdfm_preview_2026-08-28/` 及其哈希只属于旧 110 mm 版本，已失去当前放行资格。
-- 99.3 mm 本地预览位于 `fabrication/jlcdfm_preview_2026-08-30/`。脚本分别生成含阻抗工作表的完整资料包，以及只含 Gerber、Gerber job、独立 PTH/NPTH 钻孔文件的 `JLC_DFM_UPLOAD` 包；在线 DFM 只允许上传后者。当前 DFM 包 SHA-256 为 `5c20fbf57f2f9bcef813fcaef3735edfc053c3afe41c0a6d9d2a5d07c3e08397`。
+- 99.3 mm 本地预览由 `tools/generate_manufacturing_preview.py --date YYYY-MM-DD` 生成到 `fabrication/jlcdfm_preview_<日期>/`。脚本分别生成含阻抗工作表的完整资料包，以及只含 Gerber、Gerber job、独立 PTH/NPTH 钻孔文件的 `JLC_DFM_UPLOAD` 包；在线 DFM 只允许上传后者。历史 08-30 包的 SHA-256 为 `5c20fbf57f2f9bcef813fcaef3735edfc053c3afe41c0a6d9d2a5d07c3e08397`。
+
+  > **2026-09-15 注记（避免误用旧包）**：`fabrication/` 是**本地可再生、且已被 `.gitignore` 排除**的临时导出目录，不入库。工作区现存快照（`2026-09-05`、`2026-09-08`）与上文 08-28 / 08-30 引用均**早于 2026-09-14/15 的 J2 端固定焊盘 90° 旋转整改**（会改变 J2 的 F.Cu / F.Mask / F.Paste 几何），因此 **08-28 / 08-30 引用在本工作区已无对应目录、上述任一快照都不能作为当前下单包**。下单前必须用 `python3 tools/generate_manufacturing_preview.py --date <实际生成日>` **重新生成**，并以新 `JLC_DFM_UPLOAD` 包重新上传领取新的在线 CAM/DFM 任务号与危险全零结果；08-30 的 SHA-256 只用于追溯当时上传的文件，**不得**用于核对新生成的包。
 
 阻止下单的事项：
 
 - 在 RT8296A 和 BOM 方向变更后，原理图已连接；2026-08-25 重跑 ERC 为 0，并完成已连接引脚的原理图/PCB 网络交叉检查。
 - J1 和 J2 已放置项目封装。历史任务 `DFMP2608300272` 的顶/底 2D CAM 已确认旧 1080 Gerber 的有效 x4 开窗、dummy 无金属和危险全零；当前 3313 Gerber 仍须重新上传确认。J2 使用 `C601195`，封装、面、旋转、1 脚和插入方向检查继续通过。
 - 允许对 J1 做本地水平调整，但任何 J1 板框（board-frame）变更都必须与 DXF 同步，或记录为阻塞（blocked）。
-- PCIe Gen3 x4 和 REFCLK 布线在几何上干净，自动相邻平面连续性审计以无未接受发现通过（原 +12V/PET3 相邻层发现经评估三方案后采用方案 1 搬迁 +12V 绕行消除，另有 1 项与 +12V 无关的 `DAS_DSS#` 过孔 0.034 mm 筛查偏差按记录机制带证据登记，见 `../tracking/OPEN_ITEMS.md`），锁定铜对的长度报告存放在 `audit/` 下。85 ohm 几何已由嘉立创官方计算器复算，当前订单仍须锁定同一层叠、铜厚和阻抗选项。
+- PCIe Gen3 x4 和 REFCLK 布线在几何上干净，自动相邻平面连续性审计以无未接受发现通过（原 +12V/PET3 相邻层发现经评估三方案后采用方案 1 搬迁 +12V 绕行消除，另有 1 项与 +12V 无关的 `DAS_DSS#` 过孔 0.034 mm 筛查偏差按记录机制带证据登记，见 `../tracking/OPEN_ITEMS.md`），锁定铜对的长度报告由 `tools/audit_high_speed_lengths.py` 生成，落在各生成包的 `fabrication/jlcdfm_preview_<日期>/checks/audit_high_speed_lengths.txt`（该目录同样为本地、不入库）。85 ohm 几何已由嘉立创官方计算器复算，当前订单仍须锁定同一层叠、铜厚和阻抗选项。
 - 降压稳压器电路已布线且 DRC 检查干净，但精确的功率器件焊盘图形、热行为、补偿和负载性能尚未通过生产验证。
 - RT8296A 电源预算和 Richtek 参考数值已记录；已选路线 B 不要求服务器端 CPL，但正式 BOM、人工装配方法和上电前检查仍须锁定，热行为和原型稳定性仍待首板验证。
 - 当前 `J2` JLC 原生器件插座已通过记录的 JLC BOM/CPL 和可视化插入方向检查；首件物理配合仍是原型测试项目。
@@ -229,6 +231,6 @@
 - TE `1-2199230-5`：https://www.te.com/en/product-1-2199230-5.html
 - 嘉立创国内 `C601195` / UMAX `91302-42-067RDM`：https://www.jlc-smt.com/lcsc/detail/C601195.html
 - 本地 UMAX/JLC 图纸：`datasheets/umax/C601195_UMAX_91302-42-067RDM_lcsc.pdf`
-- J2 端固定焊盘方向未决项（`2.75(长轴)×1.20(宽轴)` 与原厂推荐 `1.21(长轴)×2.74(宽轴)` 相差 90°，待 UMAX 矢量 land pattern）：见 `../tracking/OPEN_ITEMS.md` 2026-09-14 条目；取证与量线脚本 `../reference/m2_j2_land_pattern/`。
+- J2 端固定焊盘方向（原 `2.75(长轴)×1.20(宽轴)` 与原厂推荐 `1.21(长轴)×2.74(宽轴)` 相差 90°）：**已于 2026-09-14 整改并关闭**（项目负责人裁决采纳原厂推荐布局，J2 端固定三层 F.Cu/F.Mask/F.Paste 同步旋转为 `1.200(长轴)×2.750(宽轴)`、中心 `(±10.3500,−3.0000)` 不变）。见 `../tracking/OPEN_ITEMS.md` 2026-09-14 关闭条目；取证与量线脚本 `../reference/m2_j2_land_pattern/`。
 - RT8296AHZSP 嘉立创国内页面：https://www.jlc-smt.com/lcsc/detail/C259730.html
 - RT8296A 数据手册：`datasheets/richtek/RT8296A_DS8296A-07.pdf`
