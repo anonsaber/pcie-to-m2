@@ -105,9 +105,12 @@
 
 ### 项目文档
 
+> 下表是主干文档的快捷入口；`docs/` 下**全部文档、取证证据包与归档的完整索引与目录命名说明见 [`docs/README.md`](docs/README.md)**。
+
 | 文件 | 用途 |
 | --- | --- |
 | `README.md` | 项目简介、规格、主要器件、正式文件入口、仓库结构和维护规则。 |
+| `docs/README.md` | `docs/` 的文档总入口：目录职责、命名对照、建议阅读顺序与完整文件索引。 |
 | `docs/design/DESIGN.md` | 电气设计规格、机械约束、PCIe/M.2 引脚映射、供电预算和验收条件。 |
 | `docs/design/LAYOUT.md` | 层叠、阻抗、差分对、回流路径、布线、DRC 和 J1/DXF 同步规则。 |
 | `docs/design/EDA_INTEROPERABILITY_RULES.md` | 位号与对象命名、机械/电气对象分离、制造层表达、跨 EDA 导入和证据化放行规则。 |
@@ -124,7 +127,7 @@
 | `docs/tracking/OPEN_ITEMS.md` | 首板下单阻塞项与首板后量产验证关卡的单一清单。 |
 | `docs/tracking/REJECTED_OPTIONS.md` | 已淘汰、替换、拒绝和未进入正式设计的历史方案及其影响。 |
 | `docs/tracking/SCHEMATIC_PARITY_REVIEW.md` | 原理图/PCB 网络交叉检查、PCB-only 对象和元数据差异记录。 |
-| `docs/references/PCIe_to_M2_REFERENCES.md` | 外部标准、数据手册、连接器、器件和制造资料的参考矩阵。 |
+| `docs/REFERENCE_MATRIX.md` | 外部标准、数据手册、连接器、器件和制造资料的参考矩阵。 |
 
 ## 仓库结构
 

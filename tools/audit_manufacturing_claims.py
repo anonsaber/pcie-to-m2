@@ -64,8 +64,8 @@ def main() -> None:
     forbid("docs/tracking/OPEN_ITEMS.md", "盖绿油待在线预览")
     forbid("README.md", "确认 dummy 盖绿油")
 
-    goldfinger_evidence = "docs/references/GOLDFINGER_DRC_VS_DFM_EVIDENCE.md"
-    easyeda_evidence = "docs/references/EASYEDA_DRC_GOLDFINGER_EVIDENCE.md"
+    goldfinger_evidence = "docs/production/GOLDFINGER_DRC_VS_DFM_EVIDENCE.md"
+    easyeda_evidence = "docs/production/EASYEDA_DRC_GOLDFINGER_EVIDENCE.md"
     export_guidelines = "docs/production/EXPORT_GUIDELINES.md"
     forbid(goldfinger_evidence, "与本项目情形完全同构")
     forbid(goldfinger_evidence, "说明这属于普遍现象")

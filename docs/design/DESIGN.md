@@ -317,7 +317,7 @@ I_L,peak = 3.0 + 0.70 / 2 ≈ 3.35 A
 
 ## 8. 参考资料
 
-- 连接器、电源、MT7916 和制造来源的参考矩阵：`../references/PCIe_to_M2_REFERENCES.md`
+- 连接器、电源、MT7916 和制造来源的参考矩阵：`../REFERENCE_MATRIX.md`
 - PCB 布线和布局约束：`LAYOUT.md`
 - J1 机械规则和 DXF 同步策略：`LAYOUT.md`
 - J1 制造和 JLCPCB 生产计划：`../production/PRODUCTION.md`

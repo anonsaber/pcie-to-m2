@@ -167,7 +167,7 @@ J2 原封装使用 6 个无编号、仅位于 `F.Paste` 的辅助焊盘，为复
 - 对象：J1 焊盘 **A11 / A12**（`B.Cu`+`B.Mask` 开窗裸铜），实测距板框 **0.200 mm**；B11 / B12 几何同 0.200 mm 但层集为 `F.Cu`+`F.Mask`
 - 全部 4 个 < 0.3 mm 的焊盘都是金手指接触焊盘，贴的是板框在 X `59.200..61.100`（凹口底 Y=30.550）那道 **U 形内凹倒角缺口**的两条竖直边墙，不是到 Y=38.000 直线边的距离（焊盘顶边 → 直线边 = 1.300 mm）
 
-**根因**（已取官方原文证据，见 `docs/references/GOLDFINGER_DRC_VS_DFM_EVIDENCE.md`）：
+**根因**（已取官方原文证据，见 `docs/production/GOLDFINGER_DRC_VS_DFM_EVIDENCE.md`）：
 
 - 立创 EDA 的板边间距是一项**纯几何规则**（专业版《设计规则》：「到边框/槽孔间距：设置铺铜填充到边框、挖槽区域的间距」），0.3 mm 来自设计规则对话框左下角的**嘉立创预设工艺配置**
 - 专业版 PCB 文件格式规范 `rule` 页的 `ruleSelect` 是**闭枚举**（`NET_CLASS`/`NET`/`LAYER`/`REGION`/`FOOTPRINT`/`COMPONENT`/`POUR`/`DIFF_PAIR`/`EQ_LEN_GRP`），**没有「工艺特征 / 引脚类型」维度** → 规则引擎从数据模型上就无法表达「这是金手指，不适用板边间距」

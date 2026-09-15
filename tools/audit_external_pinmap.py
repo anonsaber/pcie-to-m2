@@ -34,7 +34,7 @@ DESIGN = Path("docs/design/DESIGN.md")
 KICAD_CONNECTOR_SYMBOLS = KICAD_SYMBOLS / "Connector.kicad_sym"
 
 # Reviewed against the standard PCIe card-edge assignment and M.2 Socket 3
-# pinout cited in docs/references/PCIe_to_M2_REFERENCES.md. Signal names use
+# pinout cited in docs/REFERENCE_MATRIX.md. Signal names use
 # the host/platform perspective (matching CEM and the KiCad Bus_M.2_Socket_M
 # symbol): PET is the host transmitter (J1 B-side), PER is the host receiver
 # (J1 A-side). J1 A9/A10/B8/B10 are deliberately unconnected: the board is
