@@ -61,8 +61,8 @@
 			(layer "dielectric 1"
 				(type "prepreg")
 				(thickness 0.0994)
-				(material "3313（εr/loss 沿用既有 1080 叠构数据，非 3313 官方公开值）")
-				(epsilon_r 3.91)
+				(material "3313（εr=4.1 取自 JLC 官方介电常数表；loss 为非官方占位值，待板厂确认）")
+				(epsilon_r 4.1)
 				(loss_tangent 0.018)
 			)
 			(layer "In1.Cu"
@@ -83,8 +83,8 @@
 			(layer "dielectric 3"
 				(type "prepreg")
 				(thickness 0.0994)
-				(material "3313（εr/loss 沿用既有 1080 叠构数据，非 3313 官方公开值）")
-				(epsilon_r 3.91)
+				(material "3313（εr=4.1 取自 JLC 官方介电常数表；loss 为非官方占位值，待板厂确认）")
+				(epsilon_r 4.1)
 				(loss_tangent 0.018)
 			)
 			(layer "B.Cu"

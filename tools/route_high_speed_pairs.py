@@ -1069,13 +1069,19 @@ def route_tx_named(board, name):
 
 # pcbnew rewrites the physical stackup on every save and fills KiCad's built-in
 # FR4 defaults (epsilon_r 4.5 / loss_tangent 0.02) into any prepreg that carries
-# no explicit value.  The prepregs here are JLC04161H-3313, whose dielectric
-# constants JLC does not publish; the impedance record is kept on the already
-# published 1080 data (epsilon_r 3.91 / loss_tangent 0.018), so those fields are
-# restored explicitly after saving and the material string records the source.
-PREPREG_EPSILON_R = "3.91"
+# no explicit value.  The prepregs here are JLC04161H-3313.  JLCPCB publishes the
+# dielectric constant of its prepreg styles (capabilities page "FR-4 Dielectric
+# Constants" and the impedance-calculator page's table):
+#   7628 prepreg 4.4 | 3313 prepreg 4.1 | 1080 prepreg 3.91 | 2116 prepreg 4.16
+#   core 4.6 | solder mask CEr 3.8
+# so the 3313 layers use 4.1 (the previous 3.91 was the 1080 value, corrected on
+# 2026-09-15).  JLCPCB does not publish a loss tangent for 3313, so that field
+# stays a CAD placeholder (0.018) and is flagged as unverified in
+# docs/production/IMPEDANCE_REQUIREMENTS.md.  Those fields are restored
+# explicitly after saving and the material string records the source.
+PREPREG_EPSILON_R = "4.1"
 PREPREG_LOSS_TANGENT = "0.018"
-PREPREG_MATERIAL = "3313（εr/loss 沿用既有 1080 叠构数据，非 3313 官方公开值）"
+PREPREG_MATERIAL = "3313（εr=4.1 取自 JLC 官方介电常数表；loss 为非官方占位值，待板厂确认）"
 
 _PREPREG_RE = re.compile(
     r'(?P<head>\(layer "dielectric \d+"\n'

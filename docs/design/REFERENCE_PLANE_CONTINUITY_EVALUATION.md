@@ -260,7 +260,7 @@ F5（DAS_DSS# via 0.034 mm）与 +12V 无关，按「随 pour 清理复核、若
 | `audit_jlc_dfm_constraints.py` | PASS |
 | `audit_external_pinmap.py` | PASS |
 | 9 对内 skew（`audit_high_speed_lengths`） | 与改前逐项一致：PET3 ≈0.000001 mm、PER3 0.089297 mm、最大仍 PER2 0.170376 mm |
-| 叠构 εr/loss | 保存后仍为 3.91 / 0.018，PP 0.0994、core 1.2650 未被改写 |
+| 叠构 εr/loss | 保存后仍为 3.91 / 0.018，PP 0.0994、core 1.2650 未被改写（**后记 2026-09-15**：εr 已按嘉立创 3313 官方公开值更正为 `4.1`，同步见 `../production/IMPEDANCE_REQUIREMENTS.md`「3313 官方参数复核」；本次评估为电场/回流定性口径，不依赖该常数，结论不受影响） |
 
 **残留项（独立于本次改动）**：`DAS_DSS#` 过孔 `(30.4,21.5)` vs `B.Cu PET3_N` 水平段，0.545 / 0.579（少 0.034 mm）。已按要求随 pour 清理复核：过孔为贯穿孔（钻 0.30 mm / 各层 0.60 mm 焊盘），铜边到铜边 0.166 mm（0.545 − 0.30 − 0.0788），高于本板 KiCad 最小铜间距 0.10 mm，且 DRC 0/0；超出的只是本项目 0.20 mm 这一更严的参考面筛查半径。已按 `ACCEPTED_PROXIMITY` 记录机制带证据登记（键 `("DAS_DSS#","PET3_N")`，允许量 0.040 mm，日期 2026-09-14）——每次运行重新测量，超出允许量即失败，见 `../tracking/OPEN_ITEMS.md`。
 
