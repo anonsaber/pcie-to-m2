@@ -58,6 +58,8 @@ LAYOUT.md 第 34、42 行原本锁定的数据（`PER` 每根 2 过孔、最大�
 
 **可沉淀**：加一个门禁 `audit_document_drift.py`：读 LAYOUT.md 里标出的锁定数值（长度、过孔数、偏差），与 `audit_high_speed_lengths.py` 实测值比对，超出允许范围即 FAIL。这样以后「文档滞后」会被门禁拦住，而不是等外部审计来戳穿。
 
+> **已落地（2026-09-16）**：`tools/audit_document_drift.py` 已实现并注册为第 15 门（见 round4 README 门禁总表与 `generate_manufacturing_preview.py` 的 AUDITS）。当前口径：LAYOUT.md L42 九对 P/N 锁定 skew 值 vs `audit_high_speed_lengths.py` 实测，容差 ±0.001 mm；首次运行 PASS。
+
 ### 3.6 红队机制本身：让对方不知道我方底线
 
 本次机制的**最大价值**是「外部审计不掌握我方当前口径」——它看到的只有代码和（过期）文档。如果它能看到我方内部的整改记录、已知风险清单，它可能会「绕开已知问题只挑新问题」。让审计方**从零开始看代码**，才能真正测出「哪些东西被我方文档锁定了但其实已经过期」。
@@ -72,7 +74,7 @@ LAYOUT.md 第 34、42 行原本锁定的数据（`PER` 每根 2 过孔、最大�
 
 1. **没有说明文档**：`38187e7` 的提交信息是英文一句话，没有对应的 `RESULT_*.md` 或证据包。我方是靠门禁 + Gerber diff + 长度脚本反推出它的意图。以后外部审计的动铜改动，应附一段「我改了什么、为什么、验收数据」的说明，哪怕 5 行也好。
 2. **没有刷新 LAYOUT.md**：外部审计知道自己在做高速重布，但没有顺手把文档里的长度/过孔口径刷新，导致我方要补这一步。
-3. **`55f3de3` 的 7 份 PDF 未登记 sha256**：本地化了但没做哈希登记，日后无法核验「这份 PDF 是否被替换过」。已在 `docs/reference/external_audit_round4/CHECKSUMS_datasheets_2026-09-16.md` 补齐登记；同时该文件发现 `datasheet/`（新，外部审计创建，单数）与 `datasheets/`（旧，我方命名，复数）**双目录并存且 3 份 PDF 内容完全相同**（`Richtek_RT8296A_DS8296A-07.pdf`、`TE_2199230_customer_drawing.pdf`、`UMAX_91302-42-067RDM_C601195.pdf`），合并建议记录在同一 CHECKSUMS 文件的「已知重复」节，**未做合并**（合并前需 `grep -r "datasheets/" tools/ docs/` 检查路径引用）。
+3. **`55f3de3` 的 7 份 PDF 未登记 sha256**：本地化了但没做哈希登记，日后无法核验「这份 PDF 是否被替换过」。已在 `docs/reference/external_audit_round4/CHECKSUMS_datasheets_2026-09-16.md` 补齐登记；同时该文件发现 `datasheet/`（新，外部审计创建，单数）与 `datasheets/`（旧，我方命名，复数）**双目录并存且 3 份 PDF 内容完全相同**（`Richtek_RT8296A_DS8296A-07.pdf`、`TE_2199230_customer_drawing.pdf`、`UMAX_91302-42-067RDM_C601195.pdf`）。**2026-09-16 已按负责人裁决合并**：保留复数 `datasheets/` 为唯一目录，4 份真正新增资料 `git mv` 进对应子目录（`inductors/`、`connectors/`、`richtek/`、`modules/`），3 份重复副本删除（合并记录与引用检查见 CHECKSUMS 文件「合并记录」节）。
 
 ---
 
@@ -92,6 +94,6 @@ LAYOUT.md 第 34、42 行原本锁定的数据（`PER` 每根 2 过孔、最大�
 | --- | --- |
 | 前后生产 Gerber 逐字节 diff 数据 + 长度/过孔实测 + 改动范围判断 | `docs/reference/external_audit_round4/extracts/review_38187e7_2026-09-16.md` |
 | LAYOUT.md 已按 38187e7 数据刷新（L34/L35/L42/L43 四处） | `docs/design/LAYOUT.md` |
-| `datasheet/` 与 `datasheets/` 双目录全部 PDF 的 sha256 登记 + 3 份重复副本识别与合并建议 | `docs/reference/external_audit_round4/CHECKSUMS_datasheets_2026-09-16.md` |
+| `datasheet/` 与 `datasheets/` 双目录 PDF sha256 登记、3 份重复副本识别、**2026-09-16 合并执行记录**（单数目录已删除） | `docs/reference/external_audit_round4/CHECKSUMS_datasheets_2026-09-16.md` |
 
 **本文不含任何对具体协作者的评判，只沉淀机制与流程。**

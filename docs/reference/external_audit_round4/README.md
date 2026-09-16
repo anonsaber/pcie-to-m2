@@ -151,7 +151,7 @@ libraries/Custom.pretty 中 0603_review_* 文件数 : 19
 | `extracts/pads_board_vs_official_lib_2026-09-15.txt` | 板内 18 个实例焊盘 vs 官方全局库；本地 `0603_review_*` 全部 19 个文件焊盘；焊盘 UUID 溯源；改指可行性逐位号比对；计数 | `23d5455f742035eb4b0e920c957ac6b3eb9fd453c47be1b2e2995d2f2335f318` |
 | `extracts/courtyard_sizes_suggested_2026-09-15.txt` | 预案 A 附录：26 个缺 courtyard 封装的焊盘外包尺寸与建议 `F.CrtYd` 矩形（脚本 `plan_a_courtyard_sizes.py`） | `6fd9326097ee48d55e438836812204f39eb287e68562cb075330fd655ee10ed6` |
 | `extracts/review_38187e7_2026-09-16.md` | 红队外部审计动铜改动（`38187e7`）的复核证据：前后生产 Gerber 逐字节 diff、钻孔/过孔、高速长度实测、门禁重跑、改动范围判断 | 新文件，无基线哈希 |
-| `CHECKSUMS_datasheets_2026-09-16.md` | `datasheet/` 与 `datasheets/` 双目录全部 PDF 的 sha256 登记；记录 3 份同内容重复副本与合并建议 | 新文件 |
+| `CHECKSUMS_datasheets_2026-09-16.md` | `datasheet/` 与 `datasheets/` 双目录全部 PDF 的 sha256 登记；3 份同内容重复副本识别；**2026-09-16 合并执行记录**（保留复数 `datasheets/` 为唯一目录，单数目录已删除） | 新文件 |
 
 `extracts/` 为**原始抽取**：只做「把脚本输出原样落盘」，不做二次编辑；一旦写入不再修改，后续更正以新增文件的方式追加。
 
@@ -250,8 +250,11 @@ rm -rf /tmp/audit4 && cp -r <repo> /tmp/audit4 && rm -rf /tmp/audit4/.git
 | 12 | `tools/audit_j1_dummy_no_copper.py` | 0 |
 | 13 | `tools/audit_documented_bom.py` | 0 |
 | 14 | `tools/verify_schematic_pcb_parity.py` | 0 |
+| 15 | `tools/audit_document_drift.py` | 0 |
 
 14/14 PASS。`verify_schematic_pcb_parity`：`components=22; schematic pins=178; connected=141; net mismatches=0; J2 M-key contacts=67 (1-58,67-75); allowed PCB-only items=H3,H4,H5,H6,H7`。
+
+> **注（2026-09-16 增补）**：上表原为外部审计当日 14 门基线；第 15 门 `audit_document_drift` 系事后按复盘结论新增（LAYOUT.md 锁定 skew 值 vs 实测对比），**首次运行 PASS（9 对偏差均在 ±0.001 mm 容差内）**，已注册进 `tools/generate_manufacturing_preview.py` 的 AUDITS。
 
 补充（本仓全默认规则）：
 
