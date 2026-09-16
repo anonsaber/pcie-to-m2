@@ -263,6 +263,7 @@
 	)
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
+		(attr smd)
 		(uuid "02826df2-e3c3-4278-88a6-5fa50d12f379")
 		(at 10.9 11.4)
 		(property "Reference" "CSS1"
@@ -384,6 +385,7 @@
 	)
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
+		(attr smd)
 		(uuid "099dff65-fe3d-4e48-ad88-260e791e5a56")
 		(at 5 24.7)
 		(property "Reference" "RACT1"
@@ -505,6 +507,7 @@
 	)
 	(footprint "LED_SMD:LED_0603_1608Metric"
 		(layer "F.Cu")
+		(attr smd)
 		(uuid "1d9a3316-baf3-4311-a92b-25df290ef1c6")
 		(at 7.5 24.7 180)
 		(property "Reference" "DACT1"
@@ -626,6 +629,7 @@
 	)
 	(footprint "Production:L_CKST0603_7p4x6p6_JLC_C3002639"
 		(layer "F.Cu")
+		(attr smd)
 		(uuid "3b681981-8c21-4e28-9ed7-8537f6bd7a6b")
 		(at 11.2 7.8)
 		(property "Reference" "L1"
@@ -758,6 +762,7 @@
 	)
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
+		(attr smd)
 		(uuid "43f1644c-d06a-4833-b440-f1092a603846")
 		(at 18.5 6.25)
 		(property "Reference" "RPEDET1"
@@ -1409,6 +1414,7 @@
 	)
 	(footprint "Production:RT8296AHZSP_SOP8_EP_Option1_JLC_C259730"
 		(layer "F.Cu")
+		(attr smd)
 		(uuid "45318e8d-f894-46e1-8ed2-5b68186fab64")
 		(at 7.7 14.4)
 		(property "Reference" "U1"
@@ -1577,6 +1583,7 @@
 	)
 	(footprint "Capacitor_SMD:C_1206_3216Metric"
 		(layer "F.Cu")
+		(attr smd)
 		(uuid "5123ba51-8164-4bc8-a772-7ff42fa2662c")
 		(at 3.4 18)
 		(property "Reference" "CIN1"
@@ -1860,6 +1867,7 @@
 	)
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
+		(attr smd)
 		(uuid "58e58d3d-5c55-4f3d-b100-d2b328c22dba")
 		(at 46 2 -90)
 		(property "Reference" "C4"
@@ -1981,6 +1989,7 @@
 	)
 	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
+		(attr smd)
 		(uuid "5bec99e6-f68c-4476-9421-d09925aab3c0")
 		(at 38 2 90)
 		(property "Reference" "C2"
@@ -2163,6 +2172,7 @@
 	)
 	(footprint "Capacitor_SMD:C_1206_3216Metric"
 		(layer "F.Cu")
+		(attr smd)
 		(uuid "6c7b8025-df1f-4848-ad89-5a53892c3286")
 		(at 3.4 20.4)
 		(property "Reference" "CIN2"
@@ -2284,6 +2294,7 @@
 	)
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
+		(attr smd)
 		(uuid "780458f0-5508-4c67-9d8b-42d457bd2e11")
 		(at 7.2 19.2)
 		(property "Reference" "RFB1"
@@ -2405,6 +2416,7 @@
 	)
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
+		(attr smd)
 		(uuid "8619d9f6-fd76-4d9b-827b-10e8c019451e")
 		(at 12.8 14.6 90)
 		(property "Reference" "CCOMP1"
@@ -2528,6 +2540,7 @@
 	)
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
+		(attr smd)
 		(uuid "90a59be8-1c4f-4c2f-aa8a-9630ef4b4422")
 		(at 5 10.6 90)
 		(property "Reference" "CBOOT1"
@@ -2750,6 +2763,7 @@
 	)
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
+		(attr smd)
 		(uuid "b31411da-d081-49ed-ac40-92cf1df8dc92")
 		(at 12 16.2 90)
 		(property "Reference" "RCOMP1"
@@ -2873,6 +2887,7 @@
 	)
 	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
+		(attr smd)
 		(uuid "b3a2ba4c-d06b-4851-a621-840c124953c1")
 		(at 34 2 90)
 		(property "Reference" "C1"
@@ -2994,6 +3009,7 @@
 	)
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
+		(attr smd)
 		(uuid "b6eceafa-2ab1-47f0-9af4-6946ef6ee86a")
 		(at 4 4)
 		(property "Reference" "REN1"
@@ -3115,6 +3131,7 @@
 	)
 	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
+		(attr smd)
 		(uuid "dd3fedce-7227-40c2-ad16-874fc43ee6bb")
 		(at 18 3)
 		(property "Reference" "COUT2"
@@ -3236,6 +3253,7 @@
 	)
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
+		(attr smd)
 		(uuid "df01015f-a1dc-4bec-87b4-6393571df945")
 		(at 42 2 -90)
 		(property "Reference" "C3"
@@ -4362,6 +4380,7 @@
 	)
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
+		(attr smd)
 		(uuid "e269a88a-02f5-4f2f-b2a2-07fabb06b800")
 		(at 9.8 19.2)
 		(property "Reference" "RFB2"
@@ -4483,6 +4502,7 @@
 	)
 	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
+		(attr smd)
 		(uuid "f7f512e2-7570-4db8-ad40-358b8352d4e0")
 		(at 14 3)
 		(property "Reference" "COUT1"
