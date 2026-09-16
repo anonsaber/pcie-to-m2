@@ -102,6 +102,8 @@
 | `external_audit_round4/PLAN_B_library_refs_2026-09-15.md` | 预案 B：18 个无源器件的库引用核对与改指可行性（**未执行**，按负责人裁决只记录待定）。 |
 | `external_audit_round4/PLAN_C_clkreq_note_2026-09-15.md` | 预案 C：`CLKREQ#` 原理图注记的建议替换文本。**已于 2026-09-15 执行**，见 `RESULT_C_...`。 |
 | `external_audit_round4/RESULT_C_clkreq_note_2026-09-15.md` | 整改⑫结果：注记改前/改后文字、所选版本、C-V1–C-V7 逐条结论。 |
+| `external_audit_round4/EXTERNAL_AUDIT_RETROSPECTIVE_2026-09-16.md` | 红队式外部审计复盘：本次审计暴露的文档滞后、门禁缺口、生产 Gerber 影响面，以及可沉淀的审计优点与流程动作。 |
+| `external_audit_round4/CHECKSUMS_datasheets_2026-09-16.md` | `datasheet/` 与 `datasheets/` 双目录 PDF 的 sha256 登记，3 份重复副本与合并建议。 |
 | `external_audit_round4/RESPONSE_RPEDET1_2026-09-15.md` | 致审核方：关于 `RPEDET1` 是否可精简的**书面答复**（结论：维持必须贴装）。**自包含**——可直接转交，不含任何内部路径引用，仅援引可独立获取的公开出处（PCI-SIG 规范、congatec AN43 公开 PDF）。 |
 
 ### assets/
