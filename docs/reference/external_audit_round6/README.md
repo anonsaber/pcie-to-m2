@@ -35,5 +35,5 @@
 
 - ERC `kicad-cli sch erc --severity-all`：**0 违规**
 - DRC `kicad-cli pcb drc --severity-all`：**0 错误 / 0 未连接 / 4 warning**（= H6/H7 插座定位孔 courtyard 机械孔例外，设计已登记，非新增）
-- 14 项自动门禁（含新增第 16 号 `audit_body_envelope.py`）：**14/14 exit=0**
+- 14 项自动门禁（含新增第 16 号 `audit_body_envelope.py`）：**14/14 exit=0**；补充佐证 `verify_lib_footprint_equivalence` 与 `verify_2280_adapter_sync` 亦 exit=0（合计 16/16，见 RESULT_SIXTH V9）
 - 生产 Gerber 去时间戳逐字节对比：铜层/阻焊/钢网/Edge_Cuts/内层/钻孔 —— 仅 `F_Cu`/`F_Mask`/`F_Paste` 在 CSS1 移动处与 `F_Silkscreen`（U1 定位圆点/边线）有差异；其余层与改前逐字节相同。
