@@ -8,7 +8,7 @@
 
 - 原理图 ERC：2026-08-25 在 KiCad 10.0.5 下独立重跑，结果为 `0` 个错误和 `0` 个警告。
 - PCB DRC：2026-08-30 在 KiCad 10.0.5 下对 99.3 mm 机械更新独立重跑，结果为 `0` 个违规、`0` 个未连接焊盘和 `0` 个封装错误。
-- **当前完整板级 BOM/CPL 可从正式 PCB 在 `bom/jlc_preview_current/` 下重新生成。`tools/generate_jlc_bom_cpl.py` 对照原理图、PCB 和 BOM 交叉检查 21 个装配位号的数值、封装和嘉立创料号。BOM 表的 Footprint 列在 6 轮 ③（本次提交）已由 14 条合并行拆为 21 条逐位号行（18 个无源件逐位号 + J2/U1/L1；`Resistor_SMD:R_0603` 类官方库名 → `Production:PCIE_M2_<ref>@20260916`），与 `c71f0af` 的 PCB 改指配套；独立重跑 21 个装配位号全部通过，退出码 `0`。历史在线预览曾接受 14 条合并 BOM 行和 21 个贴装位置；L1 焊盘、C1/C2 焊盘和 J1 dummy 禁铜在 2026-08-24 修正后，必须重新上传，旧预览不能作为当前版本的最终接受证据。**
+- **当前完整板级 BOM/CPL 可从正式 PCB 在 `bom/jlc_preview_current/` 下重新生成。`tools/generate_jlc_bom_cpl.py` 对照原理图、PCB 和 BOM 交叉检查 21 个装配位号的数值、封装和嘉立创料号。BOM 表的 Footprint 列在 6 轮 ③（commit `a1b73f4`）已由 14 条合并行拆为 21 条逐位号行（18 个无源件逐位号 + J2/U1/L1；`Resistor_SMD:R_0603` 类官方库名 → `Production:PCIE_M2_<ref>@20260916`），与 `c71f0af` 的 PCB 改指配套；独立重跑 21 个装配位号全部通过，退出码 `0`。历史在线预览曾接受 14 条合并 BOM 行和 21 个贴装位置；L1 焊盘、C1/C2 焊盘和 J1 dummy 禁铜在 2026-08-24 修正后，必须重新上传，旧预览不能作为当前版本的最终接受证据。**
 - `tools/audit_external_pinmap.py` 已独立核对 J1/J2 与已审查的 PCIe/M.2 外部引脚表，并锁定 J1 A 面在 B.Cu、B 面在 F.Cu；它同时发现并促成修正了旧 `DESIGN.md` 中错误的高速焊盘编号/P/N 文字，正式铜线未改变。
 - `tools/audit_documented_bom.py` 已证明 21/21 个贴装位号和 14/14 个唯一 C-number 均在可读 BOM 与国内站证据矩阵中具有相同 MPN 和正式封装。
 - `tools/audit_buck_footprint_thermal.py` 已锁定 U1 的项目生产封装、2.4 x 2.4 mm 裸露焊盘和四个 0.30 mm GND 散热过孔；焊膏效果和热性能仍属于在线预览/首件验证。
@@ -322,7 +322,7 @@
 |---|---|---|
 | ① SMD 属性 | `7a15438` | `.kicad_pcb` +20/-0；27 封装 SMD=21/TH=0/EXCL=6；`--smd-only`=21 行与无过滤一致；15/15 门 exit=0 |
 | ② 网络类线宽 | `c71f0af` | `git diff` = 仅 `.kicad_pro` 2 行（`net_settings.net_classes.PCIE_DIFF` 的 `diff_pair_width` 与 `track_width` 0.123→0.1575）；15/15 门 exit=0；九对 P/N 长度/skew 与改前基线逐项一致；DRC 无新增。**勘误（6 轮 ②③ 复核，见本节）**：该行只改 `net_settings` 网络类字段；`board.design_settings.diff_pair_dimensions[0].width`（DRC 设计规则差对默认宽度，同为 0.123）由 6 轮 ② 另行修订为 0.1575，见本节。 |
-| ③ 18 封装入项目库 | `c71f0af` | PCB 18 位号 lib_id 改指 + 18 新库文件 + `.kicad_sch` 18 行属性同步（Lead 补齐）；`verify_lib_footprint_equivalence.py` 25/25 封装板内↔库逐位等价；15/15 门 exit=0（`verify_export_ready` FAIL→PASS）；DRC 0 unconnected / 0 footprint errors；ERC 0；**铜层 Gerber 11 层+gbrjob+钻孔去时间戳后逐字节零差异**。⚠️ **勘误（6 轮 ②③ 复核）**：该表原写「`lib_footprint_mismatch` ignore→warning … 0 违规」；独立 git 复核发现 `c71f0af` 的 `.kicad_pro` 实际 diff 仅含 `diff_pair_width`/`track_width` 两行（0.123→0.1575），**未含** `lib_footprint_mismatch` 行；HEAD 中该行在 `a889e10` 前仍为 `ignore`。ignore→warning 由 6 轮 ②（本次提交）才实际落地，改后 DRC 新增 4 条 `lib_footprint_mismatch` warning（H3/U1/H4/H5），本轮内 4 条已全部归零（见本节）。 |
+| ③ 18 封装入项目库 | `c71f0af` | PCB 18 位号 lib_id 改指 + 18 新库文件 + `.kicad_sch` 18 行属性同步（Lead 补齐）；`verify_lib_footprint_equivalence.py` 25/25 封装板内↔库逐位等价；15/15 门 exit=0（`verify_export_ready` FAIL→PASS）；DRC 0 unconnected / 0 footprint errors；ERC 0；**铜层 Gerber 11 层+gbrjob+钻孔去时间戳后逐字节零差异**。⚠️ **勘误（6 轮 ②③ 复核）**：该表原写「`lib_footprint_mismatch` ignore→warning … 0 违规」；独立 git 复核发现 `c71f0af` 的 `.kicad_pro` 实际 diff 仅含 `diff_pair_width`/`track_width` 两行（0.123→0.1575），**未含** `lib_footprint_mismatch` 行；HEAD 中该行在 `a889e10` 前仍为 `ignore`。ignore→warning 由 6 轮 ②（commit `a1b73f4`）才实际落地，改后 DRC 新增 4 条 `lib_footprint_mismatch` warning（H3/U1/H4/H5），本轮内 4 条已全部归零（见本节）。 |
 
 **注**：③ 的铜层部分（PCB 改指 + 库文件 + `.kicad_pro` 提醒）由 Copper 执行；`.kicad_sch` 18 行 Footprint 属性同步在 Copper 两次空 idle 未回报后由 **Lead 直接补齐**（纯属性字符串改动、零连线漂移，`git diff` 已核实），随后 Lead 独立完成全链路验收。提交 author 统一 anonsabr，归因见执行记录。
 
@@ -336,7 +336,7 @@
   - **归因勘误（对照复测，2026-09-16）**：`lib_footprint_mismatch` 比较的是 `(attr ...)` 行的**结构性存在与否**，而非 attr 取值。上文「KiCad 10 不比较 attr（改 attr 值无影响）」的实测成立（H6/H7 与 board 值不同不触发；仅改值试验无效果），但库文件**缺失整个 attr 行**属结构差异、会触发 mismatch。对照实验：仅回退这 2 个 Custom 库文件（`M3_NPTH_3.4mm` + `M2_2260_standoff_GND_H3`）各 1 行 attr（保留 U1 图形补齐）→ DRC 重新出现 H3/H4/H5 三条 mismatch；恢复 → 0 条。两结论并行不悖：attr 值不比较、attr 行存在性比较。
 - **DRC 复跑结果（2026-09-16，KiCad 10.0.5 `--severity-all` JSON）**：`lib_footprint_mismatch` 0 条、`silk_over_copper` 0 条、error 0、unconnected 0；仅剩 4 条已知 warning = H6/H7 `missing_courtyard` + H6/H7 `npth_inside_courtyard`（⑪ A-1，非新增）。**注意**：若在补齐前单独翻回规则，DRC 可复现 3–4 条 mismatch（对照实验：仅回退 2 库 attr 行即回 3 条 H3/H4/H5；U1 圆点未归位时另加 1 条）；实际提交将规则翻回与 attr/图形补齐同批落地，故落盘态 DRC 为 0 条。
 - 状态结论：6 轮 ② ③ 视为完成，4 条 mismatch 全部归零并复测（DRC 维持 4 条已知 warning=H6/H7 `missing_courtyard`+`npth_inside_courtyard`，⑪ A-1，非新增；0 error / 0 unconnected）。铜线影响=0：`diff_pair_dimensions[0].width`（DRC 设计规则默认值 0.123→0.1575）与 `net_settings.net_classes.PCIE_DIFF` 的 `diff_pair_width`（`c71f0af` 已改 0.1575）在本轮**都不触碰任何已存在的走线/过孔/铺铜几何**——它只是「新建差分对」的默认线宽与 DRC 校验基准，九对 PCIE_DIFF P/N 的既有线宽（0.15/0.17/0.20/0.80）与长度/skew 保持 `c71f0af` 状态、逐项复测一致；`refill-zones` 铺铜面积不变（走线未动）。Gerber 增量（去时间戳逐字节比较，a889e10 基线 vs 本提交树）：铜层 `F_Cu/B_Cu/In1_Cu/In2_Cu`、`F/B_Mask`、`F/B_Paste`、`Edge_Cuts`、`job.gbrjob` 全部逐字节不变；**唯一文本层差异 = `F.Silkscreen` 新增 U1 2 条图元**（定位圆点半径 0.10 mm + 顶边丝印线，与库图形对齐；`F.Fab` 矩形不导出）；`F.Courtyard` 新增 CSS1/L1 边界线属整改①（`a889e10` 已含）且 courtyard 不在 12 层生产层集内。
-- 本节登记由本次提交落盘（6 轮 ② ③ 的 `.kicad_pro` + 库 attr 补齐 + BOM/CPL PARTS 拆分 + 本勘误文档 + U1 board 3 图形补齐），anonsabr 归因。
+- 本节登记由本次提交落盘（commit `a1b73f4`；6 轮 ② ③ 的 `.kicad_pro` + 库 attr 补齐 + BOM/CPL PARTS 拆分 + 本勘误文档 + U1 board 3 图形补齐），anonsabr 归因。
 
 ## 最终行动清单
 
