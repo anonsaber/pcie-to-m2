@@ -105,6 +105,9 @@
 | `external_audit_round4/EXTERNAL_AUDIT_RETROSPECTIVE_2026-09-16.md` | 红队式外部审计复盘：本次审计暴露的文档滞后、门禁缺口、生产 Gerber 影响面，以及可沉淀的审计优点与流程动作。 |
 | `external_audit_round4/CHECKSUMS_datasheets_2026-09-16.md` | `datasheet/` 与 `datasheets/` 双目录 PDF 的 sha256 登记；3 份重复副本识别；**2026-09-16 合并执行记录**（保留复数 `datasheets/` 为唯一目录，单数目录已删除）。 |
 | `external_audit_round4/RESPONSE_RPEDET1_2026-09-15.md` | 致审核方：关于 `RPEDET1` 是否可精简的**书面答复**（结论：维持必须贴装）。**自包含**——可直接转交，不含任何内部路径引用，仅援引可独立获取的公开出处（PCI-SIG 规范、congatec AN43 公开 PDF）。 |
+| `external_audit_round5/README.md` | 第五轮外部独立审计（2026-09-16，可小批打样 + 3 项条件）：文件索引、措辞边界、验证命令环境。 |
+| `external_audit_round5/RESULT_SMD_ATTR_2026-09-16.md` | ① 20 贴装器件补 SMD 属性的方法/验收表/回滚（commit `7a15438`，lead 独立复验 SMD=21/TH=0/EXCL=6）。 |
+| `external_audit_round5/RESPONSE_ROUND5_2026-09-16.md` | 致审核方：第五轮**书面答复**（自包含、零内部路径）——3 项注意点（SMD 属性/线宽同步/18 封装入库）落实情况 + 15 门独立复跑 + 量产验证边界（3A 温升、负载跳变、枚举传输待板实测）。 |
 
 ### assets/
 

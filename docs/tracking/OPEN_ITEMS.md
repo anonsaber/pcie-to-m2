@@ -316,6 +316,16 @@
 
 **本项措辞边界**：记录不使用"误报/放行/豁免"；3 项均为审计提出、lead 已独立复算成立的设计属性/设置项，按负责人放行意见逐条落实，非默认接受。
 
+#### ②③ 完成登记（commit `c71f0af`，2026-09-16，Lead 独立复验）
+
+| 项 | 落地 commit | Lead 独立验收（非采信自报） |
+|---|---|---|
+| ① SMD 属性 | `7a15438` | `.kicad_pcb` +20/-0；27 封装 SMD=21/TH=0/EXCL=6；`--smd-only`=21 行与无过滤一致；15/15 门 exit=0 |
+| ② 网络类线宽 | `c71f0af` | `git diff` = 仅 `.kicad_pro` 2 行（0.123→0.1575m）；15/15 门 exit=0；九对 P/N 长度/skew 与改前基线逐项一致；DRC 无新增 |
+| ③ 18 封装入项目库 | `c71f0af` | PCB 18 位号 lib_id 改指 + 18 新库文件 + `.kicad_sch` 18 行属性同步（Lead 补齐）+ `lib_footprint_mismatch` ignore→warning；25/25 封装板内↔库逐位等价（新脚本 `verify_lib_footprint_equivalence.py`）；15/15 门 exit=0（`verify_export_ready` FAIL→PASS）；DRC 0 unconnected / 0 footprint errors / `lib_footprint_mismatch` 0 违规，仅剩 4 warning=H6/H7 courtyard（⑪ A-1，非新增）；ERC 0；**铜层 Gerber 11 层+gbrjob+钻孔去时间戳后逐字节零差异** |
+
+**注**：③ 的铜层部分（PCB 改指 + 库文件 + `.kicad_pro` 提醒）由 Copper 执行；`.kicad_sch` 18 行 Footprint 属性同步在 Copper 两次空 idle 未回报后由 **Lead 直接补齐**（纯属性字符串改动、零连线漂移，`git diff` 已核实），随后 Lead 独立完成全链路验收。提交 author 统一 anonsabr，归因见执行记录。
+
 ## 最终行动清单
 
 1. 在当前 BOM/CPL 在线预览中确认料号、Top 面、旋转和焊膏叠加。
