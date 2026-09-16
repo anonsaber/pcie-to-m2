@@ -1,0 +1,60 @@
+=== 第 16 号门禁 audit_body_envelope.py：本体包络审计（原始输出）===
+
+复现命令（在仓库根）：
+  python3 tools/audit_body_envelope.py        # 当前树（已修复）
+  python3 tools/audit_body_envelope.py --list-all   # 列出全部器件对
+
+判定语义：
+  净距 < 0 mm  → 本体重叠（FAIL，exit 1）
+  0 ≤ 净距 < 0.30 mm → 紧邻（信息性，不阻塞，exit 0）
+  净距 ≥ 0.30 mm → 通过
+
+包络来源优先级：
+  数据手册最大外形（内置表）→ 板内 F.Fab → 库 F.Fab → courtyard 代理（标注）
+  （焊盘并集不作为本体来源——同网焊盘有意重叠会误报）
+
+------------------------------------------------------------
+基线（整改前，提交 a889e10^ = 50d54d0，CSS1 @ 10.90/11.40）
+------------------------------------------------------------
+audit_body_envelope: SMD footprints=21 verified + 0 unverifiable  pairs=210
+  body overlaps (clearance < 0 mm)      : 1
+  tight clearances (< 0.30 mm)     : 4
+  OVERLAP  CSS1 <-> L1: clearance -4.7000 mm (dx=-4.700, dy=-0.250)
+  TIGHT    CCOMP1 <-> RCOMP1: clearance +0.0000 mm (dx=+0.000, dy=-0.000)
+  TIGHT    CSS1 <-> U1: clearance +0.0500 mm (dx=-0.050, dy=+0.050)
+  TIGHT    U1 <-> CBOOT1: clearance +0.1803 mm (dx=+0.150, dy=+0.100)
+  TIGHT    U1 <-> CIN1: clearance +0.2828 mm (dx=+0.200, dy=+0.200)
+
+RESULT: FAIL -- body envelopes interpenetrate.
+exit=1
+
+  注：CSS1 包络 x[9.600,12.200] y[10.950,11.850]；L1 包络 x[7.500,14.900] y[4.400,11.200]。
+  Y 向重叠 = L1 顶 11.200 − CSS1 底 10.950 = 0.250 mm（负 clearance 表示物理碰撞）。
+  CSS1↔U1 在基线亦为紧邻（+0.05 mm），整改① 移动 CSS1 后该对消失（不在紧邻名单）。
+
+------------------------------------------------------------
+修复后（提交 77a5e59，CSS1 @ 12.30/12.20）
+------------------------------------------------------------
+audit_body_envelope: SMD footprints=21 verified + 0 unverifiable  pairs=210
+  body overlaps (clearance < 0 mm)      : 0
+  tight clearances (< 0.30 mm)     : 3
+  TIGHT    CCOMP1 <-> RCOMP1: clearance +0.0000 mm (dx=+0.000, dy=-0.000)
+  TIGHT    U1 <-> CBOOT1: clearance +0.1803 mm (dx=+0.150, dy=+0.100)
+  TIGHT    U1 <-> CIN1: clearance +0.2828 mm (dx=+0.200, dy=+0.200)
+
+RESULT: PASS -- no body overlap; 3 tight clearance review item(s).
+exit=0
+
+  注：CSS1 包络 x[11.200,13.400] y[11.500,12.900]；L1 包络 x[7.500,14.900] y[4.400,11.200]。
+  CSS1 底 11.500 − L1 顶 11.200 = 净距 +0.300 mm（恰好达阈值，非紧邻带）。
+
+------------------------------------------------------------
+3 项紧邻（信息性，不阻塞）说明
+------------------------------------------------------------
+1. CCOMP1 <-> RCOMP1  (+0.000 mm)：补偿网络 R-C 对，设计上并排放置；
+   两 0603 最大外形（含公差）恰好相贴，标称本体有间隙。
+2. U1 <-> CBOOT1  (+0.180 mm)：启动电容，须贴近稳压器 BS 脚；
+3. U1 <-> CIN1  (+0.282 mm)：输入电容，须贴近稳压器输入脚。
+
+  三对均为功能约束型贴近；按数据手册最大外形（最坏情形）不重叠；
+  门禁按语义输出为信息性（exit 0），不阻塞制造导出。

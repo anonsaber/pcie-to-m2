@@ -1,0 +1,55 @@
+# 16 号门禁 audit_body_envelope 落盘态输出（exit=0）
+audit_body_envelope: SMD footprints=21 verified + 0 unverifiable  pairs=210
+  body overlaps (clearance < 0 mm)      : 0
+  tight clearances (< 0.30 mm)     : 3
+  TIGHT    CCOMP1 <-> RCOMP1: clearance +0.0000 mm (dx=+0.000, dy=-0.000)
+  TIGHT    U1 <-> CBOOT1: clearance +0.1803 mm (dx=+0.150, dy=+0.100)
+  TIGHT    U1 <-> CIN1: clearance +0.2828 mm (dx=+0.200, dy=+0.200)
+
+Envelope sources:
+  CSS1       manufacturer max body 1.7x0.9 mm (datasheet; file graphics enlarged where shorter)
+               x[  11.200,  13.400] y[  11.500,  12.900]
+  RACT1      library courtyard proxy (PCIE_M2_RACT1@20260916)
+               x[   4.100,   5.900] y[  24.200,  25.200]
+  DACT1      library courtyard proxy (PCIE_M2_DACT1@20260916)
+               x[   6.600,   8.400] y[  24.200,  25.200]
+  L1         manufacturer max body 6.0x6.8 mm (datasheet; file graphics enlarged where shorter)
+               x[   7.500,  14.900] y[   4.400,  11.200]
+  RPEDET1    library courtyard proxy (PCIE_M2_RPEDET1@20260916)
+               x[  16.950,  20.050] y[   5.600,   6.900]
+  U1         board F.Fab (line 1415)
+               x[   5.750,   9.650] y[  11.900,  16.900]
+  CIN1       library courtyard proxy (PCIE_M2_CIN1@20260916)
+               x[   1.250,   5.550] y[  17.100,  18.900]
+  C4         library courtyard proxy (PCIE_M2_C4@20260916)
+               x[  45.250,  46.750] y[   0.650,   3.350]
+  C2         library courtyard proxy (PCIE_M2_C2@20260916)
+               x[  37.100,  38.900] y[   0.050,   3.950]
+  CIN2       library courtyard proxy (PCIE_M2_CIN2@20260916)
+               x[   1.250,   5.550] y[  19.500,  21.300]
+  RFB1       library courtyard proxy (PCIE_M2_RFB1@20260916)
+               x[   6.300,   8.100] y[  18.700,  19.700]
+  CCOMP1     library courtyard proxy (PCIE_M2_CCOMP1@20260916)
+               x[  12.400,  13.200] y[  13.800,  15.400]
+  CBOOT1     library courtyard proxy (PCIE_M2_CBOOT1@20260916)
+               x[   4.400,   5.600] y[   9.400,  11.800]
+  RCOMP1     library courtyard proxy (PCIE_M2_RCOMP1@20260916)
+               x[  11.600,  12.400] y[  15.400,  17.000]
+  C1         library courtyard proxy (PCIE_M2_C1@20260916)
+               x[  33.100,  34.900] y[   0.050,   3.950]
+  REN1       library courtyard proxy (PCIE_M2_REN1@20260916)
+               x[   2.450,   5.550] y[   3.350,   4.650]
+  COUT2      library courtyard proxy (PCIE_M2_COUT2@20260916)
+               x[  16.300,  19.700] y[   2.100,   3.900]
+  C3         library courtyard proxy (PCIE_M2_C3@20260916)
+               x[  41.250,  42.750] y[   0.650,   3.350]
+  J2         board F.Fab (line 3409)
+               x[  21.300,  30.600] y[   3.050,  24.950]
+  RFB2       library courtyard proxy (PCIE_M2_RFB2@20260916)
+               x[   8.900,  10.700] y[  18.700,  19.700]
+  COUT1      library courtyard proxy (PCIE_M2_COUT1@20260916)
+               x[  12.300,  15.700] y[   2.100,   3.900]
+
+RESULT: PASS -- no body overlap; 3 tight clearance review item(s).
+
+# --tight-only

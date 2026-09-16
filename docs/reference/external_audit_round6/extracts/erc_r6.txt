@@ -1,0 +1,3 @@
+# ERC（kicad-cli sch erc --severity-all）
+Found 0 violations
+Saved ERC Report to PCIe_to_M2-erc.rpt
