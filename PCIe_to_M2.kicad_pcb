@@ -1477,6 +1477,39 @@
 		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
+			(start -2 -2.55)
+			(end 2 -2.55)
+			(stroke
+				(width 0.12)
+				(type default)
+			)
+			(layer "F.SilkS")
+			(uuid "2296965d-f49a-4e78-8f51-9840f181b977")
+		)
+		(fp_circle
+			(center -2.25 -2.5)
+			(end -2.35 -2.5)
+			(stroke
+				(width 0.12)
+				(type default)
+			)
+			(fill yes)
+			(layer "F.SilkS")
+			(uuid "8a50ecec-6d1a-4cca-8e20-f139774d1ae8")
+		)
+		(fp_rect
+			(start -1.95 -2.5)
+			(end 1.95 2.5)
+			(stroke
+				(width 0.1)
+				(type default)
+			)
+			(fill no)
+			(layer "F.Fab")
+			(uuid "18a101b9-f966-442f-907b-d5cece1ca407")
+		)
+
+		(fp_line
 			(start -3.4 -2.6)
 			(end 3.4 -2.6)
 			(stroke

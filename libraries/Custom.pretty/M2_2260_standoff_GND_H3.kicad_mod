@@ -4,6 +4,7 @@
 	(at 84 13)
 	(property "Reference" "H3" (at 0 -3.4 0) (layer "F.SilkS") (hide yes) (uuid "51e3ede1-5300-4e45-a13c-02c71326bdd4") (effects (font (size 1 1) (thickness 0.15))))
 	(property "Value" "M2_2260_standoff_GND" (at 0 3.4 0) (layer "F.Fab") (hide yes) (uuid "29f394a7-b0a6-4100-9ea3-65cb5a632264") (effects (font (size 1 1) (thickness 0.15))))
+	(attr exclude_from_pos_files exclude_from_bom)
 	(pad "" thru_hole circle
 		(at 0 0)
 		(size 6 6)

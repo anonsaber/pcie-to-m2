@@ -12,21 +12,21 @@
 | `J2` | M.2 M-Key 插座，67P、0.5 mm 间距、直角 SMT、4.2 mm | UMAX | `91302-42-067RDM` | `C601195` | `Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195` | `待人工确认`（设计工作已完成；嘉立创预览已接受；实际插入方向和首件机械配合待确认） |
 | `U1` | 4.5–23 V 输入、3 A 同步降压、SOP-8 裸露焊盘、340 kHz | Richtek | `RT8296AHZSP` | `C259730` | `Production:RT8296AHZSP_SOP8_EP_Option1_JLC_C259730` | `待原型实测`（国内目录、Richtek Option-1 外形、项目封装和四个散热过孔已核验；服务器端焊膏/贴装预览、启动和满载热稳定性待验证） |
 | `L1` | `10 uH` 功率电感，额定/饱和 4 A / 5 A，68 mΩ，模压，最大 7.4×6.6×3.0 mm | CENKER | `CKST0603-10uH/M` | `C3002639` | `Production:L_CKST0603_7p4x6p6_JLC_C3002639` | `待原型实测`（国内详情页及所链接图纸已核验；正式焊盘已修正；温升和饱和裕量待实测） |
-| `CIN1`, `CIN2` | `10 uF / 50 V` 输入电容，1206，X7R | CCTC | `TCC1206X7R106K500HT` | `C5449000` | `Capacitor_SMD:C_1206_3216Metric` | `待原型实测`（国内目录已核验；直流偏压后的有效容量和输入纹波能力待验证） |
-| `COUT1`, `COUT2` | `22 uF` 输出电容，0805，16 V，X5R | TDK | `C2012X5R1C226KT000E` | `C76637` | `Capacitor_SMD:C_0805_2012Metric` | `待原型实测`（国内目录、器件尺寸和标准 0805 封装已核验；直流偏压后有效容量和瞬态余量待验证） |
-| `CBOOT1` | `100 nF` 自举电容，0603，50 V，X7R | CCTC | `TCC0603X7R104K500CT` | `C282519` | `Capacitor_SMD:C_0603_1608Metric` | `待原型实测`（设计工作已完成；嘉立创已接受；启动和稳定性待验证） |
-| `CSS1` | `0.1 uF` 软启动电容，0603，50 V，X7R | CCTC | `TCC0603X7R104K500CT` | `C282519` | `Capacitor_SMD:C_0603_1608Metric` | `待原型实测`（设计工作已完成；嘉立创已接受；软启动待验证） |
-| `CCOMP1` | `3.3 nF` 补偿电容，0603，50 V，X7R | Samsung | `CL10B332KB8NNNC` | `C1613` | `Capacitor_SMD:C_0603_1608Metric` | `待原型实测`（设计值已由资料确认；嘉立创最终预览和原型稳定性待验证） |
+| `CIN1`, `CIN2` | `10 uF / 50 V` 输入电容，1206，X7R | CCTC | `TCC1206X7R106K500HT` | `C5449000` | `Production:PCIE_M2_CIN1@20260916`、`Production:PCIE_M2_CIN2@20260916` | `待原型实测`（国内目录已核验；直流偏压后的有效容量和输入纹波能力待验证） |
+| `COUT1`, `COUT2` | `22 uF` 输出电容，0805，16 V，X5R | TDK | `C2012X5R1C226KT000E` | `C76637` | `Production:PCIE_M2_COUT1@20260916`（COUT1）、`Production:PCIE_M2_COUT2@20260916`（COUT2） | `待原型实测`（国内目录、器件尺寸和标准 0805 封装已核验；直流偏压后有效容量和瞬态余量待验证） |
+| `CBOOT1` | `100 nF` 自举电容，0603，50 V，X7R | CCTC | `TCC0603X7R104K500CT` | `C282519` | `Production:PCIE_M2_CBOOT1@20260916` | `待原型实测`（设计工作已完成；嘉立创已接受；启动和稳定性待验证） |
+| `CSS1` | `0.1 uF` 软启动电容，0603，50 V，X7R | CCTC | `TCC0603X7R104K500CT` | `C282519` | `Production:PCIE_M2_CSS1@20260916` | `待原型实测`（设计工作已完成；嘉立创已接受；软启动待验证） |
+| `CCOMP1` | `3.3 nF` 补偿电容，0603，50 V，X7R | Samsung | `CL10B332KB8NNNC` | `C1613` | `Production:PCIE_M2_CCOMP1@20260916` | `待原型实测`（设计值已由资料确认；嘉立创最终预览和原型稳定性待验证） |
 | `CP`（历史预留） | DNP / 开路 | — | — | — | 当前正式原理图和 PCB 均无实体器件/焊盘 | `已淘汰`（旧补偿预留概念；当前采购、焊接和飞线均禁止，只有稳定性验证明确需要且重新完成设计审查后才能引入） |
-| `RFB1` | `75 kOhm` 反馈上拉，0603，1% | UNI-ROYAL | `0603WAF7502T5E` | `C23242` | `Resistor_SMD:R_0603_1608Metric` | `已锁定`（国内目录、原理图、PCB、BOM 和网络一致性检查均匹配；库存仍须下单时复核） |
-| `RFB2` | `24 kOhm` 反馈下拉，0603，1% | UNI-ROYAL | `0603WAF2402T5E` | `C23352` | `Resistor_SMD:R_0603_1608Metric` | `已锁定`（国内目录、原理图、PCB、BOM 和网络一致性检查均匹配；库存仍须下单时复核） |
-| `RCOMP1` | `13 kOhm` 补偿电阻，0603，1% | UNI-ROYAL | `0603WAF1302T5E` | `C22797` | `Resistor_SMD:R_0603_1608Metric` | `待原型实测`（设计值已由资料确认；嘉立创最终预览和原型稳定性待验证） |
-| `REN1` | `100 kOhm` 使能上拉，0603，1% | UNI-ROYAL | `0603WAF1003T5E` | `C25803` | `Resistor_SMD:R_0603_1608Metric` | `待原型实测`（设计工作已完成；嘉立创最终预览和原型启动待验证） |
-| `RACT1` | 活动指示灯电阻，`2.2 kOhm`，0603 | UNI-ROYAL | `0603WAF2201T5E` | `C4190` | `Resistor_SMD:R_0603_1608Metric` | `待原型实测`（设计工作已完成；原型亮度和活动信号待验证） |
-| `RPEDET1` | PEDET 上拉，`4.7 kOhm`，0603 | UNI-ROYAL | `0603WAF4701T5E` | `C23162` | `Resistor_SMD:R_0603_1608Metric` | `已锁定`（国内目录、原理图、PCB、BOM 和网络一致性检查均匹配；**必须贴装**——本卡为 M.2 插座平台侧，平台侧 PEDET 上拉为规范要求，见 `docs/reference/m2_pin69_pedet/PEDET_forensics_report.md`） |
-| `DACT1` | 绿色活动指示灯，0603 | NationStar | `NCD0603G1` | `C84267` | `LED_SMD:LED_0603_1608Metric` | `待原型实测`（嘉立创已接受；CPL 已记录 Top/180°；原型亮度待验证） |
-| `C1`, `C2` | M.2 大容量去耦，`22 uF / 16 V` | TDK | `C2012X5R1C226KT000E` | `C76637` | `Capacitor_SMD:C_0805_2012Metric` | `待原型实测`（嘉立创已接受；原型电源纹波、瞬态和直流偏压待验证） |
-| `C3`, `C4` | M.2 高频去耦，`100 nF / 50 V` | CCTC | `TCC0603X7R104K500CT` | `C282519` | `Capacitor_SMD:C_0603_1608Metric` | `待原型实测`（嘉立创已接受；原型电源噪声和装配待验证） |
+| `RFB1` | `75 kOhm` 反馈上拉，0603，1% | UNI-ROYAL | `0603WAF7502T5E` | `C23242` | `Production:PCIE_M2_RFB1@20260916` | `已锁定`（国内目录、原理图、PCB、BOM 和网络一致性检查均匹配；库存仍须下单时复核） |
+| `RFB2` | `24 kOhm` 反馈下拉，0603，1% | UNI-ROYAL | `0603WAF2402T5E` | `C23352` | `Production:PCIE_M2_RFB2@20260916` | `已锁定`（国内目录、原理图、PCB、BOM 和网络一致性检查均匹配；库存仍须下单时复核） |
+| `RCOMP1` | `13 kOhm` 补偿电阻，0603，1% | UNI-ROYAL | `0603WAF1302T5E` | `C22797` | `Production:PCIE_M2_RCOMP1@20260916` | `待原型实测`（设计值已由资料确认；嘉立创最终预览和原型稳定性待验证） |
+| `REN1` | `100 kOhm` 使能上拉，0603，1% | UNI-ROYAL | `0603WAF1003T5E` | `C25803` | `Production:PCIE_M2_REN1@20260916` | `待原型实测`（设计工作已完成；嘉立创最终预览和原型启动待验证） |
+| `RACT1` | 活动指示灯电阻，`2.2 kOhm`，0603 | UNI-ROYAL | `0603WAF2201T5E` | `C4190` | `Production:PCIE_M2_RACT1@20260916` | `待原型实测`（设计工作已完成；原型亮度和活动信号待验证） |
+| `RPEDET1` | PEDET 上拉，`4.7 kOhm`，0603 | UNI-ROYAL | `0603WAF4701T5E` | `C23162` | `Production:PCIE_M2_RPEDET1@20260916` | `已锁定`（国内目录、原理图、PCB、BOM 和网络一致性检查均匹配；**必须贴装**——本卡为 M.2 插座平台侧，平台侧 PEDET 上拉为规范要求，见 `docs/reference/m2_pin69_pedet/PEDET_forensics_report.md`） |
+| `DACT1` | 绿色活动指示灯，0603 | NationStar | `NCD0603G1` | `C84267` | `Production:PCIE_M2_DACT1@20260916` | `待原型实测`（嘉立创已接受；CPL 已记录 Top/180°；原型亮度待验证） |
+| `C1`, `C2` | M.2 大容量去耦，`22 uF / 16 V` | TDK | `C2012X5R1C226KT000E` | `C76637` | `Production:PCIE_M2_C1@20260916`（C1）、`Production:PCIE_M2_C2@20260916`（C2） | `待原型实测`（嘉立创已接受；原型电源纹波、瞬态和直流偏压待验证） |
+| `C3`, `C4` | M.2 高频去耦，`100 nF / 50 V` | CCTC | `TCC0603X7R104K500CT` | `C282519` | `Production:PCIE_M2_C3@20260916`（C3）、`Production:PCIE_M2_C4@20260916`（C4） | `待原型实测`（嘉立创已接受；原型电源噪声和装配待验证） |
 
 ### 当前器件保留规则
 
@@ -49,15 +49,15 @@
 | `J2` | M.2 M-key | `Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195` |
 | `U1` | RT8296AHZSP | SOP-8 裸露焊盘（exposed pad）；引脚 1=BOOT、2=VIN、3=SW、4/9=GND、5=FB、6=COMP、7=EN、8=SS |
 | `L1` | 10 uH | `Production:L_CKST0603_7p4x6p6_JLC_C3002639`；国内图纸推荐焊盘中心距 6.05 mm、单焊盘 2.35×3.5 mm |
-| `CIN1`, `CIN2` | 10 uF / 50 V | 1206 陶瓷（ceramic） |
-| `COUT1`, `COUT2` | 22 uF | 0805 陶瓷（ceramic） |
-| `CBOOT1`, `CSS1`, `CCOMP1` | 100 nF / 100 nF / 3.3 nF | 0603 陶瓷（ceramic） |
+| `CIN1`, `CIN2` | 10 uF / 50 V | `Production:PCIE_M2_CIN1@20260916` / `Production:PCIE_M2_CIN2@20260916`（1206 陶瓷） |
+| `COUT1`, `COUT2` | 22 uF | `Production:PCIE_M2_COUT1@20260916` / `Production:PCIE_M2_COUT2@20260916`（0805 陶瓷） |
+| `CBOOT1`, `CSS1`, `CCOMP1` | 100 nF / 100 nF / 3.3 nF | `Production:PCIE_M2_CBOOT1@20260916` / `Production:PCIE_M2_CSS1@20260916` / `Production:PCIE_M2_CCOMP1@20260916`（0603 陶瓷） |
 
 `CP` 只存在于历史设计说明中；当前正式原理图、PCB、采购 BOM 和 CPL 均不包含该位号。对当前首板装配而言，`CP` 的唯一允许处理是 DNP/不安装，不得把其他空白、测试点或相邻焊盘识别成 `CP`。
-| `RFB1`, `RFB2`, `RCOMP1`, `REN1`, `RACT1` | 电阻 | 0603 |
-| `DACT1` | 发光二极管（LED） | `LED_SMD:LED_0603_1608Metric` |
-| `C1`, `C2` | 22 uF / 16 V | `Capacitor_SMD:C_0805_2012Metric` |
-| `C3`, `C4` | 100 nF / 50 V | `Capacitor_SMD:C_0603_1608Metric` |
+| `RFB1`, `RFB2`, `RCOMP1`, `REN1`, `RACT1` | 电阻 | `Production:PCIE_M2_RFB1@20260916` / `Production:PCIE_M2_RFB2@20260916` / `Production:PCIE_M2_RCOMP1@20260916` / `Production:PCIE_M2_REN1@20260916` / `Production:PCIE_M2_RACT1@20260916`（0603） |
+| `DACT1` | 发光二极管（LED） | `Production:PCIE_M2_DACT1@20260916` |
+| `C1`, `C2` | 22 uF / 16 V | `Production:PCIE_M2_C1@20260916` / `Production:PCIE_M2_C2@20260916` |
+| `C3`, `C4` | 100 nF / 50 V | `Production:PCIE_M2_C3@20260916` / `Production:PCIE_M2_C4@20260916` |
 
 ## 2. 降压稳压器 - RT8296AHZSP / C259730
 

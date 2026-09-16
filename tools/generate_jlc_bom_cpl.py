@@ -26,17 +26,29 @@ PARTS = [
     ("M.2 M-Key socket 4.2mm 67P right-angle", "J2", "Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195", "C601195", "UMAX", "91302-42-067RDM"),
     ("RT8296AHZSP 3A synchronous buck", "U1", "Production:RT8296AHZSP_SOP8_EP_Option1_JLC_C259730", "C259730", "Richtek", "RT8296AHZSP"),
     ("10uH 4A Irms 5A Isat inductor", "L1", "Production:L_CKST0603_7p4x6p6_JLC_C3002639", "C3002639", "CENKER", "CKST0603-10uH/M"),
-    ("10uF 50V X7R 1206", "CIN1,CIN2", "Capacitor_SMD:C_1206_3216Metric", "C5449000", "CCTC", "TCC1206X7R106K500HT"),
-    ("22uF 16V X5R 0805", "COUT1,COUT2,C1,C2", "Capacitor_SMD:C_0805_2012Metric", "C76637", "TDK", "C2012X5R1C226KT000E"),
-    ("100nF 50V X7R 0603", "CBOOT1,CSS1,C3,C4", "Capacitor_SMD:C_0603_1608Metric", "C282519", "CCTC", "TCC0603X7R104K500CT"),
-    ("3.3nF 50V X7R 0603", "CCOMP1", "Capacitor_SMD:C_0603_1608Metric", "C1613", "Samsung Electro-Mechanics", "CL10B332KB8NNNC"),
-    ("75k 1% 0603 feedback resistor", "RFB1", "Resistor_SMD:R_0603_1608Metric", "C23242", "UNI-ROYAL", "0603WAF7502T5E"),
-    ("24k 1% 0603 feedback resistor", "RFB2", "Resistor_SMD:R_0603_1608Metric", "C23352", "UNI-ROYAL", "0603WAF2402T5E"),
-    ("13k 1% 0603 compensation resistor", "RCOMP1", "Resistor_SMD:R_0603_1608Metric", "C22797", "UNI-ROYAL", "0603WAF1302T5E"),
-    ("100k 1% 0603 enable resistor", "REN1", "Resistor_SMD:R_0603_1608Metric", "C25803", "UNI-ROYAL", "0603WAF1003T5E"),
-    ("2.2k 0603 activity LED resistor", "RACT1", "Resistor_SMD:R_0603_1608Metric", "C4190", "UNI-ROYAL", "0603WAF2201T5E"),
-    ("4.7k 0603 PEDET pull-up", "RPEDET1", "Resistor_SMD:R_0603_1608Metric", "C23162", "UNI-ROYAL", "0603WAF4701T5E"),
-    ("Green activity LED 0603", "DACT1", "LED_SMD:LED_0603_1608Metric", "C84267", "NationStar", "NCD0603G1"),
+    # 5th-audit round3 item ③: each of the 18 SMD passives now points at its own
+    # project lib file Production:PCIE_M2_<REF>@20260916 (board instances migrated
+    # in round 5). The 18 rows are split per-ref so the Footprint column and the
+    # pcb/sch footprint check are per-reference; identical LCSC parts stay one row
+    # per ref (comment/value/LCSC/mfr unchanged, only granularity is finer).
+    ("10uF 50V X7R 1206", "CIN1", "Production:PCIE_M2_CIN1@20260916", "C5449000", "CCTC", "TCC1206X7R106K500HT"),
+    ("10uF 50V X7R 1206", "CIN2", "Production:PCIE_M2_CIN2@20260916", "C5449000", "CCTC", "TCC1206X7R106K500HT"),
+    ("22uF 16V X5R 0805", "COUT1", "Production:PCIE_M2_COUT1@20260916", "C76637", "TDK", "C2012X5R1C226KT000E"),
+    ("22uF 16V X5R 0805", "COUT2", "Production:PCIE_M2_COUT2@20260916", "C76637", "TDK", "C2012X5R1C226KT000E"),
+    ("22uF 16V X5R 0805", "C1", "Production:PCIE_M2_C1@20260916", "C76637", "TDK", "C2012X5R1C226KT000E"),
+    ("22uF 16V X5R 0805", "C2", "Production:PCIE_M2_C2@20260916", "C76637", "TDK", "C2012X5R1C226KT000E"),
+    ("100nF 50V X7R 0603", "CBOOT1", "Production:PCIE_M2_CBOOT1@20260916", "C282519", "CCTC", "TCC0603X7R104K500CT"),
+    ("100nF 50V X7R 0603", "CSS1", "Production:PCIE_M2_CSS1@20260916", "C282519", "CCTC", "TCC0603X7R104K500CT"),
+    ("100nF 50V X7R 0603", "C3", "Production:PCIE_M2_C3@20260916", "C282519", "CCTC", "TCC0603X7R104K500CT"),
+    ("100nF 50V X7R 0603", "C4", "Production:PCIE_M2_C4@20260916", "C282519", "CCTC", "TCC0603X7R104K500CT"),
+    ("3.3nF 50V X7R 0603", "CCOMP1", "Production:PCIE_M2_CCOMP1@20260916", "C1613", "Samsung Electro-Mechanics", "CL10B332KB8NNNC"),
+    ("75k 1% 0603 feedback resistor", "RFB1", "Production:PCIE_M2_RFB1@20260916", "C23242", "UNI-ROYAL", "0603WAF7502T5E"),
+    ("24k 1% 0603 feedback resistor", "RFB2", "Production:PCIE_M2_RFB2@20260916", "C23352", "UNI-ROYAL", "0603WAF2402T5E"),
+    ("13k 1% 0603 compensation resistor", "RCOMP1", "Production:PCIE_M2_RCOMP1@20260916", "C22797", "UNI-ROYAL", "0603WAF1302T5E"),
+    ("100k 1% 0603 enable resistor", "REN1", "Production:PCIE_M2_REN1@20260916", "C25803", "UNI-ROYAL", "0603WAF1003T5E"),
+    ("2.2k 0603 activity LED resistor", "RACT1", "Production:PCIE_M2_RACT1@20260916", "C4190", "UNI-ROYAL", "0603WAF2201T5E"),
+    ("4.7k 0603 PEDET pull-up", "RPEDET1", "Production:PCIE_M2_RPEDET1@20260916", "C23162", "UNI-ROYAL", "0603WAF4701T5E"),
+    ("Green activity LED 0603", "DACT1", "Production:PCIE_M2_DACT1@20260916", "C84267", "NationStar", "NCD0603G1"),
 ]
 
 EXPECTED_PLACEMENT = {

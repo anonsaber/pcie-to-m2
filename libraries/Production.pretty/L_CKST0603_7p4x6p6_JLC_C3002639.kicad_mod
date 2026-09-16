@@ -2,6 +2,7 @@
 	(layer "F.Cu")
 	(descr "CENKER CKST0603-10uH/M, JLC C3002639; land pattern H=6.05 I=2.35 J=3.5 mm from the datasheet linked by the JLC China SMT catalog")
 	(tags "power inductor 10uH C3002639 CKST0603")
+	(attr smd)
 	(property "Reference" "L?" (at 0 -4.1 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.1))))
 	(property "Value" "CKST0603-10uH/M" (at 0 4.1 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.1))))
 	(property "Datasheet" "https://www.jlc-smt.com/lcsc/detail/C3002639.html" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1.27 1.27))))
