@@ -40,6 +40,7 @@ AUDITS = (
     "audit_manufacturing_claims.py",
     "audit_jlc_dfm_constraints.py",
     "audit_document_drift.py",
+    "audit_body_envelope.py",
 )
 
 FORMAL_INPUTS = (

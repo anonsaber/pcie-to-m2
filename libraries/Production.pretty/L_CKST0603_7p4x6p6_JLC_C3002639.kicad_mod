@@ -12,8 +12,8 @@
 	(pad "2" smd roundrect (at 3.025 0 0) (size 2.35 3.5) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.08) (uuid "86441fd7-5803-4d80-83b9-b9f0fbcff61b"))
 	(embedded_fonts no)
 		(fp_line
-			(start -4.2 -3.3)
-			(end 4.2 -3.3)
+			(start -3.75 -3.55)
+			(end 3.75 -3.55)
 			(stroke
 				(width 0.05)
 				(type default)
@@ -22,8 +22,8 @@
 			(uuid "9c29098b-e111-5bf0-b0af-5284f4dbd7df")
 		)
 		(fp_line
-			(start 4.2 -3.3)
-			(end 4.2 3.3)
+			(start 3.75 -3.55)
+			(end 3.75 3.55)
 			(stroke
 				(width 0.05)
 				(type default)
@@ -32,8 +32,8 @@
 			(uuid "85582fca-da08-52bb-bc2e-2ca018928bb4")
 		)
 		(fp_line
-			(start 4.2 3.3)
-			(end -4.2 3.3)
+			(start 3.75 3.55)
+			(end -3.75 3.55)
 			(stroke
 				(width 0.05)
 				(type default)
@@ -42,8 +42,8 @@
 			(uuid "73daa45e-3698-519f-996d-251184a746fd")
 		)
 		(fp_line
-			(start -4.2 3.3)
-			(end -4.2 -3.3)
+			(start -3.75 3.55)
+			(end -3.75 -3.55)
 			(stroke
 				(width 0.05)
 				(type default)
