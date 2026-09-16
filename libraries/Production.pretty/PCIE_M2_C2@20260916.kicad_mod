@@ -1,0 +1,122 @@
+	(footprint "PCIE_M2_C2@20260916"
+		(layer "F.Cu")
+		(attr smd)
+		(uuid "5bec99e6-f68c-4476-9421-d09925aab3c0")
+		(at 38 2 90)
+		(property "Reference" "C2"
+			(at 0 -1.1 90)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "62ab344b-909e-48c7-9b2a-c1e26cc616af")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.1)
+				)
+			)
+		)
+		(property "Value" "22uF 16V"
+			(at 0 1.1 90)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "9d75b4dc-dad4-480d-bb7c-944856613998")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.1)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.jlc-smt.com/lcsc/detail/C76637.html"
+			(at 0 0 90)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "263e60ca-8331-46e9-9d0d-b3159fdd4610")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "TDK C2012X5R1C226KT000E, 22uF 16V X5R 0805; JLC domestic SMT C76637; KiCad IPC nominal 0805 land pattern"
+			(at 0 0 90)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "f7ca5839-fa91-4721-9c13-a078047f0236")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "JLCPCB" "C76637"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "0ab291a7-8648-4dce-911f-fea6cd0a396e")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_line
+			(start 1.95 -0.9)
+			(end 1.95 0.9)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "898efcc4-2399-5cfa-8b0d-37a8959fff1c")
+		)
+		(fp_line
+			(start -1.95 -0.9)
+			(end 1.95 -0.9)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "343d0aea-f70c-59b5-a7c3-a30061db5de5")
+		)
+		(fp_line
+			(start 1.95 0.9)
+			(end -1.95 0.9)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "bd8709c9-0f06-569e-bb78-11df1e646298")
+		)
+		(fp_line
+			(start -1.95 0.9)
+			(end -1.95 -0.9)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "b26f73f9-0674-58ac-9c09-636e2f10e6e6")
+		)
+		(pad "1" smd roundrect
+			(at 0.95 0 90)
+			(size 1 1.45)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(roundrect_rratio 0.2)
+			(net "/+3V3")
+			(uuid "b0a51ab5-9e6e-4f08-bca3-5c273eea458d")
+		)
+		(pad "2" smd roundrect
+			(at -0.95 0 90)
+			(size 1 1.45)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(roundrect_rratio 0.2)
+			(net "/GND")
+			(uuid "0110d9b3-96bd-470d-84a0-d1b477e59fe9")
+		)
+		(embedded_fonts no)
+	)

@@ -261,7 +261,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Capacitor_SMD:C_0603_1608Metric"
+	(footprint "Production:PCIE_M2_CSS1@20260916"
 		(layer "F.Cu")
 		(attr smd)
 		(uuid "02826df2-e3c3-4278-88a6-5fa50d12f379")
@@ -383,7 +383,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Resistor_SMD:R_0603_1608Metric"
+	(footprint "Production:PCIE_M2_RACT1@20260916"
 		(layer "F.Cu")
 		(attr smd)
 		(uuid "099dff65-fe3d-4e48-ad88-260e791e5a56")
@@ -505,7 +505,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "LED_SMD:LED_0603_1608Metric"
+	(footprint "Production:PCIE_M2_DACT1@20260916"
 		(layer "F.Cu")
 		(attr smd)
 		(uuid "1d9a3316-baf3-4311-a92b-25df290ef1c6")
@@ -760,7 +760,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Resistor_SMD:R_0603_1608Metric"
+	(footprint "Production:PCIE_M2_RPEDET1@20260916"
 		(layer "F.Cu")
 		(attr smd)
 		(uuid "43f1644c-d06a-4833-b440-f1092a603846")
@@ -1581,7 +1581,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Capacitor_SMD:C_1206_3216Metric"
+	(footprint "Production:PCIE_M2_CIN1@20260916"
 		(layer "F.Cu")
 		(attr smd)
 		(uuid "5123ba51-8164-4bc8-a772-7ff42fa2662c")
@@ -1865,7 +1865,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Capacitor_SMD:C_0603_1608Metric"
+	(footprint "Production:PCIE_M2_C4@20260916"
 		(layer "F.Cu")
 		(attr smd)
 		(uuid "58e58d3d-5c55-4f3d-b100-d2b328c22dba")
@@ -1987,7 +1987,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Capacitor_SMD:C_0805_2012Metric"
+	(footprint "Production:PCIE_M2_C2@20260916"
 		(layer "F.Cu")
 		(attr smd)
 		(uuid "5bec99e6-f68c-4476-9421-d09925aab3c0")
@@ -2170,7 +2170,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Capacitor_SMD:C_1206_3216Metric"
+	(footprint "Production:PCIE_M2_CIN2@20260916"
 		(layer "F.Cu")
 		(attr smd)
 		(uuid "6c7b8025-df1f-4848-ad89-5a53892c3286")
@@ -2292,7 +2292,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Resistor_SMD:R_0603_1608Metric"
+	(footprint "Production:PCIE_M2_RFB1@20260916"
 		(layer "F.Cu")
 		(attr smd)
 		(uuid "780458f0-5508-4c67-9d8b-42d457bd2e11")
@@ -2414,7 +2414,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Capacitor_SMD:C_0603_1608Metric"
+	(footprint "Production:PCIE_M2_CCOMP1@20260916"
 		(layer "F.Cu")
 		(attr smd)
 		(uuid "8619d9f6-fd76-4d9b-827b-10e8c019451e")
@@ -2538,7 +2538,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Capacitor_SMD:C_0603_1608Metric"
+	(footprint "Production:PCIE_M2_CBOOT1@20260916"
 		(layer "F.Cu")
 		(attr smd)
 		(uuid "90a59be8-1c4f-4c2f-aa8a-9630ef4b4422")
@@ -2761,7 +2761,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Resistor_SMD:R_0603_1608Metric"
+	(footprint "Production:PCIE_M2_RCOMP1@20260916"
 		(layer "F.Cu")
 		(attr smd)
 		(uuid "b31411da-d081-49ed-ac40-92cf1df8dc92")
@@ -2885,7 +2885,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Capacitor_SMD:C_0805_2012Metric"
+	(footprint "Production:PCIE_M2_C1@20260916"
 		(layer "F.Cu")
 		(attr smd)
 		(uuid "b3a2ba4c-d06b-4851-a621-840c124953c1")
@@ -3007,7 +3007,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Resistor_SMD:R_0603_1608Metric"
+	(footprint "Production:PCIE_M2_REN1@20260916"
 		(layer "F.Cu")
 		(attr smd)
 		(uuid "b6eceafa-2ab1-47f0-9af4-6946ef6ee86a")
@@ -3129,7 +3129,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Capacitor_SMD:C_0805_2012Metric"
+	(footprint "Production:PCIE_M2_COUT2@20260916"
 		(layer "F.Cu")
 		(attr smd)
 		(uuid "dd3fedce-7227-40c2-ad16-874fc43ee6bb")
@@ -3251,7 +3251,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Capacitor_SMD:C_0603_1608Metric"
+	(footprint "Production:PCIE_M2_C3@20260916"
 		(layer "F.Cu")
 		(attr smd)
 		(uuid "df01015f-a1dc-4bec-87b4-6393571df945")
@@ -4378,7 +4378,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Resistor_SMD:R_0603_1608Metric"
+	(footprint "Production:PCIE_M2_RFB2@20260916"
 		(layer "F.Cu")
 		(attr smd)
 		(uuid "e269a88a-02f5-4f2f-b2a2-07fabb06b800")
@@ -4500,7 +4500,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Capacitor_SMD:C_0805_2012Metric"
+	(footprint "Production:PCIE_M2_COUT1@20260916"
 		(layer "F.Cu")
 		(attr smd)
 		(uuid "f7f512e2-7570-4db8-ad40-358b8352d4e0")

@@ -1,0 +1,122 @@
+	(footprint "PCIE_M2_C3@20260916"
+		(layer "F.Cu")
+		(attr smd)
+		(uuid "df01015f-a1dc-4bec-87b4-6393571df945")
+		(at 42 2 -90)
+		(property "Reference" "C3"
+			(at 0 -1.1 270)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "3ab4906b-781c-4cb5-821f-a457a8fc0fa5")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.1)
+				)
+			)
+		)
+		(property "Value" "100nF 50V"
+			(at 0 1.1 270)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "6a5e2e1b-2130-4150-b468-f26edd49f49d")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 270)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "739dc93e-5cdb-4e3a-9978-8fbb2bd84c43")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 270)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ff96098c-6583-40e2-a6dc-f16ac90c3c12")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "JLCPCB" "C282519"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "27db227a-5945-4f4a-b4da-7518841e6186")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_line
+			(start -1.35 0.75)
+			(end -1.35 -0.75)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "9a4f5856-b67b-538b-8ec4-c717afa75c91")
+		)
+		(fp_line
+			(start 1.35 0.75)
+			(end -1.35 0.75)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "c5d67d3f-c0c2-5c86-a23e-5488cabc73dd")
+		)
+		(fp_line
+			(start -1.35 -0.75)
+			(end 1.35 -0.75)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "fc4d63aa-d32b-53a1-916b-76bfd3542eb1")
+		)
+		(fp_line
+			(start 1.35 -0.75)
+			(end 1.35 0.75)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "f357e5a0-d9e2-50e7-9445-f047b1e6e023")
+		)
+		(pad "1" smd roundrect
+			(at -0.8 0 270)
+			(size 1 0.6)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(roundrect_rratio 0.2)
+			(net "/+3V3")
+			(uuid "8743c509-65c4-4dca-8baf-5578d8cbee6a")
+		)
+		(pad "2" smd roundrect
+			(at 0.8 0 270)
+			(size 1 0.6)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(roundrect_rratio 0.2)
+			(net "/GND")
+			(uuid "c85817cb-2422-4219-90ee-cee6bd6511fc")
+		)
+		(embedded_fonts no)
+	)
