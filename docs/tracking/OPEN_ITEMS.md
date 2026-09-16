@@ -294,6 +294,28 @@
 
 两项均属首板实测事项，不阻塞首板投样，也不产生本次设计改动。
 
+## 第五轮外部独立审计（2026-09-16，审计结论：可进入小批验证性打样；三项条件由本仓落实）
+
+项目负责人转来一次新的外部独立审计（本次**仅读取了全部 announce 声明，未读 docs、未用 Git 历史、未改工程**）。审计结论：**可以进入小批验证性打样**（使用已核对的完整贴装文件），条件是落实下面 3 项；并明确「不能将此结论等同于量产性能已验证」。审计列出 3 项待注意问题；以下每条均经 lead 独立复算核验（复算工具与数据见括号），不轻信审计原结论。
+
+**审计"通过项"交叉核验（lead 独立复跑，非转述）**：
+- ERC = 0（`kicad-cli sch erc` 复跑）；DRC 0 error、0 unconnected，**4 warning = 2×`missing_courtyard`(H6/H7) + 2×`npth_inside_courtyard`(H6/H7)**（`kicad-cli pcb drc` 复跑），与审计"与插座定位孔 courtyard 有关、无实物冲突"一致（即整改⑪ A-1 已登记的机械孔例外）。
+- 21 贴装器件 BOM/CPL 齐全：本仓 `tools/generate_jlc_bom_cpl.py` 走**无 `--smd-only`** 导出，实测 21 位号齐全（C1–C4、U1、L1、全部无源、RPEDET1、DACT1、J2）。与审计"当前已核对文件可用"一致。
+- PCIe 四通道/收发方向/差分极性/时钟/复位/供电连接：由既有门禁（`audit_external_pinmap`、`verify_schematic_pcb_parity` 等）常态覆盖，本轮未复跑（审计亦声明未读 docs、仅依 announce 与几何核对）。
+- PEDET 上拉保留、无铜尾部、2280 依赖外转接件、3.3V/3A 电源配置：与既有设计声明一致（见本文件 2026-09-14 RPEDET1 条目与 L1 风险条目）。
+
+**审计 3 项待注意问题的独立核验与处置**：
+
+| # | 审计发现 | lead 独立核验 | 处置 |
+|---|---|---|---|
+| ① | 20 贴装器件缺 SMD 属性（最实际下单风险）；`--smd-only` 导出只剩 J2，会漏掉电源芯片/电感等 | **成立（复算确认）**。板内 27 封装属性实测：仅 J2 带 `SMD`；`C1–C4/U1/L1/CIN×2/CSS1/REN1/RFB×2/COUT×2/DACT1/RACT1/CBOOT1/CCOMP1/RCOMP1/RPEDET1` 共 **20 个 attributes=0**（无 SMD 亦无 TH）；J1=EXCL_POS+EXCL_BOM、H3–H7=EXCL_POS+EXCL_BOM+BOARD_ONLY 均正确排除。`kicad-cli pcb export pos --smd-only` 实测 1 行、无过滤 21 行。 | **派单 Copper**：给 20 器件补 `smd` 属性（J1/H3–H7 不动），自证 `--smd-only`=21 且与无过滤一致 + DRC 无新增 + 15 门全跑。任务 `01a0aa0c-7308`。 |
+| ② | 高速线宽设置与实际不一致（实际 0.1575 mm、网络类默认仍 0.123 mm）；重拉线易混入不同宽度 | **成立（复算确认）**。`PCIE_DIFF` 网络类在 `.kicad_pro` `net_settings` 为 `track_width=0.123 / diff_pair_width=0.123`（旧 1080 时期值）；板内 `REFCLK_P/N、PET*、PER*` 共 **467 条差分走线实测 0.1575 mm**（3313 时期值）。现有铜不受影响，仅未来重拉线默认值漂移风险。 | **派单 Copper**：把 `PCIE_DIFF` 网络类 `track_width/diff_pair_width` 0.123→0.1575（仅 `.kicad_pro` 设置，不动任何现有铜），自证 DRC 无新增 + 差分线长度/skew 不变 + 15 门全跑。任务 `01a0aa0c-cd34`。 |
+| ③ | 18 个标准库命名封装保留自定义焊盘，`lib_footprint_mismatch` 被置 ignore；直接更新标准库会静默改焊盘尺寸/编号 | **成立（复算确认 + 与第四轮同源）**。板内 18 个封装引用官方全局库（`Resistor_SMD:R_0603`×6、`Capacitor_SMD:C_0603`×5、`C_0805`×4、`C_1206`×2、`LED_SMD:LED_0603`×1 = 18），其板内焊盘几何与官方库不一致（第四轮 §① lead 已实测：0603 板内 1.00×0.60 vs 官方 0.90×0.95 等）；`.kicad_pro` `lib_footprint_mismatch=ignore`（line 113）故 DRC 不提示。风险路径=「从库更新封装」会静默改铜。 | **派单 Copper**：把这 18 个封装**逐位号**按板内现状转存进 `Production` 项目库（沿用 J1/J2/U1/L1 既有做法，**只改 lib_id 指向本地同几何副本、不改任何铜**），并把 `lib_footprint_mismatch` 由 ignore 恢复为 warning，自证 铜层 Gerber 逐字节零差异 + DRC 无新增 + 15 门全跑。任务 `01a0aa0c-fd58`。 |
+
+**收官（lead）**：三项整改完成后由 lead 独立复跑全 15 门（`PCIE_M2_KICAD_PYTHON=1`、`PCIE_M2_KICAD_CLI=/usr/bin/kicad-cli`），并出一份**自包含、零内部路径**的给审核人员的答复（沿用第四轮 `RESPONSE_*.md` 格式），说明 3 项已如何落实及仍开放的验证边界（电源散热/高速链路需板回来实测，非静态检查可证）。任务 `01a0aa0d-16d9`。
+
+**本项措辞边界**：记录不使用"误报/放行/豁免"；3 项均为审计提出、lead 已独立复算成立的设计属性/设置项，按负责人放行意见逐条落实，非默认接受。
+
 ## 最终行动清单
 
 1. 在当前 BOM/CPL 在线预览中确认料号、Top 面、旋转和焊膏叠加。
