@@ -339,6 +339,40 @@
 - 状态结论：6 轮 ② ③ 视为完成，4 条 mismatch 全部归零并复测（DRC 维持 4 条已知 warning=H6/H7 `missing_courtyard`+`npth_inside_courtyard`，⑪ A-1，非新增；0 error / 0 unconnected）。铜线影响=0：`diff_pair_dimensions[0].width`（DRC 设计规则默认值 0.123→0.1575）与 `net_settings.net_classes.PCIE_DIFF` 的 `diff_pair_width`（`c71f0af` 已改 0.1575）在本轮**都不触碰任何已存在的走线/过孔/铺铜几何**——它只是「新建差分对」的默认线宽与 DRC 校验基准，九对 PCIE_DIFF P/N 的既有线宽（0.15/0.17/0.20/0.80）与长度/skew 保持 `c71f0af` 状态、逐项复测一致；`refill-zones` 铺铜面积不变（走线未动）。Gerber 增量（去时间戳逐字节比较，a889e10 基线 vs 本提交树）：铜层 `F_Cu/B_Cu/In1_Cu/In2_Cu`、`F/B_Mask`、`F/B_Paste`、`Edge_Cuts`、`job.gbrjob` 全部逐字节不变；**唯一文本层差异 = `F.Silkscreen` 新增 U1 2 条图元**（定位圆点半径 0.10 mm + 顶边丝印线，与库图形对齐；`F.Fab` 矩形不导出）；`F.Courtyard` 新增 CSS1/L1 边界线属整改①（`a889e10` 已含）且 courtyard 不在 12 层生产层集内。
 - 本节登记由本次提交落盘（commit `a1b73f4`；6 轮 ② ③ 的 `.kicad_pro` + 库 attr 补齐 + BOM/CPL PARTS 拆分 + 本勘误文档 + U1 board 3 图形补齐），anonsabr 归因。
 
+## 第七轮外部独立审计（2026-09-17）：评估 + 三项整改（R7-①②③）
+
+项目负责人转来第七轮外部独立审计（结论：**当前电气与机械设计可进入小批验证性打样；但保存的贴装坐标文件尚不能直接用于下单，下单前必须从当前 PCB 重新导出 CPL 并确认 CSS1=(12.3,-12.2)、0°、Top**）。审计列出 F1（CPL 坐标漂移 1.6mm）、F2（L1↔CSS1 0.55mm 包络净距）、F3（BOM 封装名）及非阻塞建议（参考地孔 4.715mm、6 处边缘 0.0185mm² 铜缝、扩大 DRC 规则下 2 条 GND/SW 走线端点不在过孔中心的 warning）。每项均经 lead 独立复算核验后逐项处置，不轻信审计原结论。
+
+### F1：CPL 坐标漂移（1.6mm）——根因＝gitignored 快照陈旧，非追踪交付物缺陷
+
+**lead 独立核验**：审计员读到的陈旧 CPL（CSS1=(10.9,-11.4)）位于 `bom/jlc_preview_current/`，该目录是 **gitignored、可再生的本地快照**（`.gitignore:19`），**不是追踪交付物**；追踪的贴装交付物是 `docs/production/BOM.md`。用 SHA-256 核对 `bom/jlc_preview_current/PCIe_to_M2_current_jlc_cpl_preview.csv`（当前树再生后）：CSS1 已回正为 `(12.300000,-12.200000)`、0°、Top，**与追踪交付物一致**。审计指控的 1.6mm 漂移是读到了一个**再生前的旧快照**，不是设计缺陷。根因：`tools/generate_manufacturing_preview.py` 只在末尾**读取** `bom/jlc_preview_current/`（`iterdir`，line ~242）做哈希，**从不刷新**它；`generate_jlc_bom_cpl.py` 负责刷新但排在 DRC/ERC 门禁之后——而 DRC 因既有 H6/H7 基线 4 条 warning 在 `--exit-code-violations` 下非零退出、中止流程，使 `generate_jlc_bom_cpl.py` 永不执行、快照永远停在上次成功时刻。**结论：设计层面无需改动；须加预览漂移自检（R7-②）防止陈旧快照再次误导审计/下单。** 本条记录不使用「误报」措辞——审计读到的旧快照确实与追踪交付物不一致，只是该快照按设计应被视为可再生的非权威缓存。
+
+### F2：L1↔CSS1 本体包络 0.55mm 净距——courtyard 口径未盖焊盘（整改 R7-①）
+
+**lead 独立核验（gate-16 `tools/audit_body_envelope.py` 复跑）**：门禁用 `BODY_MAX_MM`（L1=6.0×6.8、CSS1=1.70×0.90）→ 板 F.Fab → 库 F.Fab → courtyard 兜底 的优先级算包络，**不直接读 courtyard**。当前 L1↔CSS1 本体包络净距 = **+0.30mm PASS**、0 重叠、3 条最紧（CCOMP1↔RCOMP1 0.000、U1↔CBOOT1 0.18、U1↔CIN1 0.28）。**但 courtyard 图形本身未落实「本体∪焊盘外包+0.25」口径**：round-6① 把 CSS1 搬到 `(12.3,12.2)` 时只搬了封装、未同步 courtyard，导致 **CSS1 F.CrtYd（旧 ±1.10×±0.70）不盖其自身焊盘外包（±1.30×±0.30）**、**L1 F.CrtYd（旧 ±3.75×±3.55）不盖其自身焊盘外包（±4.20×±1.75，X 向 3.75 < 4.20）**——装配干涉风险评估因 courtyard 偏小而失真（审计 F2 的实质关注）。**整改（R7-①，commit `4f220c4`）**：CSS1/L1/U1 三个封装的 `F.CrtYd` 库+板内同步修回「本体∪焊盘外包+0.25」口径，全部对齐 0.05mm 栅格：
+- **CSS1**：`±1.10×±0.70 → ±1.30×±0.70`（X 取焊盘并集、高密度区允许 margin 0；Y = F.Fab 0.45+0.25）
+- **L1**：`±3.75×±3.55 → ±4.45×±3.55`（X = 焊盘并集 4.20+0.25；Y = F.Fab 3.30+0.25）
+- **U1**：`±3.40×±2.60 → ±3.30×±2.60`（X 收紧 0.10 至焊盘并集 3.30，右缘与 CSS1 在 x=11.0 相切；Y = F.Fab 2.50+0.10 高密度收紧，与 CIN1 保持 0.10 净距、与 CBOOT1 相切=既有基线）
+**验收（lead 独立复跑）**：`courtyards_overlap` = 0（剩余 4 条 = H6/H7 已知 A-1 基线 warning，非新增）；`lib_footprint_mismatch` = 0（库↔板 courtyard 逐坐标一致）；gate-16 L1↔CSS1 +0.30mm 不受影响；14/14 AUDITS exit=0；生产 13 层 Gerber 几何零漂移（仅 F.Courtyard 层坐标变化，不在生产层集内）。**lead 接管记录**：Copper（`01a07f1e`）对 R7-① ≥5 次空 idle / 交付失败后由 lead 直改，按既定例外处理并如实标注归属。
+
+### F3：BOM 封装名——追踪交付物已合规，非缺陷
+
+**lead 独立核验**：`docs/production/BOM.md` 第 15–29 行 **全部 18 个无源件 Footprint 列已为 `Production:PCIE_M2_<ref>@20260916`**（第六轮 ③ 整改，commit `a1b73f4`），与 `c71f0af` 的 PCB 改指配套。审计指控的「BOM 封装名」在此追踪交付物上**不成立**（同 F1：审计读的是 gitignored 旧快照）。结论：无设计改动；随 R7-② 的漂移自检 + 第七轮自包含答复向审计方澄清。
+
+### 非阻塞建议项（维持/登记，不改板）
+
+- **参考地孔 4.715mm**：`tools/add_ground_stitching.py` 已把 PET3_N 过孔到最近 GND 缝合过孔补到 4.715mm（≤TI 5.08mm 建议），是既有已登记缓解（本文件 2026-09-14 GND 缝合条），审计读数与项目模型一致，非新缺陷。
+- **6 处边缘 0.0185mm² 铜缝 / 扩大 DRC 规则下 2 条 GND/SW 走线端点不在过孔中心**：属审计方在更严自定义规则下的观察项，本仓既有 DRC（4 条 H6/H7 基线）未触发对应 error；维持现状并在此登记，不阻塞小批打样，量产前如收紧规则再复核。
+- **仿真 `simulate_rt8296a_power.py` VREF=0.8 → 75k/24k=3.300V**：与项目电源模型一致（审计数字本身正确），无需改板。
+
+### R7-②：制造预览漂移自检（本提交）
+
+`tools/generate_manufacturing_preview.py` 新增 `check_bom_cpl_drift()`：在 DRC/ERC 门禁**之前**，把已保存的 `bom/jlc_preview_current/PCIe_to_M2_current_jlc_cpl_preview.csv`（gitignored 可再生快照）对 8 个漂移敏感位号（CSS1/U1/L1/J2/CIN1/CBOOT1/CCOMP1/RCOMP1）与一份**全新** `kicad-cli pcb export pos` 逐坐标比对；一致→PASS，漂移→非零退出并列出漂移位号；无快照（全新克隆）→PASS（管线随后建基线）。同时把 `generate_jlc_bom_cpl.py` 的调用前移到 DRC/ERC 之前，使「DRC 因既有基线中止」不再导致快照停摆。新增独立门禁脚本 `tools/audit_bom_cpl_drift.py`（同逻辑、单独退出码），注册为 AUDITS 第 15 项（`generate_manufacturing_preview.py` `AUDITS` 14→15）。**边界**：本自检只比较坐标/旋转/面，不比较 BOM 料号（料号校验仍由 `generate_jlc_bom_cpl.py` 的 21 位号硬校验承担）。
+
+### R7-③：自包含答复 + 证据包（后续任务）
+
+产出 `docs/reference/external_audit_round7/`（`RESPONSE_ROUND7_2026-09-17.md` + `RESULT_SEVENTH_*.md` + `README.md` + `extracts/`，**自包含、零内部路径**，供审计方独立复核），并在本节补登记收官证据。前置＝R7-①② 落地。
+
 ## 最终行动清单
 
 1. 在当前 BOM/CPL 在线预览中确认料号、Top 面、旋转和焊膏叠加。

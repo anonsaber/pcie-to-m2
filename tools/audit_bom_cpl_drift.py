@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Gate 15 (R7-②): BOM/CPL preview snapshot drift self-check.
+
+Root cause this gate closes: the saved BOM/CPL preview under
+bom/jlc_preview_current/ is a gitignored, regeneratable snapshot.  If the PCB
+moves a component (or a footprint edit changes the exported position) without
+regenerating the preview, an auditor or an order can read coordinates that no
+longer match the current PCB -- exactly what the 7th-round auditor hit when
+they read a stale CSS1 position from the saved CPL.
+
+The check compares the drift-sensitive references in the saved CPL preview
+against a fresh `kicad-cli pcb export pos` of the current PCB and exits
+non-zero when they disagree.
+
+Behavior:
+  * Saved snapshot missing  -> PASS (no baseline yet; pipeline regenerates it).
+  * Saved snapshot matches  -> PASS.
+  * Saved snapshot drifted  -> FAIL (exit 1) listing each drifted reference.
+"""
+
+from __future__ import annotations
+
+import csv
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+KICAD_CLI = Path("/usr/bin/kicad-cli")
+PCB = ROOT / "PCIe_to_M2.kicad_pcb"
+SAVED_CPL = ROOT / "bom" / "jlc_preview_current" / "PCIe_to_M2_current_jlc_cpl_preview.csv"
+CPL_DRIFT_REFS = ("CSS1", "U1", "L1", "J2", "CIN1", "CBOOT1", "CCOMP1", "RCOMP1")
+
+
+def main() -> int:
+    if not SAVED_CPL.exists():
+        print("PASS: no saved BOM/CPL preview snapshot yet (pipeline will create one)")
+        return 0
+    with SAVED_CPL.open(newline="", encoding="utf-8-sig") as stream:
+        saved = {
+            row["Designator"]: (row["Mid X"], row["Mid Y"], row["Layer"], row["Rotation"])
+            for row in csv.DictReader(stream)
+        }
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        raw = Path(tmp_dir) / "fresh-pos.csv"
+        subprocess.run(
+            [
+                str(KICAD_CLI), "pcb", "export", "pos", "--format", "csv",
+                "--units", "mm", "--side", "front", "--exclude-dnp",
+                "-o", str(raw), str(PCB),
+            ],
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
+        with raw.open(newline="", encoding="utf-8-sig") as stream:
+            fresh = {row["Ref"]: row for row in csv.DictReader(stream)}
+    drift = []
+    for ref in CPL_DRIFT_REFS:
+        if ref not in saved:
+            drift.append(f"{ref}: missing from saved CPL preview")
+            continue
+        if ref not in fresh:
+            drift.append(f"{ref}: missing from fresh PCB position export")
+            continue
+        sx, sy, sl, sr = saved[ref]
+        fx, fy, fr = fresh[ref]["PosX"], fresh[ref]["PosY"], fresh[ref]["Rot"]
+        if (sx, sy, sl, sr) != (fx, fy, "Top", fr):
+            drift.append(f"{ref}: saved=({sx},{sy},{sl},{sr}) fresh=({fx},{fy},Top,{fr})")
+    if drift:
+        print(
+            "FAIL: stale BOM/CPL preview snapshot (regenerate with "
+            "tools/generate_jlc_bom_cpl.py before ordering):\n  "
+            + "\n  ".join(drift)
+        )
+        return 1
+    print(f"PASS: BOM/CPL preview snapshot fresh for {len(CPL_DRIFT_REFS)} drift refs")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

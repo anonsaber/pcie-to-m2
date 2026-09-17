@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import datetime as dt
 import hashlib
 import json
@@ -41,6 +42,7 @@ AUDITS = (
     "audit_jlc_dfm_constraints.py",
     "audit_document_drift.py",
     "audit_body_envelope.py",
+    "audit_bom_cpl_drift.py",
 )
 
 FORMAL_INPUTS = (
@@ -95,6 +97,69 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+BOM_CPL_DIR = ROOT / "bom" / "jlc_preview_current"
+SAVED_CPL = BOM_CPL_DIR / "PCIe_to_M2_current_jlc_cpl_preview.csv"
+SAVED_BOM = BOM_CPL_DIR / "PCIe_to_M2_current_jlc_bom_preview.csv"
+CPL_DRIFT_REFS = ("CSS1", "U1", "L1", "J2", "CIN1", "CBOOT1", "CCOMP1", "RCOMP1")
+
+
+def check_bom_cpl_drift() -> None:
+    """Detect a stale BOM/CPL preview snapshot before running the release checks.
+
+    R7-② root cause: bom/jlc_preview_current/ is a gitignored, regeneratable
+    snapshot; if the PCB moves a component (or a footprint edit changes the
+    exported position) without regenerating the preview, an auditor or an order
+    can read coordinates that no longer match the current PCB.  This self-check
+    compares the saved CPL preview against a fresh kicad-cli position export for
+    the drift-sensitive references and exits non-zero when they disagree.
+
+    The saved CPL is intentionally NOT trusted: it is only a cache.  The check
+    is therefore a no-op when no saved snapshot exists yet (a fresh clone); the
+    pipeline below regenerates it.
+    """
+    if not SAVED_CPL.exists():
+        return
+    with SAVED_CPL.open(newline="", encoding="utf-8-sig") as stream:
+        saved = {
+            row["Designator"]: (row["Mid X"], row["Mid Y"], row["Layer"], row["Rotation"])
+            for row in csv.DictReader(stream)
+        }
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        raw = Path(tmp_dir) / "fresh-pos.csv"
+        subprocess.run(
+            [
+                str(KICAD_CLI), "pcb", "export", "pos", "--format", "csv",
+                "--units", "mm", "--side", "front", "--exclude-dnp",
+                "-o", str(raw), str(PCB),
+            ],
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
+        with raw.open(newline="", encoding="utf-8-sig") as stream:
+            fresh = {row["Ref"]: row for row in csv.DictReader(stream)}
+    drift = []
+    for ref in CPL_DRIFT_REFS:
+        if ref not in saved:
+            drift.append(f"{ref}: missing from saved CPL preview")
+            continue
+        if ref not in fresh:
+            drift.append(f"{ref}: missing from fresh PCB position export")
+            continue
+        sx, sy, sl, sr = saved[ref]
+        fx, fy, fr = fresh[ref]["PosX"], fresh[ref]["PosY"], fresh[ref]["Rot"]
+        if (sx, sy, sl, sr) != (fx, fy, "Top", fr):
+            drift.append(
+                f"{ref}: saved=({sx},{sy},{sl},{sr}) fresh=({fx},{fy},Top,{fr})"
+            )
+    if drift:
+        raise SystemExit(
+            "Stale BOM/CPL preview snapshot detected (regenerate with "
+            "tools/generate_jlc_bom_cpl.py before ordering):\n  "
+            + "\n  ".join(drift)
+        )
+    print(f"PASS: BOM/CPL preview snapshot fresh for {len(CPL_DRIFT_REFS)} drift refs")
+
+
 def run(command: list[str], *, output: Path | None = None) -> None:
     result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True)
     transcript = result.stdout + result.stderr
@@ -145,6 +210,10 @@ def main() -> None:
     if not IMPEDANCE.exists():
         raise SystemExit(f"Impedance requirements document not found: {IMPEDANCE}")
 
+    # R7-②: fail fast on a stale gitignored BOM/CPL snapshot before the DRC
+    # gate (whose pre-existing-warning check historically masked regeneration).
+    check_bom_cpl_drift()
+
     output_dir = ROOT / f"fabrication/jlcdfm_preview_{args.date}"
     with tempfile.TemporaryDirectory() as temp_name:
         temp = Path(temp_name)
@@ -166,6 +235,12 @@ def main() -> None:
         shutil.copy2(ROOT / "fp-lib-table", temp / "fp-lib-table")
         shutil.copytree(ROOT / "libraries", temp / "libraries")
 
+        # R7-②: refresh the gitignored BOM/CPL snapshot before any gate that can
+        # abort the pipeline (DRC currently exits non-zero on the documented
+        # H6/H7 baseline), so a stale snapshot can never outlive a PCB edit.
+        # Fail fast with check_bom_cpl_drift() above when an already-saved
+        # snapshot no longer matches the PCB.
+        run([sys.executable, str(ROOT / "tools/generate_jlc_bom_cpl.py")], output=checks / "bom_cpl.txt")
         run(
             [
                 str(KICAD_CLI), "sch", "erc", "--exit-code-violations", "--severity-all",
@@ -181,7 +256,6 @@ def main() -> None:
         )
         for audit in AUDITS:
             run([sys.executable, str(ROOT / "tools" / audit)], output=checks / f"{Path(audit).stem}.txt")
-        run([sys.executable, str(ROOT / "tools/generate_jlc_bom_cpl.py")], output=checks / "bom_cpl.txt")
         for report in checks.iterdir():
             if report.is_file():
                 normalize_generated_timestamps(report, args.date)
