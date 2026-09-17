@@ -1,0 +1,9 @@
+=== DRC 2026-09-17T19:17:00Z ===
+Found 4 violations
+Found 0 unconnected items
+Saved DRC Report to /tmp/r7_drc.json
+violations: 4
+ - missing_courtyard warning Footprint has no courtyard defined
+ - missing_courtyard warning Footprint has no courtyard defined
+ - npth_inside_courtyard warning NPTH inside courtyard
+ - npth_inside_courtyard warning NPTH inside courtyard
