@@ -22,8 +22,8 @@
 	(pad "9" smd rect (at 0 0) (size 2.4 2.4) (layers "F.Cu" "F.Paste" "F.Mask"))
 	(embedded_fonts no)
 		(fp_line
-			(start -3.4 -2.6)
-			(end 3.4 -2.6)
+			(start -3.3 -2.6)
+			(end 3.3 -2.6)
 			(stroke
 				(width 0.05)
 				(type default)
@@ -32,8 +32,8 @@
 			(uuid "0dc32fd5-75e5-549d-9e57-675ece88e584")
 		)
 		(fp_line
-			(start 3.4 -2.6)
-			(end 3.4 2.6)
+			(start 3.3 -2.6)
+			(end 3.3 2.6)
 			(stroke
 				(width 0.05)
 				(type default)
@@ -42,8 +42,8 @@
 			(uuid "d7b9a5e3-5128-5d76-bb3f-16077954edff")
 		)
 		(fp_line
-			(start 3.4 2.6)
-			(end -3.4 2.6)
+			(start 3.3 2.6)
+			(end -3.3 2.6)
 			(stroke
 				(width 0.05)
 				(type default)
@@ -52,8 +52,8 @@
 			(uuid "d37a9b7d-2589-525c-b518-030bfa5a4aff")
 		)
 		(fp_line
-			(start -3.4 2.6)
-			(end -3.4 -2.6)
+			(start -3.3 2.6)
+			(end -3.3 -2.6)
 			(stroke
 				(width 0.05)
 				(type default)
