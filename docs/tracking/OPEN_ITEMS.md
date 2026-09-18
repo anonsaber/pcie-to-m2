@@ -343,9 +343,10 @@
 
 项目负责人转来第七轮外部独立审计（结论：**当前电气与机械设计可进入小批验证性打样；但保存的贴装坐标文件尚不能直接用于下单，下单前必须从当前 PCB 重新导出 CPL 并确认 CSS1=(12.3,-12.2)、0°、Top**）。审计列出 F1（CPL 坐标漂移 1.6mm）、F2（L1↔CSS1 0.55mm 包络净距）、F3（BOM 封装名）及非阻塞建议（参考地孔 4.715mm、6 处边缘 0.0185mm² 铜缝、扩大 DRC 规则下 2 条 GND/SW 走线端点不在过孔中心的 warning）。每项均经 lead 独立复算核验后逐项处置，不轻信审计原结论。
 
-### F1：CPL 坐标漂移（1.6mm）——根因＝gitignored 快照陈旧，非追踪交付物缺陷
+### F1：CPL 坐标漂移（1.6mm）——根因＝gitignored 快照陈旧，非追踪交付物缺陷（2026-09-18 已由 anonsaber `039f734` 处置：快照改追踪）
 
 **lead 独立核验**：审计员读到的陈旧 CPL（CSS1=(10.9,-11.4)）位于 `bom/jlc_preview_current/`，该目录是 **gitignored、可再生的本地快照**（`.gitignore:19`），**不是追踪交付物**；追踪的贴装交付物是 `docs/production/BOM.md`。用 SHA-256 核对 `bom/jlc_preview_current/PCIe_to_M2_current_jlc_cpl_preview.csv`（当前树再生后）：CSS1 已回正为 `(12.300000,-12.200000)`、0°、Top，**与追踪交付物一致**。审计指控的 1.6mm 漂移是读到了一个**再生前的旧快照**，不是设计缺陷。根因：`tools/generate_manufacturing_preview.py` 只在末尾**读取** `bom/jlc_preview_current/`（`iterdir`，line ~242）做哈希，**从不刷新**它；`generate_jlc_bom_cpl.py` 负责刷新但排在 DRC/ERC 门禁之后——而 DRC 因既有 H6/H7 基线 4 条 warning 在 `--exit-code-violations` 下非零退出、中止流程，使 `generate_jlc_bom_cpl.py` 永不执行、快照永远停在上次成功时刻。**结论：设计层面无需改动；须加预览漂移自检（R7-②）防止陈旧快照再次误导审计/下单。** 本条记录不使用「误报」措辞——审计读到的旧快照确实与追踪交付物不一致，只是该快照按设计应被视为可再生的非权威缓存。
+  > **2026-09-18 处置（anonsaber `039f734`）**：`bom/jlc_preview_current/` 的 4 个关键文件已改纳入 `.gitignore` 例外并**追踪提交**（`bom/*` 排除 + 4 例外），JSON 含 `pcb_sha256`/`schematic_sha256` 源哈希绑定 + mismatch 全空 + `local_result: PASS`。R7-② 的漂移自检门禁 `audit_bom_cpl_drift.py` 仍有效（比较基准从「本地缓存 vs PCB」变为「追踪快照 vs PCB」）。「无快照→PASS 建基线」的宽容分支现仅适用于全新克隆场景，常态下快照必在仓库内、漂移即 FAIL。
 
 ### F2：L1↔CSS1 本体包络 0.55mm 净距——courtyard 口径未盖焊盘（整改 R7-①）
 
@@ -357,7 +358,7 @@
 
 ### F3：BOM 封装名——追踪交付物已合规，非缺陷
 
-**lead 独立核验**：`docs/production/BOM.md` 第 15–29 行 **全部 18 个无源件 Footprint 列已为 `Production:PCIE_M2_<ref>@20260916`**（第六轮 ③ 整改，commit `a1b73f4`），与 `c71f0af` 的 PCB 改指配套。审计指控的「BOM 封装名」在此追踪交付物上**不成立**（同 F1：审计读的是 gitignored 旧快照）。结论：无设计改动；随 R7-② 的漂移自检 + 第七轮自包含答复向审计方澄清。
+**lead 独立核验**：`docs/production/BOM.md` 第 15–29 行 **全部 18 个无源件 Footprint 列已为 `Production:PCIE_M2_<ref>@20260916`**（第六轮 ③ 整改，commit `a1b73f4`），与 `c71f0af` 的 PCB 改指配套。审计指控的「BOM 封装名」在此追踪交付物上**不成立**（同 F1：审计读的是 gitignored 旧快照，该快照 2026-09-18 起已由 `039f734` 改追踪）。结论：无设计改动；随 R7-② 的漂移自检 + 第七轮自包含答复向审计方澄清。
 
 ### 非阻塞建议项（维持/登记，不改板）
 
@@ -365,9 +366,17 @@
 - **6 处边缘 0.0185mm² 铜缝 / 扩大 DRC 规则下 2 条 GND/SW 走线端点不在过孔中心**：属审计方在更严自定义规则下的观察项，本仓既有 DRC（4 条 H6/H7 基线）未触发对应 error；维持现状并在此登记，不阻塞小批打样，量产前如收紧规则再复核。
 - **仿真 `simulate_rt8296a_power.py` VREF=0.8 → 75k/24k=3.300V**：与项目电源模型一致（审计数字本身正确），无需改板。
 
-### R7-②：制造预览漂移自检（本提交）
+### R7-②：制造预览漂移自检（本提交；2026-09-18 快照改追踪后语义微调）
 
-`tools/generate_manufacturing_preview.py` 新增 `check_bom_cpl_drift()`：在 DRC/ERC 门禁**之前**，把已保存的 `bom/jlc_preview_current/PCIe_to_M2_current_jlc_cpl_preview.csv`（gitignored 可再生快照）对 8 个漂移敏感位号（CSS1/U1/L1/J2/CIN1/CBOOT1/CCOMP1/RCOMP1）与一份**全新** `kicad-cli pcb export pos` 逐坐标比对；一致→PASS，漂移→非零退出并列出漂移位号；无快照（全新克隆）→PASS（管线随后建基线）。同时把 `generate_jlc_bom_cpl.py` 的调用前移到 DRC/ERC 之前，使「DRC 因既有基线中止」不再导致快照停摆。新增独立门禁脚本 `tools/audit_bom_cpl_drift.py`（同逻辑、单独退出码），注册为 AUDITS 第 15 项（`generate_manufacturing_preview.py` `AUDITS` 14→15）。**边界**：本自检只比较坐标/旋转/面，不比较 BOM 料号（料号校验仍由 `generate_jlc_bom_cpl.py` 的 21 位号硬校验承担）。
+`tools/generate_manufacturing_preview.py` 新增 `check_bom_cpl_drift()`：在 DRC/ERC 门禁**之前**，把已保存的 `bom/jlc_preview_current/PCIe_to_M2_current_jlc_cpl_preview.csv`（2026-09-18 前为 gitignored 可再生快照，**现已被 anonsaber `039f734` 纳入 `.gitignore` 例外追踪提交**）对 8 个漂移敏感位号（CSS1/U1/L1/J2/CIN1/CBOOT1/CCOMP1/RCOMP1）与一份**全新** `kicad-cli pcb export pos` 逐坐标比对；一致→PASS，漂移→非零退出并列出漂移位号；无快照（全新克隆）→PASS（管线随后建基线——该宽容分支现仅适用于全新克隆，常态下快照必在仓库内、漂移即 FAIL）。同时把 `generate_jlc_bom_cpl.py` 的调用前移到 DRC/ERC 之前，使「DRC 因既有基线中止」不再导致快照停摆。新增独立门禁脚本 `tools/audit_bom_cpl_drift.py`（同逻辑、单独退出码），注册为 AUDITS 第 15 项（`generate_manufacturing_preview.py` `AUDITS` 14→15）。**边界**：本自检只比较坐标/旋转/面，不比较 BOM 料号（料号校验仍由 `generate_jlc_bom_cpl.py` 的 21 位号硬校验承担）。
+
+#### R7-④：快照追踪化 + 防膨胀策略（anonsaber `039f734`，2026-09-18）
+
+按用户建议「将有价值产物 git 提交、避免版本过多/无效文件留存导致体积膨胀」落地：
+- `.gitignore` 由 `bom/`（整目录排除）改为 `bom/*` 排除 + **4 个例外文件追踪提交**（`*_jlc_bom_preview.csv`、`*_jlc_cpl_preview.csv`、`*_front_cpl_raw.csv`、`*_local_bom_cpl_check.json`，合计约 6 KB 文本）。
+- 体积控制：只追踪这 4 个**经审核的文本快照 + 源哈希校验 JSON**，`bom/` 下其他临时产物（生成过程输出、旧日期包等）仍被 `.gitignore` 排除；每版快照仅一次提交（无重复版本堆积），JSON 内 `pcb_sha256`/`schematic_sha256` 绑定源文件哈希、mismatch 全空、`local_result: PASS`。
+- 受影响文档已同步修订：`docs/production/PRODUCTION.md`（R7-② 注记改为「已追踪 + 体积控制」）、`tools/audit_bom_cpl_drift.py` docstring（无快照分支语义）。
+- **门禁语义微调（待确认）**：`audit_bom_cpl_drift.py` 对「无快照→PASS 建基线」分支建议收紧为「无快照→FAIL（应存在追踪快照）」，但保留「全新克隆先建基线」的宽容路径——需第三方确认是否保留，lead 不擅自改门禁逻辑。
 
 ### R7-③：自包含答复 + 证据包（后续任务）
 

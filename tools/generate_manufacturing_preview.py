@@ -106,16 +106,19 @@ CPL_DRIFT_REFS = ("CSS1", "U1", "L1", "J2", "CIN1", "CBOOT1", "CCOMP1", "RCOMP1"
 def check_bom_cpl_drift() -> None:
     """Detect a stale BOM/CPL preview snapshot before running the release checks.
 
-    R7-② root cause: bom/jlc_preview_current/ is a gitignored, regeneratable
-    snapshot; if the PCB moves a component (or a footprint edit changes the
-    exported position) without regenerating the preview, an auditor or an order
-    can read coordinates that no longer match the current PCB.  This self-check
-    compares the saved CPL preview against a fresh kicad-cli position export for
-    the drift-sensitive references and exits non-zero when they disagree.
+    R7-② root cause: bom/jlc_preview_current/ was originally a gitignored,
+    regeneratable local snapshot; if the PCB moves a component (or a footprint
+    edit changes the exported position) without regenerating the preview, an
+    auditor or an order can read coordinates that no longer match the current
+    PCB.  This self-check compares the saved CPL preview against a fresh
+    kicad-cli position export for the drift-sensitive references and exits
+    non-zero when they disagree.
 
-    The saved CPL is intentionally NOT trusted: it is only a cache.  The check
-    is therefore a no-op when no saved snapshot exists yet (a fresh clone); the
-    pipeline below regenerates it.
+    As of 2026-09-18 (anonsaber 039f734) the four key preview files are tracked
+    in git via .gitignore exceptions; the snapshot is now a versioned
+    deliverable with pcb_sha256/schematic_sha256 binding in the JSON check
+    file.  The "no saved snapshot" no-op branch now only applies to a fresh
+    clone (pre-baseline); a tracked snapshot that drifts from the PCB fails.
     """
     if not SAVED_CPL.exists():
         return
@@ -210,8 +213,9 @@ def main() -> None:
     if not IMPEDANCE.exists():
         raise SystemExit(f"Impedance requirements document not found: {IMPEDANCE}")
 
-    # R7-②: fail fast on a stale gitignored BOM/CPL snapshot before the DRC
-    # gate (whose pre-existing-warning check historically masked regeneration).
+    # R7-②: fail fast on a drifted BOM/CPL snapshot (tracked deliverable since
+    # 2026-09-18) before the DRC gate (whose pre-existing-warning check
+    # historically masked regeneration).
     check_bom_cpl_drift()
 
     output_dir = ROOT / f"fabrication/jlcdfm_preview_{args.date}"
@@ -235,11 +239,12 @@ def main() -> None:
         shutil.copy2(ROOT / "fp-lib-table", temp / "fp-lib-table")
         shutil.copytree(ROOT / "libraries", temp / "libraries")
 
-        # R7-②: refresh the gitignored BOM/CPL snapshot before any gate that can
-        # abort the pipeline (DRC currently exits non-zero on the documented
-        # H6/H7 baseline), so a stale snapshot can never outlive a PCB edit.
-        # Fail fast with check_bom_cpl_drift() above when an already-saved
-        # snapshot no longer matches the PCB.
+        # R7-②: refresh the BOM/CPL snapshot (tracked deliverable since
+        # 2026-09-18) before any gate that can abort the pipeline (DRC
+        # currently exits non-zero on the documented H6/H7 baseline), so a
+        # stale snapshot can never outlive a PCB edit.  Fail fast with
+        # check_bom_cpl_drift() above when an already-saved snapshot no
+        # longer matches the PCB.
         run([sys.executable, str(ROOT / "tools/generate_jlc_bom_cpl.py")], output=checks / "bom_cpl.txt")
         run(
             [

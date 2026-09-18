@@ -2,18 +2,21 @@
 """Gate 15 (R7-②): BOM/CPL preview snapshot drift self-check.
 
 Root cause this gate closes: the saved BOM/CPL preview under
-bom/jlc_preview_current/ is a gitignored, regeneratable snapshot.  If the PCB
-moves a component (or a footprint edit changes the exported position) without
-regenerating the preview, an auditor or an order can read coordinates that no
-longer match the current PCB -- exactly what the 7th-round auditor hit when
-they read a stale CSS1 position from the saved CPL.
+bom/jlc_preview_current/ was originally a gitignored, regeneratable snapshot.
+If the PCB moves a component (or a footprint edit changes the exported
+position) without regenerating the preview, an auditor or an order can read
+coordinates that no longer match the current PCB -- exactly what the
+7th-round auditor hit when they read a stale CSS1 position from the saved CPL.
 
-The check compares the drift-sensitive references in the saved CPL preview
-against a fresh `kicad-cli pcb export pos` of the current PCB and exits
-non-zero when they disagree.
+As of 2026-09-18 (anonsabr 039f734) the four key preview files are tracked in
+git via .gitignore exceptions; the snapshot is now a versioned deliverable with
+pcb_sha256/schematic_sha256 binding in the JSON check file.  This gate's role
+shifts from "detect stale local cache" to "detect tracked snapshot that
+drifted from the current PCB" -- the comparison logic is unchanged.
 
 Behavior:
-  * Saved snapshot missing  -> PASS (no baseline yet; pipeline regenerates it).
+  * Saved snapshot missing  -> PASS (no baseline yet; pipeline regenerates it;
+    in a tracked-snapshot context this only applies to a fresh clone).
   * Saved snapshot matches  -> PASS.
   * Saved snapshot drifted  -> FAIL (exit 1) listing each drifted reference.
 """
