@@ -376,7 +376,7 @@
 - `.gitignore` 由 `bom/`（整目录排除）改为 `bom/*` 排除 + **4 个例外文件追踪提交**（`*_jlc_bom_preview.csv`、`*_jlc_cpl_preview.csv`、`*_front_cpl_raw.csv`、`*_local_bom_cpl_check.json`，合计约 6 KB 文本）。
 - 体积控制：只追踪这 4 个**经审核的文本快照 + 源哈希校验 JSON**，`bom/` 下其他临时产物（生成过程输出、旧日期包等）仍被 `.gitignore` 排除；每版快照仅一次提交（无重复版本堆积），JSON 内 `pcb_sha256`/`schematic_sha256` 绑定源文件哈希、mismatch 全空、`local_result: PASS`。
 - 受影响文档已同步修订：`docs/production/PRODUCTION.md`（R7-② 注记改为「已追踪 + 体积控制」）、`tools/audit_bom_cpl_drift.py` docstring（无快照分支语义）。
-- **门禁语义微调（待确认）**：`audit_bom_cpl_drift.py` 对「无快照→PASS 建基线」分支建议收紧为「无快照→FAIL（应存在追踪快照）」，但保留「全新克隆先建基线」的宽容路径——需第三方确认是否保留，lead 不擅自改门禁逻辑。
+- **门禁语义已收紧（用户拍板）**：`audit_bom_cpl_drift.py` 对「无快照」分支已改为**常态 FAIL**（仓库已有 git 历史 + 追踪快照缺失 = 异常，提示从 git 恢复或重新生成），**仅首次初始化/全新克隆**保留 PASS 建基线宽容分支（用 `git rev-list --max-count=1 HEAD` 检测）。管线内 `check_bom_cpl_drift()` 保持对缺失快照宽容（no-op，因管线随后即重建基线），与独立门禁的严格语义互补。
 
 ### R7-③：自包含答复 + 证据包（后续任务）
 

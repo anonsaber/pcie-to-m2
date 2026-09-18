@@ -15,8 +15,10 @@ shifts from "detect stale local cache" to "detect tracked snapshot that
 drifted from the current PCB" -- the comparison logic is unchanged.
 
 Behavior:
-  * Saved snapshot missing  -> PASS (no baseline yet; pipeline regenerates it;
-    in a tracked-snapshot context this only applies to a fresh clone).
+  * Saved snapshot missing  -> FAIL in a repo that already tracks it
+    (restore the tracked snapshot from git, or regenerate with
+    generate_jlc_bom_cpl.py); PASS only on a fresh clone / first init, where
+    the pipeline is expected to establish the baseline.
   * Saved snapshot matches  -> PASS.
   * Saved snapshot drifted  -> FAIL (exit 1) listing each drifted reference.
 """
@@ -36,9 +38,25 @@ SAVED_CPL = ROOT / "bom" / "jlc_preview_current" / "PCIe_to_M2_current_jlc_cpl_p
 CPL_DRIFT_REFS = ("CSS1", "U1", "L1", "J2", "CIN1", "CBOOT1", "CCOMP1", "RCOMP1")
 
 
+def _git_history_exists() -> bool:
+    """True if the repo has commit history (i.e. not a first-init working copy)."""
+    result = subprocess.run(
+        ["git", "-C", str(ROOT), "rev-list", "--max-count=1", "HEAD"],
+        capture_output=True, text=True,
+    )
+    return result.returncode == 0 and result.stdout.strip() != ""
+
+
 def main() -> int:
     if not SAVED_CPL.exists():
-        print("PASS: no saved BOM/CPL preview snapshot yet (pipeline will create one)")
+        if _git_history_exists():
+            print(
+                "FAIL: tracked BOM/CPL preview snapshot is missing "
+                "(restore it with `git checkout HEAD -- bom/jlc_preview_current/` "
+                "or regenerate with tools/generate_jlc_bom_cpl.py)"
+            )
+            return 1
+        print("PASS: no saved BOM/CPL preview snapshot yet (first-init baseline; pipeline will create one)")
         return 0
     with SAVED_CPL.open(newline="", encoding="utf-8-sig") as stream:
         saved = {

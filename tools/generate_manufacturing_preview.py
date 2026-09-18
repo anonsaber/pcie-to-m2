@@ -117,8 +117,11 @@ def check_bom_cpl_drift() -> None:
     As of 2026-09-18 (anonsaber 039f734) the four key preview files are tracked
     in git via .gitignore exceptions; the snapshot is now a versioned
     deliverable with pcb_sha256/schematic_sha256 binding in the JSON check
-    file.  The "no saved snapshot" no-op branch now only applies to a fresh
-    clone (pre-baseline); a tracked snapshot that drifts from the PCB fails.
+    file.  This pipeline-level check stays lenient on a missing snapshot
+    (no-op: the pipeline regenerates the baseline below it) so a fresh clone
+    still runs; the strict missing-snapshot FAIL lives in the standalone gate
+    tools/audit_bom_cpl_drift.py (non-first-init context).  A tracked
+    snapshot that drifts from the PCB always fails here.
     """
     if not SAVED_CPL.exists():
         return
