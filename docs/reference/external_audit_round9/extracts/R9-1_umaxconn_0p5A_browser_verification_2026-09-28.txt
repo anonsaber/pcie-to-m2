@@ -193,6 +193,13 @@ screenshots/lcsc_C601195_specs_67P.png
 umax_rated_current_catalog_matrix_2026-09-28.json
     0db9cb1bb8e6de5e88023105ec40caecb69cd2ca1f70fd8cadd528e104cca72e
     (§12 目录枚举原始返回，可复现)
+    注：该文件为 17 个产品型的**跨类目横向采样**，其中 M.2 NGFF 一项的
+    分档计数（0.5:37 / 1.0:3）系只取回首页 ItemsPerPage=40 行所致，
+    会低估 0.5 A 档，仅可作「1.0 A 档存在且为 M.25055 系列」的旁证。
+    本类目权威分档计数以 umax_m2ngff_ratedcurrent_sweep_2026-09-28.json 为准。
+umax_m2ngff_ratedcurrent_sweep_2026-09-28.json
+    ddead89a77d7ee8a699e1d60e88c4e36d3732fc87928eb2470a1436a63f1603c
+    (§12(b) M.2 NGFF 全类目分档枚举 + 75 条对账闭环，权威口径)
 
 -------------------------------------------------------------------------------
 [12] Q2 直接答复：UMAXCONN 是否公布过更高的「电源针」额定？ —— 没有
@@ -224,6 +231,15 @@ Microsoft-IIS/10.0 + ezEIP CMS，其选型列表由同源 JSON 接口驱动：
         1.1  →  同上 暂无记录
         1.5  →  同上 暂无记录        ★ 审计方设想的「1.5A 电源针档」在 M.2 类目下不存在
         3 / 6 / 9 → 同上 暂无记录
+
+    对账（已闭环，无悬空料号）：
+        ProductType="M.2 NGFF" 未加 RatedCurrent 过滤时 TotalItems = 75
+        72 + 3 = 75 → 两档正好穷尽整个类目，无未归类料号，无空 RatedCurrent 料号。
+        另取回全部 72 条 0.5 A 行逐行核对：其 RatedCurrent 字段取值分布
+        {"0.5": 72}，即 72 条全部为 "0.5"，无混档。
+        ItemsPerPage = 40，故 72 条需取 2 页（40 + 32）；只取首页会得到
+        40 条而误判为 40。本条为复核中发现并已修正的取数坑。
+        完整对账数据见 umax_m2ngff_ratedcurrent_sweep_2026-09-28.json。
 
 (c) 该 1.0 A 档全部 3 个料号（即 UMAX 全目录中 M.2 的最高额定）：
         M.25055-1A-RDM   R/A 5.5H GEN5.0
