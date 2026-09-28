@@ -108,6 +108,15 @@
 | `external_audit_round5/README.md` | 第五轮外部独立审计（2026-09-16，可小批打样 + 3 项条件）：文件索引、措辞边界、验证命令环境。 |
 | `external_audit_round5/RESULT_SMD_ATTR_2026-09-16.md` | ① 20 贴装器件补 SMD 属性的方法/验收表/回滚（commit `7a15438`，lead 独立复验 SMD=21/TH=0/EXCL=6）。 |
 | `external_audit_round5/RESPONSE_ROUND5_2026-09-16.md` | 致审核方：第五轮**书面答复**（自包含、零内部路径）——3 项注意点（SMD 属性/线宽同步/18 封装入库）落实情况 + 15 门独立复跑 + 量产验证边界（3A 温升、负载跳变、枚举传输待板实测）。 |
+| `external_audit_round6/README.md` | 第六轮外部独立审计（2026-09-16）：文件索引。 |
+| `external_audit_round6/RESPONSE_ROUND6_2026-09-16.md` | 致审核方：第六轮**书面答复**——该轮**未通过签署**（L1/CSS1 本体重叠 + courtyard 过小 + 第五轮③漏项），含三项整改提交链、16 门独立复跑、Gerber 零漂移证据。 |
+| `external_audit_round6/RESULT_SIXTH_2026-09-16.md` | 第六轮整改结果与验收数据（含第 16 号门 `audit_body_envelope` 注册）。 |
+| `external_audit_round7/README.md` | 第七轮外部独立审计（2026-09-17）：文件索引。 |
+| `external_audit_round7/RESPONSE_ROUND7_2026-09-17.md` | 致审核方：第七轮**书面答复**——三项指控裁定（CPL 缓存 / courtyard 真缺陷已修 / BOM 名已合规）+ 交付基线 + 放行判定。 |
+| `external_audit_round7/RESULT_SEVENTH_2026-09-17.md` | 第七轮三项整改结果与验收数据。 |
+| `external_audit_round9/README.md` | **第八轮（2026-09-22）与第九轮（2026-09-28）外部独立审计**：文件索引、5 项指控裁定速查表、关键结论、复现命令。 |
+| `external_audit_round9/RESPONSE_JLC_EIGHTH_NINTH_ROUND_2026-09-22.md` | 致审核方：第八+九轮**书面答复**（自包含、零内部路径）——**第九轮不主张签署完整打样**；R9-① 经节点法复算为**真实设计余量问题**（3 A 即本拓扑物理极限）；含 0.5 A 归属层级取证、决策树、提交对照表。 |
+| `external_audit_round9/umax_contact_current_inquiry_2026-09-28.md` | 向 UMAXCONN 索取接触电阻与单针额定电流的**邮件草稿（未发出，是否发出由项目负责人决定）**，中英双语 + 决策树。 |
 
 ### assets/
 
