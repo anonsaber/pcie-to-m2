@@ -8,11 +8,29 @@ import re
 import sys
 
 
-# Overridable so this audit also runs on Linux hosts (/usr/share/kicad layout).
-# The macOS bundle path stays the default for the original developer machine.
+def _find_symbol_dir():
+    """Resolve the KiCad symbol-library directory for this host.
+
+    The layout differs by OS and KiCad version, so probe for the actual
+    marker file rather than assuming a directory shape:
+      Debian/Ubuntu KiCad 7+ : /usr/share/kicad/symbols
+      Debian/Ubuntu older    : /usr/share/kicad
+      macOS bundle           : <Contents>/SharedSupport/symbols
+    """
+    explicit = os.environ.get("PCIE_M2_KICAD_SYMBOLS")
+    if explicit:
+        return Path(explicit)
+    marker = "Connector.kicad_sym"
+    for candidate in ("/usr/share/kicad/symbols", "/usr/share/kicad",
+                      "/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols"):
+        if (Path(candidate) / marker).exists():
+            return Path(candidate)
+    return Path("/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols")
+
+
+# macOS bundle root, used only for the optional KiCad-python re-exec below.
 KICAD_ROOT = Path(os.environ.get("PCIE_M2_KICAD_ROOT", "/Applications/KiCad/KiCad.app/Contents"))
-KICAD_SYMBOLS = Path(os.environ.get(
-    "PCIE_M2_KICAD_SYMBOLS", str(KICAD_ROOT / "SharedSupport/symbols")))
+KICAD_SYMBOLS = _find_symbol_dir()
 KICAD_PYTHON = KICAD_ROOT / "Frameworks/Python.framework/Versions/3.9/bin/python3.9"
 KICAD_SITE = KICAD_ROOT / "Frameworks/Python.framework/Versions/3.9/lib/python3.9/site-packages"
 if os.environ.get("PCIE_M2_KICAD_PYTHON") != "1":
@@ -23,7 +41,8 @@ if os.environ.get("PCIE_M2_KICAD_PYTHON") != "1":
         )
     env = dict(os.environ, PCIE_M2_KICAD_PYTHON="1")
     os.execve(str(KICAD_PYTHON), [str(KICAD_PYTHON), *sys.argv], env)
-sys.path.insert(0, str(KICAD_SITE))
+if KICAD_SITE.exists():
+    sys.path.insert(0, str(KICAD_SITE))
 
 import pcbnew  # noqa: E402
 from kicad_net_names import find_net, net_of
