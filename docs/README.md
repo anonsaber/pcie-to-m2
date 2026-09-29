@@ -1,53 +1,32 @@
 # 项目文档索引
 
-本文件是 `docs/` 的**唯一入口与目录说明**。仓库根目录的 `README.md` 面向“第一次接触本工程”的读者，只列出主干文档；`docs/` 下的全部文档、取证包和归档在这里登记，避免孤岛文档。
+本文件是 `docs/` 的**唯一入口与目录说明**。仓库根目录的 `README.md` 面向"第一次接触本工程"的读者，只列出主干文档；`docs/` 下的全部文档在下方索引中登记。
 
 - 本文件**只做索引与命名说明**，不复制正文，也不改变任何文档的结论。
-- 文档内容以各文件自身为准；本文件的“用途/状态”仅为定位提示。
+- 文档内容以各文件自身为准。
 - 新增文档请放入下表对应的目录，并同步在本文件登记一行。
 
-## 1. 目录职责与命名对照
+---
 
-| 目录 | 职责 | 典型内容 |
-| --- | --- | --- |
-| `design/` | 设计规范与设计侧分析 | 电气规格、层叠/布线规则、EDA 兼容规则、遗留设计评估 |
-| `mechanical/` | 机械/装配接口 | 板框、支撑柱、M3 孔、2280 打印转接件 |
-| `production/` | 制造、装配、下单与电源验证 | BOM、DFM 约束、阻抗要求、下单清单、装配路线、手册、JLC 证据 |
-| `verification/` | 独立于正式设计的验证记录 | 仿真/计算记录 |
-| `tracking/` | 事项与决策台账 | 未完成事项、已淘汰方案、一致性审查 |
-| `reference/` | **取证证据包**（每个子目录一个主题，含原始抽取、截图、脚本） | H3 取证、PEDET 取证、J2 land pattern 取证、原理图一致性整改取证、独立审查答复 |
-| `assets/` | 文档引用的可再生产图件 | 人工装配定位图 SVG、转接件 SVG |
-| `archive/` | 已废弃或已否决的历史材料 | 见 `archive/README.md` |
+## 1. 当前活跃文档（12 个文件）
 
-> **命名说明（重要）**：`reference/`（单数）是**取证证据包**目录；外部标准/数据手册/连接器/器件资料的**参考矩阵**是根目录文件 `REFERENCE_MATRIX.md`。历史上曾存在近似同名的 `references/` 目录，已于 2026-09-15 合并撤销，避免单复数混淆。
->
-> `reference/` 下的子目录是**证据包**：正文报告可以补充日期化注记，但原始抽取（`extracts/*.txt`、截图、`vendor/`）不得改写。
+### 根目录
 
-## 2. 建议阅读顺序
-
-1. `../README.md` — 工程概览、规格、正式文件入口。
-2. `design/DESIGN.md` — 电气设计规格与验收条件。
-3. `design/LAYOUT.md` — 层叠、阻抗、差分对与布线规则。
-4. `production/PRODUCTION.md` + `tracking/OPEN_ITEMS.md` — 当前生产就绪度与阻塞项。
-5. `production/JLC_ORDER_CHECKLIST.md` — 实际下单参数。
-6. 需要追溯某个结论时，按第 3 节的索引进入对应取证包或归档。
-
-## 3. 文件索引
+| 文件 | 用途 |
+| --- | --- |
+| `README.md` | **本文件**：文档总入口、目录职责、阅读顺序与完整索引。 |
+| `CHANGELOG.md` | **变更记录**：日期 + 序号 + 标题，记录关键决策、变更和调研结论。 |
+| `DOC_CLASSIFICATION.md` | **文档分类清单**：所有文档的活跃/归档/待合并/待删除状态。 |
+| `AUDIT_HISTORY.md` | **外部审计历史**：合并 9 轮审计的关键发现、决策和提交链。 |
+| `REFERENCE_MATRIX.md` | 外部标准、数据手册、连接器、器件和制造资料的参考矩阵。 |
+| `REFERENCE_CONNECTOR.md` | **连接器取证汇总**：H3 2260 挂载、J2 land pattern、PEDET 方向、J2 库修复。 |
+| `REFERENCE_SCHEMATIC.md` | **原理图一致性取证汇总**：parity 修复（170→0）、独立审查报告对照。 |
 
 ### design/
 
 | 文件 | 用途 |
 | --- | --- |
 | `DESIGN.md` | 电气设计规格、机械约束、PCIe/M.2 引脚映射、供电预算、验收条件。 |
-| `LAYOUT.md` | 层叠、阻抗、差分对、回流路径、布线、DRC 与 J1/DXF 同步规则。 |
-| `EDA_INTEROPERABILITY_RULES.md` | 位号与对象命名、机械/电气对象分离、制造层表达、跨 EDA 导入与证据化规则。 |
-| `REFERENCE_PLANE_CONTINUITY_EVALUATION.md` | 整改③遗留项（PET3 F.Cu 跨越 In1.Cu `/+12V`）的三方案评估与推荐，含未收敛说明。 |
-
-### mechanical/
-
-| 文件 | 用途 |
-| --- | --- |
-| `M2_2260_TO_2280_ADAPTER.md` | 99.3 mm 板框、2260 支撑、两个 M3 孔与 2280 打印转接件的尺寸接口。 |
 
 ### production/
 
@@ -55,79 +34,89 @@
 | --- | --- |
 | `PRODUCTION.md` | 嘉立创制造方案、生产就绪度、BOM/CPL、Gerber、金手指与下单前检查。 |
 | `BOM.md` | 当前正式 BOM、Buck 电源设计、封装核对、JLC/LCSC 采购策略与风险。 |
-| `BOM_CROSSCHECK.md` | 全板元件四源（原理图/PCB/BOM/下单预览）交叉核对表。 |
-| `IMPEDANCE_REQUIREMENTS.md` | 受控阻抗要求的几何与层叠口径。 |
-| `JLC_DFM_CONSTRAINTS.md` | 嘉立创 DFM 生产约束（线宽/间距/孔径/外形等）。 |
-| `JLC_ORDER_CHECKLIST.md` | 实际下单参数、优惠券条件、四层 Gerber 映射、禁止替代规则、最终提交前检查。 |
-| `JLC_CN_EVIDENCE.md` | 嘉立创国内站元件/工艺证据、逐料号参数、J1 人工确认问题与首板边界。 |
-| `J1_BEVEL_REQUIREMENTS.md` | J1 金手指斜边与禁铜要求及本次首板的取舍。 |
-| `GOLDFINGER_DRC_VS_DFM_EVIDENCE.md` | 金手指「板边间距」：立创EDA DRC 告警与嘉立创 DFM 接受的证据边界。 |
-| `EASYEDA_DRC_GOLDFINGER_EVIDENCE.md` | 立创EDA / EasyEDA 侧「铜到板边」告警与嘉立创工艺接受证据。 |
-| `EXPORT_GUIDELINES.md` | 导出规范：KiCad → 立创EDA专业版（.epro）。 |
-| `ASSEMBLY_ROUTES.md` | 首板装配两条技术路线、在线检查结果与各自 PASS 条件。 |
-| `HAND_ASSEMBLY_MANUAL.md` | 可直接交给焊接人员的首板人工装配手册（定位图、极性、DNP、首次上电检查）。 |
-| `POWER_VALIDATION.md` | 电源架构、理论计算、原型测试计划、实测数据与验证结论。 |
-
-### verification/
-
-| 文件 | 用途 |
-| --- | --- |
-| `ELECTRICAL_SIMULATION_2026-09-03.md` | 可复现的 RT8296A 平均模型、PCIe Gen3 参数分析及不能替代的验证项目。 |
+| `JLC_ORDER_CHECKLIST.md` | 实际下单参数、优惠券条件、四层 Gerber 映射、禁止替代规则。 |
 
 ### tracking/
 
 | 文件 | 用途 |
 | --- | --- |
 | `OPEN_ITEMS.md` | 首板下单阻塞项与首板后量产验证关卡的单一清单。 |
-| `REJECTED_OPTIONS.md` | 已淘汰、替换、拒绝和未进入正式设计的历史方案及其影响。 |
-| `SCHEMATIC_PARITY_REVIEW.md` | 原理图/PCB 网络交叉检查、PCB-only 对象与元数据差异记录。 |
 
-### reference/（取证证据包）
+---
 
-> **📦 已归档**：`external_audit_round4/` 至 `external_audit_round9/` 共 5 轮审计文档已移至 `docs/archive/external_audits/`，内容已在 `docs/AUDIT_HISTORY.md` 中总结。
+## 2. 归档内容
 
-| 文件 | 用途 |
+归档内容见 `archive/README.md`，按以下子目录组织：
+
+| 目录 | 内容 |
 | --- | --- |
-| `README.md` | 本命名空间说明：证据包构成与不可改写约定。 |
-| `h3_2260_mount_forensics/README.md` | H3（2260 尾部固定孔）纵向位置取证：`(85.10,14)` 权威口径的证据链。 |
-| `m2_pin69_pedet/PEDET_forensics_report.md` | Pin 69 PEDET 方向与端接责任的取证裁决（模块侧必须贴装 `RPEDET1`）。 |
-| `m2_j2_land_pattern/J2_end_pad_land_pattern_check.md` | J2 端固定焊盘 land pattern 查证与「焊盘方向」归因修正。 |
-| `m2_j2_land_pattern/J2_end_fix_pad_orientation_recheck_2026-09-14.md` | 同源内部比较法复测报告。 |
-| `m2_j2_land_pattern/J2_library_pad_angle_fix_2026-09-15.md` | J2 封装库焊盘角 90° 冗余旋转的发现与修复。 |
-| `m2_j2_land_pattern/J2_library_scan_2026-09-15.md` | 上述修复的独立复核 + 本地库同类缺陷扩展扫描。 |
-| `m2_j2_land_pattern/umax_vector_landpattern_request.md` | UMAX 矢量推荐 land pattern 索取稿（草稿，未发出）。 |
-| `schematic_parity_fix/SCHEMATIC_PARITY_FIX_2026-09-15.md` | 整改⑨：原理图一致性 170 项按 KiCad 规范修复的完整记录与复现脚本。 |
-| `independent_review_response/REPORT_TO_FIX_STATUS.md` | 独立审查报告 ↔ 修复状态对照总表（终版 2026-09-14）。 |
+| `archive/abandoned_routes/` | 已弃用的路线（JLC 1080 CAM、机械修剪）及其历史证据 |
+| `archive/declined_optimizations/` | 已评估但决定不实施的优化（SW 节点、RPEDET1） |
+| `archive/completed_plans/` | 已完成的计划（R9 J2 双馈电、电气仿真） |
+| `archive/design_references/` | 已合并的设计参考（LAYOUT、EDA 互操作规则、参考面评估、2280 转接件） |
+| `archive/production_references/` | 已合并的生产参考（13 个文件：BOM 交叉核对、阻抗、DFM、金手指、装配等） |
+| `archive/external_audits/` | 5 轮外部审计原始文档（round4/5/6/7/9，27 个文件） |
 
-### assets/
+---
 
-| 文件 | 用途 |
+## 3. 建议阅读顺序
+
+1. `../README.md` — 工程概览、规格、正式文件入口。
+2. `CHANGELOG.md` — 查看最新变更和关键决策。
+3. `design/DESIGN.md` — 电气设计规格与验收条件。
+4. `tracking/OPEN_ITEMS.md` — 当前阻塞项与验证关卡。
+5. `production/JLC_ORDER_CHECKLIST.md` — 实际下单参数。
+6. 需要追溯某个结论时，查看 `REFERENCE_CONNECTOR.md` 或 `REFERENCE_SCHEMATIC.md`。
+7. 需要了解历史审计结论，查看 `AUDIT_HISTORY.md`。
+
+---
+
+## 4. 命名约定与归档规则
+
+### 目录职责
+
+| 目录 | 职责 |
 | --- | --- |
-| `assembly/PCIe_to_M2_HAND_ASSEMBLY_OVERVIEW.svg` | 人工装配总览定位图。 |
-| `assembly/PCIe_to_M2_HAND_ASSEMBLY_POWER_DETAIL.svg` | 电源区装配细节图。 |
-| `assembly/PCIe_to_M2_HAND_ASSEMBLY_CONNECTOR_DETAIL.svg` | 连接器区装配细节图。 |
-| `mechanical/m2_2260_to_2280_adapter.svg` | 2280 打印转接件尺寸图。 |
+| `design/` | 设计规范（当前活跃：DESIGN.md） |
+| `production/` | 制造与下单（当前活跃：3 个文件） |
+| `tracking/` | 事项台账（当前活跃：OPEN_ITEMS.md） |
+| `archive/` | 历史材料，按子目录分类 |
 
-### 根目录文件
+### 归档约定
 
-| 文件 | 用途 |
-| --- | --- |
-| `README.md` | 本文件：文档总入口、目录职责、阅读顺序与完整索引。 |
-| `CHANGELOG.md` | **变更记录**：日期 + 序号 + 标题，记录关键决策、变更和调研结论。 |
-| `DOC_CLASSIFICATION.md` | **文档分类清单**：所有文档的活跃/归档/待合并/待删除状态。 |
-| `AUDIT_HISTORY.md` | **外部审计历史**：合并 5 轮审计（round4/5/6/7/9）的关键发现和决策。 |
-| `REFERENCE_MATRIX.md` | 外部标准、数据手册、连接器、器件和制造资料的参考矩阵。 |
+1. **归档不得作为当前生产输入。** 归档结论若要重新启用，须以当前设计重新验证。
+2. **原始证据不可改写。** `archive/**/extracts/`、`archive/**/screenshots/`、`archive/**/vendor/` 是原始抽取/截图/厂商文件。
+3. **历史数值不回溯改写。** 已被取代的坐标、线宽等，在历史报告中原样保留，另加日期化注记。
+4. 本工程中"已整改/已收敛"只以 `tracking/OPEN_ITEMS.md` 为准。
 
-## 4. 归档与不可变更约定
+### 参考矩阵
 
-归档内容见 `archive/README.md`，其中：
+外部标准/数据手册/连接器/器件资料的**参考矩阵**是根目录文件 `REFERENCE_MATRIX.md`。
+连接器取证汇总在 `REFERENCE_CONNECTOR.md`，原理图一致性取证汇总在 `REFERENCE_SCHEMATIC.md`。
 
-- `archive/abandoned_routes/`：**实践过但被弃用的路线**及其历史证据；
-- `archive/declined_optimizations/`：**已评估但决定不实施**的优化。
+---
 
-约定：
+## 5. 目录结构概览
 
-1. **归档不得作为当前生产输入。** 任何归档结论若要重新启用，须以当前设计重新验证并新增记录。
-2. **原始证据不可改写。** `reference/**/extracts/`、`reference/**/screenshots/`、`reference/**/vendor/` 与 `archive/**/assets/` 是原始抽取/截图/厂商文件；如发现其中数值已被后续结论取代，应在报告正文追加**日期化注记**，不修改原始件。
-3. **历史数值不回溯改写。** 已被取代的坐标、线宽、阻抗档位等，在历史报告中原样保留，另加日期化注记说明当前口径。
-4. 本工程中“已整改/已收敛”只以 `tracking/OPEN_ITEMS.md` 与对应取证包为准；本索引不构成结论。
+```
+docs/
+├── README.md              ← 本文件
+├── CHANGELOG.md           ← 变更记录
+├── DOC_CLASSIFICATION.md  ← 文档分类清单
+├── AUDIT_HISTORY.md       ← 审计历史汇总
+├── REFERENCE_MATRIX.md    ← 外部参考矩阵
+├── REFERENCE_CONNECTOR.md ← 连接器取证汇总
+├── REFERENCE_SCHEMATIC.md ← 原理图一致性取证汇总
+├── design/
+│   └── DESIGN.md
+├── production/
+│   ├── PRODUCTION.md
+│   ├── BOM.md
+│   └── JLC_ORDER_CHECKLIST.md
+├── tracking/
+│   └── OPEN_ITEMS.md
+├── assets/
+│   ├── assembly/         ← 人工装配定位图 SVG
+│   └── mechanical/       ← 转接件尺寸图 SVG
+└── archive/              ← 历史材料（7 个子目录）
+```

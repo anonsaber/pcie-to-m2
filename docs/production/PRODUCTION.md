@@ -248,3 +248,21 @@
 - J2 端固定焊盘方向（原 `2.75(长轴)×1.20(宽轴)` 与原厂推荐 `1.21(长轴)×2.74(宽轴)` 相差 90°）：**已于 2026-09-14 整改并关闭**（项目负责人裁决采纳原厂推荐布局，J2 端固定三层 F.Cu/F.Mask/F.Paste 同步旋转为 `1.200(长轴)×2.750(宽轴)`、中心 `(±10.3500,−3.0000)` 不变）。见 `../tracking/OPEN_ITEMS.md` 2026-09-14 关闭条目；取证与量线脚本 `../reference/m2_j2_land_pattern/`。
 - RT8296AHZSP 嘉立创国内页面：https://www.jlc-smt.com/lcsc/detail/C259730.html
 - RT8296A 数据手册：`datasheets/richtek/RT8296A_DS8296A-07.pdf`
+
+---
+
+## 归档引用
+
+以下详细参考文档已归档至 `../archive/production_references/`：
+
+- `ASSEMBLY_ROUTES.md` - 装配路线选择（路线 B 已选定）
+- `HAND_ASSEMBLY_MANUAL.md` - 手工装配手册
+- `EXPORT_GUIDELINES.md` - 导出指南
+- `BOM_CROSSCHECK.md` - BOM 交叉检查
+- `JLC_CN_EVIDENCE.md` - JLC 中文证据
+- `EASYEDA_DRC_GOLDFINGER_EVIDENCE.md` - EDA 侧 DRC 证据
+- `GOLDFINGER_DRC_VS_DFM_EVIDENCE.md` - JLC 侧 DFM 证据
+- `JLC_DFM_CONSTRAINTS.md` - DFM 约束规则
+- `IMPEDANCE_REQUIREMENTS.md` - 阻抗要求
+- `J1_BEVEL_REQUIREMENTS.md` - J1 斜边要求
+- `POWER_VALIDATION.md` - 电源验证

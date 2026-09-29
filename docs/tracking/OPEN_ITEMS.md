@@ -531,3 +531,12 @@ H6/H7 的 4 条 warning 为项目早先 courtyard 口径决策产物，非新缺
 - 在线 JLC 预览发现 AX3484ESA/C211632 缺货；U1 已改为引脚兼容的 RT8296AHZSP/C259730，恢复 Richtek 参考的 `75k/24k` 分压器和 `13k/3.3nF` 补偿网络。
 - 已移除无效的顶层 KiCad `design_rules` 和 `net_tie` 块。
 - BOM/CPL 位号名称已规范化为 JLC 友好的名称，例如 `CBOOT1`、`DACT1`、`RACT1` 和 `RPEDET1`。
+
+---
+
+## 归档引用
+
+以下详细参考文档已归档至 `../archive/production_references/`：
+
+- `REJECTED_OPTIONS.md` - 已拒绝的选项和替代方案
+- `SCHEMATIC_PARITY_REVIEW.md` - 原理图一致性审查
