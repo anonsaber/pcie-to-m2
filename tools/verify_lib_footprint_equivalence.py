@@ -20,7 +20,7 @@ EXISTING = [("H3","Custom.pretty","M2_2260_standoff_GND_H3"),
             ("H5","Custom.pretty","M3_NPTH_3.4mm"),
             ("J1","Production.pretty","PCIe_x8_mech_x4_active_edge_candidate"),
             ("U1","Production.pretty","RT8296AHZSP_SOP8_EP_Option1_JLC_C259730"),
-            ("L1","Production.pretty","L_CKST0603_7p4x6p6_JLC_C3002639"),
+            ("L1","Production.pretty","L_CKST0603_7p4x6p6_JLC_C3002635"),
             ("J2","Production.pretty","UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195")]
 
 def poly(pad, layer=pcbnew.F_Cu):

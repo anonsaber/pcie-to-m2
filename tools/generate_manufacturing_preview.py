@@ -72,7 +72,7 @@ FORMAL_INPUTS = (
     "libraries/Custom.pretty/M3_NPTH_3.4mm.kicad_mod",
     "libraries/Custom.pretty/J2_Locating_Hole_1p10mm.kicad_mod",
     "libraries/Custom.pretty/J2_Locating_Hole_1p60mm.kicad_mod",
-    "libraries/Production.pretty/L_CKST0603_7p4x6p6_JLC_C3002639.kicad_mod",
+    "libraries/Production.pretty/L_CKST0603_7p4x6p6_JLC_C3002635.kicad_mod",
     "libraries/Production.pretty/PCIe_x8_mech_x4_active_edge_candidate.kicad_mod",
     "libraries/Production.pretty/RT8296AHZSP_SOP8_EP_Option1_JLC_C259730.kicad_mod",
     "libraries/Production.pretty/UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195.kicad_mod",

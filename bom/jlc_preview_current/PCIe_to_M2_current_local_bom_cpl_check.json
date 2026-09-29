@@ -1,7 +1,7 @@
 {
   "pcb": "PCIe_to_M2.kicad_pcb",
-  "pcb_sha256": "68d28454f9a82dba8c53d296e9aa30b8709975aa7c93c99a9b4ee016ad8d01b9",
-  "schematic_sha256": "15df62ee150e4f95336a10dc13bb350a404e2035a040af1bafa84f70761dbb8d",
+  "pcb_sha256": "3b65d92288038b30d169aaded52cf2d8287ff5106bae4a19558a02300d5fe0d2",
+  "schematic_sha256": "2d01b19e0b73a7a3fc003e174844e035daf941f78e685124053d66d975e8a289",
   "bom_refs": [
     "C1",
     "C2",
@@ -77,9 +77,9 @@
   },
   "coordinate_note": "CPL keeps KiCad CSV PosY (negative board-file Y), following the JLC KiCad column-renaming workflow.",
   "files": {
-    "PCIe_to_M2_current_jlc_bom_preview.csv": "9cda87e3949ee114ba821020e02c61cbfadf916415cca816a22f3fc000e9691c",
+    "PCIe_to_M2_current_jlc_bom_preview.csv": "c637f7d44edc2ee1102b4cab08fbad3b1d19d55931519a60c1365fffc50c318f",
     "PCIe_to_M2_current_jlc_cpl_preview.csv": "030ca0509c3fbd6f6b8ec54a7346c2c8fc7af7f2d5f4fbe0553e4d142b22da2f",
-    "PCIe_to_M2_current_front_cpl_raw.csv": "592be403066e51786d5cc5c4a56feafb59949ca9b25c5ad308af7b93f6831086"
+    "PCIe_to_M2_current_front_cpl_raw.csv": "b231196286a3c6be8a4ca4081c7efdfa4e7fb3d7954857d0fafe7b4c3618c715"
   },
   "local_result": "PASS"
 }
