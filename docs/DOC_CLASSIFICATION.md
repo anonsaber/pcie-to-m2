@@ -52,9 +52,9 @@
 
 ---
 
-## 已归档文档（6 个）
+## 已归档文档（35 个）
 
-### 废弃路线
+### 废弃路线（原有）
 - 📦 `docs/archive/README.md` - 归档索引
 - 📦 `docs/archive/abandoned_routes/README.md` - 废弃路线索引
 - 📦 `docs/archive/abandoned_routes/jlc_1080_cam/JLC_ONLINE_CAM_2026-08-25.md`
@@ -64,38 +64,16 @@
 - 📦 `docs/archive/declined_optimizations/README.md`
 - 📦 `docs/archive/declined_optimizations/SW_NODE_AND_RPEDET1_DECLINED_2026-09-15.md`
 
+### 外部审计（新增归档，27 个文件）
+- 📦 `docs/archive/external_audits/external_audit_round4/` - 第四轮审计（10 文件）
+- 📦 `docs/archive/external_audits/external_audit_round5/` - 第五轮审计（4 文件）
+- 📦 `docs/archive/external_audits/external_audit_round6/` - 第六轮审计（3 文件）
+- 📦 `docs/archive/external_audits/external_audit_round7/` - 第七轮审计（4 文件）
+- 📦 `docs/archive/external_audits/external_audit_round9/` - 第八+九轮审计（6 文件）
+
 ---
 
-## 待合并文档（27 个）
-
-### 外部审计（5 轮，27 个文件）
-这些文档记录了多轮外部审计的过程，内容大量重叠。建议合并为 `AUDIT_HISTORY.md` 后归档。
-
-- 🔁 `docs/reference/external_audit_round4/README.md`
-- 🔁 `docs/reference/external_audit_round4/EXTERNAL_AUDIT_RETROSPECTIVE_2026-09-16.md`
-- 🔁 `docs/reference/external_audit_round4/CHECKSUMS_datasheets_2026-09-16.md`
-- 🔁 `docs/reference/external_audit_round4/PLAN_A_courtyard_2026-09-15.md`
-- 🔁 `docs/reference/external_audit_round4/PLAN_B_library_refs_2026-09-15.md`
-- 🔁 `docs/reference/external_audit_round4/PLAN_C_clkreq_note_2026-09-15.md`
-- 🔁 `docs/reference/external_audit_round4/RESPONSE_RPEDET1_2026-09-15.md`
-- 🔁 `docs/reference/external_audit_round4/RESULT_A_courtyard_2026-09-15.md`
-- 🔁 `docs/reference/external_audit_round4/RESULT_C_clkreq_note_2026-09-15.md`
-- 🔁 `docs/reference/external_audit_round4/extracts/review_38187e7_2026-09-16.md`
-- 🔁 `docs/reference/external_audit_round5/README.md`
-- 🔁 `docs/reference/external_audit_round5/RESPONSE_ROUND5_2026-09-16.md`
-- 🔁 `docs/reference/external_audit_round5/RESULT_SECOND_THIRD_2026-09-16.md`
-- 🔁 `docs/reference/external_audit_round5/RESULT_SMD_ATTR_2026-09-16.md`
-- 🔁 `docs/reference/external_audit_round6/README.md`
-- 🔁 `docs/reference/external_audit_round6/RESPONSE_ROUND6_2026-09-16.md`
-- 🔁 `docs/reference/external_audit_round6/RESULT_SIXTH_2026-09-16.md`
-- 🔁 `docs/reference/external_audit_round7/README.md`
-- 🔁 `docs/reference/external_audit_round7/RESPONSE_ROUND7_2026-09-17.md`
-- 🔁 `docs/reference/external_audit_round7/RESULT_SEVENTH_2026-09-17.md`
-- 🔁 `docs/reference/external_audit_round7/extracts/README.md`
-- 🔁 `docs/reference/external_audit_round9/README.md`
-- 🔁 `docs/reference/external_audit_round9/RESPONSE_JLC_EIGHTH_NINTH_ROUND_2026-09-22.md`
-- 🔁 `docs/reference/external_audit_round9/extracts/R9_second_feed_feasibility_2026-09-28.md`
-- 🔁 `docs/reference/external_audit_round9/umax_contact_current_inquiry_2026-09-28.md`
+## 待合并文档（10 个）
 
 ### 取证文档（10 个文件）
 这些文档记录了特定问题的取证过程，结论已并入活跃文档。
@@ -110,6 +88,10 @@
 - 🔁 `docs/reference/m2_j2_land_pattern/umax_vector_landpattern_request.md`
 - 🔁 `docs/reference/m2_pin69_pedet/PEDET_forensics_report.md`
 - 🔁 `docs/reference/schematic_parity_fix/SCHEMATIC_PARITY_FIX_2026-09-15.md`
+
+### 待处理文档（5 个）
+- 🔁 `docs/plan/R9_j2_dual_feed_plan_2026-09-28.md` - R9 双馈入方案（已完成，保留作为历史参考）
+- 🔁 `docs/verification/ELECTRICAL_SIMULATION_2026-09-03.md` - 电气仿真（历史参考）
 
 ---
 

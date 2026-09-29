@@ -84,7 +84,7 @@
 
 ### reference/（取证证据包）
 
-> **⚠️ 待归档**：`external_audit_round4/` 至 `external_audit_round9/` 共 5 轮审计文档已合并至 `docs/AUDIT_HISTORY.md`，待用户确认后归档至 `docs/archive/external_audits/`。
+> **📦 已归档**：`external_audit_round4/` 至 `external_audit_round9/` 共 5 轮审计文档已移至 `docs/archive/external_audits/`，内容已在 `docs/AUDIT_HISTORY.md` 中总结。
 
 | 文件 | 用途 |
 | --- | --- |
@@ -98,11 +98,6 @@
 | `m2_j2_land_pattern/umax_vector_landpattern_request.md` | UMAX 矢量推荐 land pattern 索取稿（草稿，未发出）。 |
 | `schematic_parity_fix/SCHEMATIC_PARITY_FIX_2026-09-15.md` | 整改⑨：原理图一致性 170 项按 KiCad 规范修复的完整记录与复现脚本。 |
 | `independent_review_response/REPORT_TO_FIX_STATUS.md` | 独立审查报告 ↔ 修复状态对照总表（终版 2026-09-14）。 |
-| `external_audit_round4/README.md` | 📦 待归档：第四轮外部审核（4 条）的证据落盘。 |
-| `external_audit_round5/README.md` | 📦 待归档：第五轮外部独立审计（2026-09-16）。 |
-| `external_audit_round6/README.md` | 📦 待归档：第六轮外部独立审计（2026-09-16）。 |
-| `external_audit_round7/README.md` | 📦 待归档：第七轮外部独立审计（2026-09-17）。 |
-| `external_audit_round9/README.md` | 📦 待归档：第八+九轮外部独立审计（2026-09-22/28）。 |
 
 ### assets/
 
