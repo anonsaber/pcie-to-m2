@@ -34,7 +34,7 @@
 
 ### 提交
 
-- `TBD` 删除 archive/ 和 reference/，精简 OPEN_ITEMS.md，修复引用
+- `04e275a` 删除 archive/ 和 reference/，精简 OPEN_ITEMS.md，修复引用
 
 ---
 
