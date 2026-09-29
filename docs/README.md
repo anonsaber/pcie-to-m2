@@ -115,7 +115,7 @@
 | `external_audit_round7/RESPONSE_ROUND7_2026-09-17.md` | 致审核方：第七轮**书面答复**——三项指控裁定（CPL 缓存 / courtyard 真缺陷已修 / BOM 名已合规）+ 交付基线 + 放行判定。 |
 | `external_audit_round7/RESULT_SEVENTH_2026-09-17.md` | 第七轮三项整改结果与验收数据。 |
 | `external_audit_round9/README.md` | **第八轮（2026-09-22）与第九轮（2026-09-28）外部独立审计**：文件索引、5 项指控裁定速查表、关键结论、复现命令。 |
-| `external_audit_round9/RESPONSE_JLC_EIGHTH_NINTH_ROUND_2026-09-22.md` | 致审核方：第八+九轮**书面答复**（自包含、零内部路径）——**第九轮不主张签署完整打样**；R9-① 经节点法复算为**真实设计余量问题**（3 A 即本拓扑物理极限）；含 0.5 A 归属层级取证、决策树、提交对照表。 |
+| `external_audit_round9/RESPONSE_JLC_EIGHTH_NINTH_ROUND_2026-09-22.md` | 致审核方：第八+九轮**书面答复**（自包含、零内部路径）——**第九轮不主张签署完整打样**；R9-① 经节点法复算为**真实设计余量问题**（3 A 在触点电阻 → 0 的极限下触及 9 针拓扑的物理上限）；含 0.5 A 归属层级取证、决策树、提交对照表。文首勘误已标明该上限结论**仅在 r_c = 0 边界下成立**；R9-① 已整改（commit `3e5088f`，双馈入落地后峰值单针 91.2%）。 |
 | `external_audit_round9/umax_contact_current_inquiry_2026-09-28.md` | 向 UMAXCONN 索取接触电阻与单针额定电流的**邮件草稿（未发出，是否发出由项目负责人决定）**，中英双语 + 决策树。 |
 
 ### assets/
