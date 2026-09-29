@@ -314,8 +314,8 @@ SSR 字段：三者 `encapStandard` 与上表一致，`productArrange` 均为 `T
 
 ### 12.3 CKST0605 与 CKST0603 焊盘完全一致（手册原文）
 
-`CENKER_CKST_series.pdf` 第 2 页 CKST0605 脚注原文：
-`"1. Pad dimensions are same with CKST0603 series."`
+`CENKER_CKST_series.pdf` 第 2 页 `● Recommended patterns` 表**直接给出两行同值**
+（该表一次列全 19 个封装的 H/I/J；文本层可提取，`pdftotext -layout -f 2 -l 2` 可复现）：
 
 | 参数 | CKST0603 | CKST0605 |
 |---|---|---|
@@ -323,8 +323,16 @@ SSR 字段：三者 `encapStandard` 与上表一致，`productArrange` 均为 `T
 | I | 2.35 | 2.35 |
 | J | 3.5 | 3.5 |
 
-即手册**书面保证**两者焊盘几何相同（H/I/J 三值逐值相同）⇒ 换 CKST0605 **不需要动铜、
+即手册**书面给出**两者焊盘几何相同（H/I/J 三值逐值相同）⇒ 换 CKST0605 **不需要动铜、
 不需要动焊盘**。
+
+> **勘误（2026-09-29）**：本节原以「第 2 页 CKST0605 脚注原文
+> `"1. Pad dimensions are same with CKST0603 series."`」作为依据。**该脚注不存在** ——
+> 全 18 页文本层检索 `Pad dimensions are same` / `same with CKST0603` / `refer to the
+> recommended` 命中数均为 0，且第 2 页全文仅 373 字符（标题 + 一张表），不含任何
+> `NOTE` 块。该句系 Lead 凭该系列常见格式的记忆重建，属错误引用，已删除。
+> **结论不受影响**：页 2 那张表本身就是更强、可复现的一手依据（三值逐值相同，
+> 不依赖任何脚注声明）。
 （本节的推理不依赖 LCSC 图纸 PDF 的共用关系 —— 见 §12.7 勘误 ③：那份 PDF 是系列总览文档，
 其哈希 ID 跨封装共用，不能用来推焊盘一致性。）
 
@@ -393,7 +401,7 @@ H=4.0 / 5.0）。高度只能靠原厂手册。
 7. ~~仓内 `CENKER_CKST_series.pdf` 只列了 CKST0603 与 CKST0605 两条焊盘表……
    要改版的话得另找 CKST1005 原厂图纸。~~
    **【Lead 勘误 2026-09-28：本条不成立，已作废。】** 手册第 2 页「Recommended
-   patterns」是**一张总表、一次列全 18 个封装**（本条只看到了 CKST0603/0605 两行，
+   patterns」是**一张总表、一次列全 19 个封装**（本条只看到了 CKST0603/0605 两行，
    漏了同一张表的其余行）。逐值原文：
 
    ```
