@@ -359,15 +359,13 @@ I_L,peak = 3.0 + 2.13 / 2 ≈ 4.07 A
 ## 8. 参考资料
 
 - 连接器、电源、MT7916 和制造来源的参考矩阵：`../REFERENCE_MATRIX.md`
-- PCB 布线和布局约束（已归档）：`../archive/design_references/LAYOUT.md`
-- J1 机械规则和 DXF 同步策略（已归档）：`../archive/design_references/LAYOUT.md`
+- 连接器取证汇总（含 LAYOUT、J1 机械规则、2280 转接件）：`../REFERENCE_CONNECTOR.md`
+- EDA 互操作规则、参考平面连续性评估：见 `../REFERENCE_CONNECTOR.md` 相关章节
 - J1 制造和 JLCPCB 生产计划：`../production/PRODUCTION.md`
 - 采购策略和 BOM：`../production/BOM.md`
-- 电源架构、理论、原型测试和测量：`../production/POWER_VALIDATION.md`
-- 已拒绝和替换的历史方案：`../tracking/REJECTED_OPTIONS.md`
-- EDA 互操作规则（已归档）：`../archive/design_references/EDA_INTEROPERABILITY_RULES.md`
-- 参考平面连续性评估（已归档）：`../archive/design_references/REFERENCE_PLANE_CONTINUITY_EVALUATION.md`
-- M.2 2260→2280 转接件（已归档）：`../archive/design_references/M2_2260_TO_2280_ADAPTER.md`
+- 电源架构、理论、原型测试和测量：见 `../production/PRODUCTION.md` 相关章节
+- 已拒绝和替换的历史方案：见 `../CHANGELOG.md` 和 `../AUDIT_HISTORY.md`
+- 原理图一致性取证：`../REFERENCE_SCHEMATIC.md`
 - PCI-SIG PCI Express M.2：https://pcisig.com/specification-overview/pci-express-m2
 - congatec AN43 M.2 Socket 3 引脚定义：https://www.congatec.com/fileadmin/user_upload/Documents/Application_Notes/AN43_M.2_Pinout_Descriptions_and_Reference_Designs.pdf
 - OCP PCIe M.2 Carrier Card：https://www.opencompute.org/documents/facebook-microsoft-pcie-m2-carrier-card
