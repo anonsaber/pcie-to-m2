@@ -201,6 +201,14 @@
 - 将板载 +3.3 V 电源轨目标保持为 `3 A`。
 - 选定的降压稳压器（buck regulator）为 `RT8296AHZSP` / JLCPCB `C259730`。
 - 即使特定 M.2 MT7916 参考资料将 `2.5 A` 列为最低供电要求，也不要将设计目标降低到 `2.5 A`。
+- **规范超限说明（2026-09-29 用户拍板）**：PCI-SIG / NGFF《PCI Express M.2 Specification》
+  Revision 1.0, 2013-11 §4.3 明文规定
+  `The Socket 3 board types, with a single Module Key, have nine power pins but can support
+  up to 2.5 A continuous`。本项目设计预算 `3.0 A` 超出该规范值 `0.5 A`（+20%）。
+  这是有意识的工程设计决策，依据是：① 连接器实测能力大于规范保守值（PCI-SIG 规范本身
+  按 0.5 A/pin × 9 pin = 4.5 A 连接器能力定义针数，Socket 3 的 2.5 A 是规范层面的保守
+  保守授权值而非连接器物理极限）② 首板实测触点电阻（§8.3 / §8.3.1）是最终裁决点。
+  若首板实测触点电阻 < 18.32 mΩ，则必须将持续负载限制至 ≤ 2.5 A。
 
 ### 6.2 MT7916 的解读
 
