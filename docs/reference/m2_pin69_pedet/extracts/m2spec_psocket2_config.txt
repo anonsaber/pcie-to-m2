@@ -1,0 +1,97 @@
+                                                                                                                           Electrical Specifications
+
+
+
+Table 30.                Socket 2 PCIe-based WWAN Module Pinout
+                                                                                                                      CONFIG_2 (States 2, 3, 12, 13)                    75
+  74                                            3.3V
+                                                                                                                                  GND                                   73
+  72                                            3.3V
+                                                                                                                                  GND                                   71
+  70                                            3.3V
+                                                                                                                      CONFIG_1 (States 2, 3, 12, 13)                    69
+  68                                  SUSCLK(32kHz) (I)(0/3.3V)
+                                                                                                                           RESET# (I)(0/1.8V)                           67
+  66                                       SIM_DETECT (I)
+                                                                                                                          ANTCTL3 (O)(0/1.8V)                           65
+  64                                     COEX1 (I/O)(0/1.8V)
+                                                                                                                          ANTCTL2 (O)(0/1.8V)                           63
+  62                                     COEX2(I/O)(0/1.8V)
+                                                                                                                          ANTCTL1 (O)(0/1.8V)                           61
+  60                                     COEX3(I/O)(0/1.8V)
+                                                                                                                          ANTCTL0 (O)(0/1.8V)                           59
+  58                                             N/C
+                                                                                                                                  GND                                   57
+  56                                             N/C
+                                                                                                                                REFCLKp                                 55
+  54                                    PEWAKE# (I/O)(0/3.3V)
+                                                                                                                                REFCLKn                                 53
+  52                                    CLKREQ# (I/O)(0/3.3V)
+                                                                                                                                  GND                                   51
+  50                                      PERST# (I)(0/3.3V)
+                                                                                                                                 PERp0                                  49
+  48                GPIO_4 - TX_BLANKING/GNSS_1/UIM_PWR2/IPC_4 (I/O)(0/1.8V*)
+                                                                                                                                 PERn0                                  47
+  46                    GPIO_3 - SYSCLK/GNSS_0/UIM_RST2/IPC_3 (I/O)(0/1.8V*)
+                                                                                                                                  GND                                   45
+  44                 GPIO_2 - GNSS_IRQ/GNSS_IRQ/UIM_CLK2/IPC_2 (I/O)(0/1.8V*)
+                                                                                                                                 PETp0                                  43
+  42                 GPIO_1 - GNSS_SDA/GNSS_SDA/UIM_DTA2/IPC_1 (I/O)(0/1.8V*)
+                                                                                                                                 PETn0                                  41
+  40                  GPIO_0 - GNSS_SCL/GNSS_SCL/SIM_DET2/IPC_0 (I/O)(0/1.8V*)
+                                                                                                                                  GND                                   39
+  38                                             N/C
+                                                                                                                                 PERp1                                  37
+  36                                        UIM-PWR (O)
+                                                                                                                                 PERn1                                  35
+  34                                       UIM-DATA (I/O)
+                                                                                                                                  GND                                   33
+  32                                         UIM-CLK (O)
+                                                                                                                                 PETp1                                  31
+  30                                        UIM-RESET (O)
+                                                                                                                                 PETn1                                  29
+  28                 GPIO_8 - AUDIO_3/AUDIO_3/RFU/IPC_6-AUDIO_3 (I/O) (0/1.8V)
+                                                                                                                                  GND                                   27
+  26   GPIO_10 - W_DISABLE2#/W_DISABLE2#/W_DISABLE2# (I/O)(0/1.8V)/HSIC_STROBE (I/O) (0/1.2V)
+                                                                                                                             DPR (I)(0/1.8V)                            25
+  24                 GPIO_7 - AUDIO_2/AUDIO_2/RFU/IPC_5-AUDIO_2 (I/O) (0/1.8V)
+                                                                                                GPIO_11 - WoWWAN#/WoWWAN#/WoWWAN# (O)(0/1.8V)/HSIC_DATA (I/O)(0/1.2V)   23
+  22                    GPIO_6 - AUDIO_1/AUDIO_1/RFU/AUDIO_1 (I/O)(0/1.8V)
+                                                                                                                      CONFIG_0 (States 2, 3, 12, 13)                    21
+  20                    GPIO_5 - AUDIO_0/AUDIO_0/RFU/AUDIO_0 (I/O)(0/1.8V)
+                                                                                                                           Module Key                                   19
+  18                                     Module Key
+                                                                                                                           Module Key                                   17
+  16                                     Module Key
+                                                                                                                           Module Key                                   15
+  14                                     Module Key
+                                                                                                                           Module Key                                   13
+  12                                     Module Key                                                                               GND                                   11
+  10              GPIO_9 - LED_1#/LED_1#/LED_1# (O)(OD)(0/3.3V) /IPC_7 (I/O)(0/1.8V)
+                                                                                                                                 USB_D-                                 9
+  8                                    W_DISABLE1# (I)(0/3.3V)
+                                                                                                                                 USB_D+                                 7
+  6                              FULL_CARD_POWER_OFF# (I)(0/1.8V)
+                                                                                                                                  GND                                   5
+  4                                             3.3V
+                                                                                                                                  GND                                   3
+  2                                             3.3V
+                                                                                                                      CONFIG_3 (States 2, 3, 12, 13)                    1
+
+
+
+
+See Table 27 for a list of Socket 2 configuration bits on the Module used to identify the desired
+pinout and Port Configuration.
+Table 31 lists the SATA-based SSD solution and Table 32 lists the PCIe Multi-Lane based SSD
+solution.
+The pinouts in these two tables utilize a dual module key scheme to enable these solutions to also
+plug into a Socket 3 connector if available in the platform. The CONFIG_1 pin in these pinouts is
+equivalent to the PEDET signal used in Socket 3.
+
+
+
+
+PCI Express M.2 Specification                                                                                                                          | 133
+Revision 1.0, November 1, 2013
+

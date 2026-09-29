@@ -150,7 +150,7 @@
 旧 110 mm 版本的不可下单制造预览包位于 `fabrication/jlcdfm_preview_2026-08-28/`，仅供历史追溯：
 
 - 可上传的纯 CAM ZIP：`fabrication/jlcdfm_preview_2026-08-30/PCIe_to_M2_JLC_DFM_UPLOAD_2026-08-30.zip`。不得把阻抗表、BOM/CPL、PDF 或说明文档混入此 ZIP。
-- 正式阻抗要求：见本文档相关章节；制造预览包会附带该文档的副本。
+- 正式阻抗要求：`docs/production/IMPEDANCE_REQUIREMENTS.md`；制造预览包会附带该文档的副本。
 - BOM/CPL 上传文件：`bom/jlc_preview_current/`
 
 本地合理性检查：
@@ -208,7 +208,7 @@
 - 2026-08-25 对旧 110 mm 版本的自动方案在顶部和底部各加 `16 mm` 工艺边；下工艺边占用 J1，因此结构性判定仍为 FAIL。99.3 mm 版本不得沿用旧拼板截图作为尺寸证据。
 - 在选择此路线前，当前订单预览必须证明工艺边可拆除且成品仍为 `99.3 x 38 mm`，J1 金手指、倒角、键槽和插入边不被连接桥、V-cut、邮票孔或残边破坏。
 - 当前 BOM/CPL 必须在服务器端逐项确认 C-number、Top 面、旋转、焊盘和焊膏叠加。
-- 路线 A 保持 BLOCKED，直到拼板图与生产稿满足五项 PASS 条件。
+- 自定义拼板候选和五项 PASS 条件见 `ASSEMBLY_ROUTES.md`；在拼板图与生产稿归档前，路线 A 保持 BLOCKED。
 
 ### 路线 B：只制 PCB 后人工装配
 
@@ -245,6 +245,24 @@
 - TE `1-2199230-5`：https://www.te.com/en/product-1-2199230-5.html
 - 嘉立创国内 `C601195` / UMAX `91302-42-067RDM`：https://www.jlc-smt.com/lcsc/detail/C601195.html
 - 本地 UMAX/JLC 图纸：`datasheets/umax/C601195_UMAX_91302-42-067RDM_lcsc.pdf`
-- J2 端固定焊盘方向（原 `2.75(长轴)×1.20(宽轴)` 与原厂推荐 `1.21(长轴)×2.74(宽轴)` 相差 90°）：**已于 2026-09-14 整改并关闭**（项目负责人裁决采纳原厂推荐布局，J2 端固定三层 F.Cu/F.Mask/F.Paste 同步旋转为 `1.200(长轴)×2.750(宽轴)`、中心 `(±10.3500,−3.0000)` 不变）。见 `../tracking/OPEN_ITEMS.md` 2026-09-14 关闭条目；取证与量线脚本见 `../REFERENCE_CONNECTOR.md`。
+- J2 端固定焊盘方向（原 `2.75(长轴)×1.20(宽轴)` 与原厂推荐 `1.21(长轴)×2.74(宽轴)` 相差 90°）：**已于 2026-09-14 整改并关闭**（项目负责人裁决采纳原厂推荐布局，J2 端固定三层 F.Cu/F.Mask/F.Paste 同步旋转为 `1.200(长轴)×2.750(宽轴)`、中心 `(±10.3500,−3.0000)` 不变）。见 `../tracking/OPEN_ITEMS.md` 2026-09-14 关闭条目；取证与量线脚本 `../reference/m2_j2_land_pattern/`。
 - RT8296AHZSP 嘉立创国内页面：https://www.jlc-smt.com/lcsc/detail/C259730.html
 - RT8296A 数据手册：`datasheets/richtek/RT8296A_DS8296A-07.pdf`
+
+---
+
+## 归档引用
+
+以下详细参考文档已归档至 `../archive/production_references/`：
+
+- `ASSEMBLY_ROUTES.md` - 装配路线选择（路线 B 已选定）
+- `HAND_ASSEMBLY_MANUAL.md` - 手工装配手册
+- `EXPORT_GUIDELINES.md` - 导出指南
+- `BOM_CROSSCHECK.md` - BOM 交叉检查
+- `JLC_CN_EVIDENCE.md` - JLC 中文证据
+- `EASYEDA_DRC_GOLDFINGER_EVIDENCE.md` - EDA 侧 DRC 证据
+- `GOLDFINGER_DRC_VS_DFM_EVIDENCE.md` - JLC 侧 DFM 证据
+- `JLC_DFM_CONSTRAINTS.md` - DFM 约束规则
+- `IMPEDANCE_REQUIREMENTS.md` - 阻抗要求
+- `J1_BEVEL_REQUIREMENTS.md` - J1 斜边要求
+- `POWER_VALIDATION.md` - 电源验证

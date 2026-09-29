@@ -1,0 +1,502 @@
+                1                                   2                                        3                                                 4                                               5                                             6                                     7                                       8
+                                                                                                                                                                                                                                                                                               REV.         ECN. NO.       APPD.
+    SOLIDWORK GENERATED DRAWING,DON'T CHANGE BY HAND
+                                                                                                                                                                                                                                                                                                A      BC-14-0024434       C.S Li
+
+                                                                        2.50                                                                   NOTES:
+                                    14.00
+                                                          1.375                                                                                1. ELECTRICAL CHARACTERISTICS:
+                                                                                             2.00
+                                                                                                                                               1.1 CONTACT CURRENT RATING: 0.5 AMPERE MAX. PER PIN.
+        PIN 1                            0.12 ±0.02       PIN57                PIN67
+                                             TYP.
+                                                                                             PIN75                                             1.2 VOLTAGE RATING: 50V AC.
+A                                                                                                                                              1.3 INSULATION RESISTANCE :500 MEGAOHMS MIN. AT 500V DC.                               A
+                                                                                        H                                                      1.4 DIELECTRIC WITHSTANDING VOLTAGE: 300V AC RMS AT 60Hz,FOR 1 MINUTE.
+                                               DATA CODE                                                  1                                    1.5 CONTACTRESISTANCE: 55 MILLIOHMS MAX.PER PIN INITIAL.
+                                                                                                                                                            R=20 MILLIOHMS MAX.PER PIN AFTER FULL ENVIRONMENT TESTING.
+                                                                                                                                               2. MECHANICAL CHARACTERISTICS: DURABILITY:60 MATING CYCLES.
+                                                                                                                                               3. OPERATION TEMPERATURE:-40 C TO +80 C.
+                                                                         M                                4
+                                                                                                                                               4. PLEASE CONTACT FOXCONN SALES REPRESENTATIVE TO VERIFY PRODUCT DETAIL &AVAILABILITY.
+                             TYP.                                                                    PI-FILM                                   5. RECOMMENDED PROCESS CONDITION: SMT,PEAK TEMPERATURE: 260 C, 10~20S.
+                                                                                                    0.06 THICKNESS
+
+                                                                                              PIN 74
+         PIN 2              0.12 ±0.02                  0.50                                PIN68
+B                            TYP.
+                                                           PIN58                            1.50                                                                                                                                                                                                                                      B
+                                     14.00
+
+                                                           1.125                   2.50
+                                         21.9 ±0.10                                                                                                                                                                                                                              4.00MIN.
+                                           20.15
+
+
+
+
+                                                                                                                                                                                                   20.0°
+                                                          1.10 ±0.05               B
+                                                                A
+
+
+
+
+                                                                                                                    0.65 ±0.10
+
+
+
+
+                                                                                                                                                                           (3.2 MAX)
+                                                                                                                                                               3.0 ±0.20
+C                                                                                                                                                                               0.10                                                                                                                                                  C
+
+
+
+
+                                                                                                                                                                                                       DIM.Z
+                                                                A                                                                                      1.80
+
+
+
+
+                                                                                                                                                                                                               1.91
+                                                                                                                                                                                                                      1.45
+                                                        6.125                      B                                                                              67X CONTACTS PLUS
+                                                                                                                                                                  2X BOARD LOCKS                                                                                            1.75
+                                             20.0                                                                                                                                                                                                                            5.20MIN.
+                      0.95 ±0.05                           2                                              1.45 ±0.05
+                                                                                                                                                      2.00
+                                                                                                                                                              1.10
+
+
+
+
+                                                                                                                                        0.40
+                                                                                                   2.17
+
+
+
+
+                                                        CL OF                                                                                                                                                  0.60                                           0.70                           DIM.Z MAX.(mm)        MODULE TYPE
+                                                        CONNECTOR
+                                                                                                              7.2
+
+
+
+
+                                                                                                                                          C                                                                                                                                                         3.55               S1&D1
+                                                                                                                                                                                       D                   DETAIL C                                      DETAIL D
+D                                                                                                                                              2.70           5.40                                                                                                                                  3.70               S2&D2          D
+                                                                                                                                                              5.70                                                                                                                                  3.85            S3&D3&D4
+
+                                                                                                                                                   SECTION: A-A                                4           PI-FILM                   POLYIMIDE            1    BROWN COLOR
+                            10.35                                   10.35                             3                                                                                                                                                       10u" NICKEL UNDER PLATING
+                                                                                                                                                                                               3           METAL TAB            STAINLESS STEEL           2   100u"MATTE TIN PLATING OVER ALL
+             PART NO.DIRECTION: A             S     0 BC 2          *    -     S       30    B      M         -      7           H                                                                                                                            50u" NICKEL UNDER PLATING
+                                                                                                                                                                                                                                                              GOLD FLASH PLATING AT TAIL AREA
+                                                                                                                                                                                               2           CONTACT                  COPPER ALLOY          67 GOLD FLASH OR 5u" GOLD PLATING OR10u" GOLD PLATING OR
+     MEMORY MODULE SOCKET                                                                                                               H=HALOGEN FREE&LEAD FREE                                                                                              15u" GOLD PLATING AT CONTACT AREA OR 30u" GOLD PLATING
+                                                                                                                                                                                                                                                              AT CONTACT AREA
+                                                                                                                                                                                               1         HOUSING                THERMOPLASTIC             1 UL94V-0, HALOGEN FREE,BLACK COLOR
+                    HORIZONTAL TYPE                                                                                                  7=TAPE&REEL                                             ITEM      DESCRIPTION                 MATERIAL              Q'TY                         TREATMENT
+                                                                                                                                                                                                                             UNITS               NAME(INTENDED USE)                                           R
+                              SINGLE ROW                                                                            KEY NAME=M                                                X. ± 0.30            X. ± 2                             mm
+E                                                                                                                                                                                                                                                M.2(NGFF)CONNECTOR                 FOXCONN INTERCONNECT TECHNOLOGY LIMITED.          E
+                                                                                                                                                                                                                             MAT'L
+                                                                                                                                                                              .X ± 0.25            .X ±1
+                             BC=0.5P NGFF                                                                 B=BLACK COLOR                                                                                                                                                                CLASS:
+                                                                                                                                                                                                                                                 PART NO.(INTENDED USE)
+                                                                                                                                                                              .XX ± 0.15           .XX ±                                                                                CONFIDENTIAL         SECRET       GENERAL
+                                            SMT                                                                                                                                                                                                   AS0BC2*-S30BM-7H                  TITLE:
+                                                                                                                                                                                                                                                                                               CUSTOMER DRAWING
+                                                                                                                                                                                                                             FINISH
+                           CONTACT AREA PLATING                                                                                                                               .XXX ±               .XXX ±
+                           1=GOLD FLASH                                                          30=3.0mm HEIGHT                                                                                                                                 APPD:                              DWG NO.:
+                                                                                                                                                                                                                                                          C.S Li
+                           Y=5u" GOLD PLATING                                                                                                                                THESE DRAWINGS AND SPECIFICATIONS ARE
+                                                                                                                                                                             THE PROPERTY OF FOXCONN INTERCONNECT                                                                             317-0000-2273
+                           6=10u" GOLD PLATING                                              STANDARD TYPE
+                                                                                                                                                                             TECHNOLOGY LIMITED. AND SHALL NOT BE
+                                                                                                                                                                                                                             Q'TY                CHKD:
+                           7=15u" GOLD PLATING
+                                                                                                                                                                             REPRODUCED, COPIED OR USED IN ANY
+                                                                                                                                                                             MANNER WITHOUT THE PRIOR WRITTEN CONSENT                                     Alex Wang                                        SCALE   SHEET       REV.
+                                                                                                                                                                             OF FOXCONN INTERCONNECT TECHNOLOGY
+                           3=30u" GOLD PLATING                                                                                                                               LIMITED.
+                                                                                                                                                                                                                                                 DR:     Liping Yang 2014/5/22                             N/A      1/4         A
+
+                1                                   2                                        3                                                 4                                               5                                             6                                     7                                       8
+            1                                       2                                      3                          4                              5                                                          6                                                        7                                                                    8
+
+    SOLIDWORK GENERATED DRAWING,DON'T CHANGE BY HAND                                                                                                                                                                                                                                                REV.       ECN.       NO,                 APPD
+
+
+
+
+                                 DIM.W
+                                                                                                     DIM.N
+A                                                                                                                                                                                                                                                                                                                                                        A
+                PLATED GND PAD
+                                                                                               Z                                                                                                                          X
+                                                                                          DIM.N                                                                                                                       1.20 ±0.05
+                                                                                                                                                                                                                                    0.15 Z Y M                                                                    0.35 ±0.04(33X)
+
+
+
+
+                                                                                                                                                                  1.00 ±0.10
+                                                                                                                                                                                                                                                                                                                          0.13 Z Y X
+                                                3.50 ±0.08
+
+
+
+
+                                                             3.80 ±0.15
+                    5.50 ±0.10                 0.20 Z Y M                                                                                        6.00 ±0.10                                                                                    0.35 ±0.04(34X)                                                            0.05 Z
+                                                                                                                                                                                                                                                   0.13 Z Y X
+                                                                                                                                                                                                                                                   0.05 Z
+
+
+
+
+                                                                                                                                                                               3.50 ±0.15
+                          TOP SIDE                                                                                                BOTTOM SIDE
+
+
+
+
+                                                                                                                                                                                                                                                                                                                           2.50 ±0.15(33X)
+                                                                                                                                                                                                                                                                             1.125
+
+
+
+
+                                                                          DIM.L
+
+
+
+
+                                                                                                                                                                                                                                                    2.00 ±0.15(34X)
+B                                                                                                                                                                                                                                      1.375                                                                                                             B
+                                                                                                                                                                                                      2.50                                                                                             2.50
+
+                                                                                                                                                                                                                                                                                                    DETAIL N
+                                                                                                                                                                                                             DETAIL M
+
+
+
+
+                                 M
+                                                                                                                                                                                                                                                                       20.0° ±
+                                                                                                                                                                                                                                                                               5.0°(2
+                                      CL OF CARD                                                                                                                                                                                                                                                X)
+
+                                                                                                S                                    PIN58      N      PIN68
+             PIN67     M PIN57
+
+           PIN 75
+                                                                                                             R0.50 ±0.15(2X)                                PIN 74
+C                                                                                                                                                                                                                                                                                                                                                        C
+                                                                                                                          PIN 2
+
+
+
+
+                                                                                                                                                                                4.00 ±0.15(FOR PCB)
+                                             0.50       PIN 1
+             2.00                                                                                                                 14.00                    1.50
+                                         TYP.                                                                                                                             Y
+                                       6.125
+                                     14.00
+
+
+
+
+                                                                                                                                                                                                                      COMPONENT ZONE LIMIT)
+                                                                                                                                                                                                                       4.00MIN.(FOR TOP SIDE
+                            19.85 ±0.15
+
+
+
+
+                                                                                                                                                                                                                                                                                                     5.2MIN.
+D                                                                                                                                                                                                                                                                                                                                                        D
+                       TYPE XX XX-XX-M
+
+
+
+
+                                                                                                                                                                                                                                                                                   0.30 ±0.25(2X)
+                                                                               KEY ID=M                                                                                                                                                         0.80 ±0.08
+                                                                                                                                                                                                                                                  0.15 M
+                                                                                                                                                                                                                                                                      0.20MIN.
+                                                                          COMPONENT MAX HEIGHT(mm)                                                                                                                                                 DETAIL S
+                                                                                  DIM.N   DIM.M
+                                                                          S1       1.2      0
+                                          LENGTH(mm) 30                                                                                                                         UNITS                            NAME(INTENDED USE)                                                                                   R
+                                             DIM.L                        S2      1.35      0                                      X. ± 0.15             X. ±                                         mm
+                                                      42
+E                                                                         S3       1.5      0                                                                                                                       M.2(NGFF)CONNECTOR                                     FOXCONN INTERCONNECT TECHNOLOGY LIMITED.                                      E
+                                                      60                                                                                                                        MAT'L
+                                                                                                                                   .X ± 0.10             .X ±
+                                     WIDTH(mm) 22     80                  D1       1.2     1.35                                                                                                                                                                              CLASS:
+                                                                                                                                                                                                                    PART NO.(INTENDED USE)
+                                                     110                                                                           .XX ± 0.05            .XX ±                                                                                                                CONFIDENTIAL                        SECRET                     GENERAL
+                                      DIM.W      30                       D2      1.35     1.35                                                                                                                     AS0BC2*-S30BM-7H                                      TITLE:
+                                                                                                                                                                                                                                                                                                    CUSTOMER DRAWING
+                                                                                                                                                                                FINISH
+                                                                          D3       1.5     1.35                                    .XXX ±                .XXX ±
+                                                                                                                                                                                                                 APPD:                                                    DWG NO.:
+                                                                                                                                                                                                                                        C.S Li
+                                                                          D4       1.5     0.7                                     THESE DRAWINGS AND SPECIFICATIONS ARE
+                                                                                                                                   THE PROPERTY OF FOXCONN INTERCONNECT
+                                                                                                                                   TECHNOLOGY LIMITED. AND SHALL NOT BE
+                                                                                                                                                                                                                                                                                              317-0000-2273
+                                                                                                                                                                                Q'TY                             CHKD:
+                                                                                                                                   REPRODUCED, COPIED OR USED IN ANY
+                                                                                                                                   MANNER WITHOUT THE PRIOR WRITTEN CONSENT                                                             Alex Wang                                                              SCALE      SHEET                   REV.
+                                                                                                                                   OF FOXCONN INTERCONNECT TECHNOLOGY
+                                                                                                                                   LIMITED.
+                                                                                                                                                                                                                 DR:                  Liping Yang 2014/5/22                                                     N/A            2/4                 A
+
+            1                                       2                                      3                          4                              5                                                          6                                                        7                                                                    8
+                    1                           2                       3                                4                                     5                                                          6                                                                   7                                  8
+
+    SOLIDWORK GENERATED DRAWING,DON'T CHANGE BY HAND                                                                                                                                                                                                                                      REV.    ECN.   NO.     APPD.
+
+
+
+                                                                                           (22)
+
+                                                                                           18.50
+A                                                             10.35                                                             10.35                                                                                                                                                                                       A
+
+                                                                     9.25
+
+
+
+
+                                                                                                                                                                                                                                 0.10 Z X-Y X
+                                                                                                                                                                                                               1.55 ±0.03(34X)
+                                                                               14.00                                                      2.50                 2.00
+
+                                                                            0.50                          0.30 ±0.03(34X)
+                                                                                                             0.10 Z X-Y X
+
+
+
+
+                                                                                                                                                                                                                                  2.75 ±0.03(2X)
+                                                                                                                                                                                                                                                   0.10 Z X-Y X
+B                                                                                                                                                                                                                                                                                                                           B
+
+
+                                                PIN 1                                                                                                          PIN 75
+                                                                                                                             PIN57            PIN67
+                          CONNECTOR
+                          OUTLINE
+           5.275
+
+
+
+
+                                                                                                                                                                                                                       1.20 ±0.03(2X)
+                   4.50
+
+
+
+
+                                                                                                                                                                                                                                     0.10 Z X-Y X
+
+                                                                                                    CL
+     9.1
+
+
+
+
+                                       (1.75)
+
+
+
+
+                                                            MODULE SEATING PLANE
+
+
+C                                                                                                                                                                                                                                                                                                                           C
+                                                                                                          0.30 ±0.03(33X)
+                          1.10 ±0.05                                                                          0.10 Z X-Y X                                  PIN 74                                                                         1.60 ±0.05
+           2.275
+
+
+
+
+                           0.10 Z X                 PIN 2                                                                       PIN58           PIN68
+
+                             Y
+                                                                                                                                                                                                                                                                  X
+
+
+
+                                                                                                                    0.50
+
+
+
+
+                                                                                                                                                                                                                                                                      DIM.P
+                                                                                                                                                                                                    0.10 Z X-Y X
+                                                                                                                                                                                  1.55 ±0.03(33X)
+                                                                                   14.00                                                      2.50             1.50                                                                                                               22110                  108.25
+                                                               9.0                                                                     10.0
+                                                                                                                                                                                                                                                                                   2280                   78.25
+D                                                                                                  18.0                                                                                                                                                                                                                     D
+                                                                                                                                                                                                                                                                                   2260                   58.25
+                                                                                                   20.0
+                                                                                                                                                                                                                                                                                   2242                   40.25
+                                                                                                                                                                                                                                                                                   2230                   28.25
+
+                                                                              4.20 ±0.05                                                                                                                                                                                           3042                   40.25
+                                                                                                                      6.50 ±0.05                                                                                                                                                   3030                   28.25
+                                                                                                                      0.10 X Y Z
+                                                                                                                                                                                                                                                                                   TYPE                   DIM.P
+                                                            DATUM Z IS THE PCB SOLDER SURFACE
+                                                                                                                                                                        UNITS                                      NAME(INTENDED USE)                                                                R
+                                                                                                                             X. ± 0.15             X. ±                          mm
+E                                                                                                                                                                                                                   M.2(NGFF) CONNECTOR                                       FOXCONN INTERCONNECT TECHNOLOGY LIMITED.      E
+                                                                                                                                                                        MAT'L
+                                                                                                                             .X ± 0.10             .X ±
+                                                                                                                                                                                                                                                                                  CLASS:
+                                                                                                                                                                                                                   PART NO.(INTENDED USE)
+                                                                                                                             .XX ± 0.05            .XX ±                                                                                                                           CONFIDENTIAL     SECRET      GENERAL
+                                                                                                                                                                                                                       AS0BC2*-S30BM-7H                                       TITLE:
+                                                                                                                                                                                                                                                                                          CUSTOMER DRAWING
+                                                                                                                                                                        FINISH
+                                                                                                                             .XXX ±                .XXX ±
+                                                                                                                                                                                                                   APPD:                                                      DWG NO.:
+                                                                                                                                                                                                                                                    C.S Li
+                                                                                                                             THESE DRAWINGS AND SPECIFICATIONS ARE
+                                                                                                                             THE PROPERTY OF FOXCONN INTERCONNECT
+                                                                                                                             TECHNOLOGY LIMITED. AND SHALL NOT BE
+                                                                                                                                                                                                                                                                                          317-0000-2273
+                                                                                                                                                                        Q'TY                                       CHKD:
+                                                                                                                             REPRODUCED, COPIED OR USED IN ANY
+                                                                                                                             MANNER WITHOUT THE PRIOR WRITTEN CONSENT                                                                               Alex Wang                                    SCALE   SHEET       REV.
+                                                                                                                             OF FOXCONN INTERCONNECT TECHNOLOGY
+                                                                                                                             LIMITED.
+                                                                                                                                                                                                                   DR:                             Liping Yang 2014/5/22                          N/A     3/4         A
+
+                    1                           2                       3                                4                                     5                                                          6                                                                   7                                  8
+                                         1                                         2                                             3                                               4                                 5                                      6                                 7                                      8
+
+     SOLIDWORK GENERATED DRAWING,DON'T CHANGE BY HAND                                                                                                                                                                                                                                                    REV.     ECN.    NO.      APPD.
+
+
+                                                                                                             FEEDING DIRECTION
+
+              14.20 ±0.10                                  +0.10
+
+                            1.75 ±0.10
+                                                                               2.00 ±0.10                                                                                                                                              2
+                                               1.50 0.00                                                                                                                                                  COVER TAPE
+                                                                                                                                                                              CARRIER TAPE
+                                                   4.00 ±0.10                                                                                     16.00 ±0.10
+A                                                                                                                                                                                                                                                                                                                                             A
+                                                                                                                                                                                                                                                                                                                 LABEL
+                                                                                                                                                                                                                                                                           BUBBLE SHEET
+     32.00 ±0.30
+
+
+
+
+                                                                                                                                                                                                                                                                           2 PCS
+
+
+
+
+                                                LEAD TAPE                                               ELONGATED SPROCKET HOLES                                                             LEAD TAPE
+                                                  (EMPTY)                                                            CONNECTOR                                                                (EMPTY)
+B                                              10 POCKETS MIN.                                                     (LOADED AREA)                                                             7 POCKETS MIN.                                                                                                                                   B
+
+                                                                                                                                                                                                   400mm MIN.
+                                                                                                                              +0.5                                                                                                                                            SHIPPING
+                                                                                                                         32.5 - 0.2
+                                                                                                                                                                                                                                                                              CARTON
+                                                                FEEDING DIRECTION
+
+
+
+
+                                                                                                                                          28.40 ±0.10
+                                                                                                                                                                             0.05MAX.
+
+
+                                                                                       1
+                                                                                                                                                                                                            BUBBLE SHEET
+                                                                                                                          381.0 ±1.5
+C                                                                                                                                                                                                           2 PCS                                                                                                                             C
+                                                                                                                                            +0.05
+
+
+
+
+                                                                                                                                                                0.20 ±0.05
+                                                                                                                                       R0.75 0.00
+                                                                                                                                                                                 TRANSPARENT                                                                                                                  WATER
+                                                 +0.05
+                                                    21.5 0.00
+
+
+
+
+                                 2.0 ±0.5                                                                                                                                                                                                                                                                     PROOF
+                                                                                                                                                                                  SEAL TAPE
+                                                                                                100.0 ±1.5
+
+
+
+
+                                                                                                                                                                                                          FOLDER                                                                                              BAG
+                                                                                                                                                                                                          PAPER
+                                                                                                                                                                                                          BOARD
+
+                                                                                                                          37.5 ±0.5
+                                                                3
+
+D NOTES:                                                                                                                                                                                                                                                                                                                                      D
+      1. COVER TAPE PEELING STRENGTH : 0.01 kgf MIN & 0.13 kgf MAX. AT 300mm/min.                                                                                                                               LABEL
+      2. 10 POCKETS HOLE PITCH CUMULATIVE TOLERANCE ±0.20mm.
+                                                COVER TAPE                                          165
+                                                                                                             °~1
+                                                                                                                80°
+                                                                                                                                                                                                                                                                             3              REEL                   POLYSTYRENE
+                                         PEELING DIRECTION                                                                                                                                                                                                                   2            COVER TAPE                POLYESTER
+                                                                                                                                                                                                                                                                             1            CARRIER TAPE             POLYSTYRENE
+                                                  CARRIER TAPE                               FEEDING DIRECTION                                                                                                                                                             ITEM           DESCRIPTION                MATERIAL
+                                                                                                                                                                                                                                            UNITS         NAME(INTENDED USE)                                          R
+                                                                                                                                                                                                 X. ± 0.30             X. ± 2                        mm
+E                                                                                                                                                                                                                                                             M.2(NGFF)CONNECTOR                FOXCONN INTERCONNECT TECHNOLOGY LIMITED.      E
+                                                                                                                                                                                                                                            MAT'L
+                                                                                                                                                                                                 .X ± 0.25             .X ±1
+                                                                                                                                                                                                                                                                                                CLASS:
+                                                                                                                                                                                                                                                          PART NO.(INTENDED USE)
+                                                                                                                                                                                                 .XX ± 0.15            .XX ±                                                                     CONFIDENTIAL        SECRET       GENERAL
+                                                                                                                                                                                                                                                              AS0BC2*-S30BM-7H               TITLE:
+                                                                                                                                                                                                                                                                                                         CUSTOMER DRAWING
+                                                                                                                                                                                                                                            FINISH
+                                                                                                                                                                                                 .XXX ±                .XXX ±
+                                                                                                                                                                                                                                                          APPD:                              DWG NO.:
+                                                                                                                                                                                                                                                                  C.S Li
+                                                                                                                                                                                                 THESE DRAWINGS AND SPECIFICATIONS ARE
+                                                                                                                                                                                                 THE PROPERTY OF FOXCONN INTERCONNECT
+                                                                                                                                                                                                 TECHNOLOGY LIMITED. AND SHALL NOT BE
+                                                                                                                                                                                                                                                                                                         317-0000-2273
+                                                                                                                                                                                                                                            Q'TY          CHKD:
+    AS0BC2*-S30BM-7H                                                  1200                     7                              8400
+                                                                                                                                                                                                 REPRODUCED, COPIED OR USED IN ANY
+                                                                                                                                                                                                 MANNER WITHOUT THE PRIOR WRITTEN CONSENT                         Alex Wang                                      SCALE    SHEET        REV.
+                                                                                                                                                                                                 OF FOXCONN INTERCONNECT TECHNOLOGY
+                                                                                                                                                                                                 LIMITED.
+                               P/N                                  PCS/REEL                REEL/BOX                     PCS/BOX                                                                                                                          DR:     Liping Yang 2014/5/22                           N/A       4/4         A
+
+                                         1                                         2                                             3                                               4                                 5                                      6                                 7                                      8
+

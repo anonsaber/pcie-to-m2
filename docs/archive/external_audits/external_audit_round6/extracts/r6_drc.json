@@ -1,0 +1,110 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-09-17T03:37:10",
+    "ignored_checks": [
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "PTH inside courtyard",
+            "key": "pth_inside_courtyard"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.6",
+    "schematic_parity": [],
+    "source": "PCIe_to_M2.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "items": [
+                {
+                    "description": "Footprint H6",
+                    "pos": {
+                        "x": 26.85,
+                        "y": 24.0
+                    },
+                    "uuid": "5799f2ab-18d7-4b38-9d0c-85e765e3b8e5"
+                }
+            ],
+            "severity": "warning",
+            "type": "missing_courtyard"
+        },
+        {
+            "description": "Footprint has no courtyard defined",
+            "items": [
+                {
+                    "description": "Footprint H7",
+                    "pos": {
+                        "x": 26.85,
+                        "y": 4.0
+                    },
+                    "uuid": "69d2edf5-7e0b-4e8f-941f-a17ee52f0482"
+                }
+            ],
+            "severity": "warning",
+            "type": "missing_courtyard"
+        },
+        {
+            "description": "NPTH inside courtyard",
+            "items": [
+                {
+                    "description": "NPTH pad of H6",
+                    "pos": {
+                        "x": 26.85,
+                        "y": 24.0
+                    },
+                    "uuid": "bba134e9-f62d-4275-a1b7-f82d1bee88c1"
+                },
+                {
+                    "description": "Footprint J2",
+                    "pos": {
+                        "x": 25.35,
+                        "y": 14.0
+                    },
+                    "uuid": "e0b85cb3-684b-4d11-b04e-440c8ad44dc9"
+                }
+            ],
+            "severity": "warning",
+            "type": "npth_inside_courtyard"
+        },
+        {
+            "description": "NPTH inside courtyard",
+            "items": [
+                {
+                    "description": "NPTH pad of H7",
+                    "pos": {
+                        "x": 26.85,
+                        "y": 4.0
+                    },
+                    "uuid": "32989636-7245-431f-a55f-3d6c014644b1"
+                },
+                {
+                    "description": "Footprint J2",
+                    "pos": {
+                        "x": 25.35,
+                        "y": 14.0
+                    },
+                    "uuid": "e0b85cb3-684b-4d11-b04e-440c8ad44dc9"
+                }
+            ],
+            "severity": "warning",
+            "type": "npth_inside_courtyard"
+        }
+    ]
+}

@@ -1,0 +1,20 @@
+=== R7-① courtyard 前后对比 2026-09-17T19:20:51Z ===
+
+位号    改前 F.CrtYd (±w×±h)   改后 F.CrtYd (±w×±h)
+CSS1    ±1.10×±0.70          ±1.30×±0.70   (X=焊盘并集 1.30，margin 0；Y=F.Fab 0.45+0.25)
+L1      ±3.75×±3.55          ±4.45×±3.55   (X=焊盘并集 4.20+0.25；Y=F.Fab 3.30+0.25)
+U1      ±3.40×±2.60          ±3.30×±2.60   (X 收紧 0.10 至焊盘并集 3.30，右缘与 CSS1 在 x=11.0 相切；Y=F.Fab 2.50+0.10)
+
+=== 库↔板 courtyard 逐坐标一致 (pcbnew 提取) ===
+./kicad/include/properties/property.h(607): assert "m_choices.GetCount() > 0" failed in PROPERTY_ENUM(): No enum choices defined
+./kicad/include/properties/property.h(607): assert "m_choices.GetCount() > 0" failed in PROPERTY_ENUM(): No enum choices defined
+./kicad/include/properties/property.h(607): assert "m_choices.GetCount() > 0" failed in PROPERTY_ENUM(): No enum choices defined
+CSS1: board CrtYd w=2.60 h=1.40
+L1: board CrtYd w=8.90 h=7.10
+U1: board CrtYd w=6.60 h=5.20
+
+=== 全量 courtyard 两两重叠统计 (pcbnew) ===
+./kicad/include/properties/property.h(607): assert "m_choices.GetCount() > 0" failed in PROPERTY_ENUM(): No enum choices defined
+./kicad/include/properties/property.h(607): assert "m_choices.GetCount() > 0" failed in PROPERTY_ENUM(): No enum choices defined
+./kicad/include/properties/property.h(607): assert "m_choices.GetCount() > 0" failed in PROPERTY_ENUM(): No enum choices defined
+courtyard overlaps: 0; tangent pairs: 2 [('CSS1', 'U1'), ('U1', 'CBOOT1')]

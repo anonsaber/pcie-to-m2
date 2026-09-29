@@ -160,7 +160,7 @@
 | 复位 | A11 | `PERST#` | 50 | 直接连接。 |
 | 时钟请求 | 标准全尺寸 PCIe 插槽没有对应触点 | M.2 52 脚接 `GND` | 52 | 低电平表示始终请求参考时钟；不得把它误写成来自 J1 的直连信号。 |
 | 唤醒 | B11 | `PEWAKE#` | 54 | 直接连接。 |
-| PCIe 检测 | 本地 3.3V 上拉/绑带 | `PEDET` | 69 | 本卡在电气上为 M.2 插座的**平台/载板侧**。按 PCI Express M.2 Spec §3.3.4.2，端接上拉由平台侧提供（"platform located pull-up resistor"）；模块侧在 PCIe 模式下该脚为 `NC`（Table 35 `PEDET (NC-PCIe)`）。本板以 `RPEDET1`（4.7 kΩ 上拉到 `+3V3`）落实该要求，**必须贴装**，不得标 DNP。取证依据：`../REFERENCE_CONNECTOR.md`（PEDET 章节）。 |
+| PCIe 检测 | 本地 3.3V 上拉/绑带 | `PEDET` | 69 | 本卡在电气上为 M.2 插座的**平台/载板侧**。按 PCI Express M.2 Spec §3.3.4.2，端接上拉由平台侧提供（"platform located pull-up resistor"）；模块侧在 PCIe 模式下该脚为 `NC`（Table 35 `PEDET (NC-PCIe)`）。本板以 `RPEDET1`（4.7 kΩ 上拉到 `+3V3`）落实该要求，**必须贴装**，不得标 DNP。取证依据：`docs/reference/m2_pin69_pedet/PEDET_forensics_report.md`。 |
 | 活动指示灯 | M.2 焊盘 10 | `DAS_DSS#` | LED 电路 | 活动指示灯通过电阻连接到 3.3V。 |
 | 存在检测 | PCIe 存在检测引脚 | `PRSNT#` | 本地板边行为 | 按 x4 卡预期连接存在检测引脚。 |
 
@@ -182,7 +182,7 @@
 - 在每一组高速差分对下方保持 GND 参考连续。
 - 让降压（buck）开关节点远离 REFCLK 和 PCIe 差分对。
 - 让 x8 虚拟跨度无铜且无阻焊开窗。
-- 参考面连续性的具体处置：经评估三方案，采用方案 1 搬迁 +12V 绕行（理由见本节相关讨论）。2026-09-14 实施：`In1.Cu` 的 +12V 东侧环路改从 PET3 F.Cu 扇出下方 y=19.50 通过（实施脚本 `tools/reroute_12v_clear_pet3_fanout.py`），4 条 +12V/PET3 相邻层发现消除，9 对差分线长度与 skew 不变。另有 1 项与 +12V 无关的 `DAS_DSS#` 过孔 0.034 mm 筛查偏差，按 `tools/audit_reference_continuity.py` 的记录机制带证据登记（每次运行重新测量，超出记录允许量即失败），详见 `../tracking/OPEN_ITEMS.md`。
+- 参考面连续性的具体处置：经评估三方案，采用方案 1 搬迁 +12V 绕行，理由见 `docs/design/REFERENCE_PLANE_CONTINUITY_EVALUATION.md` §5。2026-09-14 实施：`In1.Cu` 的 +12V 东侧环路改从 PET3 F.Cu 扇出下方 y=19.50 通过（实施脚本 `tools/reroute_12v_clear_pet3_fanout.py`），4 条 +12V/PET3 相邻层发现消除，9 对差分线长度与 skew 不变。另有 1 项与 +12V 无关的 `DAS_DSS#` 过孔 0.034 mm 筛查偏差，按 `tools/audit_reference_continuity.py` 的记录机制带证据登记（每次运行重新测量，超出记录允许量即失败），详见 `../tracking/OPEN_ITEMS.md`。
 
 ### 5.6 制造前验证
 
@@ -298,7 +298,7 @@ I_L,peak = 3.0 + 2.13 / 2 ≈ 4.07 A
 
 - **环路相位裕量一阶不变**：`f_c / f_LC = √(V_in·C/(C1·C2)) = 3.464`，L 不出现在该式中，`2.2–10 µH` 各档完全恒定，双极点相位恒 `−147.8°`。唯一 L 依赖项经补偿零点 `f1 = 1/(2π·13 kΩ·3.3 nF) = 3.71 kHz` 进入相位裕量，`arctan(f_c/f1)` 随 f_c 上升给 3.3 µH **+3.4°，方向有利**。绝对相位裕量受驱动延迟、PCB 寄生与 ESR 零点影响，纸面不可判定，须仿真或实测（见 6.5.3 第 1 项）。
 - **COUT 纹波电流无厂商额定值可对照**：TDK `C2012X5R1C226KT000E` 与 CCTC `TCC1206X7R106K500HT` 原厂数据手册全文检索 `ripple / Irms / vibrat / piezo / sonic / fatigue / ESL / Q value` **命中数均为 0**，LCSC 页面无该字段。热余量充足（取最坏 100 mΩ ESR、单颗失效 0.432 A 亦仅 18.9 mW，比 0805 实际耗散能力低 1–2 个数量级）。真实失效机理为 MLCC 压电振动疲劳（介质反复挠曲 → 内部裂纹 → 容量/ESL 漂移），同样无额定值，**纸面关不掉**。
-- **CIN 0.67 A/颗 为存量条件、非本换型引入**：CIN 纹波主项 `I_load·√(D(1−D)) = 1.340 A` 总量与 L 无关，与独立记录的 1.340 A 互验；L 依赖项仅占总量的 0.6 %→2.9 %。现装 10 µH 时 CIN 已在跑 0.672 A RMS，本次仅增 17 mA。
+- **CIN 0.67 A/颗 为存量条件、非本换型引入**：CIN 纹波主项 `I_load·√(D(1−D)) = 1.340 A` 总量与 L 无关，与 `docs/verification/ELECTRICAL_SIMULATION_2026-09-03.md` 独立记录的 1.340 A 互验；L 依赖项仅占总量的 0.6 %→2.9 %。现装 10 µH 时 CIN 已在跑 0.672 A RMS，本次仅增 17 mA。
 - **电感 ESL 因感量不同可能改变**：数据手册未公布，高频噪声/EMI 可能位移，纸面不可判定，随首板实测观察。
 - **对外声明口径：** 本卡目标设备按**持续取电 ≤ 3 A** 设计、超 `3 A` 不做保证，见 `../../announce/04-power-budget.md`（声明 04）。
 
@@ -320,7 +320,7 @@ I_L,peak = 3.0 + 2.13 / 2 ≈ 4.07 A
 - **PCB**：L1 footprint 实例的 Value / Description / JLCPCB 与库引用。**焊盘几何零改动**（两焊盘 `2.35 × 3.5 mm`，位置不变），SW 走线路径与宽度不变。
 - **库**：`Production:L_CKST0603_7p4x6p6_JLC_C3002639` → `Production:L_CKST0603_7p4x6p6_JLC_C3002635`。库文件名含料号，同步重命名以避免库名指向旧料的失实引用；`pads` 定义未改动。
 - **BOM/CPL**：`../production/BOM.md`、`tools/generate_jlc_bom_cpl.py` 的 PARTS 表、`../production/JLC_CN_EVIDENCE.md`、`../production/HAND_ASSEMBLY_MANUAL.md`、`../production/PRODUCTION.md`、`../production/BOM_CROSSCHECK.md`、`../production/POWER_VALIDATION.md`、`../REFERENCE_MATRIX.md`、`README.md`。
-- **取证依据**：`../AUDIT_HISTORY.md`（R9-2 相关章节）。
+- **取证依据**：`docs/reference/external_audit_round9/extracts/R9-2_lcsc_ckst0603_4p7uH_verification_2026-09-28.txt`（选型与裕量对比）、`R9-2_cin_cout_ripple_current_verification_2026-09-28.txt`（电容纹波电流）。
 - **验收**：ERC `0` / DRC `0 error 0 violation` / 全套 audit `15/15 PASS`；网表 diff 与铜层 diff 须为零（本换型不改网络拓扑、不改铜）。
 
 **声明 04 第 2 条口径收紧（路径 A，2026-09-23）：** 第八轮独立审计（2026-09-22）按「设计必须符合全部声明」门槛**未签署完整打样**，唯一阻断项为声明 04 第 2 条「余量充足」证据不足（RFB 1 % 容差 + 馈线压降 + 连接器/地回路/纹波未计，3 A 最坏组合余量 16 mV @ 20 °C 铜温）。项目负责人拍板**路径 A**：收紧措辞 + 首板实测确认，不换元器件。`announce/04-power-budget.md` 第 2 条已由「余量充足」改为「电压余量受馈线长度、反馈电阻容差（1 %）、连接器与焊接接触电阻及负载瞬态的综合影响，具体裕度须由首板实测确认」；`docs/production/JLC_ORDER_CHECKLIST.md` §8 新增首板验证清单 ①（J2 端子电压 ≥ 3.135 V + 纹波 < 50 mV pk-pk）与 ②（U1/L1 壳温 ≤ 60 °C）；0.1 % RFB 维持候选未实施，触发条件 = 首板 ① 不达标或 ② 超 60 °C。详见 `../tracking/OPEN_ITEMS.md` 第八轮条目；本条对应提交为 `8c07a54`。
@@ -359,13 +359,15 @@ I_L,peak = 3.0 + 2.13 / 2 ≈ 4.07 A
 ## 8. 参考资料
 
 - 连接器、电源、MT7916 和制造来源的参考矩阵：`../REFERENCE_MATRIX.md`
-- 连接器取证汇总（含 LAYOUT、J1 机械规则、2280 转接件）：`../REFERENCE_CONNECTOR.md`
-- EDA 互操作规则、参考平面连续性评估：见 `../REFERENCE_CONNECTOR.md` 相关章节
+- PCB 布线和布局约束（已归档）：`../archive/design_references/LAYOUT.md`
+- J1 机械规则和 DXF 同步策略（已归档）：`../archive/design_references/LAYOUT.md`
 - J1 制造和 JLCPCB 生产计划：`../production/PRODUCTION.md`
 - 采购策略和 BOM：`../production/BOM.md`
-- 电源架构、理论、原型测试和测量：见 `../production/PRODUCTION.md` 相关章节
-- 已拒绝和替换的历史方案：见 `../CHANGELOG.md` 和 `../AUDIT_HISTORY.md`
-- 原理图一致性取证：`../REFERENCE_SCHEMATIC.md`
+- 电源架构、理论、原型测试和测量：`../production/POWER_VALIDATION.md`
+- 已拒绝和替换的历史方案：`../tracking/REJECTED_OPTIONS.md`
+- EDA 互操作规则（已归档）：`../archive/design_references/EDA_INTEROPERABILITY_RULES.md`
+- 参考平面连续性评估（已归档）：`../archive/design_references/REFERENCE_PLANE_CONTINUITY_EVALUATION.md`
+- M.2 2260→2280 转接件（已归档）：`../archive/design_references/M2_2260_TO_2280_ADAPTER.md`
 - PCI-SIG PCI Express M.2：https://pcisig.com/specification-overview/pci-express-m2
 - congatec AN43 M.2 Socket 3 引脚定义：https://www.congatec.com/fileadmin/user_upload/Documents/Application_Notes/AN43_M.2_Pinout_Descriptions_and_Reference_Designs.pdf
 - OCP PCIe M.2 Carrier Card：https://www.opencompute.org/documents/facebook-microsoft-pcie-m2-carrier-card

@@ -1,0 +1,83 @@
+Application Note
+
+
+4         Socket 3 – Key M
+4.1       Pinout Description
+           74         3.3 V                                              GND                  75
+
+           72         3.3 V                                              GND                  73
+
+           70         3.3 V                                              GND                  71
+
+           68         SUSCLK (O)(0/3.3V)                                 PEDET                69
+
+                                                                Key M    NC                   67
+
+                                                                Key M    Key M
+                                                                Key M    Key M
+                                                                Key M    Key M
+                                                                Key M    Key M
+           58         NC                                                 GND                  57
+
+           56         NC                                                 REFCLKp              55
+
+           54         PEWAKE# (I/O)(0/3.3V) or NC                        REFCLKn              53
+
+           52         CLKREQ# (I/O)(0/3.3V) or NC                        GND                  51
+
+           50         PERST# (O)(0/3.3V) or NC                           PETp0/SATA-A+        49
+
+           48         NC                                                 PETn0/SATA-A-        47
+
+           46         NC                                                 GND                  45
+
+           44         ALERT# (I) (0/1.8V)                                PERp0/SATA-B-        43
+
+           42         SMB_DATA (I/O) (0/1.8V)                            PERn0/SATA-B+        41
+
+           40         SMB_CLK (I/O)(0/1.8V)                              GND                  39
+
+           38         DEVSLP (O)                                         PETp1                37
+
+           36         NC                                                 PETn1                35
+
+           34         NC                                                 GND                  33
+
+           32         NC                                                 PERp1                31
+
+           30         NC                                                 PERn1                29
+
+           28         NC                                                 GND                  27
+
+           26         NC                                                 PETp2                25
+
+           24         NC                                                 PETn2                23
+
+           22         NC                                                 GND                  21
+
+           20         NC                                                 PERp2                19
+
+           18         3.3 V                                              PERn2                17
+
+           16         3.3 V                                              GND                  15
+
+           14         3.3 V                                              PETp3                13
+
+           12         3.3 V                                              PETn3                11
+
+           10         DAS/DSS (I/O)/LED_1# (I)(0/3.3V)                   GND                  9
+
+           8          NC                                                 PERp3                7
+
+           6          NC                                                 PERn3                5
+
+           4          3.3 V                                              GND                  3
+
+           2          3.3 V                                              GND                  1
+
+
+
+
+Copyright © 2020 congatec AG          AN43 M.2 Pinout Descriptions and Reference Designs   12/14
+Printed versions of this document are not under revision control
+

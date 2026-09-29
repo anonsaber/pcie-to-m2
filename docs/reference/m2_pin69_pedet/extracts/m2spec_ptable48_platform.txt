@@ -1,0 +1,93 @@
+                                                                   Platform Socket Pin-Out and Key Definitions
+
+
+
+
+5.3.             SSD Socket; Socket 3 (Mechanical Key M)
+This Socket pinout and key are only intended for SSD devices. The Host I/Fs supported are PCIe
+with up to four lanes or SATA. The state of the PEDET pin (69) will indicate to the platform which
+I/F of these two is actually connected.
+
+Table 48.          Socket 3 SSD Pin-Out (Mechanical Key M) On Platform
+                                                      GND                75
+   74                  3.3V
+                                                      GND                73
+   72                  3.3V
+                                                      GND                71
+   70                  3.3V
+                                            PEDET (NC-PCIe/GND-SATA)     69
+   68       SUSCLK(32kHz) (O)(0/3.3V)
+                                                      N/C                67
+   66         Connector Key
+                                              Connector Key              65
+   64         Connector Key
+                                              Connector Key              63
+   62         Connector Key
+                                              Connector Key              61
+   60         Connector Key
+   58                  N/C
+                                              Connector Key              59
+                                                      GND                57
+   56                  N/C
+                                                    REFCLKp              55
+   54      PEWAKE# (I/O)(0/3.3V) or N/C
+                                                    REFCLKn              53
+   52      CLKREQ# (I/O)(0/3.3V) or N/C
+                                                      GND                51
+   50       PERST# (O)(0/3.3V) or N/C
+                                                 PETp0/SATA-A+           49
+   48                  N/C
+                                                 PETn0/SATA-A-           47
+   46                  N/C
+                                                      GND                45
+   44                  N/C
+                                                 PERp0/SATA-B-           43
+   42                  N/C
+                                                 PERn0/SATA-B+           41
+   40                  N/C
+                                                      GND                39
+   38              DEVSLP (O)
+                                                     PETp1               37
+   36                  N/C
+                                                     PETn1               35
+   34                  N/C
+                                                      GND                33
+   32                  N/C
+                                                     PERp1               31
+   30                  N/C
+                                                     PERn1               29
+   28                  N/C
+                                                      GND                27
+   26                  N/C
+                                                     PETp2               25
+   24                  N/C
+                                                     PETn2               23
+   22                  N/C
+                                                      GND                21
+   20                  N/C
+                                                     PERp2               19
+   18                  3.3V
+                                                     PERn2               17
+   16                  3.3V
+                                                      GND                15
+   14                  3.3V
+                                                     PETp3               13
+   12                  3.3V
+                                                     PETn3               11
+   10    DAS/DSS# (I/O)/LED1# (I)(0/3.3V)
+                                                      GND                9
+   8                   N/C
+                                                     PERp3               7
+   6                   N/C
+                                                     PERn3               5
+   4                   3.3V
+                                                      GND                3
+   2                   3.3V
+                                                      GND                1
+
+
+
+
+PCI Express M.2 Specification                                                                           | 155
+Revision 1.0, November 1, 2013
+

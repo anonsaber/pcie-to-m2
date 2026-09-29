@@ -104,9 +104,9 @@
 | `tools/kicad_net_names.py` | 新增：网络名口径适配器（`find_net` / `short_net` / `net_of`） |
 | `tools/verify_net_rename_zero_drift.py` | 新增：几何/连接零漂移证明工具（支持 `--declare` 显式声明元数据改动） |
 | `tools/compare_gerber_exports.py` | 新增：Gerber/钻孔 导出对照工具（时间戳与网络名注释归一化 + 三类差异分类） |
-| `./schematic_parity_fix/extracts/regenerate_evidence.sh` | 新增：一键复现全部验收证据（从基线 revision 取只读快照导出「改前」样本） |
+| `docs/reference/schematic_parity_fix/extracts/regenerate_evidence.sh` | 新增：一键复现全部验收证据（从基线 revision 取只读快照导出「改前」样本） |
 | `tools/*.py`（42 个） | `board.FindNet(x)` → `find_net(board, x)`；`item.GetNetname()` → `net_of(item)`。**断言未放宽**，仍为逐字相等，只是先按 KiCad 规则去掉根图纸前缀 |
-| `docs/tracking/SCHEMATIC_PARITY_REVIEW.md`、`docs/production/BOM_CROSSCHECK.md`、`docs/tracking/OPEN_ITEMS.md` | 同步文档口径（已删除，内容已合并到本文件） |
+| `docs/tracking/SCHEMATIC_PARITY_REVIEW.md`、`docs/production/BOM_CROSSCHECK.md`、`docs/tracking/OPEN_ITEMS.md` | 同步文档口径 |
 
 > 说明：`tools/` 下的历史一次性脚本（`route_*` / `add_ground_*` / `apply_jlc_dfm_round*` 等）也一并做了同样适配，
 > 使其在网络名口径迁移后仍然可复跑；其行为语义不变。
@@ -214,7 +214,7 @@ audit_j1_dummy_no_copper  audit_documented_bom  verify_schematic_pcb_parity
 一键复现全部证据（推荐；自动从基线 revision 取只读快照作为「改前」样本）：
 
 ```bash
-bash ./schematic_parity_fix/extracts/regenerate_evidence.sh 4861609
+bash docs/reference/schematic_parity_fix/extracts/regenerate_evidence.sh 4861609
 ```
 
 脚本内部等价于下列步骤：
@@ -290,7 +290,7 @@ H6 扩至 r0.55 后最近铜为 PRSNT# 走线，原净距 0.100mm 低于 JLC 0.2
 | # | 报告条目 | 状态 | 当前实测 | 修复 commit |
 |---|---|---|---|---|
 | 5 | 高速换层缺邻近地孔，最远 14.4mm（回流失控，spraaR7j 5.08mm 口径） | **已修复** | 报告对象 PER0-3：14.389→**1.199** / 13.267→**1.073**（PER0_P/N），等 ≤1.295mm | `4cf32f7` |
-| 5′ | （自查发现，报告未列）PET2_P/N、PET3_P/N 换层 6.946/7.257/8.393/9.547mm | **已修复** | 补 2 缝合孔后 **2.897 / 3.916 / 3.331 / 4.715**，全 9 条高速网络 ≤5.08mm（前后对照表与落孔避让清单见 `../design/DESIGN.md` 参考面连续性章节） | `f8a1b91` |
+| 5′ | （自查发现，报告未列）PET2_P/N、PET3_P/N 换层 6.946/7.257/8.393/9.547mm | **已修复** | 补 2 缝合孔后 **2.897 / 3.916 / 3.331 / 4.715**，全 9 条高速网络 ≤5.08mm（前后对照表与落孔避让清单见 `docs/design/REFERENCE_PLANE_CONTINUITY_EVALUATION.md` §9） | `f8a1b91` |
 | 6 | SW 节点 ~9.8mm、含 4.5mm 宽仅 0.30mm 段 | **已修复** | 总长 **10.819mm** / 2 过孔 / 最细 **0.800mm**（0.30mm 细段消除），CCOMP1 (12.8,14.6) 保留 | `4cf32f7` |
 | 7 | L1 饱和 5A 未覆盖芯片 6.4A 短路限流 | **已知接受风险（已记录）** | 保留 5A 型号；正常工况峰值 3.35A 不饱和；DESIGN.md §6.5 + BOM.md 记录故障工况边界 + 负载阶跃/短路恢复/温升三项验证项（列为量产放行关卡） | `4cf32f7` |
 
@@ -298,7 +298,7 @@ H6 扩至 r0.55 后最近铜为 PRSNT# 走线，原净距 0.100mm 低于 JLC 0.2
 
 | # | 报告条目 | 状态 | 当前结论 |
 |---|---|---|---|
-| 8 | RPEDET1 上拉后没有电路读取 | **结论反转：必须贴装** | 事实判断（无读取电路）成立，但 PEDET 是**模块→平台**的接口类型指示，M.2 Spec §3.3.4.2 原文「platform located pull-up resistor」、congatec AN43 p14「a pull-up resistor is required on the carrier board」判端接责任给**平台侧**——本卡即该 M.2 插座的平台侧（上游 PCIe CEM 无 PEDET 信号）。`RPEDET1` 4.7k 上拉 = 规范要求件。取证：`./m2_pin69_pedet/PEDET_forensics_report.md`（含 spec §3.3.4.2 / Table 33/35 原文、sha256、截图）。依据记录 commit `a417f48` |
+| 8 | RPEDET1 上拉后没有电路读取 | **结论反转：必须贴装** | 事实判断（无读取电路）成立，但 PEDET 是**模块→平台**的接口类型指示，M.2 Spec §3.3.4.2 原文「platform located pull-up resistor」、congatec AN43 p14「a pull-up resistor is required on the carrier board」判端接责任给**平台侧**——本卡即该 M.2 插座的平台侧（上游 PCIe CEM 无 PEDET 信号）。`RPEDET1` 4.7k 上拉 = 规范要求件。取证：`docs/reference/m2_pin69_pedet/PEDET_forensics_report.md`（含 spec §3.3.4.2 / Table 33/35 原文、sha256、截图）。依据记录 commit `a417f48` |
 
 ## 四、装配类条目
 
@@ -321,7 +321,7 @@ H6 扩至 r0.55 后最近铜为 PRSNT# 走线，原净距 0.100mm 低于 JLC 0.2
 - 本仓一句话回应：**报告的全部有效指控均已按多来源证据完成整改且无豁免；当前板可在证据链（本文件 + 各 reference 目录）支持下进入投样流程。**
 
 关联文档：
-- `./m2_pin69_pedet/`（PEDET 取证，7ac9be8）
-- `./m2_j2_land_pattern/`（90° 方向差异取证 + UMAX 索取草稿，cce7a1a/bcd180c）
-- `../design/DESIGN.md`（方案评估 + 缝合孔对照表）
+- `docs/reference/m2_pin69_pedet/`（PEDET 取证，7ac9be8）
+- `docs/reference/m2_j2_land_pattern/`（90° 方向差异取证 + UMAX 索取草稿，cce7a1a/bcd180c）
+- `docs/design/REFERENCE_PLANE_CONTINUITY_EVALUATION.md`（方案评估 + §9 缝合孔对照表）
 - `docs/tracking/OPEN_ITEMS.md`（未决/已记录状态台账）

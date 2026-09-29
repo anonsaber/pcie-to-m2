@@ -1,0 +1,28 @@
+改前: /tmp/tmpqrp5zr_c/4861609_PCIe_to_M2.kicad_pcb
+改后: /home/okabe/Repo/pcie-to-m2/PCIe_to_M2.kicad_pcb
+指标                                         改前               改后           差值
+footprints                                 27               27            0
+pads                                      183              183            0
+tracks                                    456              456            0
+tracks_total_length_mm            2184.351561      2184.351561          0.0
+vias                                       88               88            0
+zones                                       6                6            0
+copper_filled_area_mm2            6131.679898      6131.679898          0.0
+网络数（短名）                                34               34            0
+
+几何与连接（要求逐项一致）：
+  ✔ footprints: 逐项一致
+  ✔ pads: 逐项一致
+  ✔ tracks: 逐项一致
+  ✔ vias: 逐项一致
+  ✔ zones: 逐项一致
+  ✔ nets: 逐项一致
+
+已声明的元数据改动（非几何/连接，逐条列出以备复核）：
+  · H3.attr: 0 → 28
+  · H4.attr: 0 → 28
+  · H5.attr: 0 → 28
+  · H6.attr: 12 → 28
+  · H7.attr: 12 → 28
+
+结论：几何与连接签名逐项一致，零漂移。

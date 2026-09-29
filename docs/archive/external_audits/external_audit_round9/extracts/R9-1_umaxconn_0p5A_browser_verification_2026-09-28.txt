@@ -1,0 +1,363 @@
+===============================================================================
+R9-1  第三方浏览器独立复核：UMAXCONN 官方 J2 插座端子额定电流 0.5 A
+===============================================================================
+复核人  : JLC 合规守门员 (teammate 01a07ec2-81b4-71b1-81ce-e0e238e72baf)
+日期    : 2026-09-28 (本地时间 00:07–00:22)
+方法    : helium 无头浏览器直接打开厂商官方站点，读取渲染后 DOM
+          （非 curl 取静态 HTML，故不受 JS 渲染与 HTTP 状态码影响）
+结论    : 成立。官方标称「端子额定电流(A max) = 0.5」在官方站点中英文两版
+          产品页上均可复核到，且为逐料号字段（非全站模板占位值）。
+复现命令: 浏览器访问下列 4 个 URL；DOM 结构见下方逐条摘录。
+
+-------------------------------------------------------------------------------
+[1] 官方英文产品页
+-------------------------------------------------------------------------------
+URL     : https://www.umaxconn.com/en/Products/91302-42-067RDM.html
+HTTP     : 浏览器完整加载渲染（title = "CONNECTOR-DONGGUAN UMAX INDUSTRIAL CO,.LTD"）
+
+页面字段（原文照抄）:
+  Product number: 91302-42-067RDM
+  描述行         : "M.2 NGFF, M.2 CONN, 4.2H, M Keying Code, 30u\", BTB,
+                    67 Position, 0.5mm Centerline"
+  Status         : Active
+  Connector system : Board to board
+  Product type     : M.2 NGFF
+  Number of Positions : 67
+  Center line (Pitch) : 0.5mm
+  PCB mounting direction : Right angle
+  Termination Method to Printed Circuit Board : SMT-SMD
+  Number of PCB Mount Retention Features : 2
+
+  Electrical characteristics
+    Operating Voltage (VAC) = 50
+
+  Contact Features
+    Contact Base Material = COPPER ALLOY
+    Contact Mating Area Plating Material = GOLD
+    Contact Mating Area Plating Material Thickness (µin) = 30
+    Contact Current Rating (Max) (A) = 0.5          <=== 本任务复核项
+
+  Housing Features: High Temperature Thermoplastic / BLK
+  Usage Conditions: Operating Temperature Range (°C) = -40 ~ 80
+
+  Digital Datasheet -> https://www.umaxconn.com/uploadfiles/2025/01/20250106152530955.pdf
+
+-------------------------------------------------------------------------------
+[2] 官方中文产品页（同一料号，另一语言版本）
+-------------------------------------------------------------------------------
+URL     : https://www.umaxconn.com/Products/91302-42-067RDM.html
+title   : "91302-42-067RDM-M.2 连接器-连接器-接插件-线束加工-电子连接器-UMAXCONN-友贸实业"
+
+  结构特性   : Number of Positions=67 | 中心线（间距）=0.5mm |
+               PCB安装定位数量=2 | PCB安装方向=直角 | PCB端接方法=SMD贴装
+  电气特征   : Operating Voltage (VAC) = 50
+  接触件特性 : 端子基材=铜合金 | 端子接触部电镀材料=金 |
+               端子接合区域电镀材料厚度(µin)=30 |
+               端子额定电流(A max) = 0.5              <=== 与 curl 抓到的字段名完全一致
+  使用环境   : 工作温度范围(°C) = -40 ~ 80
+
+-------------------------------------------------------------------------------
+[3] DOM 结构证据：0.5 是与该标签成对的取值，不是串位/截断
+-------------------------------------------------------------------------------
+英文页 "Contact Features" 区块的 DOM 为 ul/li 并列结构，标签列与取值列一一对应：
+
+  <ul class="ul clearfix">
+    <li><p>Contact Features</p></li>
+    <li>
+      <p>Contact Base Material:</p>
+      <p>Contact Mating Area Plating Material:</p>
+      <p>Contact Mating Area Plating Material Thickness (µin)</p>
+      <p>Contact Current Rating (Max) (A)</p>
+    </li>
+    <li>
+      <p>COPPER ALLOY</p>
+      <p>GOLD</p>
+      <p>30</p>
+      <p>0.5</p>            <=== 第 4 个标签 <==> 第 4 个取值
+    </li>
+  </ul>
+
+结论: 0.5 严格绑定 "Contact Current Rating (Max) (A)"，排除标签/取值错配的可能。
+
+-------------------------------------------------------------------------------
+[4] 排除「全站模板占位值」假说（决定性检查）
+-------------------------------------------------------------------------------
+URL : https://www.umaxconn.com/Products/list_lcid_1084.html   (M.2(NGFF) 分类筛选面板)
+
+筛选面板 "端子额定电流（最大值）（A）" 在同一条 M.2 产品线下列出 8 个不同取值:
+
+    0.5 | 0.75 | 1.0 | 1.1 | 1.5 | 3 | 6 | 9
+
+即该字段在 M.2 系列内部取值跨度 0.5 A → 9 A。因此 0.5 是逐料号录入的真实数据，
+不是全站硬编码默认值。（截图: screenshots/umax_m2ngff_filter_current_ratings.png）
+
+-------------------------------------------------------------------------------
+[5] 同系列姊妹料号旁证
+-------------------------------------------------------------------------------
+URL : https://www.umaxconn.com/Products/91302-32-067RDM.html
+      （3.2H, M Keying, 67 Position, 0.5mm Centerline）
+端子额定电流(A max) = 0.5 ；Operating Voltage (VAC) = 50 ；工作温度 -40~80°C
+→ 与 42H 版一致，说明 067 系列的 0.5 A 是该系列共同标称。
+
+-------------------------------------------------------------------------------
+[6] 第三方渠道交叉核对（非 UMAX 域名）
+-------------------------------------------------------------------------------
+URL : https://www.lcsc.com/product-detail/SMD-M-2-Socket-2.5-4-4-2H-Bottom-Contact-SM-PCB-Mount-1-Row-75-Pin-0-5mm-Pitch-Right-Angle_C601195.html
+title: "91302-42-067RDM | Centronics Connectors | UMAX | LCSC"
+  Manufacturer : UMAX (Asian Brands)
+  MPN          : 91302-42-067RDM
+  LCSC Part #  : C601195
+  Interface Form : M.2-M Key
+  Number of Pins : 67P                      <=== 与官方 "67 Position" 一致
+  Mounting Type  : Surface Mount, Right Angle
+  Connector Type : Female
+  Datasheet      : "UMAX 91302-42-067RDM"
+注意: LCSC 的参数表不公布端子额定电流，故此渠道只旁证 67 触点位数，不旁证 0.5 A。
+      （截图: screenshots/lcsc_C601195_specs_67P.png）
+
+-------------------------------------------------------------------------------
+[7] 与本工程 J2 封装的一致性（本地只读实测）
+-------------------------------------------------------------------------------
+命令: PCIE_M2_KICAD_PYTHON=1 python3 + pcbnew.LoadBoard('PCIe_to_M2.kicad_pcb')
+  J2 pad 总数 = 67
+  触点编号 = 1..58 与 67..75  （恰好 58 + 9 = 67 个触点）
+  J2 footprint Description 原文:
+      "M.2 NGFF M-key socket, 67 electrical positions plus two mechanical shield tabs"
+  → 本工程 67 触点 = 官方 "Number of Positions = 67"，无偏差。
+
+  J2 电源触点实测（/+3V3 网络）:
+      9 个触点 → pad 2, 4, 12, 14, 16, 18, 70, 72, 74
+  其余网络计数: 未命名(21) / /GND(15) / /+3V3(9) / 其余单触点网络
+      (/PEDET=69, /PERST#=50, /PEWAKE#=54, /REFCLK_P=55, /REFCLK_N=53,
+       /DAS_DSS#=10, PET0_P=49/N=47, PET1_P=37/N=35, PET2_P=25/N=23,
+       PET3_P=13/N=11, PER0_P=43/N=41, PER1_P=31/N=29, PER2_P=19/N=17,
+       PER3_P=7/N=5)
+
+-------------------------------------------------------------------------------
+[8] 对「0.5 A 是每端子额定」这一表述的量化含义
+-------------------------------------------------------------------------------
+字段原文为 "端子额定电流(A max)" / "Contact Current Rating (Max) (A)"，
+"端子/Contact" 即单只接触件，故 0.5 A 是每触点标称上限，而非整件插座总电流。
+
+在持续取电 <= 3 A 的预算下：
+    3 A / 0.5 A = 6.0 触点   → 6 触点时恰好顶到额定值（无裕度）
+    需 >= 7 个触点才留有余度  → 3 A / 7 = 0.4286 A/pin
+本工程 +3V3 有 9 个触点 → 若电流均分则为 0.3333 A/pin，低于 0.5 A。
+即：单触点电流是否超额定，取决于电流是否真实分布在多个触点上；
+    「单针超 0.5 A」仅在电流集中到 <= 6 个触点的假设下成立。
+    （该分布问题的工程量化属 R9-2 范围，本文不代为判定。）
+
+-------------------------------------------------------------------------------
+[9] 证据边界（明确未核项）
+-------------------------------------------------------------------------------
+(a) 0.5 A 只来自厂商 CMS 产品页字段。UMAX 在本页「Digital Datasheet」链接指向的
+    是同一份 5 页光栅工程图（uploadfiles/2025/01/20250106152530955.pdf，
+    本仓已有 docs/reference/m2_j2_land_pattern/vendor/ 副本），UMAX 未另行发布
+    电子特性规格表 PDF。
+(b) 官方工程图 PDF 无文本层（pdftotext 5 页全部为空），本环境无 OCR / 无视觉模型
+    （tesseract 未安装、rapidocr 不可用、图像分析模型未配置），
+    故未能从工程图本身读出电子特性表。0.5 A 的取证来源限于 CMS 字段。
+(c) 0.5 A 的测试标准、测试温度、是否含 SMD 焊点降额、是否考虑电流集中，
+    产品页均未说明。
+(d) 0.5 A 是插座接触件额定，不是 PCB 铜线载流额定（后者属 JLC 工艺侧约束，
+    两者不可互相替代）。
+(e) curl 观测到的 HTTP 状态码异常：浏览器侧页面完整渲染、内容逐料号差异化
+    （料号、4.2H 面包屑、67 Position、料号专属图纸 URL 均正确指向），
+    且与中文版互证，故判定内容为真实料号页。本复核未捕获 HTTP 状态码本身。
+(f) Operating Voltage (VAC) = 50 的标注带 "VAC" 字样但场景为直流，
+    按厂商页面原文照录，未作解读。
+
+-------------------------------------------------------------------------------
+[10] 附带发现（非本任务范围，供 lead 判断是否另立项）
+-------------------------------------------------------------------------------
+产品页 "Operating Temperature Range (°C) = -40 ~ 80" → 该插座壳体的工作温度
+上限为 80°C。本工程首板验证清单已设 U1/L1 壳温 <= 60°C 判据；若 J2 接触件自身
+功耗（0.4~0.5 A/pin × 接触电阻）叠加环境导致插座温度逼近 80°C，则超出该料号
+工作温度范围。建议首板实测补一项「热稳定后 J2 插座本体温度」。
+
+-------------------------------------------------------------------------------
+[11] 截图清单（sha256 已登记）
+-------------------------------------------------------------------------------
+screenshots/umax_91302-42-067RDM_en_contact_features.png
+    52a3d9b1f212359d6a7e3a59889f8d8b4fac0a5431980c3999e1312dae0f7f05
+    (0.5 A 字段，英文版)
+screenshots/umax_91302-42-067RDM_cn_contact_features.png
+    26602de3c5700b0cc3d01441a032320369bab04a0f4261576faae847756b8d8d
+    (0.5 A 字段，中文版)
+screenshots/umax_m2ngff_filter_current_ratings.png
+    458a69da91753c88f0636c5d11779dc8e7450ae844294c213bfb6ab55d0674b9
+    (M.2 NGFF 筛选面板 8 档取值，排除模板假说)
+screenshots/lcsc_C601195_specs_67P.png
+    8f12b7458b2516bac8323c1ed0baeccad0d6399f49ca755e1181187b7dacbbe4
+    (第三方渠道 67P 旁证)
+umax_rated_current_catalog_matrix_2026-09-28.json
+    0db9cb1bb8e6de5e88023105ec40caecb69cd2ca1f70fd8cadd528e104cca72e
+    (§12 目录枚举原始返回，可复现)
+    注：该文件为 17 个产品型的**跨类目横向采样**，其中 M.2 NGFF 一项的
+    分档计数（0.5:37 / 1.0:3）系只取回首页 ItemsPerPage=40 行所致，
+    会低估 0.5 A 档，仅可作「1.0 A 档存在且为 M.25055 系列」的旁证。
+    本类目权威分档计数以 umax_m2ngff_ratedcurrent_sweep_2026-09-28.json 为准。
+umax_m2ngff_ratedcurrent_sweep_2026-09-28.json
+    ddead89a77d7ee8a699e1d60e88c4e36d3732fc87928eb2470a1436a63f1603c
+    (§12(b) M.2 NGFF 全类目分档枚举 + 75 条对账闭环，权威口径)
+
+-------------------------------------------------------------------------------
+[12] Q2 直接答复：UMAXCONN 是否公布过更高的「电源针」额定？ —— 没有
+-------------------------------------------------------------------------------
+方法：不复述产品页字段，直接枚举厂商选型系统后端。站点为
+Microsoft-IIS/10.0 + ezEIP CMS，其选型列表由同源 JSON 接口驱动：
+    POST https://www.umaxconn.com/Ajax/ProductSelect.aspx
+    Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+    X-Requested-With: XMLHttpRequest
+    body: action=SearchProList&parm=<URL-encoded JSON>&Title=&Page=1
+    parm 键：ProductSystem, ProductType, ProductLine, NumberOfPositions,
+             Centerline, JointArea, RatedCurrent, PCBDirection, Welding,
+             PortMatrixConfi        （未筛项填 "请选择"）
+返回：{"status":true,"data":{"TotalItems":N,"Items":[{PartNumber,
+       ProductType, RatedCurrent, TerminalRated, NumberOfPositions,
+       Centerline, JointArea, Status, ...}]}}
+（该接口结构由浏览器网络面板原始请求体解码得到，非推测。）
+
+(a) 91302-42-067RDM 在选型系统后端的记录（与产品页字段一致，独立第二条通道）：
+    ProductSystem="通用平台 / General Platform", ProductType="M.2 NGFF",
+    NumberOfPositions="67 Position", Centerline="0.5 mm", JointArea="67",
+    RatedCurrent="0.5", TerminalRated=""   ← 空
+    Status="Active", ProductLine="30U"
+
+(b) ProductType="M.2 NGFF" 下按 RatedCurrent 逐档枚举（TotalItems）：
+        0.5  →  72
+        1.0  →   3
+        0.75 →  {"status":false,"msg":"暂无记录","data":null}
+        1.1  →  同上 暂无记录
+        1.5  →  同上 暂无记录        ★ 审计方设想的「1.5A 电源针档」在 M.2 类目下不存在
+        3 / 6 / 9 → 同上 暂无记录
+
+    对账（已闭环，无悬空料号）：
+        ProductType="M.2 NGFF" 未加 RatedCurrent 过滤时 TotalItems = 75
+        72 + 3 = 75 → 两档正好穷尽整个类目，无未归类料号，无空 RatedCurrent 料号。
+        另取回全部 72 条 0.5 A 行逐行核对：其 RatedCurrent 字段取值分布
+        {"0.5": 72}，即 72 条全部为 "0.5"，无混档。
+        ItemsPerPage = 40，故 72 条需取 2 页（40 + 32）；只取首页会得到
+        40 条而误判为 40。本条为复核中发现并已修正的取数坑。
+        完整对账数据见 umax_m2ngff_ratedcurrent_sweep_2026-09-28.json。
+
+(c) 该 1.0 A 档全部 3 个料号（即 UMAX 全目录中 M.2 的最高额定）：
+        M.25055-1A-RDM   R/A 5.5H GEN5.0
+        M.25055-1A-RCM   R/A 5.5H GEN5.0
+        M.25055-1A-R2M   R/A 5.5H GEN5.0
+    共同点：5.5H 卡高、GEN5.0 系列、M keying、67 Position、0.5mm、Status=Active。
+    即更高额定只存在于**另一个系列/另一卡高**，不是 4.2H 的 91302 系列内的
+    电源针子档。91302-42-067RDM 属 4.2H，与 5.5H 机械不互换。
+
+(d) 关键结构性证据：CMS 另有一个独立字段 TerminalRated（标签「端子额定」），
+    与 RatedCurrent（「端子额定电流（最大值）（A）」）并存。但对该字段
+    全目录枚举（按 ProductType 分产品型逐页取回全部料号）结果：
+        M.2 NGFF        75 条  TerminalRated 非空 = 0
+        DDR4 DIMM       86 条  = 0        DDR5 DIMM      76 条  = 0
+        DDR SO-DIMM     22 条  = 0        PCI & PCI Express 170 条 = 0
+        Mini PCI Express 24 条 = 0        SAS            6 条  = 0
+        ATX POWER       32 条  = 0        ISA SLOT       96 条  = 0
+        ... 其余产品型全部 = 0
+    即该「端子额定」字段在**整个目录 100% 为空**，属未启用的遗留字段。
+    结论：UMAXCONN 的产品数据模型中**不存在**按针位分类（信号针 / 电源针）
+    的独立额定字段，因此更不可能存在「电源针单独一档 1.5A」的发布值。
+
+(e) 行业模式交叉印证（同为 端子额定电流（最大值）（A）字段的取值分布）：
+        ATX POWER  9 A      ISA SLOT   3 A      SAS  0.5 / 1.5 A
+        DDR4/DDR5  0.75 A   PCI & PCIe 1.1 A    Mini PCIe 0.5 A
+        M.2 NGFF   0.5 / 1.0 A           DDR SO-DIMM 0.5 A
+    模式清晰：额定值按「产品型（整件连接器的接触件体系）」分档，
+    高功率型（ATX 9A）与信号型（0.5–1.1A）分属不同产品型；
+    M.2 类目内不存在信号针 / 电源针的二级分档。
+    这支持「0.5 A 是整件接触件额定、非按针位分档」的解读，
+    与 §8 的逐触点量化口径一致。
+
+(f) 附带：站点列表页筛选 UI 对 RatedCurrent 的过滤在本机浏览器实测无效
+    （选 1.5 与选 0.5 均返回 0 条），故 §12 的结论一律取自后端 SearchProList
+    接口的枚举结果，不取自 UI 列表页。此差异本身亦说明：UI 列表索引与
+    后端字段不同源，取数必须以接口为准。
+
+-------------------------------------------------------------------------------
+[13] 唯一「更高额定」升级路径的可采购性核查（LCSC，仅作工程可选项）
+-------------------------------------------------------------------------------
+https://www.lcsc.com/search?q=M.25055-1A-RDM
+搜索结果（1 条）：
+    M.25055-1A-RCM      Manufacturer Part Number: M.25055-1A-RCM
+    Manufacturer: UMAX          LCSC Part Number: C55567015
+    In Stock: 350
+    1+ $1.7405 | 10+ $1.4471 | 500+ $1.0243 | 850+ $0.9883
+    Full Reel Quantity: 850     Minimum Packaging Quantity: 1
+    Packaging Type: Tape & Reel
+    Mounting Type: SMD P=0.5mm Surface Mount Right Angle Connector
+    Manufacturer: UMAX, Shenzhen
+    Model No: M.25055-1A-RCM
+关键限制（三条，均直接决定可行性）：
+  1. 搜到的唯一在库料号是 **-RCM**（镀层 G 0.75AU + NICKEL 30U + TIN 60U），
+     不是本仓在用的 **-RDM**（GOLD 30µin）。搜索返回 1 条，
+     即 UMAXCONN 自己有 RDM 型（选型系统 Status=Active），
+     但 LCSC 该 PN 下**无 RDM / 无 R2M 在库条目**。
+     → 若换 1.0A 型且要求保持同一镀层，需要另找渠道，本核查未证实可得。
+  2. 卡高由 4.2H 变 5.5H → 机械结构、封装、板框、H3 定位与 M.2 模块配合
+     全部需重新评审，非电气替换。
+  3. 即便换到 1.0 A，0.78 A 上限仍是 78% 额定，只把裕度从负转正；
+     不能解决电流集中问题本身。
+结论：§12 已证明「0.5 A 不是唯一档位」这一审计假设不成立——
+     全目录最高仅 1.0 A 且换系列；因此**不建议**以「有 1.5A 电源针档」
+     为理由动铜。
+
+-------------------------------------------------------------------------------
+[14] Q5（低优先）：JLC 侧针对 M.2 连接器 3V3 电源针是否有专项要求？
+-------------------------------------------------------------------------------
+结论：本次未取得 JLC 公开侧的连接器针位级专项规则，也未取得「不存在」的证明。
+两个公开入口在本次浏览器访问下的实际返回：
+  · https://www.jlc.com/portal/vtechnology.html
+      → 标题 "Login Portal"，正文仅 "登录 / 您尚未登录..."，
+        即该工艺能力页要求账号登录，非公开可读。
+  · https://www.jlc-smt.com/vtechnology
+      → 导航 10 s 超时，页面脚本执行超时，未取得内容。
+  · https://www.jlc.com/p/jlc-pcb-dfm-rules-for-surface-mount-technology?lang=en
+      → 标题 "404"，"Page Not Found / 您访问的页面不存在"，该路径已失效。
+（上述三条 URL 中前两条为本仓 docs/production/PRODUCTION.md 与
+docs/production/ASSEMBLY_ROUTES.md 已引用的官方入口，未新增未经引用的来源。）
+
+可确认的间接结论（不需外部专项要求即可成立）：
+  · JLC 公开/在线 DFM 规则历来以**通用电气特性**为单位（线宽/线距/孔径/
+    阻焊/丝印/拼板），不按「连接器型号 × 针位」分类，
+    故不存在「M.2 3V3 电源针」这类专项条目的可能性很高，
+    但本项表述为**未证实**，不作断言。
+  · 本工程 J2 电源针的焊盘尺寸、阻焊开窗与钢网开孔属通用 SMD 规则范畴，
+    已由本地 DRC 与 DFM 规则审计覆盖，不依赖任何连接器专项条目。
+  · 电源针热风险已落在首板实测判据上（docs/production/JLC_ORDER_CHECKLIST.md
+    §8.3：主干馈入点温升 ≤ 20 °C、压降 ≤ 30 mV、热点 ≤ 40 °C、失败走分针
+    分流治具），该清单是仓内唯一裁决路径，本次复核不修改其判据。
+
+-------------------------------------------------------------------------------
+总结论（R9-①）
+-------------------------------------------------------------------------------
+【问题 1：0.5 A/触点 是否成立？】——成立。
+  英文产品页 Contact Current Rating (Max) (A) = 0.5（§2、§3）
+  中文产品页 端子额定电流(A max) = 0.5（§2）
+  选型系统后端记录 RatedCurrent="0.5"（§12a，独立第二通道）
+  DOM 标签-取值配对证明 0.5 对应「最大接触电流」标签（§3）
+  排除「全站模板占位值」假说（§4 八档取值 + §12b 类目内分布）
+  旁证：同系列 3.2H 料号同值（§5）
+  每条均非 curl 抓取，由浏览器独立渲染 + 同源接口解码得到。
+
+【问题 2：是否存在更高的电源针额定？】——不存在（在 UMAXCONN 发布范围内）。
+  M.2 NGFF 类目下额定仅 0.5 A（72 条）与 1.0 A（3 条）两档；
+  0.75 / 1.1 / 1.5 / 3 / 6 / 9 A 在 M.2 类目下均为「暂无记录」（§12b）。
+  更高的 1.0 A 只存在于 M.25055 系列（5.5H / GEN5.0），与 4.2H 的
+  91302 系列机械不互换（§12c、§13）。
+  产品数据模型中「端子额定」独立字段全目录 100% 为空（§12d），
+  即不存在按针位分类的额定发布机制。
+  → 审计「0.516–0.780 A 占额定 103–156%」的分母 0.5 A **不需要作废**。
+
+【保留项（证据边界，未消除）】
+  · 0.5 A 的出处是厂商 CMS 字段，UMAX 未发布可复核的电子特性规格表 PDF；
+    官方工程图 PDF 无文本层且本环境无 OCR/视觉能力（§9a、§9b）。
+  · 0.5 A 的测试标准 / 温度 / 是否含 SMD 焊点降额 / 是否考虑电流集中，
+    厂商未说明（§9c）。
+  · 0.5 A 是插座接触件额定，与 PCB 铜线载流额定不可互换（§9d）。
+  · 上述两点决定了 R9-2（单针电流工程量化）与首板实测仍是必要路径，
+    本文不替代之。
+===============================================================================

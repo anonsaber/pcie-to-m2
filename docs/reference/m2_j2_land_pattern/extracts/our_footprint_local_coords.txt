@@ -1,0 +1,22 @@
+# 本工程 J2 封装【足迹本地坐标】量测 (pcbnew 读 PCIe_to_M2.kicad_pcb, 反变换)
+# 足迹文件: libraries/Production.pretty/UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195.kicad_mod
+# 放置: J2 @ (25.3500, 14.0000), 旋转 90.0 deg
+# 本地系: x = 连接器长轴(触点步进方向), y = 宽轴
+
+[触点]
+pad2 F.Cu              outline0: 0.3000(长) x 1.5500(宽) mm  本地中心(-9.0000, 3.7749)
+pad4 F.Cu              outline0: 0.3000(长) x 1.5500(宽) mm  本地中心(-8.4999, 3.7749)
+pitch(沿长轴) = 0.2499 mm
+两排间距 = 7.5498 mm (对宽度中心 +/- 3.7749 mm)
+
+[end fixing copper (pad1/pad75 F.Cu 全部 outline)]
+pad1 F.Cu              outline0: 3.1252(长) x 2.1499(宽) mm  本地中心(-10.1624, -3.4750)
+pad75 F.Cu             outline0: 3.1250(长) x 2.1499(宽) mm  本地中心(10.1625, -3.4750)
+
+[pad1/pad75 的专用 F.Paste 图形 (fp_rect @ F.Paste)]
+  F.Paste rect 0.3000(长) x 1.5500(宽) mm  本地中心(9.2502, -3.7749)
+  F.Paste rect 0.3000(长) x 1.5500(宽) mm  本地中心(8.7500, -3.7749)
+  F.Paste rect 0.3000(长) x 1.5500(宽) mm  本地中心(-8.7498, -3.7749)
+  F.Paste rect 0.3000(长) x 1.5500(宽) mm  本地中心(-9.2499, -3.7749)
+  F.Paste rect 2.7500(长) x 1.2000(宽) mm  本地中心(10.3500, -3.0000)
+  F.Paste rect 2.7500(长) x 1.2000(宽) mm  本地中心(-10.3500, -3.0000)

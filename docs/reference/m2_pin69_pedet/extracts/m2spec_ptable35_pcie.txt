@@ -1,0 +1,87 @@
+                                                               Electrical Specifications
+
+
+
+Table 35.          Socket 3 PCIe-based Module Pinout
+                                             GND          75
+   74                 3.3V
+                                             GND          73
+   72                 3.3V
+                                             GND          71
+   70                 3.3V
+                                        PEDET (NC-PCIe)   69
+   68       SUSCLK(32kHz) (I)(0/3.3V)
+                                             N/C          67
+   66          Module Key
+                                        Module Key        65
+   64          Module Key
+                                        Module Key        63
+   62          Module Key
+                                        Module Key        61
+   60          Module Key
+   58       Reserved for MFG_CLOCK
+                                        Module Key        59
+                                             GND          57
+   56       Reserved for MFG_DATA
+                                           REFCLKp        55
+   54        PEWAKE# (I/O)(0/3.3V)
+                                           REFCLKn        53
+   52        CLKREQ# (I/O)(0/3.3V)
+                                             GND          51
+   50          PERST# (I)(0/3.3V)
+                                            PERp0         49
+   48                 N/C
+                                            PERn0         47
+   46                 N/C
+                                             GND          45
+   44                 N/C
+                                            PETp0         43
+   42                 N/C
+                                            PETn0         41
+   40                 N/C
+                                             GND          39
+   38                 N/C
+                                            PERp1         37
+   36                 N/C
+                                            PERn1         35
+   34                 N/C
+                                             GND          33
+   32                 N/C
+                                            PETp1         31
+   30                 N/C
+                                            PETn1         29
+   28                 N/C
+                                             GND          27
+   26                 N/C
+                                            PERp2         25
+   24                 N/C
+                                            PERn2         23
+   22                 N/C
+                                             GND          21
+   20                 N/C
+                                            PETp2         19
+   18                 3.3V
+                                            PETn2         17
+   16                 3.3V
+                                             GND          15
+   14                 3.3V
+                                            PERp3         13
+   12                 3.3V
+                                            PERn3         11
+   10              LED1# (O)
+                                             GND          9
+    8                 N/C
+                                            PETp3         7
+    6                 N/C
+                                            PETn3         5
+    4                 3.3V
+                                             GND          3
+    2                 3.3V
+                                             GND          1
+
+
+
+
+PCI Express M.2 Specification                                                     | 140
+Revision 1.0, November 1, 2013
+

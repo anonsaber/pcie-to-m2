@@ -1,0 +1,22 @@
+source file : datasheets/easyeda/C601195.bettereasy.json
+doc name    : None
+package     : CONN-SMD_91302-32-067RDM
+units       : PAD width/height/centre are "mil" strings (1 mil = 0.0254 mm)
+
+--- contact pads (n=67) ---
+distinct contact sizes (mil): [(11.811, 61.024)]
+  11.8110 x 61.0240 mil  =  0.3000 x 1.5500 mm
+contact X span = 728.3400 mil (18.4998 mm)
+contact Y span = 297.2400 mil (7.5499 mm)
+distinct Y rows (mil): [29729.49, 30026.729999999996]
+=> contacts STEP along X  => X = connector LONG / array axis
+=> two rows separated along Y => Y = WIDE axis
+
+--- end-fix pads (designator 76, n=2) ---
+  centre=40509.96mil 29760mil  w=47.244mil h=108.268mil  rotation=0  layer=1
+     -> 1.2000 mm ALONG long/array axis (X)  x  2.7500 mm ALONG wide axis (Y)
+     -> bbox from points: dx=4.7244 dy=10.8268 (canvas units, 10 units = 1 mil)
+  centre=39695mil 29760mil  w=47.244mil h=108.268mil  rotation=0  layer=1
+     -> 1.2000 mm ALONG long/array axis (X)  x  2.7500 mm ALONG wide axis (Y)
+     -> bbox from points: dx=4.7244 dy=10.8268 (canvas units, 10 units = 1 mil)
+
