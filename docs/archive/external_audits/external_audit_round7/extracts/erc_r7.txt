@@ -1,3 +1,0 @@
-=== ERC 2026-09-17T19:16:59Z ===
-Found 0 violations
-Saved ERC Report to PCIe_to_M2-erc.rpt

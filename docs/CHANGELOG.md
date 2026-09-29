@@ -4,6 +4,40 @@
 
 ---
 
+## 2026-09-29 - #5 - 删除 archive/ 和 reference/，OPEN_ITEMS.md 精简，引用指向实际内容
+
+### 决策
+
+- **删除 archive/ 和 reference/ 目录**：目的是减少无效文件，而非简单还原。已归档证据通过 git 历史追溯。
+- **OPEN_ITEMS.md 精简**：542 行 → 124 行，移除所有已完成/已关闭项，仅保留未决事项和待拍板项。
+- **引用指向实际内容**：不再引用已删除文件，改为指向合并后的文档章节（AUDIT_HISTORY.md、REFERENCE_CONNECTOR.md、REFERENCE_SCHEMATIC.md）。
+
+### 变更
+
+- 删除 `docs/archive/`（123 个文件）和 `docs/reference/`（159 个文件）
+- `OPEN_ITEMS.md`：542 行 → 124 行，移除已完成/已关闭项
+- `DESIGN.md`：更新 3 处引用，指向合并后的文档
+- `PRODUCTION.md`：替换「归档引用」章节为「详细参考」，指向活跃文档
+- `AUDIT_HISTORY.md`：移除对已删除目录的引用
+- `REFERENCE_CONNECTOR.md`：更新取证脚本引用，标注已归档
+- `REFERENCE_SCHEMATIC.md`：更新取证脚本引用，指向 REFERENCE_CONNECTOR.md
+- `README.md`：移除 archive/ 和 reference/ 目录，更新维护规则
+- `CHANGELOG.md`：本条目
+
+### 关键数据
+
+- **删除文件数**：282 个（archive/ 123 + reference/ 159）
+- **OPEN_ITEMS.md**：542 行 → 124 行（-77%）
+- **活跃文档**：11 个（不变）
+- **目录数**：3 个活跃目录 + assets/（不变）
+- **引用修复**：DESIGN.md 3 处、PRODUCTION.md 1 处、AUDIT_HISTORY.md 1 处、REFERENCE_CONNECTOR.md 15+ 处、REFERENCE_SCHEMATIC.md 4 处、README.md 全部更新
+
+### 提交
+
+- `TBD` 删除 archive/ 和 reference/，精简 OPEN_ITEMS.md，修复引用
+
+---
+
 ## 2026-09-29 - #4 - 恢复被删除文件，拒绝虚构引用
 
 ### 决策

@@ -2,8 +2,6 @@
 
 本文件合并 5 轮外部审计（round4/5/6/7/9）的关键发现和决策。
 
-> 原始文档保留在 `docs/reference/external_audit_round*/`，待确认后归档。
-
 ---
 
 ## 概览

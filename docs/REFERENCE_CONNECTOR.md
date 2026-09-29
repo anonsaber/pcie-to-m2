@@ -168,7 +168,7 @@ pdftotext -layout vendor/Foxconn_317-0000-2273_M2_NGFF_connector_customer_drawin
 `58.65 -> 59.75`，DXF 同步重出）。本取证报告的结论为整改依据。
 
 - **整改⑥（任务 `01a0a071`，commit `4d1cb21`）**：J2 端固定焊盘三层旋转 90°（详见
-  `docs/reference/m2_j2_land_pattern/J2_end_fix_pad_orientation_recheck_2026-09-14.md`）。
+  本文档 §3.5，原取证文档已归档）。
 - **整改⑧（任务 `01a0a0bb`）**：2280 转接件口径同步至 `105.10`——仓库内工件（`SPEC-PCIE-to-M.2.dxf` 复核、
   接口示意图 SVG）已对齐；转接件 DXF 与打印件本体不在本仓库，记录在案。校验脚本
   `tools/verify_2280_adapter_sync.py`。
@@ -328,7 +328,10 @@ pdftotext -layout vendor/Foxconn_317-0000-2273_M2_NGFF_connector_customer_drawin
 
 ---
 
-## 8. 复现命令
+## 8. 复现命令（脚本已归档）
+
+> 以下脚本已归档至 git 历史，可通过 `git log --oneline docs/reference/m2_j2_land_pattern/extracts/` 追溯。
+> 取证结论已固化于本文件，脚本仅供溯源参考。
 
 ```bash
 # 本工程板上几何（自带自检）
@@ -485,32 +488,9 @@ C 来源为 LCSC 转发的原厂图纸。为避免「转发放大」疑虑，本
 
 ---
 
-## 6. 文件清单（本目录，新增）
+## 6. 文件清单（已归档）
 
-```
-docs/reference/m2_j2_land_pattern/
-├── J2_end_pad_land_pattern_check.md        本报告
-├── umax_vector_landpattern_request.md      UMAX 矢量 land pattern 索取草稿（英文；已归档不再发出，2026-09-14 确认）
-├── vendor/
-│   ├── UMAX_91302-42-067RDM_drawing_official.pdf   原厂官网 2D 图纸（栅格）
-│   └── UMAX_91302-42-067RDM_3D.zip                  原厂官网 3D 模型（连接器本体 STEP）
-├── extracts/
-│   ├── vendor_easyeda_landpattern_extract.txt       B 来源摘录与 mil→mm 换算
-│   ├── our_footprint_local_coords.txt               A 来源本地坐标量测
-│   ├── measure_end_pad_orientation.py               量线复现脚本（C 与官方原件通用）
-│   ├── end_pad_orientation_measurement.txt          C 来源量线输出
-│   ├── official_drawing_measurement.txt             官方原件量线输出（与 C 逐像素一致）
-│   ├── official_umax_source_info.txt                原厂官方来源/渠道调研与 3D 模型解析
-│   └── repo_grep_attribution_check.txt              归因检索 0 命中记录
-└── screenshots/
-    ├── umax_sheet1..5_150dpi.png                    原厂 PDF 五页 150 dpi 渲染（存证）
-    ├── umax_sheet2_right_end_pad_crop_3x.png        sheet2 右端固定焊盘区放大 3x（量线依据）
-    ├── lcsc_C601195_front.jpg / back.jpg / blank.jpg  LCSC 实物照原件（900x900）
-    └── lcsc_C601195_front_view.png                   LCSC 实物照查看截图
-```
-
-- 源 CAD / 目标 CAD：本项为**封装 land pattern 与厂商资料核对**，不涉及 DXF 交付，故不适用 DXF 互通规则（无 ARC 扫向/子类继承/孤立块问题）。
-- 官方 PDF 为 `Print To PDF` 生成的**栅格**文件，`pdffonts` 空、无文本层、无矢量路径；量线仍按像素标定（同一脚本、同一标定 38.0 px/mm 于 150 dpi）。
+原始取证文件（PDF、截图、量线脚本、提取数据）已归档至 git 历史。本文件保留完整取证结论，可通过 `git log --oneline docs/reference/m2_j2_land_pattern/` 追溯原始证据。
 
 
 ---
@@ -846,7 +826,10 @@ J2 板上姿态：`(25.3500, 14.0000) rot 90.0°`。
 
 ---
 
-## 4. 复现命令
+## 4. 复现命令（脚本已归档）
+
+> 以下脚本已归档至 git 历史，可通过 `git log --oneline docs/reference/m2_j2_land_pattern/extracts/` 追溯。
+> 取证结论已固化于本文件，脚本仅供溯源参考。
 
 ```bash
 cd /home/okabe/Repo/pcie-to-m2
@@ -1144,7 +1127,7 @@ AN43 p13 参考原理图同页给出载板侧 `R571 / R1%10k0S02`（10k）上拉
 
 ### 来源 A（权威·规范原文）—— PCI Express M.2 Specification, Rev 1.0, Nov 1, 2013
 - URL（镜像直链 PDF）：https://myriad.splitkb.com/assets/pdf/m2_spec.pdf
-- 落盘：`docs/reference/m2_pin69_pedet/extracts/m2_spec.pdf`，sha256 `28f04afb…`
+- 落盘：`docs/reference/m2_pin69_pedet/extracts/m2_spec.pdf`（已归档，sha256 `28f04afb…`）
 - 性质：**PRIMARY（PCI-SIG 正式规范）**
 - 原文摘录：
   - Table 33：`PEDET | O | Host I/F Indication; To be grounded for SATA, No Connect for PCIe | 0 V/N C`
@@ -1159,7 +1142,7 @@ AN43 p13 参考原理图同页给出载板侧 `R571 / R1%10k0S02`（10k）上拉
 ### 来源 B（权威·厂商参考设计）—— congatec Application Note AN43
 《M.2 Pinout Descriptions and Reference Designs》
 - URL：https://www.congatec.com/fileadmin/user_upload/Documents/Application_Notes/AN43_M.2_Pinout_Descriptions_and_Reference_Designs.pdf
-- 落盘：`docs/reference/m2_pin69_pedet/extracts/an43_p12.txt / an43_p13.txt / an43_p14.txt`
+- 落盘：`docs/reference/m2_pin69_pedet/extracts/an43_p12.txt / an43_p13.txt / an43_p14.txt`（已归档）
 - 性质：**VENDOR REFERENCE DESIGN（模块厂商官方应用笔记，含载板原理图）**
 - 原文摘录（p14）：
   - `PEDET low enables SATA (M.2 expansion card connects PEDET signal to GND)`
@@ -1171,7 +1154,7 @@ AN43 p13 参考原理图同页给出载板侧 `R571 / R1%10k0S02`（10k）上拉
 ### 来源 C（佐证·次级）—— Electrical Engineering Stack Exchange Q665839
 《Designing M.2 socket for SSD》（同类"适配板成为 Key M 主机"的问题）
 - URL：https://electronics.stackexchange.com/questions/665839/designing-m-2-socket-for-ssd
-- 落盘：`docs/reference/m2_pin69_pedet/extracts/ee_se_665839_answer.txt`，截图 `screenshots/ee_se_665839_answer.png`
+- 落盘：`docs/reference/m2_pin69_pedet/extracts/ee_se_665839_answer.txt`（已归档）
 - 性质：**SECONDARY（社区问答，非规范；但独立命中同一问题）**
 - 原文摘录（回答 Justme）：
   - `The PEDET should be irrelevant. It is pulled up by host ... Since your board is Key M host you could pull it up ...`
@@ -1193,23 +1176,11 @@ AN43 p13 参考原理图同页给出载板侧 `R571 / R1%10k0S02`（10k）上拉
 
 ---
 
-## 8. 证据落盘位置
+## 8. 证据落盘位置（已归档）
 
+原始证据文件已归档至 git 历史。完整取证结论见本文件。
+
+可通过以下命令追溯原始证据：
 ```
-docs/reference/m2_pin69_pedet/
-├── PEDET_forensics_report.md          ← 本报告
-├── extracts/
-│   ├── m2_spec.pdf                    ← PCI-SIG 规范全文（sha256 28f04afb…）
-│   ├── m2spec_psec3342_pedet.txt      ← §3.3.4.2 PEDET 原文
-│   ├── m2spec_ptable33_signals.txt    ← Table 33 信号表
-│   ├── m2spec_ptable34_sata.txt       ← Table 34 SATA 模块 pinout
-│   ├── m2spec_ptable35_pcie.txt       ← Table 35 PCIe 模块 pinout
-│   ├── m2spec_ptable48_platform.txt   ← Table 48 平台侧 pinout
-│   ├── m2spec_psocket2_config.txt     ← CONFIG_1 ≡ PEDET 说明
-│   ├── an43_p12.txt / an43_p13.txt / an43_p14.txt
-│   └── ee_se_665839_answer.txt
-└── screenshots/
-    ├── m2spec_p133-133 / p136-136 / p138-138 / p139-139 / p140-140 / p155_platform_socket3-155 / title-001
-    ├── an43-12.png / an43-13.png / an43-14.png
-    └── ee_se_665839_answer.png
+git log --oneline docs/reference/m2_pin69_pedet/
 ```

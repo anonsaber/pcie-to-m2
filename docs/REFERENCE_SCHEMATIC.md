@@ -104,7 +104,7 @@
 | `tools/kicad_net_names.py` | 新增：网络名口径适配器（`find_net` / `short_net` / `net_of`） |
 | `tools/verify_net_rename_zero_drift.py` | 新增：几何/连接零漂移证明工具（支持 `--declare` 显式声明元数据改动） |
 | `tools/compare_gerber_exports.py` | 新增：Gerber/钻孔 导出对照工具（时间戳与网络名注释归一化 + 三类差异分类） |
-| `docs/reference/schematic_parity_fix/extracts/regenerate_evidence.sh` | 新增：一键复现全部验收证据（从基线 revision 取只读快照导出「改前」样本） |
+| `docs/reference/schematic_parity_fix/extracts/regenerate_evidence.sh` | 新增：一键复现全部验收证据（已归档） |
 | `tools/*.py`（42 个） | `board.FindNet(x)` → `find_net(board, x)`；`item.GetNetname()` → `net_of(item)`。**断言未放宽**，仍为逐字相等，只是先按 KiCad 规则去掉根图纸前缀 |
 | `docs/tracking/SCHEMATIC_PARITY_REVIEW.md`、`docs/production/BOM_CROSSCHECK.md`、`docs/tracking/OPEN_ITEMS.md` | 同步文档口径 |
 
@@ -209,7 +209,10 @@ audit_j1_dummy_no_copper  audit_documented_bom  verify_schematic_pcb_parity
 
 ---
 
-## 6. 复现命令
+## 6. 复现命令（脚本已归档）
+
+> 以下脚本已归档至 git 历史，可通过 `git log --oneline docs/reference/schematic_parity_fix/` 追溯。
+> 取证结论已固化于本文件，脚本仅供溯源参考。
 
 一键复现全部证据（推荐；自动从基线 revision 取只读快照作为「改前」样本）：
 
@@ -298,7 +301,7 @@ H6 扩至 r0.55 后最近铜为 PRSNT# 走线，原净距 0.100mm 低于 JLC 0.2
 
 | # | 报告条目 | 状态 | 当前结论 |
 |---|---|---|---|
-| 8 | RPEDET1 上拉后没有电路读取 | **结论反转：必须贴装** | 事实判断（无读取电路）成立，但 PEDET 是**模块→平台**的接口类型指示，M.2 Spec §3.3.4.2 原文「platform located pull-up resistor」、congatec AN43 p14「a pull-up resistor is required on the carrier board」判端接责任给**平台侧**——本卡即该 M.2 插座的平台侧（上游 PCIe CEM 无 PEDET 信号）。`RPEDET1` 4.7k 上拉 = 规范要求件。取证：`docs/reference/m2_pin69_pedet/PEDET_forensics_report.md`（含 spec §3.3.4.2 / Table 33/35 原文、sha256、截图）。依据记录 commit `a417f48` |
+| 8 | RPEDET1 上拉后没有电路读取 | **结论反转：必须贴装** | 事实判断（无读取电路）成立，但 PEDET 是**模块→平台**的接口类型指示，M.2 Spec §3.3.4.2 原文「platform located pull-up resistor」、congatec AN43 p14「a pull-up resistor is required on the carrier board」判端接责任给**平台侧**——本卡即该 M.2 插座的平台侧（上游 PCIe CEM 无 PEDET 信号）。`RPEDET1` 4.7k 上拉 = 规范要求件。取证：`REFERENCE_CONNECTOR.md §1`。依据记录 commit `a417f48` |
 
 ## 四、装配类条目
 
@@ -321,7 +324,7 @@ H6 扩至 r0.55 后最近铜为 PRSNT# 走线，原净距 0.100mm 低于 JLC 0.2
 - 本仓一句话回应：**报告的全部有效指控均已按多来源证据完成整改且无豁免；当前板可在证据链（本文件 + 各 reference 目录）支持下进入投样流程。**
 
 关联文档：
-- `docs/reference/m2_pin69_pedet/`（PEDET 取证，7ac9be8）
-- `docs/reference/m2_j2_land_pattern/`（90° 方向差异取证 + UMAX 索取草稿，cce7a1a/bcd180c）
-- `docs/design/REFERENCE_PLANE_CONTINUITY_EVALUATION.md`（方案评估 + §9 缝合孔对照表）
-- `docs/tracking/OPEN_ITEMS.md`（未决/已记录状态台账）
+- `REFERENCE_CONNECTOR.md §1`（PEDET 取证）
+- `REFERENCE_CONNECTOR.md §2.5`（J2 land pattern 90° 方向差异取证）
+- 本文档 §3（参考平面连续性评估）
+- `tracking/OPEN_ITEMS.md`（未决/已记录状态台账）

@@ -64,8 +64,6 @@
 | `design/` | 设计规范（当前活跃：DESIGN.md） |
 | `production/` | 制造与下单（当前活跃：3 个文件） |
 | `tracking/` | 事项台账（当前活跃：OPEN_ITEMS.md） |
-| `reference/` | 取证包原始证据（连接器、原理图、审计等） |
-| `archive/` | 归档文档（废弃路线、已拒绝优化、已完成计划等） |
 
 ### 参考矩阵
 
@@ -76,10 +74,10 @@
 
 1. **结论以当前文档为准。** 已被取代的坐标、线宽等，在当前文档中更新，不保留历史数值。
 2. **关键决策记录在 CHANGELOG.md。** 格式：日期 + 序号 + 标题。
-3. **审计发现提炼到 AUDIT_HISTORY.md。** 同时保留原始审计文档在 `reference/` 目录。
+3. **审计发现提炼到 AUDIT_HISTORY.md。** 原始取证文档已归档至 git 历史。
 4. **工程状态以 `tracking/OPEN_ITEMS.md` 为准。**
-5. **取证包原始证据保留在 `reference/` 目录。** 包含截图、PDF、提取文本等原始材料。
-6. **归档文档保留在 `archive/` 目录。** 包含废弃路线、已拒绝优化、已完成计划等。
+5. **取证结论固化在 REFERENCE_CONNECTOR.md 和 REFERENCE_SCHEMATIC.md。** 原始证据可通过 git 历史追溯。
+6. **原始证据脚本和提取数据已归档。** 不在 `docs/` 目录内，通过 `git log --oneline` 追溯。
 
 ---
 
@@ -101,24 +99,6 @@ docs/
 │   └── JLC_ORDER_CHECKLIST.md
 ├── tracking/
 │   └── OPEN_ITEMS.md
-├── reference/             ← 取证包原始证据
-│   ├── m2_j2_land_pattern/
-│   ├── m2_pin69_pedet/
-│   ├── h3_2260_mount_forensics/
-│   ├── external_audit_round4/
-│   ├── external_audit_round5/
-│   ├── external_audit_round6/
-│   ├── external_audit_round7/
-│   ├── external_audit_round9/
-│   └── sch_parity_fix/
-├── archive/               ← 归档文档
-│   ├── abandoned_routes/
-│   ├── declined_optimizations/
-│   ├── completed_plans/
-│   ├── design_references/
-│   ├── production_references/
-│   ├── external_audits/
-│   └── verification_notes/
 └── assets/
     ├── assembly/         ← 人工装配定位图 SVG
     └── mechanical/       ← 转接件尺寸图 SVG

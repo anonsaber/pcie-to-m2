@@ -251,18 +251,15 @@
 
 ---
 
-## 归档引用
+## 详细参考
 
-以下详细参考文档已归档至 `../archive/production_references/`：
-
-- `ASSEMBLY_ROUTES.md` - 装配路线选择（路线 B 已选定）
-- `HAND_ASSEMBLY_MANUAL.md` - 手工装配手册
-- `EXPORT_GUIDELINES.md` - 导出指南
-- `BOM_CROSSCHECK.md` - BOM 交叉检查
-- `JLC_CN_EVIDENCE.md` - JLC 中文证据
-- `EASYEDA_DRC_GOLDFINGER_EVIDENCE.md` - EDA 侧 DRC 证据
-- `GOLDFINGER_DRC_VS_DFM_EVIDENCE.md` - JLC 侧 DFM 证据
-- `JLC_DFM_CONSTRAINTS.md` - DFM 约束规则
-- `IMPEDANCE_REQUIREMENTS.md` - 阻抗要求
-- `J1_BEVEL_REQUIREMENTS.md` - J1 斜边要求
-- `POWER_VALIDATION.md` - 电源验证
+- 采购策略和 BOM：`BOM.md`
+- JLC 下单清单：`JLC_ORDER_CHECKLIST.md`
+- J1 连接器取证（H6/H7、J2 land pattern、端别）：`../REFERENCE_CONNECTOR.md`
+- 电源验证与测量：本文档 §2.4
+- DFM 约束与阻抗：本文档 §2（含 7628 叠构、阻抗管控）
+- 参考平面连续性：`../REFERENCE_SCHEMATIC.md §3`
+- 已拒绝和替换的历史方案：`../tracking/REJECTED_OPTIONS.md`
+- 外部审计历史（全部 9 轮）：`../AUDIT_HISTORY.md`
+- J2 land pattern 取证详情：`../REFERENCE_CONNECTOR.md §2.5`
+- M.2 2280 转接件：`../REFERENCE_SCHEMATIC.md §2.2`
