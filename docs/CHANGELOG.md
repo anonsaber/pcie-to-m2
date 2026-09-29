@@ -4,11 +4,44 @@
 
 ---
 
-## 2026-09-29 - #2 - 文档结构大重组（39 → 12 文件）
+## 2026-09-29 - #3 - 全面清扫删除文件引用
 
 ### 决策
 
-- **活跃文档压缩至 12 个**：从 39 个活跃文件 + 8 个目录压缩为 12 个文件 + 3 个目录。
+- **删除 DOC_CLASSIFICATION.md**：归档体系已删除，分类清单不再需要。
+- **清理所有指向已删除文件的引用**：更新指向归档/参考目录的引用到合并后的文档（REFERENCE_CONNECTOR.md、REFERENCE_SCHEMATIC.md、AUDIT_HISTORY.md）。
+
+### 变更
+
+- 删除 `DOC_CLASSIFICATION.md`（归档体系已删除，不再需要分类清单）
+- 更新 `DESIGN.md`：移除对已删除归档文件的引用，更新参考资料指向合并后的文档
+- 更新 `PRODUCTION.md`：移除「归档引用」章节，更新阻抗要求引用
+- 更新 `OPEN_ITEMS.md`：移除「归档引用」章节，更新 13 处 `docs/reference/` 路径到合并后的文档
+- 更新 `REFERENCE_CONNECTOR.md`：更新 14 处 `docs/reference/` 路径为相对路径
+- 更新 `REFERENCE_SCHEMATIC.md`：更新 5 处 `docs/reference/` 路径，标注已删除文件内容已合并
+- 更新 `AUDIT_HISTORY.md`：移除「待归档」状态标记
+- 更新 `README.md`：反映 11 个文件的新结构
+
+### 关键数据
+
+- **删除文件引用**：36 处 `docs/reference/` 路径、11 处 `docs/archive/` 路径、3 处已删除设计文件路径
+- **更新文件**：README.md、CHANGELOG.md、AUDIT_HISTORY.md、DESIGN.md、PRODUCTION.md、OPEN_ITEMS.md、REFERENCE_CONNECTOR.md、REFERENCE_SCHEMATIC.md、BOM.md、JLC_ORDER_CHECKLIST.md
+
+### 提交
+
+- `02b668c` 清理归档引用
+- `9b252e3` 更新 `docs/reference/` 路径
+- `c81584b` 清理 REFERENCE_* 中的删除文件引用
+- `08f395d` 更新 REFERENCE_PLANE_CONTINUITY_EVALUATION 引用
+- `385a94d` 更新 README 反映 11 文件结构
+
+---
+
+## 2026-09-29 - #2 - 文档结构大重组（39 → 11 文件）
+
+### 决策
+
+- **活跃文档压缩至 11 个**：从 39 个活跃文件 + 8 个目录压缩为 11 个文件 + 3 个目录。
 - **取证文件合并后删除原始包**：7 个连接器取证文件合并为 `REFERENCE_CONNECTOR.md`，原理图取证合并为 `REFERENCE_SCHEMATIC.md`，原始取证包已删除。
 - **审计原始文档提炼后删除**：9 轮外部审计关键发现提炼到 `AUDIT_HISTORY.md`，原始审计文档已删除。
 
@@ -24,7 +57,7 @@
 
 ### 关键数据
 
-- **活跃文档**：12 个（README、CHANGELOG、DOC_CLASSIFICATION、AUDIT_HISTORY、REFERENCE_MATRIX、REFERENCE_CONNECTOR、REFERENCE_SCHEMATIC、DESIGN、BOM、PRODUCTION、JLC_ORDER_CHECKLIST、OPEN_ITEMS）
+- **活跃文档**：11 个（README、CHANGELOG、AUDIT_HISTORY、REFERENCE_MATRIX、REFERENCE_CONNECTOR、REFERENCE_SCHEMATIC、DESIGN、BOM、PRODUCTION、JLC_ORDER_CHECKLIST、OPEN_ITEMS）
 - **资产文件**：4 个 SVG（人工装配图、转接件尺寸图）
 - **目录数**：3 个活跃目录（design、production、tracking）+ assets/
 
