@@ -8,7 +8,7 @@
 
 ---
 
-## 1. 当前活跃文档（12 个文件）
+## 1. 当前活跃文档（11 个文件）
 
 ### 根目录
 
@@ -16,7 +16,6 @@
 | --- | --- |
 | `README.md` | **本文件**：文档总入口、目录职责、阅读顺序与完整索引。 |
 | `CHANGELOG.md` | **变更记录**：日期 + 序号 + 标题，记录关键决策、变更和调研结论。 |
-| `DOC_CLASSIFICATION.md` | **文档分类清单**：所有文档的活跃/归档/待合并/待删除状态。 |
 | `AUDIT_HISTORY.md` | **外部审计历史**：合并 9 轮审计的关键发现、决策和提交链。 |
 | `REFERENCE_MATRIX.md` | 外部标准、数据手册、连接器、器件和制造资料的参考矩阵。 |
 | `REFERENCE_CONNECTOR.md` | **连接器取证汇总**：H3 2260 挂载、J2 land pattern、PEDET 方向、J2 库修复。 |
@@ -86,7 +85,6 @@
 docs/
 ├── README.md              ← 本文件
 ├── CHANGELOG.md           ← 变更记录
-├── DOC_CLASSIFICATION.md  ← 文档分类清单
 ├── AUDIT_HISTORY.md       ← 审计历史汇总
 ├── REFERENCE_MATRIX.md    ← 外部参考矩阵
 ├── REFERENCE_CONNECTOR.md ← 连接器取证汇总
