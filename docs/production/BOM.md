@@ -23,7 +23,7 @@
 | `RCOMP1` | `13 kOhm` 补偿电阻，0603，1% | UNI-ROYAL | `0603WAF1302T5E` | `C22797` | `Production:PCIE_M2_RCOMP1@20260916` | `待原型实测`（设计值已由资料确认；嘉立创最终预览和原型稳定性待验证） |
 | `REN1` | `100 kOhm` 使能上拉，0603，1% | UNI-ROYAL | `0603WAF1003T5E` | `C25803` | `Production:PCIE_M2_REN1@20260916` | `待原型实测`（设计工作已完成；嘉立创最终预览和原型启动待验证） |
 | `RACT1` | 活动指示灯电阻，`2.2 kOhm`，0603 | UNI-ROYAL | `0603WAF2201T5E` | `C4190` | `Production:PCIE_M2_RACT1@20260916` | `待原型实测`（设计工作已完成；原型亮度和活动信号待验证） |
-| `RPEDET1` | PEDET 上拉，`4.7 kOhm`，0603 | UNI-ROYAL | `0603WAF4701T5E` | `C23162` | `Production:PCIE_M2_RPEDET1@20260916` | `已锁定`（国内目录、原理图、PCB、BOM 和网络一致性检查均匹配；**必须贴装**——本卡为 M.2 插座平台侧，平台侧 PEDET 上拉为规范要求，见 `docs/reference/m2_pin69_pedet/PEDET_forensics_report.md`） |
+| `RPEDET1` | PEDET 上拉，`4.7 kOhm`，0603 | UNI-ROYAL | `0603WAF4701T5E` | `C23162` | `Production:PCIE_M2_RPEDET1@20260916` | `已锁定`（国内目录、原理图、PCB、BOM 和网络一致性检查均匹配；**必须贴装**——本卡为 M.2 插座平台侧，平台侧 PEDET 上拉为规范要求，见 `../REFERENCE_CONNECTOR.md`（PEDET 章节）） |
 | `DACT1` | 绿色活动指示灯，0603 | NationStar | `NCD0603G1` | `C84267` | `Production:PCIE_M2_DACT1@20260916` | `待原型实测`（嘉立创已接受；CPL 已记录 Top/180°；原型亮度待验证） |
 | `C1`, `C2` | M.2 大容量去耦，`22 uF / 16 V` | TDK | `C2012X5R1C226KT000E` | `C76637` | `Production:PCIE_M2_C1@20260916`（C1）、`Production:PCIE_M2_C2@20260916`（C2） | `待原型实测`（嘉立创已接受；原型电源纹波、瞬态和直流偏压待验证） |
 | `C3`, `C4` | M.2 高频去耦，`100 nF / 50 V` | CCTC | `TCC0603X7R104K500CT` | `C282519` | `Production:PCIE_M2_C3@20260916`（C3）、`Production:PCIE_M2_C4@20260916`（C4） | `待原型实测`（嘉立创已接受；原型电源噪声和装配待验证） |

@@ -160,7 +160,7 @@
 | 复位 | A11 | `PERST#` | 50 | 直接连接。 |
 | 时钟请求 | 标准全尺寸 PCIe 插槽没有对应触点 | M.2 52 脚接 `GND` | 52 | 低电平表示始终请求参考时钟；不得把它误写成来自 J1 的直连信号。 |
 | 唤醒 | B11 | `PEWAKE#` | 54 | 直接连接。 |
-| PCIe 检测 | 本地 3.3V 上拉/绑带 | `PEDET` | 69 | 本卡在电气上为 M.2 插座的**平台/载板侧**。按 PCI Express M.2 Spec §3.3.4.2，端接上拉由平台侧提供（"platform located pull-up resistor"）；模块侧在 PCIe 模式下该脚为 `NC`（Table 35 `PEDET (NC-PCIe)`）。本板以 `RPEDET1`（4.7 kΩ 上拉到 `+3V3`）落实该要求，**必须贴装**，不得标 DNP。取证依据：`docs/reference/m2_pin69_pedet/PEDET_forensics_report.md`。 |
+| PCIe 检测 | 本地 3.3V 上拉/绑带 | `PEDET` | 69 | 本卡在电气上为 M.2 插座的**平台/载板侧**。按 PCI Express M.2 Spec §3.3.4.2，端接上拉由平台侧提供（"platform located pull-up resistor"）；模块侧在 PCIe 模式下该脚为 `NC`（Table 35 `PEDET (NC-PCIe)`）。本板以 `RPEDET1`（4.7 kΩ 上拉到 `+3V3`）落实该要求，**必须贴装**，不得标 DNP。取证依据：`../REFERENCE_CONNECTOR.md`（PEDET 章节）。 |
 | 活动指示灯 | M.2 焊盘 10 | `DAS_DSS#` | LED 电路 | 活动指示灯通过电阻连接到 3.3V。 |
 | 存在检测 | PCIe 存在检测引脚 | `PRSNT#` | 本地板边行为 | 按 x4 卡预期连接存在检测引脚。 |
 
@@ -320,7 +320,7 @@ I_L,peak = 3.0 + 2.13 / 2 ≈ 4.07 A
 - **PCB**：L1 footprint 实例的 Value / Description / JLCPCB 与库引用。**焊盘几何零改动**（两焊盘 `2.35 × 3.5 mm`，位置不变），SW 走线路径与宽度不变。
 - **库**：`Production:L_CKST0603_7p4x6p6_JLC_C3002639` → `Production:L_CKST0603_7p4x6p6_JLC_C3002635`。库文件名含料号，同步重命名以避免库名指向旧料的失实引用；`pads` 定义未改动。
 - **BOM/CPL**：`../production/BOM.md`、`tools/generate_jlc_bom_cpl.py` 的 PARTS 表、`../production/JLC_CN_EVIDENCE.md`、`../production/HAND_ASSEMBLY_MANUAL.md`、`../production/PRODUCTION.md`、`../production/BOM_CROSSCHECK.md`、`../production/POWER_VALIDATION.md`、`../REFERENCE_MATRIX.md`、`README.md`。
-- **取证依据**：`docs/reference/external_audit_round9/extracts/R9-2_lcsc_ckst0603_4p7uH_verification_2026-09-28.txt`（选型与裕量对比）、`R9-2_cin_cout_ripple_current_verification_2026-09-28.txt`（电容纹波电流）。
+- **取证依据**：`../AUDIT_HISTORY.md`（R9-2 相关章节）。
 - **验收**：ERC `0` / DRC `0 error 0 violation` / 全套 audit `15/15 PASS`；网表 diff 与铜层 diff 须为零（本换型不改网络拓扑、不改铜）。
 
 **声明 04 第 2 条口径收紧（路径 A，2026-09-23）：** 第八轮独立审计（2026-09-22）按「设计必须符合全部声明」门槛**未签署完整打样**，唯一阻断项为声明 04 第 2 条「余量充足」证据不足（RFB 1 % 容差 + 馈线压降 + 连接器/地回路/纹波未计，3 A 最坏组合余量 16 mV @ 20 °C 铜温）。项目负责人拍板**路径 A**：收紧措辞 + 首板实测确认，不换元器件。`announce/04-power-budget.md` 第 2 条已由「余量充足」改为「电压余量受馈线长度、反馈电阻容差（1 %）、连接器与焊接接触电阻及负载瞬态的综合影响，具体裕度须由首板实测确认」；`docs/production/JLC_ORDER_CHECKLIST.md` §8 新增首板验证清单 ①（J2 端子电压 ≥ 3.135 V + 纹波 < 50 mV pk-pk）与 ②（U1/L1 壳温 ≤ 60 °C）；0.1 % RFB 维持候选未实施，触发条件 = 首板 ① 不达标或 ② 超 60 °C。详见 `../tracking/OPEN_ITEMS.md` 第八轮条目；本条对应提交为 `8c07a54`。
