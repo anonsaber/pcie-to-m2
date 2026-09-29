@@ -4,6 +4,38 @@
 
 ---
 
+## 2026-09-29 - #4 - 恢复被删除文件，拒绝虚构引用
+
+### 决策
+
+- **用户反馈「拒绝虚构引用」**：不应将具体文件引用替换为模糊的「相关章节」注记。
+- **恢复被删除文件**：使用 git 恢复已删除的 `docs/archive/` 和 `docs/reference/` 目录，保留原始取证证据。
+- **保留原始引用**：撤销对 DESIGN.md、PRODUCTION.md、OPEN_ITEMS.md 等文件的引用修改，恢复指向实际文件的引用。
+
+### 变更
+
+- 恢复 `docs/archive/`（123 个文件：取证证据、截图、PDF、提取文本）
+- 恢复 `docs/reference/`（159 个文件：原始取证包、外部审计文档、脚本）
+- 撤销对以下文件的引用修改，恢复原始指向实际文件的引用：
+  - `DESIGN.md`
+  - `PRODUCTION.md`
+  - `OPEN_ITEMS.md`
+  - `REFERENCE_CONNECTOR.md`
+  - `REFERENCE_SCHEMATIC.md`
+  - `AUDIT_HISTORY.md`
+- 更新 `README.md`：添加 `archive/` 和 `reference/` 目录说明
+
+### 关键数据
+
+- **恢复文件数**：282 个（archive/ 123 + reference/ 159）
+- **撤销引用修改**：36 处 `docs/reference/` 路径、11 处 `docs/archive/` 路径、3 处已删除设计文件路径
+
+### 提交
+
+- `8d60719` 恢复 archive 和 reference 目录，撤销虚构引用
+
+---
+
 ## 2026-09-29 - #3 - 全面清扫删除文件引用
 
 ### 决策
