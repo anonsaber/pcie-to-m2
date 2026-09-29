@@ -4,6 +4,43 @@
 
 ---
 
+## 2026-09-29 - #2 - 文档结构大重组（39 → 12 文件）
+
+### 决策
+
+- **活跃文档压缩至 12 个**：从 39 个活跃文件 + 8 个目录压缩为 12 个文件 + 4 个目录 + 1 个归档目录。
+- **取证文件合并而非删除**：7 个连接器取证文件合并为 `REFERENCE_CONNECTOR.md`，原理图取证合并为 `REFERENCE_SCHEMATIC.md`，保留全部关键数据和提交引用。
+- **审计原始文档归档而非删除**：9 轮外部审计原始文档全部移至 `archive/external_audits/`，汇总提炼到 `AUDIT_HISTORY.md`。
+
+### 变更
+
+- 创建 `docs/archive/` 归档体系（7 个子目录：abandoned_routes、declined_optimizations、completed_plans、design_references、production_references、external_audits、verification_notes）
+- 创建 `CHANGELOG.md`（本文件）和 `AUDIT_HISTORY.md`
+- 合并 7 个连接器取证包 → `REFERENCE_CONNECTOR.md`（commit `f09d26a` 等）
+- 合并原理图 parity 修复 → `REFERENCE_SCHEMATIC.md`
+- 归档 13 个生产参考文件、4 个设计参考文件、2 个已完成计划
+- 归档 27 个外部审计原始文档（round4/5/6/7/9）
+- 重写 README.md 索引，更新 DESIGN.md/PRODUCTION.md/OPEN_ITEMS.md 归档引用
+- 删除空目录：reference/、verification/、mechanical/、plan/
+
+### 关键数据
+
+- **活跃文档**：12 个（README、CHANGELOG、DOC_CLASSIFICATION、AUDIT_HISTORY、REFERENCE_MATRIX、REFERENCE_CONNECTOR、REFERENCE_SCHEMATIC、DESIGN、BOM、PRODUCTION、JLC_ORDER_CHECKLIST、OPEN_ITEMS）
+- **归档文档**：~100 个文件（含原始取证包、截图、PDF、提取文本）
+- **目录数**：4 个活跃目录（design、production、tracking、archive）
+
+### 提交
+
+- `b06b748` 创建 CHANGELOG.md
+- `9a5fd3d` 创建 DOC_CLASSIFICATION.md
+- `46e1c42` 创建 AUDIT_HISTORY.md
+- `e59d6e7` 初步更新 README.md
+- `81ba720` 归档外部审计轮次
+- `f09d26a` 合并连接器取证包
+- `fff14f2` 完成全部归档、合并、README 重写
+
+---
+
 ## 2026-09-29 - #1 - R9 审计收官
 
 ### 决策
