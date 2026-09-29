@@ -182,7 +182,7 @@
 - 在每一组高速差分对下方保持 GND 参考连续。
 - 让降压（buck）开关节点远离 REFCLK 和 PCIe 差分对。
 - 让 x8 虚拟跨度无铜且无阻焊开窗。
-- 参考面连续性的具体处置：经评估三方案，采用方案 1 搬迁 +12V 绕行，理由见 `docs/design/REFERENCE_PLANE_CONTINUITY_EVALUATION.md` §5。2026-09-14 实施：`In1.Cu` 的 +12V 东侧环路改从 PET3 F.Cu 扇出下方 y=19.50 通过（实施脚本 `tools/reroute_12v_clear_pet3_fanout.py`），4 条 +12V/PET3 相邻层发现消除，9 对差分线长度与 skew 不变。另有 1 项与 +12V 无关的 `DAS_DSS#` 过孔 0.034 mm 筛查偏差，按 `tools/audit_reference_continuity.py` 的记录机制带证据登记（每次运行重新测量，超出记录允许量即失败），详见 `../tracking/OPEN_ITEMS.md`。
+- 参考面连续性的具体处置：经评估三方案，采用方案 1 搬迁 +12V 绕行（理由见本节相关讨论）。2026-09-14 实施：`In1.Cu` 的 +12V 东侧环路改从 PET3 F.Cu 扇出下方 y=19.50 通过（实施脚本 `tools/reroute_12v_clear_pet3_fanout.py`），4 条 +12V/PET3 相邻层发现消除，9 对差分线长度与 skew 不变。另有 1 项与 +12V 无关的 `DAS_DSS#` 过孔 0.034 mm 筛查偏差，按 `tools/audit_reference_continuity.py` 的记录机制带证据登记（每次运行重新测量，超出记录允许量即失败），详见 `../tracking/OPEN_ITEMS.md`。
 
 ### 5.6 制造前验证
 
