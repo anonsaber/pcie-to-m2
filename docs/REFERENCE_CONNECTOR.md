@@ -92,7 +92,7 @@ pdftotext -layout vendor/Foxconn_317-0000-2273_M2_NGFF_connector_customer_drawin
 
 2280 的 `DIM.P = 78.25` ⇒ 2280 尾部固定中心 `x = 26.85 + 78.25 = 105.10`，
 **大于板长 99.325 mm**，本板物理上无法承载 2280 的尾部固定。2280 由独立 3D 打印转接件承担
-（见 `docs/mechanical/M2_2260_TO_2280_ADAPTER.md`）。H4/H5 是 M3 中部支撑点，与模块长度基准无关，
+（见 `本文件相关章节`）。H4/H5 是 M3 中部支撑点，与模块长度基准无关，
 **不影响 H3 判定**。
 
 ## 5. 根因：58.65 —— "护栏锁错值"
@@ -137,7 +137,7 @@ pdftotext -layout vendor/Foxconn_317-0000-2273_M2_NGFF_connector_customer_drawin
    其左边 `x=21` 落在连接器本体之外（F.Fab 本体 `21.6..29.4`），y 中心 `13` 偏离模块中线 `y=14` 达 `1.0 mm`，
    且与设计端自身曾用的 84 / 104（隐含卡边 `24.0`）也互相矛盾。视为**遗留/手绘注释，非权威**。
    **后记（2026-09-14）**：经用户裁决，该注释矩形与配套文字**整体删除**（注释非制造几何，其结论已由
-   `docs/mechanical/M2_2260_TO_2280_ADAPTER.md` 与 announce 以权威口径覆盖），本条矛盾随之消解。
+   `本文件相关章节` 与 announce 以权威口径覆盖），本条矛盾随之消解。
 2. **2280 目标中心的同源偏差**：设计端曾用 `104.0000`，按 `DIM.P` 应为 `105.1000`，
    **同样是 -1.10 mm**（同一根因，非随机误差）。H3 → 2280 中心距 `20.0 mm` 不变；
    2280 伸出板边量 `4.70 -> 5.80 mm`。
@@ -148,7 +148,7 @@ pdftotext -layout vendor/Foxconn_317-0000-2273_M2_NGFF_connector_customer_drawin
    `docs/assets/mechanical/m2_2260_to_2280_adapter.svg` 已同步 H3 `85.10` / 2280 目标 `105.10` / 跨度 `20.0`。
    **注意：2280 转接件 DXF 与打印件本体（STL/STEP）均不在本仓库，库内无可改工件**
    ——本次为**「仅 DXF（复核）+ 接口示意图/文档与权威口径同步，本体另行」**；库外本体必须以
-   `docs/mechanical/M2_2260_TO_2280_ADAPTER.md` 的 `(105.1000,14.0000)` 为源，**不得沿用旧的 `104.00`**。
+   `本文件相关章节` 的 `(105.1000,14.0000)` 为源，**不得沿用旧的 `104.00`**。
    回归脚本 `tools/verify_2280_adapter_sync.py`，存证 `2280_adapter_sync_2026-09-14.txt`。
    本条第 1 项（F.Fab 注释矩形）已按用户裁决整体删除（commit `cea45ab`）。
 
@@ -168,7 +168,7 @@ pdftotext -layout vendor/Foxconn_317-0000-2273_M2_NGFF_connector_customer_drawin
 `58.65 -> 59.75`，DXF 同步重出）。本取证报告的结论为整改依据。
 
 - **整改⑥（任务 `01a0a071`，commit `4d1cb21`）**：J2 端固定焊盘三层旋转 90°（详见
-  `docs/reference/m2_j2_land_pattern/J2_end_fix_pad_orientation_recheck_2026-09-14.md`）。
+  `./m2_j2_land_pattern/J2_end_fix_pad_orientation_recheck_2026-09-14.md`）。
 - **整改⑧（任务 `01a0a0bb`）**：2280 转接件口径同步至 `105.10`——仓库内工件（`SPEC-PCIE-to-M.2.dxf` 复核、
   接口示意图 SVG）已对齐；转接件 DXF 与打印件本体不在本仓库，记录在案。校验脚本
   `tools/verify_2280_adapter_sync.py`。
@@ -332,14 +332,14 @@ pdftotext -layout vendor/Foxconn_317-0000-2273_M2_NGFF_connector_customer_drawin
 
 ```bash
 # 本工程板上几何（自带自检）
-python3 docs/reference/m2_j2_land_pattern/extracts/measure_footprint_end_pad_layers.py PCIe_to_M2.kicad_pcb
+python3 ./m2_j2_land_pattern/extracts/measure_footprint_end_pad_layers.py PCIe_to_M2.kicad_pcb
 
 # 原厂 EasyEDA 机器可读封装
-python3 docs/reference/m2_j2_land_pattern/extracts/dump_vendor_easyeda_pads.py
+python3 ./m2_j2_land_pattern/extracts/dump_vendor_easyeda_pads.py
 
 # 原厂官方图纸（渲染帧内量测，自动应用 /Rotate）
-python3 docs/reference/m2_j2_land_pattern/extracts/measure_official_drawing_orientation.py \
-        docs/reference/m2_j2_land_pattern/vendor/UMAX_91302-42-067RDM_drawing_official.pdf 2
+python3 ./m2_j2_land_pattern/extracts/measure_official_drawing_orientation.py \
+        ./m2_j2_land_pattern/vendor/UMAX_91302-42-067RDM_drawing_official.pdf 2
 ```
 
 
@@ -488,7 +488,7 @@ C 来源为 LCSC 转发的原厂图纸。为避免「转发放大」疑虑，本
 ## 6. 文件清单（本目录，新增）
 
 ```
-docs/reference/m2_j2_land_pattern/
+./m2_j2_land_pattern/
 ├── J2_end_pad_land_pattern_check.md        本报告
 ├── umax_vector_landpattern_request.md      UMAX 矢量 land pattern 索取草稿（英文；已归档不再发出，2026-09-14 确认）
 ├── vendor/
@@ -854,8 +854,8 @@ cd /home/okabe/Repo/pcie-to-m2
 # 修复版
 PCIE_M2_KICAD_PYTHON=1 PCIE_M2_KICAD_ROOT=/usr/share/kicad \
 PCIE_M2_KICAD_SYMBOLS=/usr/share/kicad/symbols \
-python3 docs/reference/m2_j2_land_pattern/extracts/scan_local_library_equivalence_2026-09-15.py \
-  > docs/reference/m2_j2_land_pattern/extracts/scan_local_library_after_2026-09-15.txt
+python3 ./m2_j2_land_pattern/extracts/scan_local_library_equivalence_2026-09-15.py \
+  > ./m2_j2_land_pattern/extracts/scan_local_library_after_2026-09-15.txt
 
 # 检出能力验证：库文件换成修复前版本（放 /tmp，不动仓库）
 rm -rf /tmp/prefix_pretty && cp -r libraries/Production.pretty /tmp/prefix_pretty
@@ -863,9 +863,9 @@ git show 736fe97^:libraries/Production.pretty/UMAX_91302-42-067RDM_M2_M-Key_4.2m
   > /tmp/prefix_pretty/UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195.kicad_mod
 PCIE_M2_KICAD_PYTHON=1 PCIE_M2_KICAD_ROOT=/usr/share/kicad \
 PCIE_M2_KICAD_SYMBOLS=/usr/share/kicad/symbols \
-python3 docs/reference/m2_j2_land_pattern/extracts/scan_local_library_equivalence_2026-09-15.py \
+python3 ./m2_j2_land_pattern/extracts/scan_local_library_equivalence_2026-09-15.py \
   --lib /tmp/prefix_pretty \
-  > docs/reference/m2_j2_land_pattern/extracts/scan_local_library_prefix_736fe97parent_2026-09-15.txt
+  > ./m2_j2_land_pattern/extracts/scan_local_library_prefix_736fe97parent_2026-09-15.txt
 ```
 
 检出能力验证采用 **`/tmp` 影子副本 + `--lib` 覆盖**，全程未改写仓库内 `libraries/Production.pretty/`，因此无需"恢复"步骤；执行前后 `git status` 均只显示本任务新增文件。
@@ -1144,7 +1144,7 @@ AN43 p13 参考原理图同页给出载板侧 `R571 / R1%10k0S02`（10k）上拉
 
 ### 来源 A（权威·规范原文）—— PCI Express M.2 Specification, Rev 1.0, Nov 1, 2013
 - URL（镜像直链 PDF）：https://myriad.splitkb.com/assets/pdf/m2_spec.pdf
-- 落盘：`docs/reference/m2_pin69_pedet/extracts/m2_spec.pdf`，sha256 `28f04afb…`
+- 落盘：`./m2_pin69_pedet/extracts/m2_spec.pdf`，sha256 `28f04afb…`
 - 性质：**PRIMARY（PCI-SIG 正式规范）**
 - 原文摘录：
   - Table 33：`PEDET | O | Host I/F Indication; To be grounded for SATA, No Connect for PCIe | 0 V/N C`
@@ -1159,7 +1159,7 @@ AN43 p13 参考原理图同页给出载板侧 `R571 / R1%10k0S02`（10k）上拉
 ### 来源 B（权威·厂商参考设计）—— congatec Application Note AN43
 《M.2 Pinout Descriptions and Reference Designs》
 - URL：https://www.congatec.com/fileadmin/user_upload/Documents/Application_Notes/AN43_M.2_Pinout_Descriptions_and_Reference_Designs.pdf
-- 落盘：`docs/reference/m2_pin69_pedet/extracts/an43_p12.txt / an43_p13.txt / an43_p14.txt`
+- 落盘：`./m2_pin69_pedet/extracts/an43_p12.txt / an43_p13.txt / an43_p14.txt`
 - 性质：**VENDOR REFERENCE DESIGN（模块厂商官方应用笔记，含载板原理图）**
 - 原文摘录（p14）：
   - `PEDET low enables SATA (M.2 expansion card connects PEDET signal to GND)`
@@ -1171,7 +1171,7 @@ AN43 p13 参考原理图同页给出载板侧 `R571 / R1%10k0S02`（10k）上拉
 ### 来源 C（佐证·次级）—— Electrical Engineering Stack Exchange Q665839
 《Designing M.2 socket for SSD》（同类"适配板成为 Key M 主机"的问题）
 - URL：https://electronics.stackexchange.com/questions/665839/designing-m-2-socket-for-ssd
-- 落盘：`docs/reference/m2_pin69_pedet/extracts/ee_se_665839_answer.txt`，截图 `screenshots/ee_se_665839_answer.png`
+- 落盘：`./m2_pin69_pedet/extracts/ee_se_665839_answer.txt`，截图 `screenshots/ee_se_665839_answer.png`
 - 性质：**SECONDARY（社区问答，非规范；但独立命中同一问题）**
 - 原文摘录（回答 Justme）：
   - `The PEDET should be irrelevant. It is pulled up by host ... Since your board is Key M host you could pull it up ...`
@@ -1196,7 +1196,7 @@ AN43 p13 参考原理图同页给出载板侧 `R571 / R1%10k0S02`（10k）上拉
 ## 8. 证据落盘位置
 
 ```
-docs/reference/m2_pin69_pedet/
+./m2_pin69_pedet/
 ├── PEDET_forensics_report.md          ← 本报告
 ├── extracts/
 │   ├── m2_spec.pdf                    ← PCI-SIG 规范全文（sha256 28f04afb…）
