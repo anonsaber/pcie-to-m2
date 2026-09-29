@@ -1,0 +1,273 @@
+# R9-② LCSC 国内目录核验：CENKER CKST0603-4.7uH/M 及 CKST0603 全系列对照
+
+- 取证时间：2026-09-28（+08:00）
+- 取证工具：helium 浏览器 + curl（LCSC 官方站，非第三方转引）
+- 取证人：01a07ec2（JLC 合规守门员）
+- 任务：确认「零改板换 4.7uH」方案的唯一未知项 —— LCSC 国内料号 / 价格 / 现货
+- 结论：**C3002636，现货 880 pcs，起订 5 pcs，整盘 1,500 pcs，RoHS ✓，同封装同焊盘可零改板。**
+  但电气上**不是参数中性替换**，需重新验证纹波电流与环路补偿（见 §5、§7）。
+
+---
+
+## [1] 目标料号：CKST0603-4.7uH/M
+
+| 字段 | 值 |
+|---|---|
+| 厂牌 | CENKER |
+| **LCSC 料号** | **C3002636** |
+| MPN | CKST0603-4.7uH/M |
+| **库存** | **880 pcs**（`domesticStockVO.total = 880`，`shipImmediately = 880` → 国内仓现货可当日发） |
+| 起订量 | 5 pcs |
+| 最小包装 | 1,500 pcs / Reel（`minPacketUnit = "Reel"`） |
+| **整盘价** | **$0.0570 / pcs @ 1,500 pcs**（`reelPrice`） |
+| 阶梯价（USD，LCSC 国际站，无折扣标） | 5+ $0.0919 / 50+ $0.0722 / 150+ $0.0624 / 1,500+ $0.0570 / 3,000+ $0.0511 / 4,500+ $0.0481 |
+| 起订金额（5 pcs） | $0.46（= 5 × $0.0919，LCSC 页面 `Ext. Price` 一致） |
+| 封装 | SMD, 7.4×6.6 mm（与现用 CKST0603-10uH/M 完全一致） |
+| 类型 | Molded inductor（一体成型电感） |
+| 包装方式 | Tape & Reel (TR) |
+| 电感量 / 公差 | 4.7 uH / ±20% |
+| **Current Rating（40 °C 温升额定）** | **5 A** |
+| **Current - Saturation (Isat)** | **6.5 A** |
+| **DC Resistance (DCR)** | **38 mΩ** |
+| RoHS | ✓ |
+| Date Code | `-`（LCSC 页面无批次信息） |
+| `isRealPrice` | true |
+| `isPreSale` | false |
+| 详情页 URL | `https://www.lcsc.com/product-detail/C3002636.html` |
+| 搜索 URL | `https://www.lcsc.com/search?q=CKST0603-4.7uH` |
+
+**同封装确认（零改板的关键）**：`encapStandard = "SMD,7.4x6.6mm"`，与现用料的
+`encapStandard` 字符串完全相同；`productArrange = "Molded Inductor"` 一致；
+LCSC 页面 `Description` 均写 `SMD,7.4x6.6mm`。两者共用同一份 LCSC 图纸 PDF
+（`3c897cac2e881db259aefac11ba272d4.pdf`，即 `productCycle` 字段同值）
+→ LCSC 官方图纸对整系列共用，故**焊盘几何不变**。
+
+## [2] 现装料号对照：CKST0603-10uH/M
+
+| 字段 | 值 |
+|---|---|
+| **LCSC 料号** | **C3002639**（与仓内 BOM.md 第 14 行记录一致） |
+| 库存 | 8,535 pcs |
+| 阶梯价（USD） | 5+ $0.1388 / 50+ $0.1073 / 1,500+ $0.0797 / 3,000+ $0.0703 / 4,500+ $0.0656 |
+| 整盘价 | $0.0797 / pcs @ 1,500 |
+| 封装 / 起订 / 整盘 | SMD,7.4x6.6mm / 5 pcs / 1,500 Reel |
+| 电感 / 公差 | 10 uH / ±20% |
+| Current Rating | 4 A |
+| **Isat** | **5 A** |
+| **DCR** | **68 mΩ** |
+
+## [3] CKST0603 全系列对照表（LCSC 实测，共 12 个料号）
+
+来源：`https://www.lcsc.com/search?q=CKST0603` → 12 条结果全表。
+价格单位 USD，为 LCSC 国际站标价（未含税、未含运费）；标 ★ 者页面显示 "15% off"。
+
+| MPN | LCSC 料号 | L | Isat | Current Rating | DCR | 库存 | 价格 5+ | 封装 |
+|---|---|---|---|---|---|---|---|---|
+| CKST0603-1uH/M | C3002632 | 1 uH | **15 A** | 12 A | 7.5 mΩ | 1,510 | $0.0850 ★ | 7.4×6.6 |
+| CKST0603-1.5uH/M | C3002633 | 1.5 uH | **12.5 A** | 11 A | 12.1 mΩ | **0** | $0.1769 | 7.4×6.6 |
+| CKST0603-2.2uH/M | C3002634 | 2.2 uH | **10 A** | 8 A | 17.5 mΩ | 325 | $0.1367 | 7.4×6.6 |
+| CKST0603-3.3uH/M | C3002635 | 3.3 uH | **9.5 A** | 6 A | 26 mΩ | 1,415 | $0.1183 ★ | 7.4×6.6 |
+| **CKST0603-4.7uH/M** | **C3002636** | 4.7 uH | **6.5 A** | 5 A | 38 mΩ | **880** | **$0.0919** | 7.4×6.6 |
+| CKST0603-6.8uH/M | C3002637 | 6.8 uH | 6 A | 4.5 A | 50 mΩ | 1,455 | $0.1390 | 7.4×6.6 |
+| **CKST0603-10uH/M（现装）** | **C3002639** | 10 uH | 5 A | 4 A | 68 mΩ | 8,535 | $0.1388 | 7.4×6.6 |
+| CKST0603-15uH/M | C3002640 | 15 uH | 3.8 A | 2.6 A | 115 mΩ | 230 | $0.1335 | 7.4×6.6 |
+| CKST0603-22uH/M | C3002641 | 22 uH | 3.1 A | 2.3 A | 189 mΩ | 3,385 | $0.1206 | 7.4×6.6 |
+| CKST0603-33uH/M | C3002642 | 33 uH | 2.5 A | 2 A | 270 mΩ | **0（已停产 Discontinued）** | — | 7.4×6.6 |
+| CKST0603-47uH/M | C3002643 | 47 uH | 2 A | 1.7 A | 300 mΩ | 20 | $0.1473 | 7.3×6.6 |
+| CKST0603-0.15uH/N | C5441881 | 150 nH | 50 A | 30 A | 1.9 mΩ | 1,455 | $0.1147 | 6.6×7.4（金属粉磁） |
+
+全系列共性：`Tape & Reel (TR)`、整盘 1,500 pcs、起订 5 pcs、RoHS ✓、`Molded inductor`。
+
+## [4] 关键发现：0603 封装内满足 Isat ≥ 6.4 A 的可行范围
+
+仓内 `DESIGN.md §6.5.3` 的选型约束是**两变量联合约束**：「`10 µH` 加饱和电流 `≥ 6.4 A`」，
+并写明「**`0603` 封装内无解（已评估）**」。对上表逐行核对：
+
+- **维持 10 µH 这一半约束时，0603 确实无解**：L ≥ 6.8 µH 的所有料号
+  （6.8 / 10 / 15 / 22 / 33 / 47 µH）Isat 分别为 6 / 5 / 3.8 / 3.1 / 2.5 / 2 A，**全部 < 6.4 A**。
+  该结论在 CKST0603 全系列内成立。
+- **但 Isat ≥ 6.4 A 这一半约束，在 4.7 µH 同封装料上可以满足**：
+  CKST0603-4.7uH/M 的 Isat = 6.5 A。全系列中满足 Isat ≥ 6.4 A 的料号为
+  1 uH(15A) / 1.5 uH(12.5A) / 2.2 uH(10A) / 3.3 uH(9.5A) / **4.7 uH(6.5A)**，
+  其中 **4.7 µH 是电感量最大（即最接近原设计 10 µH）的一个**。
+- 临界料号 **6.8 µH 的 Isat = 6 A，差 0.4 A（−6.3%）**，不满足。
+
+**⇒ 对 §6.5.3 表述的限定建议**：那句「0603 封装内无解」不能被读成
+「0603 内不存在满足 Isat 的料」，应限定为「**在维持 10 µH 的前提下**无解」。
+放宽电感量到 4.7 µH 是 0603 封装内的第一个可行解，代价见 §5/§7。
+
+## [5] 为什么当初要 Isat ≥ 6.4 A（决定这个换型值不值）
+
+`RT8296A` 数据手册 `datasheets/richtek/RT8296A_DS8296A-07.pdf` 第 10 页原文：
+「The inductor's current rating ... should be greater than the maximum load current,
+and the **saturation current should be greater than the short circuit peak current limit**」。
+第 13 页：「Upper switch current limit」min 3.8 / typ 5.1 / **max 6.4 A**。
+
+即：3V3 输出短路（含 M.2 模块短路）时，芯片会把电感电流推到最高 6.4 A。
+现装的 10 µH 料 Isat = 5 A，**比最坏限流值低 22%** → 限流事件期间电感已饱和，
+OCP 的实际效果被打折，且反复短路事件会损伤电感与散热。这是
+「Isat ≥ 6.4 A 换型条件」的物理由来，不是纸面数字游戏。
+
+换成 4.7 µH（Isat 6.5 A）后：
+- 限流事件期间电感**名义上不饱和**，OCP 按设计工作 → 这一项从「不满足」变为「满足」。
+- **但裕量只有 6.5 − 6.4 = 0.1 A（1.6%）**。数据手册的 6.4 A 是**最大值上限**（允许命中），
+  不是典型值；且 Isat 通常按 40 °C 温升标定，板上温度更高时 Isat 会下降
+  （CENKER 的温降曲线本次未能取得，见 §8）。**⇒ 从 −22% 的违规变成 +1.6% 的名义合规，
+  不是宽裕裕量。**
+- Current Rating 5 A > 最大负载 3 A ✓（原料 4 A > 3 A，余量也从 33% 增到 67%）。
+- DCR 38 mΩ vs 68 mΩ：满载 3 A 时导通损耗 9×0.038 = **0.342 W** vs 9×0.068 = **0.612 W**，
+  **省约 0.27 W**。对本板（小散热片、3V3 直接喂 M.2 插座）是实打实的热收益。
+  这也顺带缓解了 `DESIGN.md §6.5.3` 记的「饱和裕量偏小与 L1 热问题」——热问题部分。
+
+## [6] 电感量减半的代价：纹波电流（按数据手册公式核算）
+
+`RT8296A` 第 10 页原文：「we suggest to **start with a ripple current, ΔIL = 0.24 × IMAX**,
+the ripple current can be decreased for high efficiency」，并给出
+`L = [VOUT/(f × ΔIL)] × [1 − VOUT/VIN(MAX)]`。
+
+代入本板参数（`DESIGN.md §6.5`：VOUT = 3.3 V，VIN = 12 V，IMAX = 3 A，f = 340 kHz，
+数据手册页 17 `fOSC1` 300 / 340 / 380 kHz）：
+
+- 目标 ΔIL = 0.24 × 3 A = **0.72 A**
+- 12 V 输入下数据手册推荐 L = 3.3 × (1 − 3.3/12) / (340 kHz × 0.72 A) = **9.77 µH**
+  （12.6 V / +5% 输入 → 9.95 µH）
+  ⇒ **现装的 10 µH 基本就是数据手册推荐值。**
+- 数据手册「Typical Application Circuit」示例电路（3.3V/3A、4.5–23 V 输入）用的就是 **10 µH**；
+  其 Table 2「Suggested Inductors」只列**尺寸**（TDK VLF10045 10×9.7×4.5 mm、
+  TDK SLF12565 12.5×12.5×6.5 mm、TAIYO YUDEN NR8040 8×8×4 mm），**没有电感量列**，
+  且三者都比本板 7.4×6.6×3.0 mm 大 → 尺寸方向本来就有余量。
+
+各候选料号的 ΔIL（ΔIL = VOUT×(1−D)/(f×L)，D = 1−3.3/12 = 0.725）：
+
+| 料号 | L | ΔIL | ΔIL/IMAX | vs 数据手册 0.24·IMAX 目标 | Isat vs 6.4 A |
+|---|---|---|---|---|---|
+| 10 µH（现装） | 10 uH | 0.704 A | 23.5% | ✓ 命中（差 2%） | 5 A → **−22% ✗** |
+| 6.8 µH | 6.8 uH | 1.035 A | 34.5% | 偏高 1.27× | 6 A → −6.3% ✗ |
+| **4.7 µH** | 4.7 uH | **1.497 A** | **50.0%** | **偏高 2.08×** | **6.5 A → +1.6% ✓** |
+| 3.3 µH | 3.3 uH | 2.132 A | 71.1% | 偏高 2.96× | 9.5 A → +48% ✓ |
+| 2.2 µH | 2.2 uH | 3.199 A | 106.6% | 偏高 4.44× | 10 A → +56% ✓ |
+
+⇒ **4.7 µH 把纹波电流从 0.70 A 推到 1.50 A，是数据手册建议值的 2.08 倍。**
+
+## [7] 1.50 A 纹波的具体后果（哪些算得出、哪些算不出）
+
+可算：
+- **输出纹波**（`COUT1`+`COUT2` = 22 µF×2 = 44 µF，`BOM.md` 第 16 行；X5R 陶瓷 ESR 可忽略）：
+  ΔV = ΔIL/(8·f·COUT) = 1.497/(8×340 kHz×44 µF) = **12.5 mV**（10 µH 时为 5.9 mV）。
+  相对 3.3 V 的 ±5%（165 mV）容差微不足道 → 输出纹波不是约束。
+- **输入纹波**（CIN1+CIN2 = 10 µF×2 = 20 µF，`BOM.md` 第 15 行）：
+  1.497/(8×340 kHz×20 µF) = **27.5 mV**（10 µH 时 13.0 mV）。12 V 输入下同样不构成问题。
+- **LC 二重极点**：fLC = 1/(2π√(L·COUT))：10 µH → **7.59 kHz**；4.7 µH → **11.04 kHz**
+  （上移 1.45×）。若 COUT 的 DC 偏压后有效容量低于 44 µF，两个值都会更高。
+- **电感导通损耗**：0.612 W → 0.342 W（见 §5）。
+- **电感 RMS 电流**：√(3² + (1.497/√12)²) = **3.031 A**（10 µH 时 3.007 A）→ 几乎无变化，
+  即 Isat/Current Rating 的直流部分不受影响。
+- **CCM/DCM 转折电流** ≈ ΔIL/2：10 µH → 0.35 A；4.7 µH → **0.75 A**。
+  M.2 模块轻载时可能低于 0.75 A → 会进入 DCM，轻载效率/噪声需实测。
+
+算不出、必须实测或仿真：
+- **环路相位裕量**。`CCOMP1 = 3.3 nF` + `RCOMP1 = 13 kΩ`（`BOM.md` 第 19、23 行）
+  是按 10 µH 定的。L 减半会让电流环增益提高（约 √(10/4.7) ≈ 1.46×）并把 LC 二重极点
+  上移 1.45×，补偿网络的零极点匹配关系改变 → **相位裕量必须重新核算**。
+- 开关管开关损耗、节点振铃、EMI（纹波电流翻倍 → 换相 dI/dt 加大）。
+- 上述两项数据手册均未给定量指引。
+
+⇒ **结论：4.7 µH 不是参数中性替换。** 它解决了 Isat 合规缺口和 L1 热问题，
+但把纹波电流推到数据手册建议值的 2 倍，并把补偿网络推到设计点之外，
+需要重新做环路稳定性核算（仿真或首板实测相位裕量/瞬态）。
+
+## [8] 证据边界（未取得 / 未能核实）
+
+1. **国内 CNY 价格未取得。** LCSC 国内站 `www.lcsc.com.cn` 在本环境**连接被拒**
+   （`ERR_CONNECTION_REFUSED`，多次重试均失败），无法读取人民币标价。
+   LCSC 国际站（本次取证站）只出 USD，币种切换在页面层无有效参数
+   （`currencySymbol` 全站恒为 `$`，`cnyProductPriceList` 字段为 `null`）。
+   **⇒ CNY 价格需在国内网络环境打开
+   `https://www.lcsc.com/product-detail/C3002636.html` 确认。**
+   本次仅报 USD 标价（国际站 `__NEXT_DATA__` 的 `productPriceList` 字段）。
+2. **`jlc-smt.com` 无法抓取**：返回 117 字节 JS 反爬挑战
+   （`acw_sc__v2` cookie + `setTimeout(...200,300)` 脚本），curl 无法通过。
+   仓内 `docs/production/JLC_CN_EVIDENCE.md` 的国内详情页/图纸结论
+   无法由本次会话复验。
+3. **CENKER 系列数据手册 PDF 未能下载**：LCSC 的 `datasheet.lcsc.com` CDN 对该 PDF
+   返回 117 字节跳转脚本（`window.top.location.href='.../product-detail/3C897CAC...html'`），
+   落地页不存在。⇒ **Isat 的温升标定条件（通常按 40 °C 温升定义）本次未能取得原文。**
+   「Current Rating」与「Current - Saturation(Isat)」两个栏位的定义分别是什么温升/判定准则，
+   以 LCSC 页面栏目标签为准，未拿到 CENKER 手册定义。
+   → 这直接影响 §5 里「Isat 6.5 A 余量 1.6%」的判断强度：若 Isat 是 40 °C 温升标定，
+   板上温度更高时实际 Isat 低于 6.5 A，那 1.6% 的名义余量可能不存在。
+4. **库存是会变的**：本次 4.7 µH = 880 pcs、10 µH = 8,535 pcs、6.8 µH = 1,455 pcs、
+   33 µH 标 `Discontinued`、1.5 µH 标 `0 In Stock`。下单前必须复核，
+   与仓内其他行的「库存仍须下单时复核」口径一致。
+5. **价格不含税/运费**，且 `USD` 与 LCSC 国内实际结算价（CNY）无换算关系可推。
+6. **CKST0603-47uH/M 的封装栏写 `SMD,7.3x6.6mm`**、CKST0603-0.15uH/N 写
+   `SMD,6.6x7.4mm` —— 与系列主流的 `7.4x6.6mm` 字符串不同（疑似 LCSC 录入顺序问题，
+   也可能是真实差异）。本次不涉及这两个料号，仅记录。
+7. **本次全部核对都在 LCSC 官方站完成**，未使用任何第三方转引数据；
+   未访问 CENKER 官网（未做连通性测试）。
+
+## [9] 截图
+
+| 文件 | 内容 | SHA256 |
+|---|---|---|
+| `screenshots/lcsc_C3002636_4p7uH_product_page.png` | LCSC 产品详情页：料号/库存/价格/规格 | `106c64e9826829d85556f524885956537b90c3caa6ca6ecf9117f8b2e63d100c` |
+| `screenshots/lcsc_C3002639_10uH_product_page.png` | 现装料号产品详情页（对照） | `1644ebb8c06212f560a1b74b8c785ec7311be1ef09c811ef8ac12a30e46b24ae` |
+| `screenshots/lcsc_CKST0603_series_search.png` | 全系列 12 个料号搜索结果表（含每个料号的 L / Isat / Current Rating / DCR / 库存 / 价格） | `aae70c6e335eb9dd779670efe213722177d6b1cd9e11501d24b685222291ce20` |
+
+全部数值字段取自 LCSC 页面 `__NEXT_DATA__` 的 JSON（`props.pageProps.webData`），
+截图为同一页面内容的视觉留档；两者一致。
+
+## [10] 未做的事
+
+- 未改板、未改原理图、未改封装、未改 BOM 文件（只读核验）。
+- 未修改仓内任何已跟踪文件。本文件与 §9 截图均为新增。
+- 未执行 git add / commit / push。
+- 未删除或改动 `docs/reference/external_audit_round9/extracts/` 下队友
+  （R9-② Copper）的 untracked 脚本与 `check_v1_corridor.py`。
+- 未做 1812（CKST1210）系列的对照查证 —— 用户问的「换 1812 麻烦吗」
+  已由 lead 结论覆盖；本次范围是 4.7 µH 方案的 LCSC 可得性。
+- 未做环路仿真，相位裕量结论仅为「需要重新核算」的定性判断。
+
+## [11] Lead 复核：LCSC 栏位 ↔ CENKER 数据手册列的对应关系（2026-09-28 追记）
+
+本文件 §2/§3 的 LCSC 栏位与仓内 `datasheets/cenker/CENKER_CKST_series.pdf`（Version B3）
+CKST0603 规格表逐行对齐，可用于排除「列读错」类误判。
+
+数据手册表头原文（第 8 页）：
+
+```
+                  INDUCTANCE          DCR (mΩ) @25℃        Saturation    Heat Rating
+                      (μH)                          Amps. Isat（A）   Amps. Irms (A)
+                                     Typical   Maximum        Typical         Typical
+```
+
+即 5 组数字 = `L | DCR typ | DCR max | Isat typ | Irms typ`（DCR 组下有 typ/max 两个子列）。
+
+| MPN | 手册 DCR typ/max | 手册 Isat / Irms | LCSC Isat / Current Rating / DCR | 一致 |
+|---|---|---|---|---|
+| CKST0603-3.3uH/M | 23.0 / 26.0 | 9.5 / 6.0 | 9.5 / 6 / 26 | ✓ |
+| **CKST0603-4.7uH/M** | 34.5 / 38.0 | **6.5 / 5.0** | **6.5 / 5 / 38** | ✓ |
+| CKST0603-6.8uH/M | 47.0 / 50.0 | 6.0 / 4.5 | 6 / 4.5 / 50 | ✓ |
+| **CKST0603-10uH/M（现装）** | 64.0 / 68.0 | **5.0 / 4.0** | **5 / 4 / 68** | ✓ |
+| CKST0603-15uH/M | 106 / 115 | 3.8 / 2.6 | 3.8 / 2.6 / 115 | ✓ |
+| CKST0603-22uH/M | 165 / 189 | 3.1 / 2.3 | 3.1 / 2.3 / 189 | ✓ |
+| CKST0603-33uH/M | 250 / 270 | 2.5 / 2.0 | 2.5 / 2 / 270 | ✓ |
+| CKST0603-47uH/M | 300 / 350 | 2.0 / 1.7 | 2 / 1.7 / 300 | ✓ |
+
+⇒ **LCSC「Isat」= 手册 `Saturation Current DC Amps. Isat(A)`，
+「Current Rating」= 手册 `Heat Rating Current DC Amps. Irms(A)`，
+「DCR」= 手册 `DCR maximum`。** 三列全部逐行吻合，无一处偏移。
+
+手册判据原文（第 8 页 Remark，`All test data is reference to 25℃ ambient`）：
+- `Isat：DC current (A) that will cause L0 to drop approximately 30% Typ.`
+- `Irms：DC current (A) that will cause an approximate △T of 40℃`
+- `Operat between temperature range -40℃ to +125℃ (Including self - temperature rise)`
+
+**⇒ Isat 按 25℃ 环境定义**，板上自热后 Isat 会下降；但手册**未给出 Isat 随温升的降额曲线**，
+故本文件 §5 里「4.7µH Isat 6.5A 对 6.4A 只有 1.6% 名义余量」的判断强度受限——这一点由
+手册文本本身坐实，不再只是 §8 的取证缺口推论。
+
+CKST0603 全系列 Isat 单调递减（0.1µH/N = 60.0A → 47µH = 2.0A），**手册列出的 CKST0603
+Isat ≥ 6.4A 共有 12 个料号**（0.1/0.15/0.22/0.33/0.47/0.68/0.82/1/1.5/2.2/3.3/4.7µH）；
+LCSC 上架的 12 个料号中 ≥6.4A 的为 5 个（1/1.5/2.2/3.3/4.7µH），差集是 0.1–0.82µH 的
+微小感量段（LCSC 仅上架 0.15µH/N 与 0.22–1µH 中的部分）。
