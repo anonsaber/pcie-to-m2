@@ -84,6 +84,8 @@
 
 ### reference/（取证证据包）
 
+> **⚠️ 待归档**：`external_audit_round4/` 至 `external_audit_round9/` 共 5 轮审计文档已合并至 `docs/AUDIT_HISTORY.md`，待用户确认后归档至 `docs/archive/external_audits/`。
+
 | 文件 | 用途 |
 | --- | --- |
 | `README.md` | 本命名空间说明：证据包构成与不可改写约定。 |
@@ -96,27 +98,11 @@
 | `m2_j2_land_pattern/umax_vector_landpattern_request.md` | UMAX 矢量推荐 land pattern 索取稿（草稿，未发出）。 |
 | `schematic_parity_fix/SCHEMATIC_PARITY_FIX_2026-09-15.md` | 整改⑨：原理图一致性 170 项按 KiCad 规范修复的完整记录与复现脚本。 |
 | `independent_review_response/REPORT_TO_FIX_STATUS.md` | 独立审查报告 ↔ 修复状态对照总表（终版 2026-09-14）。 |
-| `external_audit_round4/README.md` | 第四轮外部审核（4 条）的证据落盘：51 条 DRC 原始输出、板内↔官方库焊盘比对、courtyard 尺寸建议。 |
-| `external_audit_round4/PLAN_A_courtyard_2026-09-15.md` | 预案 A：为 26 个缺 `F.CrtYd` 的封装补 courtyard（含 H6/H7↔J2 冲突的三条处理路径）。**已于 2026-09-15 执行**，见 `RESULT_A_...`。 |
-| `external_audit_round4/RESULT_A_courtyard_2026-09-15.md` | 整改⑪结果：补 courtyard 的做法/逐位号口径表、A-1 例外登记、V1–V8 结论、回滚。 |
-| `external_audit_round4/PLAN_B_library_refs_2026-09-15.md` | 预案 B：18 个无源器件的库引用核对与改指可行性（**未执行**，按负责人裁决只记录待定）。 |
-| `external_audit_round4/PLAN_C_clkreq_note_2026-09-15.md` | 预案 C：`CLKREQ#` 原理图注记的建议替换文本。**已于 2026-09-15 执行**，见 `RESULT_C_...`。 |
-| `external_audit_round4/RESULT_C_clkreq_note_2026-09-15.md` | 整改⑫结果：注记改前/改后文字、所选版本、C-V1–C-V7 逐条结论。 |
-| `external_audit_round4/EXTERNAL_AUDIT_RETROSPECTIVE_2026-09-16.md` | 红队式外部审计复盘：本次审计暴露的文档滞后、门禁缺口、生产 Gerber 影响面，以及可沉淀的审计优点与流程动作。 |
-| `external_audit_round4/CHECKSUMS_datasheets_2026-09-16.md` | `datasheet/` 与 `datasheets/` 双目录 PDF 的 sha256 登记；3 份重复副本识别；**2026-09-16 合并执行记录**（保留复数 `datasheets/` 为唯一目录，单数目录已删除）。 |
-| `external_audit_round4/RESPONSE_RPEDET1_2026-09-15.md` | 致审核方：关于 `RPEDET1` 是否可精简的**书面答复**（结论：维持必须贴装）。**自包含**——可直接转交，不含任何内部路径引用，仅援引可独立获取的公开出处（PCI-SIG 规范、congatec AN43 公开 PDF）。 |
-| `external_audit_round5/README.md` | 第五轮外部独立审计（2026-09-16，可小批打样 + 3 项条件）：文件索引、措辞边界、验证命令环境。 |
-| `external_audit_round5/RESULT_SMD_ATTR_2026-09-16.md` | ① 20 贴装器件补 SMD 属性的方法/验收表/回滚（commit `7a15438`，lead 独立复验 SMD=21/TH=0/EXCL=6）。 |
-| `external_audit_round5/RESPONSE_ROUND5_2026-09-16.md` | 致审核方：第五轮**书面答复**（自包含、零内部路径）——3 项注意点（SMD 属性/线宽同步/18 封装入库）落实情况 + 15 门独立复跑 + 量产验证边界（3A 温升、负载跳变、枚举传输待板实测）。 |
-| `external_audit_round6/README.md` | 第六轮外部独立审计（2026-09-16）：文件索引。 |
-| `external_audit_round6/RESPONSE_ROUND6_2026-09-16.md` | 致审核方：第六轮**书面答复**——该轮**未通过签署**（L1/CSS1 本体重叠 + courtyard 过小 + 第五轮③漏项），含三项整改提交链、16 门独立复跑、Gerber 零漂移证据。 |
-| `external_audit_round6/RESULT_SIXTH_2026-09-16.md` | 第六轮整改结果与验收数据（含第 16 号门 `audit_body_envelope` 注册）。 |
-| `external_audit_round7/README.md` | 第七轮外部独立审计（2026-09-17）：文件索引。 |
-| `external_audit_round7/RESPONSE_ROUND7_2026-09-17.md` | 致审核方：第七轮**书面答复**——三项指控裁定（CPL 缓存 / courtyard 真缺陷已修 / BOM 名已合规）+ 交付基线 + 放行判定。 |
-| `external_audit_round7/RESULT_SEVENTH_2026-09-17.md` | 第七轮三项整改结果与验收数据。 |
-| `external_audit_round9/README.md` | **第八轮（2026-09-22）与第九轮（2026-09-28）外部独立审计**：文件索引、5 项指控裁定速查表、关键结论、复现命令。 |
-| `external_audit_round9/RESPONSE_JLC_EIGHTH_NINTH_ROUND_2026-09-22.md` | 致审核方：第八+九轮**书面答复**（自包含、零内部路径）——**第九轮不主张签署完整打样**；R9-① 经节点法复算为**真实设计余量问题**（3 A 在触点电阻 → 0 的极限下触及 9 针拓扑的物理上限）；含 0.5 A 归属层级取证、决策树、提交对照表。文首勘误已标明该上限结论**仅在 r_c = 0 边界下成立**；R9-① 已整改（commit `3e5088f`，双馈入落地后峰值单针 91.2%）。 |
-| `external_audit_round9/umax_contact_current_inquiry_2026-09-28.md` | 向 UMAXCONN 索取接触电阻与单针额定电流的**邮件草稿（未发出，是否发出由项目负责人决定）**，中英双语 + 决策树。 |
+| `external_audit_round4/README.md` | 📦 待归档：第四轮外部审核（4 条）的证据落盘。 |
+| `external_audit_round5/README.md` | 📦 待归档：第五轮外部独立审计（2026-09-16）。 |
+| `external_audit_round6/README.md` | 📦 待归档：第六轮外部独立审计（2026-09-16）。 |
+| `external_audit_round7/README.md` | 📦 待归档：第七轮外部独立审计（2026-09-17）。 |
+| `external_audit_round9/README.md` | 📦 待归档：第八+九轮外部独立审计（2026-09-22/28）。 |
 
 ### assets/
 
@@ -132,6 +118,9 @@
 | 文件 | 用途 |
 | --- | --- |
 | `README.md` | 本文件：文档总入口、目录职责、阅读顺序与完整索引。 |
+| `CHANGELOG.md` | **变更记录**：日期 + 序号 + 标题，记录关键决策、变更和调研结论。 |
+| `DOC_CLASSIFICATION.md` | **文档分类清单**：所有文档的活跃/归档/待合并/待删除状态。 |
+| `AUDIT_HISTORY.md` | **外部审计历史**：合并 5 轮审计（round4/5/6/7/9）的关键发现和决策。 |
 | `REFERENCE_MATRIX.md` | 外部标准、数据手册、连接器、器件和制造资料的参考矩阵。 |
 
 ## 4. 归档与不可变更约定
