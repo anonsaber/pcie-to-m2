@@ -8,26 +8,25 @@
 
 ### 决策
 
-- **活跃文档压缩至 12 个**：从 39 个活跃文件 + 8 个目录压缩为 12 个文件 + 4 个目录 + 1 个归档目录。
-- **取证文件合并而非删除**：7 个连接器取证文件合并为 `REFERENCE_CONNECTOR.md`，原理图取证合并为 `REFERENCE_SCHEMATIC.md`，保留全部关键数据和提交引用。
-- **审计原始文档归档而非删除**：9 轮外部审计原始文档全部移至 `archive/external_audits/`，汇总提炼到 `AUDIT_HISTORY.md`。
+- **活跃文档压缩至 12 个**：从 39 个活跃文件 + 8 个目录压缩为 12 个文件 + 3 个目录。
+- **取证文件合并后删除原始包**：7 个连接器取证文件合并为 `REFERENCE_CONNECTOR.md`，原理图取证合并为 `REFERENCE_SCHEMATIC.md`，原始取证包已删除。
+- **审计原始文档提炼后删除**：9 轮外部审计关键发现提炼到 `AUDIT_HISTORY.md`，原始审计文档已删除。
 
 ### 变更
 
-- 创建 `docs/archive/` 归档体系（7 个子目录：abandoned_routes、declined_optimizations、completed_plans、design_references、production_references、external_audits、verification_notes）
+- 合并 7 个连接器取证包 → `REFERENCE_CONNECTOR.md`，原始取证包已删除
+- 合并原理图 parity 修复 → `REFERENCE_SCHEMATIC.md`，原始取证包已删除
+- 提炼 9 轮外部审计关键发现 → `AUDIT_HISTORY.md`，原始审计文档已删除
+- 合并 13 个生产参考文件、4 个设计参考文件、2 个已完成计划到现有文档，原始文件已删除
 - 创建 `CHANGELOG.md`（本文件）和 `AUDIT_HISTORY.md`
-- 合并 7 个连接器取证包 → `REFERENCE_CONNECTOR.md`（commit `f09d26a` 等）
-- 合并原理图 parity 修复 → `REFERENCE_SCHEMATIC.md`
-- 归档 13 个生产参考文件、4 个设计参考文件、2 个已完成计划
-- 归档 27 个外部审计原始文档（round4/5/6/7/9）
-- 重写 README.md 索引，更新 DESIGN.md/PRODUCTION.md/OPEN_ITEMS.md 归档引用
-- 删除空目录：reference/、verification/、mechanical/、plan/
+- 重写 README.md 索引，更新 DESIGN.md/PRODUCTION.md/OPEN_ITEMS.md
+- 删除空目录：reference/、verification/、mechanical/、plan/、archive/
 
 ### 关键数据
 
 - **活跃文档**：12 个（README、CHANGELOG、DOC_CLASSIFICATION、AUDIT_HISTORY、REFERENCE_MATRIX、REFERENCE_CONNECTOR、REFERENCE_SCHEMATIC、DESIGN、BOM、PRODUCTION、JLC_ORDER_CHECKLIST、OPEN_ITEMS）
-- **归档文档**：~100 个文件（含原始取证包、截图、PDF、提取文本）
-- **目录数**：4 个活跃目录（design、production、tracking、archive）
+- **资产文件**：4 个 SVG（人工装配图、转接件尺寸图）
+- **目录数**：3 个活跃目录（design、production、tracking）+ assets/
 
 ### 提交
 

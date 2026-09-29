@@ -44,22 +44,7 @@
 
 ---
 
-## 2. 归档内容
-
-归档内容见 `archive/README.md`，按以下子目录组织：
-
-| 目录 | 内容 |
-| --- | --- |
-| `archive/abandoned_routes/` | 已弃用的路线（JLC 1080 CAM、机械修剪）及其历史证据 |
-| `archive/declined_optimizations/` | 已评估但决定不实施的优化（SW 节点、RPEDET1） |
-| `archive/completed_plans/` | 已完成的计划（R9 J2 双馈电、电气仿真） |
-| `archive/design_references/` | 已合并的设计参考（LAYOUT、EDA 互操作规则、参考面评估、2280 转接件） |
-| `archive/production_references/` | 已合并的生产参考（13 个文件：BOM 交叉核对、阻抗、DFM、金手指、装配等） |
-| `archive/external_audits/` | 5 轮外部审计原始文档（round4/5/6/7/9，27 个文件） |
-
----
-
-## 3. 建议阅读顺序
+## 2. 建议阅读顺序
 
 1. `../README.md` — 工程概览、规格、正式文件入口。
 2. `CHANGELOG.md` — 查看最新变更和关键决策。
@@ -71,7 +56,7 @@
 
 ---
 
-## 4. 命名约定与归档规则
+## 3. 命名约定
 
 ### 目录职责
 
@@ -80,23 +65,22 @@
 | `design/` | 设计规范（当前活跃：DESIGN.md） |
 | `production/` | 制造与下单（当前活跃：3 个文件） |
 | `tracking/` | 事项台账（当前活跃：OPEN_ITEMS.md） |
-| `archive/` | 历史材料，按子目录分类 |
-
-### 归档约定
-
-1. **归档不得作为当前生产输入。** 归档结论若要重新启用，须以当前设计重新验证。
-2. **原始证据不可改写。** `archive/**/extracts/`、`archive/**/screenshots/`、`archive/**/vendor/` 是原始抽取/截图/厂商文件。
-3. **历史数值不回溯改写。** 已被取代的坐标、线宽等，在历史报告中原样保留，另加日期化注记。
-4. 本工程中"已整改/已收敛"只以 `tracking/OPEN_ITEMS.md` 为准。
 
 ### 参考矩阵
 
 外部标准/数据手册/连接器/器件资料的**参考矩阵**是根目录文件 `REFERENCE_MATRIX.md`。
 连接器取证汇总在 `REFERENCE_CONNECTOR.md`，原理图一致性取证汇总在 `REFERENCE_SCHEMATIC.md`。
 
+### 文档维护规则
+
+1. **结论以当前文档为准。** 已被取代的坐标、线宽等，在当前文档中更新，不保留历史数值。
+2. **关键决策记录在 CHANGELOG.md。** 格式：日期 + 序号 + 标题。
+3. **审计发现提炼到 AUDIT_HISTORY.md。** 仅保留关键发现、决策和提交引用，不保留原始审计文档。
+4. **工程状态以 `tracking/OPEN_ITEMS.md` 为准。**
+
 ---
 
-## 5. 目录结构概览
+## 4. 目录结构概览
 
 ```
 docs/
@@ -115,8 +99,7 @@ docs/
 │   └── JLC_ORDER_CHECKLIST.md
 ├── tracking/
 │   └── OPEN_ITEMS.md
-├── assets/
-│   ├── assembly/         ← 人工装配定位图 SVG
-│   └── mechanical/       ← 转接件尺寸图 SVG
-└── archive/              ← 历史材料（7 个子目录）
+└── assets/
+    ├── assembly/         ← 人工装配定位图 SVG
+    └── mechanical/       ← 转接件尺寸图 SVG
 ```
