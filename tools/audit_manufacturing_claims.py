@@ -51,7 +51,7 @@ def main() -> None:
     require("docs/production/JLC_CN_EVIDENCE.md", "项目负责人人工审批 PASS")
     require("docs/production/JLC_CN_EVIDENCE.md", "dummy 无铜、无镀层和绝缘要求：证据 PASS")
     require("docs/production/J1_BEVEL_REQUIREMENTS.md", "dummy 无铜区不镀金")
-    require("docs/tracking/OPEN_ITEMS.md", "标准结构 PASS")
+    require("docs/production/BOM.md", "标准结构 PASS")
     require("docs/tracking/OPEN_ITEMS.md", "首板下单阻塞项")
     require("docs/tracking/OPEN_ITEMS.md", "首板后量产放行关卡")
     require("docs/tracking/OPEN_ITEMS.md", "禁止降级成")
@@ -62,7 +62,7 @@ def main() -> None:
     require("docs/production/ASSEMBLY_ROUTES.md", "成品外形不得有正向残留")
     require("docs/production/ASSEMBLY_ROUTES.md", "成品硬上限为 **`38.5 mm`**")
     require("docs/production/ASSEMBLY_ROUTES.md", "最坏高度为 `38.2 mm`")
-    require("docs/tracking/OPEN_ITEMS.md", "V-cut 最大正公差结果为 `38.4 mm`")
+    require("docs/production/PRODUCTION.md", "V-cut `+/-0.4 mm` 的最坏结果为 38.4 mm")
     require("docs/production/ASSEMBLY_ROUTES.md", "仅“客户可以自行打磨”不能作为本项目 PASS 证据")
     # The 16 mm process-edge fact now lives authoritatively in ASSEMBLY_ROUTES.md:
     # commit dfdde61 closed assembly route A and rewrote the OPEN_ITEMS.md row, so

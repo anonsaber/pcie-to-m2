@@ -47,9 +47,9 @@ def main():
     if missing_refs:
         findings.append(f"BOM.md component table omits assembly refs: {missing_refs}")
 
+    expected_codes = {part[3] for part in PARTS}
     if evidence_exists:
         evidence_codes = set(re.findall(r"detail/(C\d+)\.html", evidence))
-        expected_codes = {part[3] for part in PARTS}
         if evidence_codes != expected_codes:
             findings.append(
                 "JLC evidence C-number set differs: "
