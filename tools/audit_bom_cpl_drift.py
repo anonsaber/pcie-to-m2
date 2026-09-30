@@ -14,18 +14,27 @@ pcb_sha256/schematic_sha256 binding in the JSON check file.  This gate's role
 shifts from "detect stale local cache" to "detect tracked snapshot that
 drifted from the current PCB" -- the comparison logic is unchanged.
 
+As of 2026-09-30 (ec5ed07) a hash-freshness check was added: the gate now
+also verifies that the SHA256 hashes stored in the snapshot JSON match the
+current files on disk, catching the case where the snapshot JSON was edited
+or the tracked files diverged without regenerating the snapshot.
+
 Behavior:
-  * Saved snapshot missing  -> FAIL in a repo that already tracks it
-    (restore the tracked snapshot from git, or regenerate with
-    generate_jlc_bom_cpl.py); PASS only on a fresh clone / first init, where
-    the pipeline is expected to establish the baseline.
-  * Saved snapshot matches  -> PASS.
-  * Saved snapshot drifted  -> FAIL (exit 1) listing each drifted reference.
+  * Hash freshness check (Phase 1):
+      - Snapshot JSON missing hashes  -> PASS (nothing to verify)
+      - All hashes match              -> PASS
+      - Any hash mismatch             -> FAIL (exit 1) listing each mismatch
+  * CPL coordinate drift (Phase 2, original logic):
+      - Saved snapshot missing  -> FAIL in a repo that already tracks it
+      - Saved snapshot matches  -> PASS
+      - Saved snapshot drifted  -> FAIL (exit 1) listing each drifted reference
 """
 
 from __future__ import annotations
 
 import csv
+import hashlib
+import json
 import subprocess
 import sys
 import tempfile
@@ -35,7 +44,13 @@ ROOT = Path(__file__).resolve().parent.parent
 KICAD_CLI = Path("/usr/bin/kicad-cli")
 PCB = ROOT / "PCIe_to_M2.kicad_pcb"
 SAVED_CPL = ROOT / "bom" / "jlc_preview_current" / "PCIe_to_M2_current_jlc_cpl_preview.csv"
+SNAPSHOT_JSON = ROOT / "bom" / "jlc_preview_current" / "PCIe_to_M2_current_local_bom_cpl_check.json"
 CPL_DRIFT_REFS = ("CSS1", "U1", "L1", "J2", "CIN1", "CBOOT1", "CCOMP1", "RCOMP1")
+SNAPSHOT_FILE_MAP = {
+    "PCIe_to_M2_current_jlc_bom_preview.csv": ROOT / "bom" / "jlc_preview_current" / "PCIe_to_M2_current_jlc_bom_preview.csv",
+    "PCIe_to_M2_current_jlc_cpl_preview.csv": ROOT / "bom" / "jlc_preview_current" / "PCIe_to_M2_current_jlc_cpl_preview.csv",
+    "PCIe_to_M2_current_front_cpl_raw.csv": ROOT / "bom" / "jlc_preview_current" / "PCIe_to_M2_current_front_cpl_raw.csv",
+}
 
 
 def _git_history_exists() -> bool:
@@ -47,7 +62,54 @@ def _git_history_exists() -> bool:
     return result.returncode == 0 and result.stdout.strip() != ""
 
 
+def _check_snapshot_hashes() -> list[str]:
+    """Verify SHA256 hashes in the snapshot JSON match the current files.
+
+    Returns a list of drift descriptions (empty = all fresh).
+    """
+    if not SNAPSHOT_JSON.exists():
+        return []  # No snapshot JSON — nothing to verify (first-init baseline)
+    with SNAPSHOT_JSON.open(encoding="utf-8") as fh:
+        snap = json.load(fh)
+
+    drift: list[str] = []
+
+    # Root-level pcb_sha256 and schematic_sha256
+    for field, fpath in (
+        ("pcb_sha256", ROOT / "PCIe_to_M2.kicad_pcb"),
+        ("schematic_sha256", ROOT / "PCIe_to_M2.kicad_sch"),
+    ):
+        expected = snap.get(field)
+        if expected is None:
+            continue
+        actual = hashlib.sha256(fpath.read_bytes()).hexdigest()
+        if actual != expected:
+            drift.append(f"{fpath.name}: snapshot {expected[:12]}… != actual {actual[:12]}…")
+
+    # Per-file hashes in snap["files"]
+    for name, fpath in SNAPSHOT_FILE_MAP.items():
+        expected = snap.get("files", {}).get(name)
+        if expected is None or not fpath.exists():
+            continue
+        actual = hashlib.sha256(fpath.read_bytes()).hexdigest()
+        if actual != expected:
+            drift.append(f"{name}: snapshot {expected[:12]}… != actual {actual[:12]}…")
+
+    return drift
+
+
 def main() -> int:
+    # Phase 1: hash freshness (catch stale snapshot that slipped through)
+    hash_drift = _check_snapshot_hashes()
+    if hash_drift:
+        print(
+            "FAIL: snapshot hash drift (snapshot was generated from a different "
+            "PCB/schematic/CSV; regenerate with tools/generate_jlc_bom_cpl.py):\n  "
+            + "\n  ".join(hash_drift)
+        )
+        return 1
+
+    # Phase 2: CPL coordinate drift (original gate logic)
     if not SAVED_CPL.exists():
         if _git_history_exists():
             print(
