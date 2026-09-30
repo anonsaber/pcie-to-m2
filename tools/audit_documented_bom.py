@@ -107,6 +107,8 @@ def main():
             else "."
         )
     )
+    if checks_skipped > 0:
+        print(f"  Note: {checks_skipped} checks skipped due to missing source files")
 
 
 if __name__ == "__main__":

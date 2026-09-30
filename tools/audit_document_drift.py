@@ -202,7 +202,12 @@ def main() -> int:
     layout = ROOT / "docs" / "design" / "LAYOUT.md"
     if not layout.is_file():
         print(f"WARN: {layout} not found — skipping P/N skew drift check", file=sys.stderr)
+        print("Result: **PASS** (0 checks executed, 1 skipped)")
+        print(f"  Note: 1 check skipped due to missing source file")
         return 0
+
+    checks_executed = 0
+    checks_skipped = 0
 
     print("# Document-Drift Audit (LAYOUT.md vs audit_high_speed_lengths.py)\n")
     print(f"Tolerance: ±{SKEW_TOL_MM:.4f} mm per pair\n")
@@ -251,10 +256,17 @@ def main() -> int:
             print(f"- {f}")
         return 1
 
+    checks_executed = 9  # All nine pairs compared
+    coverage_note = ""
+    if checks_skipped > 0:
+        coverage_note = f", {checks_skipped} skipped"
     print(
-        "Result: **PASS**. All nine pairs: documented and measured skew agree "
+        f"Result: **PASS** ({checks_executed} checks executed{coverage_note}). "
+        "All nine pairs: documented and measured skew agree "
         f"within ±{SKEW_TOL_MM:.4f} mm."
     )
+    if checks_skipped > 0:
+        print(f"  Note: {checks_skipped} checks skipped due to missing source files")
     return 0
 
 
