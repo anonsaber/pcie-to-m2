@@ -184,6 +184,8 @@
 - 让 x8 虚拟跨度无铜且无阻焊开窗。
 - 参考面连续性的具体处置：经评估三方案，采用方案 1 搬迁 +12V 绕行，理由见 `../REFERENCE_SCHEMATIC.md §3`。2026-09-14 实施：`In1.Cu` 的 +12V 东侧环路改从 PET3 F.Cu 扇出下方 y=19.50 通过（实施脚本 `tools/reroute_12v_clear_pet3_fanout.py`），4 条 +12V/PET3 相邻层发现消除，9 对差分线长度与 skew 不变。另有 1 项与 +12V 无关的 `DAS_DSS#` 过孔 0.034 mm 筛查偏差，按 `tools/audit_reference_continuity.py` 的记录机制带证据登记（每次运行重新测量，超出记录允许量即失败），详见 `../tracking/OPEN_ITEMS.md`。
 
+**P/N 偏差**：REFCLK `0.000008 mm`，PET0 `0.000004 mm`，PET1 `0.000004 mm`，PET2 `0.000003 mm`，PET3 `0.000001 mm`，PER0 `0.000001 mm`，PER1 `0.000003 mm`，PER2 `0.000006 mm`，PER3 `0.000001 mm`，最大值 `0.000008 mm`。`tools/audit_document_drift.py` 逐对比较实测值与此锁定值（量级锁，容差 ±0.001 mm），偏差超出即失败。
+
 ### 5.6 制造前验证
 
 - 根据最终机械方向确认 PCIe 板边焊盘编号和侧面方向。

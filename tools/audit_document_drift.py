@@ -57,12 +57,11 @@ ROOT = Path(__file__).resolve().parent.parent
 # ---------------------------------------------------------------------------
 
 def parse_layout_md_skews(layout_path: Path) -> dict[str, float] | None:
-    """Extract the locked P/N skew values from LAYOUT.md.
+    """Extract the locked P/N skew values from DESIGN.md.
 
-    Target pattern (docs/design/LAYOUT.md line 42):
+    Target pattern (docs/design/DESIGN.md):
 
-        **2026-09-16 重布后（commit `38187e7`，audit_high_speed_lengths 实测）P/N 偏差**：
-        REFCLK `0.000008 mm`，PET0 `0.000004 mm`，PET1 `0.000004 mm`，
+        **P/N 偏差**：REFCLK `0.000008 mm`，PET0 `0.000004 mm`，PET1 `0.000004 mm`，
         PET2 `0.000003 mm`，PET3 `0.000001 mm`，PER0 `0.000001 mm`，
         PER1 `0.000003 mm`，PER2 `0.000006 mm`，PER3 `0.000001 mm`，最大值 `0.000008 mm`
 
@@ -175,7 +174,7 @@ def compare(
     for pair in PAIRS:
         if pair not in documented:
             findings.append(
-                f"{pair}: no documented skew value found in LAYOUT.md"
+                f"{pair}: no documented skew value found in DESIGN.md"
             )
             continue
         if pair not in measured:
@@ -187,7 +186,7 @@ def compare(
         diff = abs(measured[pair] - documented[pair])
         if diff > tol_mm:
             findings.append(
-                f"{pair}: LAYOUT.md records {documented[pair]:.6f} mm but the "
+                f"{pair}: DESIGN.md records {documented[pair]:.6f} mm but the "
                 f"live audit measures {measured[pair]:.6f} mm — drift "
                 f"{diff:.6f} mm exceeds the {tol_mm:.4f} mm tolerance."
             )
@@ -199,7 +198,7 @@ def compare(
 # ---------------------------------------------------------------------------
 
 def main() -> int:
-    layout = ROOT / "docs" / "design" / "LAYOUT.md"
+    layout = ROOT / "docs" / "design" / "DESIGN.md"
     if not layout.is_file():
         print(f"WARN: {layout} not found — skipping P/N skew drift check", file=sys.stderr)
         print("Result: **PASS** (0 checks executed, 1 skipped)")
@@ -209,19 +208,19 @@ def main() -> int:
     checks_executed = 0
     checks_skipped = 0
 
-    print("# Document-Drift Audit (LAYOUT.md vs audit_high_speed_lengths.py)\n")
+    print("# Document-Drift Audit (DESIGN.md vs audit_high_speed_lengths.py)\n")
     print(f"Tolerance: ±{SKEW_TOL_MM:.4f} mm per pair\n")
 
     documented = parse_layout_md_skews(layout)
     if documented is None:
-        print("FAIL: could not locate the P/N 偏差 block in LAYOUT.md")
+        print("FAIL: could not locate the P/N 偏差 block in DESIGN.md")
         print(
-            "      Expected pattern: 'P/N 偏差'：** REFCLK `0.000008 mm`，"
+            "      Expected pattern: '**P/N 偏差**：REFCLK `0.000008 mm`，"
             "PET0 `0.000004 mm`，..."
         )
         return 1
 
-    print("LAYOUT.md documented skew values:")
+    print("DESIGN.md documented skew values:")
     for pair in PAIRS:
         val = documented.get(pair)
         print(
