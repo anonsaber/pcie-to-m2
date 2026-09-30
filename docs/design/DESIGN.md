@@ -1,6 +1,6 @@
 # PCIe x4 转 M.2 M-Key — 设计规范
 
-本文档仅描述当前正式设计。历史布线、布局、器件和层方案记录在 `../tracking/REJECTED_OPTIONS.md` 中；电源理论、测试条件和测量结果记录在 `../production/POWER_VALIDATION.md` 中。
+本文档仅描述当前正式设计。历史布线、布局、器件和层方案记录在 `../AUDIT_HISTORY.md` 中；电源理论、测试条件和测量结果记录在 `DESIGN.md §3` 中。
 
 ## 1. 概述
 
@@ -98,7 +98,7 @@
 - 将其视为精简原型目标，而不是对所有高功率 NVMe SSD 或所有高功率无线模块的保证。
 - 当前预期的 M.2 MT7916 方向按约 `9W` 最大功率处理；M.2 类参考资料给出的建议供电为 `3A`、最低供电指导为 `2.5A`。电路板设计目标保持为 `3A`；参见第 6 节（电源预算）。
 - 在将 MT7916 方案放行量产之前，必须进行满负载 Wi-Fi 发射和热测试；该测试不阻塞首板下单。
-- 3 A 电源轨是第一原型的设计目标，不是已测量结果或量产保证。将所有启动、纹波、瞬态、电压降和热结果记录在 `../production/POWER_VALIDATION.md` 中。
+- 3 A 电源轨是第一原型的设计目标，不是已测量结果或量产保证。将所有启动、纹波、瞬态、电压降和热结果记录在 `DESIGN.md §3` 中。
 - 包含降压（buck）设计所需的本地输入和输出电容。
 - 除非后续电源设计明确需要，否则不要在审查布局中放置醒目的大型大容量电容（bulk capacitor）占位符。
 - 在连接器附近加入 M.2 插座的本地去耦。
@@ -369,8 +369,8 @@ I_L,peak = 3.0 + 0.36 / 2 ≈ 3.35 A
 - J1 机械规则和 DXF 同步策略：`../REFERENCE_CONNECTOR.md §2-§3`（含 H6/H7 端别、J2 land pattern）
 - J1 制造和 JLCPCB 生产计划：`../production/PRODUCTION.md`
 - 采购策略和 BOM：`../production/BOM.md`
-- 电源架构、理论、原型测试和测量：`../production/POWER_VALIDATION.md`
-- 已拒绝和替换的历史方案：`../tracking/REJECTED_OPTIONS.md`
+- 电源架构、理论、原型测试和测量：`DESIGN.md §3`
+- 已拒绝和替换的历史方案：`../AUDIT_HISTORY.md`
 - EDA 互操作规则：`../REFERENCE_SCHEMATIC.md §1`（parity 一致性）
 - 参考平面连续性评估：`../REFERENCE_SCHEMATIC.md §3`（含 PET3 In1 +12V 跨层问题）
 - M.2 2260→2280 转接件：`../REFERENCE_SCHEMATIC.md §2.2`

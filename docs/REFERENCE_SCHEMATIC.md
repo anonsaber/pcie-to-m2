@@ -106,7 +106,7 @@
 | `tools/compare_gerber_exports.py` | 新增：Gerber/钻孔 导出对照工具（时间戳与网络名注释归一化 + 三类差异分类） |
 | `docs/reference/schematic_parity_fix/extracts/regenerate_evidence.sh` | 新增：一键复现全部验收证据（已归档） |
 | `tools/*.py`（42 个） | `board.FindNet(x)` → `find_net(board, x)`；`item.GetNetname()` → `net_of(item)`。**断言未放宽**，仍为逐字相等，只是先按 KiCad 规则去掉根图纸前缀 |
-| `docs/tracking/SCHEMATIC_PARITY_REVIEW.md`、`docs/production/BOM_CROSSCHECK.md`、`docs/tracking/OPEN_ITEMS.md` | 同步文档口径 |
+| `docs/REFERENCE_SCHEMATIC.md`、`docs/production/BOM.md`、`docs/tracking/OPEN_ITEMS.md` | 同步文档口径 |
 
 > 说明：`tools/` 下的历史一次性脚本（`route_*` / `add_ground_*` / `apply_jlc_dfm_round*` 等）也一并做了同样适配，
 > 使其在网络名口径迁移后仍然可复跑；其行为语义不变。

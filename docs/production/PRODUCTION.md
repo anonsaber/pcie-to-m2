@@ -6,7 +6,7 @@
 
 本文中的状态含义包括：`资料已确认`、`设计已完成`、`嘉立创已接受`、`待人工确认`、`待原型实测`、`已锁定`、`已淘汰` 和 `已替换`。记录的在线预览仅是对所观察文件和日期的证据，不保证当前库存、当前价格或当前制造接受情况。
 
-详细电源状态和测试记录维护在 `POWER_VALIDATION.md`。历史上被拒绝或替换的方向维护在 `../tracking/REJECTED_OPTIONS.md`。
+详细电源状态和测试记录维护在 `../design/DESIGN.md §3`。历史上被拒绝或替换的方向维护在 `../AUDIT_HISTORY.md`。
 
 2026-09-03 已增加可重复运行的 RT8296A 平均模型和 PCIe Gen3 布线参数分析，见 `../design/DESIGN.md §3`。该分析是风险筛查，不是 Richtek SPICE、PCIe 眼图、实物性能或量产放行证据。
 
@@ -57,7 +57,7 @@
 - RT8296A 器件选型、补偿网络、电感/电容降额（derating）和散热铜箔**已针对打样首板确定**；热行为、降额余量和原型稳定性**尚未通过实物验证**，量产最终确认待首板实测。
 - 本地 BOM/CPL 和装配面数据通过当前硬校验；历史 JLC 服务器预览曾接受旧版数据。2026-08-24 封装修正后尚未重新上传，路线 A 不得引用旧预览作为当前 PASS。
 - 旧的 `--schematic-parity` 结果产生了 180 条未归一化警告。确定性交叉检查现为 0 差异；H3/H4/H5 和 J2 的无编号外壳固定焊盘是明确记录的 PCB-only 机械对象。
-- 详细电源状态和测量计划维护在 `POWER_VALIDATION.md`；被拒绝和替换的历史选项维护在 `../tracking/REJECTED_OPTIONS.md`。
+- 详细电源状态和测量计划维护在 `../design/DESIGN.md §3`；被拒绝和替换的历史选项维护在 `../AUDIT_HISTORY.md`。
 
 ### 1.1 已知例外与本地基线（避免把预期状态误读成缺陷）
 
@@ -259,7 +259,7 @@
 - 电源验证与测量：本文档 §2.4
 - DFM 约束与阻抗：本文档 §2（含 7628 叠构、阻抗管控）
 - 参考平面连续性：`../REFERENCE_SCHEMATIC.md §3`
-- 已拒绝和替换的历史方案：`../tracking/REJECTED_OPTIONS.md`
+- 已拒绝和替换的历史方案：`../AUDIT_HISTORY.md`
 - 外部审计历史（全部 9 轮）：`../AUDIT_HISTORY.md`
 - J2 land pattern 取证详情：`../REFERENCE_CONNECTOR.md §2.5`
 - M.2 2280 转接件：`../REFERENCE_SCHEMATIC.md §2.2`
