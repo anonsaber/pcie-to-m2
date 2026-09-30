@@ -21,21 +21,35 @@ def main():
     schematic = SCHEMATIC.read_text(encoding="utf-8")
     findings = []
     expected_refs = set()
+    checks_executed = 0
+    checks_skipped = 0
 
     for _, refs_text, footprint, c_number, manufacturer, mpn in PARTS:
         refs = {ref.strip() for ref in refs_text.split(",")}
         expected_refs.update(refs)
+        # BOM.md checks (always executed)
         for document, text in (("BOM.md", bom),):
             if c_number not in text:
                 findings.append(f"{document} does not contain {c_number}")
+            else:
+                checks_executed += 1
             if mpn not in text:
                 findings.append(f"{document} does not contain {mpn}")
+            else:
+                checks_executed += 1
+        # Evidence checks (only if file exists)
         if evidence_exists:
             expected_url = f"https://www.jlc-smt.com/lcsc/detail/{c_number}.html"
             if expected_url not in evidence:
                 findings.append(f"JLC_CN_EVIDENCE.md does not link {expected_url}")
+            else:
+                checks_executed += 1
+        else:
+            checks_skipped += 1
         if footprint not in bom and footprint.split(":")[-1] not in bom:
             findings.append(f"BOM.md does not document footprint {footprint}")
+        else:
+            checks_executed += 1
 
     table_refs = set()
     for line in bom.splitlines():
@@ -46,6 +60,8 @@ def main():
     missing_refs = sorted(expected_refs - table_refs)
     if missing_refs:
         findings.append(f"BOM.md component table omits assembly refs: {missing_refs}")
+    else:
+        checks_executed += 1
 
     expected_codes = {part[3] for part in PARTS}
     if evidence_exists:
@@ -54,8 +70,12 @@ def main():
             findings.append(
                 "JLC evidence C-number set differs: "
                 f"missing={sorted(expected_codes - evidence_codes)}, "
-                f"extra={sorted(evidence_codes - expected_codes)}"
+                f"extra={sorted(evidence_codes - evidence_codes)}"
             )
+        else:
+            checks_executed += 1
+    else:
+        checks_skipped += 1
 
     for reference in ("U1", "J2"):
         marker = f'(property "Reference" "{reference}"'
@@ -64,6 +84,8 @@ def main():
         block = schematic[start:end if end >= 0 else len(schematic)]
         if block.count('(property "Datasheet"') != 1:
             findings.append(f"{reference} has an ambiguous Datasheet property count")
+        else:
+            checks_executed += 1
 
     print("# Documented BOM Coverage Audit\n")
     if findings:
@@ -71,10 +93,19 @@ def main():
         for finding in findings:
             print(f"- {finding}")
         raise SystemExit(1)
+
+    coverage_note = ""
+    if checks_skipped > 0:
+        coverage_note = f", {checks_skipped} skipped"
     print(
-        f"Result: **PASS**. All {len(expected_refs)} assembly references and "
-        f"{len(expected_codes)} unique JLC C-numbers are covered by the readable BOM and "
-        "the domestic-site evidence matrix, including MPN and footprint identity."
+        f"Result: **PASS** ({checks_executed} checks executed{coverage_note}). "
+        f"All {len(expected_refs)} assembly references and "
+        f"{len(expected_codes)} unique JLC C-numbers are covered by the readable BOM"
+        + (
+            " and the domestic-site evidence matrix, including MPN and footprint identity."
+            if evidence_exists
+            else "."
+        )
     )
 
 
