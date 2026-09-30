@@ -92,7 +92,7 @@ pdftotext -layout vendor/Foxconn_317-0000-2273_M2_NGFF_connector_customer_drawin
 
 2280 的 `DIM.P = 78.25` ⇒ 2280 尾部固定中心 `x = 26.85 + 78.25 = 105.10`，
 **大于板长 99.325 mm**，本板物理上无法承载 2280 的尾部固定。2280 由独立 3D 打印转接件承担
-（见 `docs/mechanical/M2_2260_TO_2280_ADAPTER.md`）。H4/H5 是 M3 中部支撑点，与模块长度基准无关，
+（见 `docs/REFERENCE_SCHEMATIC.md §2.2`）。H4/H5 是 M3 中部支撑点，与模块长度基准无关，
 **不影响 H3 判定**。
 
 ## 5. 根因：58.65 —— "护栏锁错值"
@@ -137,7 +137,7 @@ pdftotext -layout vendor/Foxconn_317-0000-2273_M2_NGFF_connector_customer_drawin
    其左边 `x=21` 落在连接器本体之外（F.Fab 本体 `21.6..29.4`），y 中心 `13` 偏离模块中线 `y=14` 达 `1.0 mm`，
    且与设计端自身曾用的 84 / 104（隐含卡边 `24.0`）也互相矛盾。视为**遗留/手绘注释，非权威**。
    **后记（2026-09-14）**：经用户裁决，该注释矩形与配套文字**整体删除**（注释非制造几何，其结论已由
-   `docs/mechanical/M2_2260_TO_2280_ADAPTER.md` 与 announce 以权威口径覆盖），本条矛盾随之消解。
+   `docs/REFERENCE_SCHEMATIC.md §2.2` 与 announce 以权威口径覆盖），本条矛盾随之消解。
 2. **2280 目标中心的同源偏差**：设计端曾用 `104.0000`，按 `DIM.P` 应为 `105.1000`，
    **同样是 -1.10 mm**（同一根因，非随机误差）。H3 → 2280 中心距 `20.0 mm` 不变；
    2280 伸出板边量 `4.70 -> 5.80 mm`。
@@ -148,7 +148,7 @@ pdftotext -layout vendor/Foxconn_317-0000-2273_M2_NGFF_connector_customer_drawin
    `docs/assets/mechanical/m2_2260_to_2280_adapter.svg` 已同步 H3 `85.10` / 2280 目标 `105.10` / 跨度 `20.0`。
    **注意：2280 转接件 DXF 与打印件本体（STL/STEP）均不在本仓库，库内无可改工件**
    ——本次为**「仅 DXF（复核）+ 接口示意图/文档与权威口径同步，本体另行」**；库外本体必须以
-   `docs/mechanical/M2_2260_TO_2280_ADAPTER.md` 的 `(105.1000,14.0000)` 为源，**不得沿用旧的 `104.00`**。
+   `docs/REFERENCE_SCHEMATIC.md §2.2` 的 `(105.1000,14.0000)` 为源，**不得沿用旧的 `104.00`**。
    回归脚本 `tools/verify_2280_adapter_sync.py`，存证 `2280_adapter_sync_2026-09-14.txt`。
    本条第 1 项（F.Fab 注释矩形）已按用户裁决整体删除（commit `cea45ab`）。
 
