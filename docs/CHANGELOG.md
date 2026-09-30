@@ -4,6 +4,47 @@
 
 ---
 
+## 2026-09-30 - #6 - L1 换型 CKST0605-4.7uH/M，闭合 R10 审计限流余量阻断项
+
+### 决策
+
+- **L1 换型：CKST0603-3.3uH/M → CKST0605-4.7uH/M**：解决 R10 审计发现的 ILpeak 4.07A > min CL 3.8A 问题。
+- **零铜改动**：CKST0605 与 CKST0603 焊盘几何完全相同（原厂规格书确认），铜纹、锡膏、阻焊层零改动。
+- **唯一改动**：F.Fab 丝印轮廓 7.4→7.5mm（非生产层）。
+
+### 变更
+
+- `PCIe_to_M2.kicad_sch`：L1 值 3.3uH → 4.7uH，封装 CKST0603 → CKST0605，料号 C3002635 → C3002648
+- `PCIe_to_M2.kicad_pcb`：同上 + F.Fab 轮廓 7.4→7.5mm
+- `bom/jlc_preview_current/PCIe_to_M2_current_jlc_bom_preview.csv`：L1 条目更新
+- `docs/production/BOM.md`：更新 L1 规格、选型依据、风险记录
+- `docs/CHANGELOG.md`：本条目
+
+### 关键数据
+
+| 参数 | CKST0603-3.3uH | CKST0605-4.7uH |
+|---|---|---|
+| 感量 | 3.3 µH | **4.7 µH** |
+| Isat | 9.5 A | **8.0 A** |
+| Irms | 6.0 A | 5.7 A |
+| DCR max | 26 mΩ | 30 mΩ |
+| 余量 vs max CL (6.4A) | +48% | **+25%** |
+| ILpeak @ 3A | 4.07 A (> min CL 3.8A ❌) | **3.35 A (< 3.8A ✓)** |
+| 纹波电流 | 0.51 A | **0.36 A** |
+| PCB 铜改动 | 无 | **无** |
+
+### 审计驱动
+
+- **R9 审计（2026-09-28）**：发现 Isat 5.0A < max CL 6.4A（-22%）→ 换 3.3µH（Isat 9.5A）
+- **R10 审计（2026-09-30）**：发现 ILpeak 4.07A > min CL 3.8A → 换 4.7µH（ILpeak 3.35A）
+- **CKST0605-4.7uH/M (C3002648)**：Isat 8.0A（+25%），现货 1130，$0.10-0.06
+
+### 提交
+
+- `TBD` L1 换型 CKST0605-4.7uH/M，闭合 R10 审计限流余量阻断项
+
+---
+
 ## 2026-09-29 - #5 - 删除 archive/ 和 reference/，OPEN_ITEMS.md 精简，引用指向实际内容
 
 ### 决策

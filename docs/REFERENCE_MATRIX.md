@@ -23,7 +23,7 @@
 | --- | --- | --- |
 | 降压 IC 数据手册 | `datasheets/richtek/RT8296A_DS8296A-07.pdf` | Richtek 关于引脚定义（pinout）、3.3 V 参考参数、布局和热行为的主要来源。 |
 | 降压 IC 嘉立创国内页 | `C259730`：https://www.jlc-smt.com/lcsc/detail/C259730.html | 4.5-23 V、3 A、340 kHz、SOP-8-EP。 |
-| 电感 L1 | `C3002635` / CKST0603-3.3uH/M：https://www.jlc-smt.com/lcsc/detail/C3002635.html | 3.3 uH、6 A/9.5 A、26 mΩ；详情页所链接图纸给出正式焊盘依据。 |
+| 电感 L1 | `C3002648` / CKST0605-4.7uH/M：https://www.jlc-smt.com/lcsc/detail/C3002648.html | 4.7 uH、5.7 A/8.0 A、30 mΩ；焊盘几何与 CKST0603 完全相同。 |
 | 输入电容 CIN1/2 | `C5449000` / 10 uF 50 V 1206 X7R：https://www.lcsc.com/product-detail/C5449000.html | 验证直流偏压（DC bias）。 |
 | 输出电容 COUT1/2 | `C76637` / TDK 22 uF 16 V 0805 X5R | 在线 JLC Standard-PCBA 预览已接受；验证有效电容值。 |
 | 自举电容（Bootstrap） | `C282519` / CCTC 100 nF 50 V 0603 X7R | `CBOOT1`；遵循 RT8296A 3.3 V 应用电路。 |
