@@ -60,7 +60,7 @@
 - 只有有效 x4 跨度形成金手指。嘉立创公开资料表明常规刚性板不提供电镀硬金；嘉立创首板若被接受，只能使用 `1 µin` 沉金软金并限制插拔次数。需要重复插拔耐久时必须改用可提供硬金的制造方案。
 - 本文档中的斜边/倒角（bevel/chamfer）是指在 J1 插入边沿 PCB 厚度方向切出斜面；它不是顶视图中的板框变化，也不是 PCIe 键位/缺口变化。
 - `Edge.Cuts` 中 `0.50 mm x 45°` 的俯视角部切角必须保留，但不得把它当作厚度方向斜边已经完成。
-- 按 PCIe CEM 卡边截面最大斜面深度 `1.55 mm` 加设计余量，完整 x8 机械插入边的 `In1.Cu`、`In2.Cu` 必须保持至少 `1.60 mm` 禁铜；当前实现和禁止行为由 `../production/J1_BEVEL_REQUIREMENTS.md` 控制。
+- 按 PCIe CEM 卡边截面最大斜面深度 `1.55 mm` 加设计余量，完整 x8 机械插入边的 `In1.Cu`、`In2.Cu` 必须保持至少 `1.60 mm` 禁铜；当前实现和禁止行为由 `../production/PRODUCTION.md §4` 控制。
 - 有效 x4 跨度是关键的斜边/接触区域。如果供应商在机械上对 J1 插入边进行更大范围的斜切，x8 虚拟跨度仍必须保持无铜且无镀层。嘉立创官方资料证明无铜 FR-4 即使不盖绿油仍保持绝缘，因此绿油不是强制验收条件。
 - 在 PCB 图中，金手指铜箔、阻焊开窗和禁布区必须清晰可见。
 
@@ -325,7 +325,7 @@ I_L,peak = 3.0 + 0.36 / 2 ≈ 3.35 A
 - **原理图**：L1 的 Value（`3.3uH 6A Irms / 9.5A Isat` → `4.7uH 5.7A Irms / 8.0A Isat`）、Description、JLCPCB 料号（C3002635 → C3002648）、料号注释。符号本身不变。
 - **PCB**：L1 footprint 实例的 Value / Description / JLCPCB 与库引用。F.Fab 轮廓 `7.4 → 7.5 mm`（非生产层）。**焊盘几何零改动**（两焊盘 `2.35 × 3.5 mm`，位置不变），SW 走线路径与宽度不变。
 - **库**：`Production:L_CKST0603_7p4x6p6_JLC_C3002635` → `Production:L_CKST0605_7p5x6p6_JLC_C3002648`。库文件名含料号，同步重命名以避免库名指向旧料的失实引用；`pads` 定义未改动（焊盘几何完全相同）。
-- **BOM/CPL**：`../production/BOM.md`、`tools/generate_jlc_bom_cpl.py` 的 PARTS 表、`../production/JLC_CN_EVIDENCE.md`、`../production/HAND_ASSEMBLY_MANUAL.md`、`../production/PRODUCTION.md`、`../production/BOM_CROSSCHECK.md`、`../production/POWER_VALIDATION.md`、`../REFERENCE_MATRIX.md`、`README.md`。
+- **BOM/CPL**：`../production/BOM.md`、`tools/generate_jlc_bom_cpl.py` 的 PARTS 表、`../production/JLC_ORDER_CHECKLIST.md`、`../production/PRODUCTION.md §3`、`../production/PRODUCTION.md`、`../production/BOM_CROSSCHECK.md`、`../production/POWER_VALIDATION.md`、`../REFERENCE_MATRIX.md`、`README.md`。
 - **取证依据**：`../AUDIT_HISTORY.md 第十轮`（R10-① 限流余量分析）、`../CHANGELOG.md #6`。
 - **验收**：ERC `0` / DRC `0 error 0 violation` / 全套 audit `15/15 PASS`；网表 diff 与铜层 diff 须为零（本换型不改网络拓扑、不改铜）。
 

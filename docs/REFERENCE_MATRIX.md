@@ -47,11 +47,11 @@
 | 嘉立创拼板操作流程 | https://www.jlc.com/portal/server_guide_4069.html | 用于核对工艺边、拼板方向和金手指向外要求。 |
 | 嘉立创 V-cut 分板说明 | https://www.jlc.com/portal/server_guide_40953.html | 用于核对贴片后分板和 V-cut 周边约束。 |
 | 嘉立创表面处理限制 | https://www.jlc.com/portal/q6i182.html | 嘉立创常规刚性板不提供电镀硬金；本项目若在嘉立创首板，只能采用沉金软金并限制插拔次数。 |
-| J1 斜边强制规则 | `../production/J1_BEVEL_REQUIREMENTS.md` | 固定 1.60 mm 内层禁铜、俯视切角与厚度斜边区别以及禁止行为。 |
+| J1 斜边强制规则 | `../production/PRODUCTION.md` | 固定 1.60 mm 内层禁铜、俯视切角与厚度斜边区别以及禁止行为。 |
 | 嘉立创官网 | https://www.jlc.com/ | 国内站入口；用于确认 PCB 智造、SMT 和官方服务入口，不代表具体订单已获批准。 |
 | 嘉立创国内 SMT 元件库 | https://www.jlc-smt.com/lcsc/index | 页面标注“仅用于嘉立创 SMT 焊接”；提供器件搜索、BOM 备料和申请可贴器件入口。库存、扩展库和费用仍需登录订单页确认。 |
 | 嘉立创国内阻抗工具 | https://tools.jlc.com/jlcTools/index.html#/impedanceCalculatenew | 最终订单层叠和阻抗参数仍需重新确认。 |
-| 嘉立创国内证据矩阵 | `../production/JLC_CN_EVIDENCE.md` | 2026-08-24 逐料号和 J1 工艺核验记录。 |
+| 嘉立创国内证据矩阵 | `../production/JLC_ORDER_CHECKLIST.md` | 2026-08-24 逐料号和 J1 工艺核验记录。 |
 
 ## 4. 当前解读
 
