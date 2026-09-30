@@ -20,10 +20,9 @@ def require(path: str, needle: str) -> None:
         print(f"WARN: {path} not found — skipping require check", file=sys.stderr)
         return
     text = fpath.read_text(encoding="utf-8")
+    _checks_executed += 1
     if needle not in text:
         _findings.append(f"FAIL: {path} is missing required manufacturing claim: {needle}")
-    else:
-        _checks_executed += 1
 
 
 def forbid(path: str, needle: str) -> None:
@@ -34,10 +33,9 @@ def forbid(path: str, needle: str) -> None:
         print(f"WARN: {path} not found — skipping forbid check", file=sys.stderr)
         return
     text = fpath.read_text(encoding="utf-8")
+    _checks_executed += 1
     if needle in text:
         _findings.append(f"FAIL: {path} contains stale/unsupported manufacturing claim: {needle}")
-    else:
-        _checks_executed += 1
 
 
 def main() -> None:
