@@ -45,38 +45,50 @@ AUDITS = (
     "audit_bom_cpl_drift.py",
 )
 
-FORMAL_INPUTS = (
+# Design root files that must be explicitly declared (not derivable from git).
+DESIGN_ROOT_FILES = (
     "PCIe_to_M2.kicad_pro",
     "PCIe_to_M2.kicad_sch",
     "PCIe_to_M2.kicad_pcb",
     "SPEC-PCIE-to-M.2.dxf",
     "fp-lib-table",
-    "README.md",
-    "docs/design/DESIGN.md",
-    "docs/design/LAYOUT.md",
-    "docs/assets/mechanical/m2_2260_to_2280_adapter.svg",
-    "docs/mechanical/M2_2260_TO_2280_ADAPTER.md",
-    "docs/production/ASSEMBLY_ROUTES.md",
-    "docs/production/BOM.md",
-    "docs/production/BOM_CROSSCHECK.md",
-    "docs/production/EXPORT_GUIDELINES.md",
-    "docs/production/JLC_CN_EVIDENCE.md",
-    "docs/production/JLC_DFM_CONSTRAINTS.md",
-    "docs/production/IMPEDANCE_REQUIREMENTS.md",
-    "docs/production/J1_BEVEL_REQUIREMENTS.md",
-    "docs/production/POWER_VALIDATION.md",
-    "docs/production/PRODUCTION.md",
-    "docs/tracking/OPEN_ITEMS.md",
-    "docs/tracking/SCHEMATIC_PARITY_REVIEW.md",
-    "libraries/Custom.pretty/M2_2260_standoff_GND_H3.kicad_mod",
-    "libraries/Custom.pretty/M3_NPTH_3.4mm.kicad_mod",
-    "libraries/Custom.pretty/J2_Locating_Hole_1p10mm.kicad_mod",
-    "libraries/Custom.pretty/J2_Locating_Hole_1p60mm.kicad_mod",
-    "libraries/Production.pretty/L_CKST0603_7p4x6p6_JLC_C3002635.kicad_mod",
-    "libraries/Production.pretty/PCIe_x8_mech_x4_active_edge_candidate.kicad_mod",
-    "libraries/Production.pretty/RT8296AHZSP_SOP8_EP_Option1_JLC_C259730.kicad_mod",
-    "libraries/Production.pretty/UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195.kicad_mod",
 )
+
+def _derive_formal_inputs() -> tuple[str, ...]:
+    """Derive the formal inputs list from git-tracked files.
+
+    Design root files are explicit constants. All other inputs are derived
+    from git ls-files so that a documentation restructure cannot silently
+    desync the manifest from the repo (the 2026-09-30 fff14f2 restructure
+    left 11 phantom entries and 7 unlisted files until this fix).
+
+    Returns a tuple of relative paths (str), not Path objects, matching
+    the original FORMAL_INPUTS contract.
+    """
+    import subprocess
+    try:
+        tracked = subprocess.check_output(
+            ["git", "ls-files"], cwd=ROOT, text=True
+        ).splitlines()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        tracked = []
+
+    docs = sorted(p for p in tracked if p.startswith("docs/") and p.endswith((".md", ".svg")))
+    libs = sorted(p for p in tracked if p.startswith("libraries/") and p.endswith(".kicad_mod"))
+    # Also include libraries/Custom.pretty/ and libraries/Production.pretty/
+    # explicitly in case git ls-files misses untracked-but-essential files.
+    for lib_dir in ("libraries/Custom.pretty", "libraries/Production.pretty"):
+        lib_path = ROOT / lib_dir
+        if lib_path.is_dir():
+            for f in sorted(lib_path.glob("*.kicad_mod")):
+                rel = f.relative_to(ROOT).as_posix()
+                if rel not in libs:
+                    libs.append(rel)
+    libs.sort()
+
+    return DESIGN_ROOT_FILES + tuple(docs) + tuple(libs)
+
+FORMAL_INPUTS = _derive_formal_inputs()
 
 VERIFICATION_TOOLS = (
     "tools/generate_manufacturing_preview.py",
