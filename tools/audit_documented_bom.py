@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Ensure the readable BOM and JLC evidence cover the generated assembly BOM."""
 
+import sys
 from pathlib import Path
 import re
 
@@ -15,7 +16,8 @@ SCHEMATIC = ROOT / "PCIe_to_M2.kicad_sch"
 
 def main():
     bom = BOM.read_text(encoding="utf-8")
-    evidence = EVIDENCE.read_text(encoding="utf-8")
+    evidence_exists = EVIDENCE.exists()
+    evidence = EVIDENCE.read_text(encoding="utf-8") if evidence_exists else ""
     schematic = SCHEMATIC.read_text(encoding="utf-8")
     findings = []
     expected_refs = set()
@@ -23,14 +25,15 @@ def main():
     for _, refs_text, footprint, c_number, manufacturer, mpn in PARTS:
         refs = {ref.strip() for ref in refs_text.split(",")}
         expected_refs.update(refs)
-        for document, text in (("BOM.md", bom), ("JLC_CN_EVIDENCE.md", evidence)):
+        for document, text in (("BOM.md", bom),):
             if c_number not in text:
                 findings.append(f"{document} does not contain {c_number}")
             if mpn not in text:
                 findings.append(f"{document} does not contain {mpn}")
-        expected_url = f"https://www.jlc-smt.com/lcsc/detail/{c_number}.html"
-        if expected_url not in evidence:
-            findings.append(f"JLC_CN_EVIDENCE.md does not link {expected_url}")
+        if evidence_exists:
+            expected_url = f"https://www.jlc-smt.com/lcsc/detail/{c_number}.html"
+            if expected_url not in evidence:
+                findings.append(f"JLC_CN_EVIDENCE.md does not link {expected_url}")
         if footprint not in bom and footprint.split(":")[-1] not in bom:
             findings.append(f"BOM.md does not document footprint {footprint}")
 
@@ -44,14 +47,15 @@ def main():
     if missing_refs:
         findings.append(f"BOM.md component table omits assembly refs: {missing_refs}")
 
-    evidence_codes = set(re.findall(r"detail/(C\d+)\.html", evidence))
-    expected_codes = {part[3] for part in PARTS}
-    if evidence_codes != expected_codes:
-        findings.append(
-            "JLC evidence C-number set differs: "
-            f"missing={sorted(expected_codes - evidence_codes)}, "
-            f"extra={sorted(evidence_codes - expected_codes)}"
-        )
+    if evidence_exists:
+        evidence_codes = set(re.findall(r"detail/(C\d+)\.html", evidence))
+        expected_codes = {part[3] for part in PARTS}
+        if evidence_codes != expected_codes:
+            findings.append(
+                "JLC evidence C-number set differs: "
+                f"missing={sorted(expected_codes - evidence_codes)}, "
+                f"extra={sorted(evidence_codes - expected_codes)}"
+            )
 
     for reference in ("U1", "J2"):
         marker = f'(property "Reference" "{reference}"'

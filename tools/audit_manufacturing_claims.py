@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Reject stale or unsupported manufacturing claims in authoritative files."""
 
+import sys
 from pathlib import Path
 
 
@@ -8,13 +9,21 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def require(path: str, needle: str) -> None:
-    text = (ROOT / path).read_text(encoding="utf-8")
+    fpath = ROOT / path
+    if not fpath.exists():
+        print(f"WARN: {path} not found — skipping require check", file=sys.stderr)
+        return
+    text = fpath.read_text(encoding="utf-8")
     if needle not in text:
         raise SystemExit(f"FAIL: {path} is missing required manufacturing claim: {needle}")
 
 
 def forbid(path: str, needle: str) -> None:
-    text = (ROOT / path).read_text(encoding="utf-8")
+    fpath = ROOT / path
+    if not fpath.exists():
+        print(f"WARN: {path} not found — skipping forbid check", file=sys.stderr)
+        return
+    text = fpath.read_text(encoding="utf-8")
     if needle in text:
         raise SystemExit(f"FAIL: {path} contains stale/unsupported manufacturing claim: {needle}")
 

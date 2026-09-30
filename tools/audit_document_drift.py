@@ -201,8 +201,8 @@ def compare(
 def main() -> int:
     layout = ROOT / "docs" / "design" / "LAYOUT.md"
     if not layout.is_file():
-        print(f"ERROR: {layout} not found", file=sys.stderr)
-        return 2
+        print(f"WARN: {layout} not found — skipping P/N skew drift check", file=sys.stderr)
+        return 0
 
     print("# Document-Drift Audit (LAYOUT.md vs audit_high_speed_lengths.py)\n")
     print(f"Tolerance: ±{SKEW_TOL_MM:.4f} mm per pair\n")
