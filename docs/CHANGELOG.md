@@ -17,7 +17,15 @@
 - `PCIe_to_M2.kicad_sch`：L1 值 3.3uH → 4.7uH，封装 CKST0603 → CKST0605，料号 C3002635 → C3002648
 - `PCIe_to_M2.kicad_pcb`：同上 + F.Fab 轮廓 7.4→7.5mm
 - `bom/jlc_preview_current/PCIe_to_M2_current_jlc_bom_preview.csv`：L1 条目更新
+- `bom/jlc_preview_current/PCIe_to_M2_current_front_cpl_raw.csv`：L1 条目更新
 - `docs/production/BOM.md`：更新 L1 规格、选型依据、风险记录
+- `docs/design/DESIGN.md`：更新 §6.5 选型依据、代价分析、首板测试项、换型记录
+- `docs/production/PRODUCTION.md`：BOM 表格 L1 行
+- `docs/production/JLC_ORDER_CHECKLIST.md`：MLCC 纹波风险说明、L1 换型历史
+- `docs/REFERENCE_CONNECTOR.md`：footprint 引用（3 处）
+- `README.md`：L1 规格表、封装引用
+- `docs/AUDIT_HISTORY.md`：R10 审计状态更新、r_c 假设说明
+- `docs/tracking/OPEN_ITEMS.md`：新增 J2 分流条目、L1 更新、R10 处理记录
 - `docs/CHANGELOG.md`：本条目
 
 ### 关键数据
