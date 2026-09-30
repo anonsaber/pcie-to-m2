@@ -25,7 +25,7 @@ KICAD_CLI = Path(os.environ.get(
 PARTS = [
     ("M.2 M-Key socket 4.2mm 67P right-angle", "J2", "Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195", "C601195", "UMAX", "91302-42-067RDM"),
     ("RT8296AHZSP 3A synchronous buck", "U1", "Production:RT8296AHZSP_SOP8_EP_Option1_JLC_C259730", "C259730", "Richtek", "RT8296AHZSP"),
-    ("3.3uH 6A Irms 9.5A Isat inductor", "L1", "Production:L_CKST0603_7p4x6p6_JLC_C3002635", "C3002635", "CENKER", "CKST0603-3.3uH/M"),
+    ("6.8uH 5.0A Irms 7.0A Isat inductor", "L1", "Production:L_CKST0605_7p5x6p6_JLC_C3002649", "C3002649", "CENKER", "CKST0605-6.8uH/M"),
     # 5th-audit round3 item ③: each of the 18 SMD passives now points at its own
     # project lib file Production:PCIE_M2_<REF>@20260916 (board instances migrated
     # in round 5). The 18 rows are split per-ref so the Footprint column and the
