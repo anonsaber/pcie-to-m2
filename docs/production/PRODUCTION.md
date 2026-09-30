@@ -8,7 +8,7 @@
 
 详细电源状态和测试记录维护在 `POWER_VALIDATION.md`。历史上被拒绝或替换的方向维护在 `../tracking/REJECTED_OPTIONS.md`。
 
-2026-09-03 已增加可重复运行的 RT8296A 平均模型和 PCIe Gen3 布线参数分析，见 `../verification/ELECTRICAL_SIMULATION_2026-09-03.md`。该分析是风险筛查，不是 Richtek SPICE、PCIe 眼图、实物性能或量产放行证据。
+2026-09-03 已增加可重复运行的 RT8296A 平均模型和 PCIe Gen3 布线参数分析，见 `../design/DESIGN.md §3`。该分析是风险筛查，不是 Richtek SPICE、PCIe 眼图、实物性能或量产放行证据。
 
 当前已经有用的内容：
 
