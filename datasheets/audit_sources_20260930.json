@@ -1,0 +1,55 @@
+{
+  "audit": "outputs/independent_audit_20260930_2228/INDEPENDENT_AUDIT.md",
+  "archived_at": "2026-09-30T22:42:29.098829+08:00",
+  "scope": "本轮独立审计引用的外部文件与原厂网页资料；不包含审计生成的计算、截图或结果。",
+  "entries": [
+    {
+      "path": "datasheets/umax/UMAX_91302-42-067RDM_official_drawing.pdf",
+      "source_url": "https://www.umaxconn.com/uploadfiles/2025/01/20250106152530955.pdf",
+      "reference_access_date": "2026-09-30",
+      "format": "pdf",
+      "note": "原厂完整产品图；用于核对定位孔、焊盘和插接基准。",
+      "sha256": "b9e4190425c4c7ecd7e57370f4dcaab426741e5c2df13d780c2566625eb83fdc",
+      "archive_action": "copied_exact_audit_reference"
+    },
+    {
+      "path": "datasheets/ti/TI_TIDRFT3_AMC_PCIE_schematic.pdf",
+      "source_url": "https://www.ti.com/lit/pdf/tidrft3",
+      "reference_access_date": "2026-09-30",
+      "format": "pdf",
+      "note": "TI 参考电路；用于核对 PCIe 差分及辅助信号接点。",
+      "sha256": "c37298b88c6b617bb02860777d210b89979e7f80bc922786693785cb0e2e1c0f",
+      "archive_action": "copied_exact_audit_reference"
+    },
+    {
+      "path": "datasheets/umax/UMAX_91302-42-067RDM_product_page_text_20260930.txt",
+      "source_url": "https://www.umaxconn.com/en/Products/91302-42-067RDM.html",
+      "reference_access_date": "2026-09-30",
+      "format": "webpage_text_snapshot",
+      "note": "原厂产品网页的可见文字快照；包含每触点 0.5 A 额定值。不是网页 HTML 或截图。",
+      "sha256": "ffb03e362e7764bd6d4642041c03c1c1a303f4d45f28cdcb3dbe818a3dd390b3",
+      "archive_action": "copied_exact_audit_reference"
+    },
+    {
+      "path": "datasheets/richtek/RT8296A_DS8296A-08.pdf",
+      "source_url": "https://www.richtek.com/assets/product_file/RT8296A/DS8296A-08.pdf",
+      "note": "已有文件与本轮原厂下载件逐字节一致，不另存副本。",
+      "sha256": "85858772535806811e8635ed58412c76f5a3448b11ec88dd3d21abf34c2f8b38",
+      "archive_action": "already_present"
+    },
+    {
+      "path": "datasheets/cenker/CENKER_CKST_series.pdf",
+      "source_url": null,
+      "note": "本轮引用的现有原厂资料；无需新增。",
+      "sha256": "e11506808f10e3bb6bd8bb2e4c3588ca51fdeacfc3ddaacae15e9dde726711e8",
+      "archive_action": "already_present"
+    },
+    {
+      "path": "datasheets/congatec/AN43_M.2_Pinout_Descriptions_and_Reference_Designs.pdf",
+      "source_url": null,
+      "note": "本轮引用的现有原厂资料；无需新增。",
+      "sha256": "227e80c8ac4d1c9016b7376c607cff8c76456d40552170521774a775f7fc2180",
+      "archive_action": "already_present"
+    }
+  ]
+}

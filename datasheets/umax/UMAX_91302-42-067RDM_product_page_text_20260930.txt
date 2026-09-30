@@ -1,0 +1,147 @@
+Dongguan UMAX Industrial Co., Ltd.Welcome！ | Service Hotline ：4008-757-663
+Online service
+English
+Home >Products > 91302-42-067RDM
+Products
+New product
+DDR DIMM Socket
+PCIE
+Mini PCIE
+M.2(NGFF)
+PCIE Harness
+MXM R/A SMT
+ISA SLOT
+SAS
+SFP
+ATX POW
+OBSOLETE
+Previous
+Next
+Product number：91302-42-067RDM
+
+M.2 NGFF, M.2 CONN, 4.2H, M Keying Code, 30u", BTB, 67 Position, 0.5mm Centerline
+
+Status：ActiveWill be discontinuedObsolete
+Connector system：Board to board
+Product type：M.2 NGFF
+Number of Positions：67
+Center line (Pitch)：0.5mm
+PCB mounting direction：Right angle
+Contact Mating Area Plating Material Thickness (µin):30
+View all features
+Digital Datasheet
+Features
+Documents
+
+Product Type Features
+
+Connector System
+
+Bus Type
+
+Product line
+
+Board to board
+
+M.2 NGFF
+
+91302
+
+Configuration Features
+
+Number of Positions
+
+Centerline(Pitch)
+
+Number of PCB Mount Retention Features :
+
+PCB Mount Orientation
+
+Termination Method to Printed Circuit Board :
+
+67
+
+0.5mm
+
+2
+
+Right angle
+
+SMT-SMD
+
+Electrical characteristics
+
+Operating Voltage (VAC)
+
+50
+
+Contact Features
+
+Contact Base Material :
+
+Contact Mating Area Plating Material :
+
+Contact Mating Area Plating Material Thickness (µin)
+
+Contact Current Rating (Max) (A)
+
+COPPER ALLOY
+
+GOLD
+
+30
+
+0.5
+
+Housing Features
+
+Housing Material
+
+Housing Color
+
+High Temperature Thermoplastic
+
+BLK
+
+Usage Conditions
+
+Operating Temperature Range (°C)
+
+-40 ~ 80
+
+About Us
+News Center
+Applications
+Related Links
+Products
+New product
+DDR DIMM Socket
+PCIE
+Mini PCIE
+M.2(NGFF)
+PCIE Harness
+MXM R/A SMT
+ISA SLOT
+SAS
+SFP
+ATX POW
+OBSOLETE
+About Us
+Company Profile
+Corporate Culture
+News Center
+Company News
+Industry News
+Contact us
+Service Hotline：
+4008-757-663
+Factory Address：
+No. 2 Huannan Road, Wusha community, Chang an Town, Dongguan City, Guangdong Province
+Shenzhen Office：
+205-208 Guangtian Building, Jiangxia Science and Technology Park, Shiyan Town, Bao'an District, Shenzhen City, Guangdong Province, China
+
+Follow WeChat public account
+
+AMapOfTheSite| PrivacyStatement
+
+Copyright 2020 © Dongguan UMAX Industrial Co., Ltd. all rights reserved 粤ICP备18159276号
