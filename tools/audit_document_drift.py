@@ -206,7 +206,6 @@ def main() -> int:
         return 0
 
     checks_executed = 0
-    checks_skipped = 0
 
     print("# Document-Drift Audit (DESIGN.md vs audit_high_speed_lengths.py)\n")
     print(f"Tolerance: ±{SKEW_TOL_MM:.4f} mm per pair\n")
@@ -250,22 +249,18 @@ def main() -> int:
 
     findings = compare(documented, measured)
     if findings:
-        print(f"Result: **FAIL** ({len(findings)} drift finding(s))\n")
+        checks_executed = len(documented)  # All documented pairs compared
+        print(f"Result: **FAIL** ({len(findings)} findings, {checks_executed} executed)\n")
         for f in findings:
             print(f"- {f}")
         return 1
 
     checks_executed = 9  # All nine pairs compared
-    coverage_note = ""
-    if checks_skipped > 0:
-        coverage_note = f", {checks_skipped} skipped"
     print(
-        f"Result: **PASS** ({checks_executed} checks executed{coverage_note}). "
+        f"Result: **PASS** ({checks_executed} checks executed). "
         "All nine pairs: documented and measured skew agree "
         f"within ±{SKEW_TOL_MM:.4f} mm."
     )
-    if checks_skipped > 0:
-        print(f"  Note: {checks_skipped} checks skipped due to missing source files")
     return 0
 
 
