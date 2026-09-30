@@ -713,7 +713,7 @@ J2 板上姿态：`(25.3500, 14.0000) rot 90.0°`。
 | `Custom:M2_2260_standoff_GND_H3` | H3 | 0 | 0 | 0 | 0.000000000 | 无 | 等价 |
 | `Custom:M3_NPTH_3.4mm` | H5 | 0 | 0 | 0 | 0.000000000 | 无 | 等价 |
 | `Custom:M3_NPTH_3.4mm` | H4 | 0 | 0 | 0 | 0.000000000 | 无 | 等价 |
-| `Production:L_CKST0605_7p5x6p6_JLC_C3002648` | **L1** | 0 | 0 | 0 | 0.000000000 | **F.Courtyard 1.519452 mm²** | 见 §3.5 |
+| `Production:L_CKST0605_7p5x6p6_JLC_C3002649` | **L1** | 0 | 0 | 0 | 0.000000000 | **F.Courtyard 1.519452 mm²** | 见 §3.5 |
 | `Production:PCIe_x8_mech_x4_active_edge_candidate` | J1 | 0 | 0 | 0 | 0.000000000 | 无 | 等价 |
 | `Production:RT8296AHZSP_SOP8_EP_Option1_JLC_C259730` | **U1** | 0 | 0 | 0 | 0.000000000 | **F.SilkS 0.629633 / F.Fab 1.777824 / F.Courtyard 1.209452 mm²** | 见 §3.5 |
 | `Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195` | J2 | 0 | 0 | 0 | 0.000000000 | 无 | 等价 |
@@ -752,7 +752,7 @@ J2 板上姿态：`(25.3500, 14.0000) rot 90.0°`。
 | `Custom:M3_NPTH_3.4mm` | 0.000000 | — | — | OK |
 | `Custom:PCIe_x4_edge_review` | 0.000000 | — | — | OK |
 | `Custom:SOIC-8-EP_buck_review` | 0.000000 | — | — | OK |
-| `Production:L_CKST0605_7p5x6p6_JLC_C3002648` | 0.000000 | — | — | OK |
+| `Production:L_CKST0605_7p5x6p6_JLC_C3002649` | 0.000000 | — | — | OK |
 | `Production:PCIe_x8_mech_x4_active_edge_candidate` | 0.000000 | — | — | OK |
 | `Production:RT8296AHZSP_SOP8_EP_Option1_JLC_C259730` | 0.000000 | — | — | OK |
 | `Production:TE_1-2199230-5_M2_M-Key_4.2mm_LCSC_C590854` | 0.000000 | — | — | OK |
@@ -773,7 +773,7 @@ J2 板上姿态：`(25.3500, 14.0000) rot 90.0°`。
 | `Custom:M2_M_Key_2280_socket_review` | 67 | `{0°: 67}` | 干净 |
 | `Custom:PCIe_x4_edge_review` | 64 | `{0°: 64}` | 干净 |
 | `Custom:SOIC-8-EP_buck_review` | 9 | `{0°: 9}` | 干净 |
-| `Production:L_CKST0605_7p5x6p6_JLC_C3002648` | 2 | `{0°: 2}` | 干净 |
+| `Production:L_CKST0605_7p5x6p6_JLC_C3002649` | 2 | `{0°: 2}` | 干净 |
 | `Production:PCIe_x8_mech_x4_active_edge_candidate` | 64 | `{0°: 64}` | 干净 |
 | `Production:RT8296AHZSP_SOP8_EP_Option1_JLC_C259730` | 9 | `{0°: 9}` | 干净 |
 | `Production:TE_1-2199230-5_M2_M-Key_4.2mm_LCSC_C590854` | 71 | `{0°: 71}` | 干净 |

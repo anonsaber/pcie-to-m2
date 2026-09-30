@@ -627,7 +627,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Production:L_CKST0605_7p5x6p6_JLC_C3002648"
+	(footprint "Production:L_CKST0605_7p5x6p6_JLC_C3002649"
 		(layer "F.Cu")
 		(uuid "3b681981-8c21-4e28-9ed7-8537f6bd7a6b")
 		(at 11.2 7.8)
@@ -643,7 +643,7 @@
 				)
 			)
 		)
-		(property "Value" "4.7uH 5.7A Irms / 8.0A Isat"
+		(property "Value" "6.8uH 5.0A Irms / 7.0A Isat"
 			(at 0 1.1 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -666,7 +666,7 @@
 				)
 			)
 		)
-		(property "Description" "4.7uH +/-20%, Irms 5.7A, Isat 8.0A, DCR 30mOhm max, 7.5x6.6x5.0mm max"
+		(property "Description" "6.8uH +/-20%, Irms 5.0A, Isat 7.0A, DCR 44mOhm max, 7.5x6.6x5.0mm max"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -677,7 +677,7 @@
 				)
 			)
 		)
-		(property "JLCPCB" "C3002648"
+		(property "JLCPCB" "C3002649"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
