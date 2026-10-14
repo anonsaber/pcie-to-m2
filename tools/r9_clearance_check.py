@@ -7,8 +7,12 @@
   矩形 x[24.275,25.925] y[1.50,23.00]  vs  /+12V 对角线 (23.75,21.25)->(21.75,23.25) w=0.80
   应得几何距离 0.525 mm，减半宽 0.40 => 净距 +0.125 mm
 """
-import pcbnew
 import math
+
+from kicad_runtime import ensure_pcbnew
+
+ensure_pcbnew()
+import pcbnew
 
 M = 1e6
 BOARD = "PCIe_to_M2.kicad_pcb"

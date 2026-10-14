@@ -25,6 +25,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+from kicad_runtime import ensure_pcbnew
+
+ensure_pcbnew()
 import pcbnew
 
 CELL = 1_000_000  # nm per mm

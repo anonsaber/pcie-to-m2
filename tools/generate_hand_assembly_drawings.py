@@ -12,13 +12,12 @@ import tempfile
 from pathlib import Path
 
 
+from kicad_runtime import kicad_cli
+
 ROOT = Path(__file__).resolve().parents[1]
 PCB = ROOT / "PCIe_to_M2.kicad_pcb"
 OUT = ROOT / "docs/assets/assembly"
-KICAD_CLI = Path(os.environ.get(
-    "PCIE_M2_KICAD_CLI",
-    "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli",
-))
+KICAD_CLI = kicad_cli()
 
 EXPECTED_REFS = {
     "C1", "C2", "C3", "C4", "CBOOT1", "CCOMP1", "CIN1", "CIN2",

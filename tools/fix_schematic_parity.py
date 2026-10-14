@@ -39,6 +39,8 @@ import uuid
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from kicad_runtime import kicad_cli
+
 ROOT_PREFIX = "/"
 
 # J1 判定依据：PCB 金手指属于 PCB 自身结构，不是采购件 → 原理图侧排除 BOM；
@@ -154,7 +156,7 @@ def parse_schematic_flags(sch_text: str) -> dict[str, dict]:
 
 def export_netlist(sch: Path, out: Path) -> None:
     subprocess.run(
-        ["kicad-cli", "sch", "export", "netlist", "--format", "kicadxml", "-o", str(out), str(sch)],
+        [str(kicad_cli()), "sch", "export", "netlist", "--format", "kicadxml", "-o", str(out), str(sch)],
         check=True,
         capture_output=True,
     )

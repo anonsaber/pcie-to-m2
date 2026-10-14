@@ -4,22 +4,11 @@
 from pathlib import Path
 import argparse
 import math
-import os
-import sys
 
 
-KICAD_PYTHON = Path(
-    "/Applications/KiCad/KiCad.app/Contents/Frameworks/"
-    "Python.framework/Versions/3.9/bin/python3.9"
-)
-KICAD_SITE = Path(
-    "/Applications/KiCad/KiCad.app/Contents/Frameworks/"
-    "Python.framework/Versions/3.9/lib/python3.9/site-packages"
-)
-if os.environ.get("PCIE_M2_KICAD_PYTHON") != "1":
-    env = dict(os.environ, PCIE_M2_KICAD_PYTHON="1")
-    os.execve(str(KICAD_PYTHON), [str(KICAD_PYTHON), *sys.argv], env)
-sys.path.insert(0, str(KICAD_SITE))
+from kicad_runtime import ensure_pcbnew
+
+ensure_pcbnew()
 
 import pcbnew  # noqa: E402
 from kicad_net_names import find_net, net_of

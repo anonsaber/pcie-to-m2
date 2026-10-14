@@ -27,6 +27,9 @@ import os
 import re
 import sys
 
+from kicad_runtime import ensure_pcbnew
+
+ensure_pcbnew()
 import pcbnew
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

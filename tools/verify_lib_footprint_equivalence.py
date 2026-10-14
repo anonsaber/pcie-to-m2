@@ -8,8 +8,9 @@ REPO = "/home/okabe/Repo/pcie-to-m2"
 BOARD = os.path.join(REPO, "PCIe_to_M2.kicad_pcb")
 TOL = 1e-7
 
-if not os.environ.get("PCIE_M2_KICAD_PYTHON"):
-    sys.path.insert(0, "/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/lib/python3.9/site-packages")
+from kicad_runtime import ensure_pcbnew
+
+ensure_pcbnew()
 import pcbnew  # noqa
 
 # 目标：18 个新转存（Production:PCIE_M2_<REF>@20260916）+ 5 个既有本地封装

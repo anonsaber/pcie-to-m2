@@ -23,8 +23,9 @@ LIB_DIR = os.path.join(REPO, "libraries", "Production.pretty")
 LIB_NAME = "UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195"
 TOL_MM2 = 1e-9
 
-if not os.environ.get("PCIE_M2_KICAD_PYTHON"):
-    sys.path.insert(0, "/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/lib/python3.9/site-packages")
+from kicad_runtime import ensure_pcbnew
+
+ensure_pcbnew()
 import pcbnew  # noqa: E402
 
 fails = []

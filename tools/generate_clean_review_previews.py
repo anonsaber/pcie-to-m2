@@ -6,7 +6,9 @@ import argparse
 import re
 import subprocess
 
-KICAD_CLI = Path("/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli")
+from kicad_runtime import kicad_cli
+
+KICAD_CLI = kicad_cli()
 
 
 def export_svg(board, output, layers, mirror=False):
