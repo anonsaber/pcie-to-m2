@@ -145,10 +145,28 @@
 
 ---
 
+## 2026-10-14 KiCad 运行时跨平台迁移（工具链，非板级设计）
+
+- **背景**：57 个 `tools/*.py` 脚本各自复制 macOS 硬编码路径的 boot 块（`os.execve` + `sys.path.insert`），在 Linux 上必须手工设置 `PCIE_M2_KICAD_PYTHON=1`、`PCIE_M2_KICAD_CLI`、`PCIE_M2_KICAD_SYMBOLS` 三个环境变量才能跑。
+- **改法**：新增 `tools/kicad_runtime.py` 作为唯一探测源（`ensure_pcbnew()` 4 步 / `kicad_cli()` 3 步，全部 fail-closed），各脚本改为 `import` 后调用。逃生舱环境变量**全部保留且优先级不变**。
+- **迁移范围**：16 道 `AUDITS` 门禁 + 51 个生成/布线路由脚本，共 66 个文件；另补齐 5 处历史遗漏（4 个裸 `import pcbnew`、1 处 `"kicad-cli"` 字面量）。
+- **审查发现并修复的 P1**：
+  - `find_spec()` 只证明模块**可解析**，不能证明 native C 扩展能加载 —— 已改为真实 `import pcbnew`，否则残缺/ABI 不匹配的 pcbnew 会绕过自带 Python 回退分支。
+  - `Versions/*/bin/python3*` glob 会选中 `python3.11-config` 等配置工具 —— 已加 `"-config"` 排除 + 可执行位检查。
+- **不改的东西**：所有板级设计、审计阈值、锁定值、坐标、DRC/阻抗参数一律未动；`audit_external_pinmap.py` 的 `_find_symbol_dir()` macOS 路径保留（那是符号库回退，不是 boot 块）。
+- **验证**：`env -u PCIE_M2_KICAD_PYTHON -u PCIE_M2_KICAD_CLI -u PCIE_M2_KICAD_SYMBOLS -u PCIE_M2_KICAD_ROOT` 下 **16/16 门禁 PASS**；82 个 `tools/*.py` `py_compile` 全通过。`PRODUCTION.md` §1.1 的「Linux 需 3 个环境变量」指引已改为自动探测说明，`AUDITS` 计数 15→16、行区间 30–46→29–46。
+- **审查方式**：独立 sub-agent 静态复核 + 临时 fixture 复现 P1（构造 `ImportError` 包装器与 `python3.11-config` fixture），macOS 原生执行未测。
+
+---
+
 ## 提交链
 
 | 提交 | 主题 |
 |---|---|
+| `3d7e51a` | tools: migrate remaining 51 generator/routing scripts to kicad_runtime |
+| `17fca64` | tools: add kicad_runtime.py cross-platform runtime and migrate gate scripts |
+| `cf5126d` | docs: 裁决不发出 UMAXCONN 索取邮件，触点电阻改由首板实测收口 |
+| `1d6ada4` | phase2j: 落第 16 门 audit_announce_invariants（声明包 5 条不变量，白名单量级） |
 | `bd36ae8` | docs: 更新 CHANGELOG.md #6 条目 |
 | `be976aa` | docs: 更新过时的 L1 电感引用 |
 | `2d245d2` | docs: 更新 R10 审计状态，明确 r_c 假设 |
@@ -165,3 +183,4 @@
 | `80e863c` | R9-⑤ 调研结论 |
 | `b06b748` | CHANGELOG.md |
 | `9a5fd3d` | DOC_CLASSIFICATION.md |
+| `cf5126d` | docs: 裁决不发出 UMAXCONN 索取邮件，接触电阻改由首板实测收口 |
