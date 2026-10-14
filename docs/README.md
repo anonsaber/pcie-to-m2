@@ -8,7 +8,7 @@
 
 ---
 
-## 1. 当前活跃文档（11 个文件）
+## 1. 当前活跃文档（12 个文件）
 
 ### 根目录
 
@@ -16,7 +16,7 @@
 | --- | --- |
 | `README.md` | **本文件**：文档总入口、目录职责、阅读顺序与完整索引。 |
 | `CHANGELOG.md` | **变更记录**：日期 + 序号 + 标题，记录关键决策、变更和调研结论。 |
-| `AUDIT_HISTORY.md` | **外部审计历史**：合并 9 轮审计的关键发现、决策和提交链。 |
+| `AUDIT_HISTORY.md` | **外部审计历史**：合并 6 轮审计（round4/5/6/7/9/10）的关键发现、决策和提交链。 |
 | `REFERENCE_MATRIX.md` | 外部标准、数据手册、连接器、器件和制造资料的参考矩阵。 |
 | `REFERENCE_CONNECTOR.md` | **连接器取证汇总**：H3 2260 挂载、J2 land pattern、PEDET 方向、J2 库修复。 |
 | `REFERENCE_SCHEMATIC.md` | **原理图一致性取证汇总**：parity 修复（170→0）、独立审查报告对照。 |
@@ -34,6 +34,7 @@
 | `PRODUCTION.md` | 嘉立创制造方案、生产就绪度、BOM/CPL、Gerber、金手指与下单前检查。 |
 | `BOM.md` | 当前正式 BOM、Buck 电源设计、封装核对、JLC/LCSC 采购策略与风险。 |
 | `JLC_ORDER_CHECKLIST.md` | 实际下单参数、优惠券条件、四层 Gerber 映射、禁止替代规则。 |
+| `IMPEDANCE_REQUIREMENTS.md` | 受控阻抗要求：层叠（`JLC04161H-3313`）、板厚、铜厚、线宽与公差。 |
 
 ### tracking/
 
