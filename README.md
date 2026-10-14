@@ -40,13 +40,13 @@
 
 1. 本 README：理解项目是什么、当前走到哪里；
 2. `docs/tracking/OPEN_ITEMS.md`：只看真正阻塞下单的事项；
-3. `docs/production/PRODUCTION.md §3`：选择嘉立创 SMT 可拆工艺边或人工装配路线；
+3. `docs/production/PRODUCTION.md §6`：选择嘉立创 SMT 可拆工艺边或人工装配路线；
 4. `docs/production/JLC_ORDER_CHECKLIST.md`：查看每个料号和金手指结论的国内嘉立创证据；
 5. `docs/production/PRODUCTION.md §4`：查看金手指斜边、内层禁铜和绝对禁止事项；
 6. `docs/design/DESIGN.md`：查看完整电气与机械要求；
 7. `docs/REFERENCE_SCHEMATIC.md`：查看位号、机械对象、制造层表达、跨 EDA 导入和证据分级的硬规则；
-8. `docs/design/DESIGN.md §3`：电源架构、RT8296A 降压电路和首板到货后的实测步骤；
-9. `docs/design/DESIGN.md §3`：电源平均模型与 PCIe 参数分析、结果和适用边界。
+8. `docs/design/DESIGN.md §6`：电源架构、RT8296A 降压电路和首板到货后的实测步骤；
+9. `docs/design/DESIGN.md §6`：电源平均模型与 PCIe 参数分析、结果和适用边界。
 
 项目以 `PCIe_to_M2.kicad_sch` 和 `PCIe_to_M2.kicad_pcb` 为正式设计。文档解释设计意图，BOM/CPL 告诉贴片厂购买和放置什么，Gerber/预览图属于可重新生成结果，不能反过来替代正式设计。
 
@@ -112,18 +112,17 @@
 | `README.md` | 项目简介、规格、主要器件、正式文件入口、仓库结构和维护规则。 |
 | `docs/README.md` | `docs/` 的文档总入口：目录职责、命名对照、建议阅读顺序与完整文件索引。 |
 | `docs/design/DESIGN.md` | 电气设计规格、机械约束、PCIe/M.2 引脚映射、供电预算和验收条件。 |
-| `docs/design/DESIGN.md §5` | 层叠、阻抗、差分对、回流路径、布线、DRC 和 J1/DXF 同步规则。 |
+| `docs/design/DESIGN.md §4` | 层叠、阻抗、差分对、回流路径、布线、DRC 和 J1/DXF 同步规则。 |
 | `docs/REFERENCE_SCHEMATIC.md` | 位号与对象命名、机械/电气对象分离、制造层表达、跨 EDA 导入和证据化放行规则。 |
 | `docs/REFERENCE_SCHEMATIC.md §2.2` | M.2 2260→2280 转接件：99.3 mm 板框、2260 支撑、两个 M3 孔和 2280 打印转接件的尺寸接口。 |
 | `docs/production/BOM.md` | 当前正式 BOM、Buck 电源设计、封装核对、JLC/LCSC 采购策略和风险。 |
 | `docs/production/PRODUCTION.md` | 嘉立创制造方案、生产就绪度、BOM/CPL、Gerber、金手指和下单前检查。 |
 | `docs/production/JLC_ORDER_CHECKLIST.md` | 嘉立创实际下单参数、优惠券条件、四层 Gerber 映射、禁止替代规则和最终提交前检查。 |
 | `docs/production/JLC_ORDER_CHECKLIST.md` | 嘉立创国内站元件/工艺证据、逐料号参数、J1 人工确认问题和首板放行边界。 |
-| `docs/archive/abandoned_routes/README.md` | 已废弃层叠、旧在线 CAM 和一次性机械修改记录的索引；归档内容不得作为当前生产输入。 |
-| `docs/design/DESIGN.md §3` | 电源架构、理论计算、原型测试计划、实测数据和电源验证结论。 |
-| `docs/design/DESIGN.md §3` | 可复现的 RT8296A 平均模型、PCIe Gen3 参数分析及不能替代的验证项目。 |
-| `docs/production/PRODUCTION.md §3` | 嘉立创 SMT 可拆工艺边与人工装配两条首板技术路线、在线检查结果和各自 PASS 条件。 |
-| `docs/production/PRODUCTION.md §3` | 可直接交给焊接人员的首板人工装配手册，包含 21 个贴装位号、定位图、极性、DNP 禁装规则和首次上电检查。 |
+| `docs/design/DESIGN.md §6` | 电源架构、理论计算、原型测试计划、实测数据和电源验证结论。 |
+| `docs/design/DESIGN.md §6` | 可复现的 RT8296A 平均模型、PCIe Gen3 参数分析及不能替代的验证项目。 |
+| `docs/production/PRODUCTION.md §6` | 嘉立创 SMT 可拆工艺边与人工装配两条首板技术路线、在线检查结果和各自 PASS 条件。 |
+| `docs/production/PRODUCTION.md §6` | 可直接交给焊接人员的首板人工装配手册，包含 21 个贴装位号、定位图、极性、DNP 禁装规则和首次上电检查。 |
 | `docs/tracking/OPEN_ITEMS.md` | 首板下单阻塞项与首板后量产验证关卡的单一清单。 |
 | `docs/AUDIT_HISTORY.md` | 已淘汰、替换、拒绝和未进入正式设计的历史方案及其影响。 |
 | `docs/REFERENCE_SCHEMATIC.md` | 原理图/PCB 网络交叉检查、PCB-only 对象和元数据差异记录。 |
@@ -186,7 +185,7 @@
 | `PCIe_to_M2.trace_pcb` / `.backup` | PCB 追踪/协作辅助状态及备份。 |
 | `PCIe_to_M2.trace_sch` / `.backup` | 原理图追踪/协作辅助状态及备份。 |
 
-`outputs/` 中只保存本地生成结果，整个目录不提交 Git。正式阻抗要求保存在 `docs/production/PRODUCTION.md`，不再依赖工作簿生成脚本。`simulation/` 中同样只保存本地生成结果；仿真脚本和可读结论分别保存在 `tools/` 与 `docs/verification/`，需要提交 Git。
+`outputs/` 中只保存本地生成结果，整个目录不提交 Git。正式阻抗要求保存在 `docs/production/PRODUCTION.md`，不再依赖工作簿生成脚本。`simulation/` 中同样只保存本地生成结果；仿真脚本保存在 `tools/`（`analyze_pcie_gen3_channel.py`、`simulate_rt8296a_power.py`），可读结论记录在 `docs/design/DESIGN.md §6`，需要提交 Git。
 
 ## 生成物和工作流
 

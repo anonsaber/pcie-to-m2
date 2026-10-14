@@ -1,6 +1,6 @@
 # PCIe x4 转 M.2 M-Key — 设计规范
 
-本文档仅描述当前正式设计。历史布线、布局、器件和层方案记录在 `../AUDIT_HISTORY.md` 中；电源理论、测试条件和测量结果记录在 `DESIGN.md §3` 中。
+本文档仅描述当前正式设计。历史布线、布局、器件和层方案记录在 `../AUDIT_HISTORY.md` 中；电源理论、测试条件和测量结果记录在 `DESIGN.md §6` 中。
 
 ## 1. 概述
 
@@ -98,7 +98,7 @@
 - 将其视为精简原型目标，而不是对所有高功率 NVMe SSD 或所有高功率无线模块的保证。
 - 当前预期的 M.2 MT7916 方向按约 `9W` 最大功率处理；M.2 类参考资料给出的建议供电为 `3A`、最低供电指导为 `2.5A`。电路板设计目标保持为 `3A`；参见第 6 节（电源预算）。
 - 在将 MT7916 方案放行量产之前，必须进行满负载 Wi-Fi 发射和热测试；该测试不阻塞首板下单。
-- 3 A 电源轨是第一原型的设计目标，不是已测量结果或量产保证。将所有启动、纹波、瞬态、电压降和热结果记录在 `DESIGN.md §3` 中。
+- 3 A 电源轨是第一原型的设计目标，不是已测量结果或量产保证。将所有启动、纹波、瞬态、电压降和热结果记录在 `DESIGN.md §6` 中。
 - 包含降压（buck）设计所需的本地输入和输出电容。
 - 除非后续电源设计明确需要，否则不要在审查布局中放置醒目的大型大容量电容（bulk capacitor）占位符。
 - 在连接器附近加入 M.2 插座的本地去耦。
@@ -119,7 +119,7 @@
 ### 设计控制
 
 - 电气引脚映射由第 5 节（引脚映射）控制。未经先更新该节，PCB 布线不得有意改变通道顺序、P/N 极性或边带行为。
-- PCB 布线和布局约束由本文档 §5 控制。
+- PCB 布线和布局约束由本文档 §4（电气要求，含 PCB 实现）和 §5.5（布线规则）控制。
 
 ## 5. 引脚映射
 
@@ -306,7 +306,7 @@ I_L,peak = 3.0 + 1.04 / 2 ≈ 3.52 A
 
 - **环路相位裕量一阶不变**：`f_c / f_LC = √(V_in·C/(C1·C2)) = 3.464`，L 不出现在该式中，`2.2–10 µH` 各档完全恒定，双极点相位恒 `−147.8°`。唯一 L 依赖项经补偿零点 `f1 = 1/(2π·13 kΩ·3.3 nF) = 3.71 kHz` 进入相位裕量，`arctan(f_c/f1)` 随 f_c 上升给 6.8 µH **+3.4°，方向有利**。绝对相位裕量受驱动延迟、PCB 寄生与 ESR 零点影响，纸面不可判定，须仿真或实测（见 6.5.3 第 1 项）。
 - **COUT 纹波电流无厂商额定值可对照**：TDK `C2012X5R1C226KT000E` 与 CCTC `TCC1206X7R106K500HT` 原厂数据手册全文检索 `ripple / Irms / vibrat / piezo / sonic / fatigue / ESL / Q value` **命中数均为 0**，LCSC 页面无该字段。热余量充足（取最坏 100 mΩ ESR、单颗失效 0.432 A 亦仅 18.9 mW，比 0805 实际耗散能力低 1–2 个数量级）。真实失效机理为 MLCC 压电振动疲劳（介质反复挠曲 → 内部裂纹 → 容量/ESL 漂移），同样无额定值，**纸面关不掉**。
-- **CIN 0.680 A/颗 为 6.8µH 下的存量条件**：CIN 纹波主项 `I_load·√(D(1−D)) = 1.340 A` 总量与 L 无关，与 `DESIGN.md §3` 独立记录的 1.340 A 互验；L 依赖项仅占总量的 0.6 %→2.9 %。现装 6.8 µH 时 CIN 跑 0.680 A RMS。
+- **CIN 0.680 A/颗 为 6.8µH 下的存量条件**：CIN 纹波主项 `I_load·√(D(1−D)) = 1.340 A` 总量与 L 无关，与 `DESIGN.md §6` 独立记录的 1.340 A 互验；L 依赖项仅占总量的 0.6 %→2.9 %。现装 6.8 µH 时 CIN 跑 0.680 A RMS。
 - **电感 ESL 因感量不同可能改变**：数据手册未公布，高频噪声/EMI 可能位移，纸面不可判定，随首板实测观察。
 - **对外声明口径：** 本卡目标设备按**持续取电 ≤ 3 A** 设计、超 `3 A` 不做保证，见 `../../announce/04-power-budget.md`（声明 04）。
 
@@ -327,7 +327,7 @@ I_L,peak = 3.0 + 1.04 / 2 ≈ 3.52 A
 - **原理图**：L1 的 Value（`3.3uH 6A Irms / 9.5A Isat` → `6.8uH 5.0A Irms / 7.0A Isat`）、Description、JLCPCB 料号（C3002635 → C3002649）、料号注释。符号本身不变。
 - **PCB**：L1 footprint 实例的 Value / Description / JLCPCB 与库引用。F.Fab 轮廓 `7.4 → 7.5 mm`（非生产层）。**焊盘几何零改动**（两焊盘 `2.35 × 3.5 mm`，位置不变），SW 走线路径与宽度不变。
 - **库**：`Production:L_CKST0603_7p4x6p6_JLC_C3002635` → `Production:L_CKST0605_7p5x6p6_JLC_C3002649`。库文件名含料号，同步重命名以避免库名指向旧料的失实引用；`pads` 定义未改动（焊盘几何完全相同）。
-- **BOM/CPL**：`../production/BOM.md`、`tools/generate_jlc_bom_cpl.py` 的 PARTS 表、`../production/JLC_ORDER_CHECKLIST.md`、`../production/PRODUCTION.md §3`、`../production/PRODUCTION.md`、`DESIGN.md §3`、`../REFERENCE_MATRIX.md`、`README.md`。
+- **BOM/CPL**：`../production/BOM.md`、`tools/generate_jlc_bom_cpl.py` 的 PARTS 表、`../production/JLC_ORDER_CHECKLIST.md`、`../production/PRODUCTION.md §6`、`../production/PRODUCTION.md`、`DESIGN.md §6`、`../REFERENCE_MATRIX.md`、`README.md`。
 - **取证依据**：`../AUDIT_HISTORY.md 第十轮`（R10-① 限流余量分析）、`../CHANGELOG.md #6`。
 - **验收**：ERC `0` / DRC `0 error 0 violation` / 全套 audit `15/15 PASS`；网表 diff 与铜层 diff 须为零（本换型不改网络拓扑、不改铜）。
 
@@ -371,7 +371,7 @@ I_L,peak = 3.0 + 1.04 / 2 ≈ 3.52 A
 - J1 机械规则和 DXF 同步策略：`../REFERENCE_CONNECTOR.md §2-§3`（含 H6/H7 端别、J2 land pattern）
 - J1 制造和 JLCPCB 生产计划：`../production/PRODUCTION.md`
 - 采购策略和 BOM：`../production/BOM.md`
-- 电源架构、理论、原型测试和测量：`DESIGN.md §3`
+- 电源架构、理论、原型测试和测量：`DESIGN.md §6`
 - 已拒绝和替换的历史方案：`../AUDIT_HISTORY.md`
 - EDA 互操作规则：`../REFERENCE_SCHEMATIC.md §1`（parity 一致性）
 - 参考平面连续性评估：`../REFERENCE_SCHEMATIC.md §3`（含 PET3 In1 +12V 跨层问题）
