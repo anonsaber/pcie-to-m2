@@ -3,35 +3,15 @@
 
 from pathlib import Path
 import argparse
-import os
+
 import subprocess
-import sys
 import tempfile
 import xml.etree.ElementTree as ET
 
+from kicad_runtime import ensure_pcbnew, kicad_cli
 
-KICAD_ROOT = Path("/Applications/KiCad/KiCad.app/Contents")
-# Allow overriding kicad-cli on non-macOS hosts (mirrors the
-# PCIE_M2_KICAD_PYTHON escape hatch below; default is unchanged).
-KICAD_CLI = Path(
-    os.environ.get("PCIE_M2_KICAD_CLI", str(KICAD_ROOT / "MacOS" / "kicad-cli"))
-)
-KICAD_PYTHON = (
-    KICAD_ROOT / "Frameworks/Python.framework/Versions/3.9/bin/python3.9"
-)
-KICAD_SITE = (
-    KICAD_ROOT
-    / "Frameworks/Python.framework/Versions/3.9/lib/python3.9/site-packages"
-)
-if os.environ.get("PCIE_M2_KICAD_PYTHON") != "1":
-    if not KICAD_PYTHON.exists():
-        raise SystemExit(
-            "KiCad Python not found. Run this audit on a machine with KiCad installed: "
-            f"{KICAD_PYTHON}"
-        )
-    env = dict(os.environ, PCIE_M2_KICAD_PYTHON="1")
-    os.execve(str(KICAD_PYTHON), [str(KICAD_PYTHON), *sys.argv], env)
-sys.path.insert(0, str(KICAD_SITE))
+ensure_pcbnew()
+KICAD_CLI = kicad_cli()
 
 import pcbnew  # noqa: E402
 

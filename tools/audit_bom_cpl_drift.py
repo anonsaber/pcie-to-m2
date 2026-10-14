@@ -40,8 +40,10 @@ import sys
 import tempfile
 from pathlib import Path
 
+from kicad_runtime import kicad_cli
+
 ROOT = Path(__file__).resolve().parent.parent
-KICAD_CLI = Path("/usr/bin/kicad-cli")
+KICAD_CLI = kicad_cli()
 PCB = ROOT / "PCIe_to_M2.kicad_pcb"
 SAVED_CPL = ROOT / "bom" / "jlc_preview_current" / "PCIe_to_M2_current_jlc_cpl_preview.csv"
 SNAPSHOT_JSON = ROOT / "bom" / "jlc_preview_current" / "PCIe_to_M2_current_local_bom_cpl_check.json"

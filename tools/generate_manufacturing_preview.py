@@ -18,11 +18,10 @@ import tempfile
 import zipfile
 
 
+from kicad_runtime import kicad_cli
+
 ROOT = Path(__file__).resolve().parents[1]
-KICAD_CLI = Path(os.environ.get(
-    "PCIE_M2_KICAD_CLI",
-    "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli",
-))
+KICAD_CLI = kicad_cli()
 PCB = ROOT / "PCIe_to_M2.kicad_pcb"
 SCH = ROOT / "PCIe_to_M2.kicad_sch"
 PRO = ROOT / "PCIe_to_M2.kicad_pro"
@@ -92,6 +91,7 @@ def _derive_formal_inputs() -> tuple[str, ...]:
 FORMAL_INPUTS = _derive_formal_inputs()
 
 VERIFICATION_TOOLS = (
+    "tools/kicad_runtime.py",
     "tools/generate_manufacturing_preview.py",
     "tools/generate_jlc_bom_cpl.py",
     "tools/export_mechanical_dxf.py",

@@ -110,9 +110,7 @@ def run_length_audit() -> dict[str, float] | None:
         return None
 
     env = dict(os.environ)
-    env.setdefault("PCIE_M2_KICAD_PYTHON", "1")
-    if not env.get("PCIE_M2_KICAD_CLI"):
-        env["PCIE_M2_KICAD_CLI"] = "/usr/bin/kicad-cli"
+    # 保留用户显式设置的 PCIE_M2_KICAD_PYTHON，但不自动添加：让子进程自行探测
 
     try:
         proc = subprocess.run(
