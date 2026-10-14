@@ -45,9 +45,12 @@ PLANE_CLEARANCE_MM = 0.20
 # 2026-09-14: the former ("+12V", "PER3_N") record (0.010 mm allowance) is
 # retired.  It was keyed to PER3_N while the live screen reported the 0.007 mm
 # miss against the F.Cu PET3_N fan-out, and the whole +12V east loop has since
-# been relocated clear of the PCIe fan-out (option 1 of
-# docs/design/REFERENCE_PLANE_CONTINUITY_EVALUATION.md, implemented by
-# tools/reroute_12v_clear_pet3_fanout.py).  No +12V/high-speed pair deviates now,
+# been relocated clear of the PCIe fan-out (option 1 of the former
+# docs/design/REFERENCE_PLANE_CONTINUITY_EVALUATION.md — that file was
+# removed in `fff14f2`; recover it with
+# `git log --oneline -1 -- docs/design/REFERENCE_PLANE_CONTINUITY_EVALUATION.md`
+# then `git show fff14f2^:docs/design/REFERENCE_PLANE_CONTINUITY_EVALUATION.md`,
+# implemented by tools/reroute_12v_clear_pet3_fanout.py).  No +12V/high-speed pair deviates now,
 # so the allowance is no longer needed.  See docs/tracking/OPEN_ITEMS.md.
 ACCEPTED_PROXIMITY = {
     ("DAS_DSS#", "PET3_N"): (

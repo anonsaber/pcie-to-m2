@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """归档复测：SW 节点走线与 RPEDET1 上拉取电的几何度量。
 
-本脚本只读 PCB，不修改任何设计文件。用于 `docs/archive/declined_optimizations/`
-归档文档中的全部数值复现：
+本脚本只读 PCB，不修改任何设计文件。用于已归档文档（已于 `04e275a`
+删除，可用 `git log --oneline -- docs/archive/declined_optimizations/` 追溯）
+中的全部数值复现：
 
   * `/SW` 网络：总长、按层长度、过孔数、分段明细、连接的焊盘；
   * `x∈[3.2,7.2] y∈[9.2,15.6]` 的 F.Cu 走廊占用扫描（评估「SW 改正面」的让位空间）；

@@ -14,7 +14,9 @@ east boundary x ~ 77.65) and the PET3 fan-out climbs to J1 through the very
 same vertical channel, so the old 45-degree diagonal unavoidably sat directly
 under the pair.
 
-A three-option evaluation (docs/design/REFERENCE_PLANE_CONTINUITY_EVALUATION.md)
+A three-option evaluation (the former
+docs/design/REFERENCE_PLANE_CONTINUITY_EVALUATION.md, removed in `fff14f2` —
+recover via `git show fff14f2^:docs/design/REFERENCE_PLANE_CONTINUITY_EVALUATION.md`)
 compared (1) relocating the +12V rail, (2) re-routing the PER3+PET3 fan-out and
 (3) recording a conditional accepted risk.  Option 1 was chosen and approved:
 it touches a single power net, leaves every PCIe lane length (and therefore

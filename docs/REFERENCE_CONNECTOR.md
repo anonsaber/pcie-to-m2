@@ -5,6 +5,8 @@
 - 性质：**只读取证**（报告本身未改动板子/封装/图纸；整改另见任务 `01a0a071`）
 - 源 PDF 已入库：`vendor/Foxconn_317-0000-2273_M2_NGFF_connector_customer_drawing.pdf`、`vendor/Viking_M2_80mm_SMI_SM2246XT_module_drawing.pdf`
 
+> 本文件合并 5 份取证报告。正文中的 `extracts/…` 路径均指 `docs/reference/` 下各子目录的取证文件，这些子目录已统一归档至 git 历史（`04e275a` 删除）；取证结论已固化于本文件，原始文件可用 `git log --oneline -- docs/reference/` 追溯。
+
 ## 0. 一行裁决
 
 > **H3 应为 `(85.1000, 14.0000)`**；原值 `(84.0000, 14.0000)` 沿模块轴偏短 **1.10 mm**。

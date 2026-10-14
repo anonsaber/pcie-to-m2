@@ -115,6 +115,10 @@
 
 ## 4. 验收证据
 
+> 本节引用的 `extracts/…` 路径均指 `docs/reference/schematic_parity_fix/extracts/`，该目录已随
+> `docs/reference/` 一并归档至 git 历史（`04e275a` 删除）。取证结论已固化于本文件，文件可用
+> `git log --oneline -- docs/reference/schematic_parity_fix/extracts/` 追溯。
+
 ### 4.1 parity 四类计数
 
 ```

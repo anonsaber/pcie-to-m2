@@ -1048,8 +1048,10 @@ def route_tx_all(board):
     # (74.75,20.75)-(79.25,25.25), which left the pair without a continuous GND
     # reference (audit_reference_continuity.py, centerline 0.000).  On 2026-09-14
     # the rail was relocated to pass below the fan-out at y=19.50 (option 1 of
-    # docs/design/REFERENCE_PLANE_CONTINUITY_EVALUATION.md; see
-    # tools/reroute_12v_clear_pet3_fanout.py), so the fan-out now references a
+    # the former docs/design/REFERENCE_PLANE_CONTINUITY_EVALUATION.md, removed in
+    # `fff14f2` — recover via
+    # `git show fff14f2^:docs/design/REFERENCE_PLANE_CONTINUITY_EVALUATION.md`;
+    # see tools/reroute_12v_clear_pet3_fanout.py), so the fan-out now references a
     # continuous In1.Cu GND pour.
     route_tx_pair(board, "PET3_P", "PET3_N", 20.5000, 77.1500, 14.5000, 22.2000, radius=0.9, tune_x=55.0, tune_direction=-1, switch_x=76.0, reorder_y=23.70, p_mid_via=(77.10, 21.90), n_mid_via=(77.65, 20.50), fan_direct=True, p_fan_tune=1.463400, p_fan_foot_y=30.0000, end_layer=pcbnew.F_Cu)
 
