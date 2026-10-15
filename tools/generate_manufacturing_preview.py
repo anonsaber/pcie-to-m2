@@ -43,6 +43,7 @@ AUDITS = (
     "audit_body_envelope.py",
     "audit_bom_cpl_drift.py",
     "audit_announce_invariants.py",
+    "audit_announce_modification.py",
 )
 
 # Design root files that must be explicitly declared (not derivable from git).

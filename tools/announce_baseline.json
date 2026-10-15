@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "files": {
+    "01-device-nature.md": "5fc9be9dafdeeee84cf729a29cae2693ce2814d9cd552c4c29e25ac1e99bd108",
+    "02-default-installation.md": "fbab83a7b44de2b8f1fe0fd8aaa19f3225d72234a379a8c6ea71a70ded7cdf0f",
+    "03-no-protocol-conversion.md": "12825a9ad34d291c9f7fc57e246f7c3320a87ac74fad9df2d2c0193899e0c8a4",
+    "04-power-budget.md": "36357025062442b96c76541fe48fd8cefd7c08e3b16fc2c55b78a39929450f02",
+    "05-intended-use.md": "ff3306f147634008550eec4c2d6a4ad651c3eeb378d8f63516a587e03a64952b",
+    "README.md": "cfa5f4b5df654abd4a3e0022d8e66465593ee4b89ffa5d35dd2053897a4ed657"
+  }
+}
