@@ -4,6 +4,26 @@
 
 ---
 
+## 2026-10-15 - #7 - announce 修改管控约束：两次人工确认 + 基线一致性门禁
+
+### 决策
+
+- **新增约束**：announce/ 内任何声明的内容修改，必须经过两次独立人工确认后方可合入；未获两次人工确认的修改一律不得进入本包。
+- **机器侧执行**：两次人工确认属提交评审环节责任，门禁无法替代；门禁的作用是迫使任何声明内容修改显式同步基线，使变更留下可追溯痕迹。
+
+### 变更
+
+- `announce/README.md`：新增修改管控条目
+- `AGENTS.md`：§6.7 落地通用原则（声明类内容修改管控）
+- `tools/audit_announce_modification.py`：fail-closed 基线一致性门禁，纯 stdlib
+- `tools/announce_baseline.json`：6 份声明文件的 SHA-256 基线（version 1）
+- `tools/generate_manufacturing_preview.py`：AUDITS 元组注册新门禁，16→17 项
+- `docs/production/PRODUCTION.md`：门禁计数 16→17、行区间 29–46→29–47
+- `docs/production/BOARD_DATA.md`：门禁计数 16 道→17 道、16/16→17/17
+- `docs/CHANGELOG.md`：本条目
+
+---
+
 ## 2026-09-30 - #6 - L1 换型 CKST0605-6.8uH/M，闭合 R10 审计限流余量阻断项
 
 ### 决策
