@@ -44,6 +44,10 @@ AUDITS = (
     "audit_bom_cpl_drift.py",
     "audit_announce_invariants.py",
     "audit_announce_modification.py",
+    # 18th gate: regenerates the three hand-assembly SVGs and cross-checks
+    # every LCSC C-number against HAND_ASSEMBLY_MANUAL.md, so a stale drawing
+    # or a part-number drift fails the release instead of shipping to assembly.
+    "generate_hand_assembly_drawings.py",
 )
 
 # Design root files that must be explicitly declared (not derivable from git).

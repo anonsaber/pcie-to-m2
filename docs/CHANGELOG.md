@@ -4,13 +4,35 @@
 
 ---
 
+## 2026-10-16 - #9 - 装配图生成脚本注册为第 18 道门禁
+
+### 决策
+
+- **撤销 #8 的「不新增门禁」**：`tools/generate_hand_assembly_drawings.py` 注册进 `AUDITS`，门禁计数 17→18 道。理由——`docs/assets/assembly/*.svg` 与 `HAND_ASSEMBLY_MANUAL.md` 是 Route B 首板的直接交付物，此前只有 #8 的**恢复提交**保证它们一次对齐，此后任何一方漂移都不会有门禁兜底；#8 修复的正是这类漂移（料号过期 + SVG 陈旧 14 个 PCB 提交），把它固化为常设门禁比保留一次性修复更稳。
+- **新增门禁而非改阈值**：本次是新增一道门禁，未触碰任何既有门禁的阈值或判定逻辑，符合 §6.4 不可变性；注册位置追加在元组末尾，不重排既有 17 道。
+- **门禁语义为「重生成 + 交叉核对」**：脚本会先按当前 `PCIe_to_M2.kicad_pcb` 重写 3 张 SVG，再逐一比对 `HAND_ASSEMBLY_MANUAL.md` 中 21 个位号的 LCSC 编号。写操作全部在读手册之前执行，且流程 fail-closed，因此脚本异常退出时 SVG 仍是本次 PCB 的最新重生成结果，不会出现"校验失败但旧图残留"。
+
+### 变更
+
+- `tools/generate_manufacturing_preview.py`：`AUDITS` 元组追加 `"generate_hand_assembly_drawings.py"`（17→18 项，元组实际行区间 29–51；含 3 行注释说明该门禁用途）。
+- `docs/production/BOARD_DATA.md`：门禁计数 17 道→18 道、17/17→18/18，并补注第 18 道门禁职责。
+- `docs/production/PRODUCTION.md`：17 个脚本→18 个脚本、行区间 29–47→29–51、17/17→18/18。
+- `docs/CHANGELOG.md`：#8 决策行标注已由 #9 撤销；本条目。
+
+### 验证
+
+- 18 道 `AUDITS` 逐条独立执行：**18 PASS / 0 FAIL**。逐条输出留存于 `/tmp/audit18/`。
+- PASS 措辞按 §5.1 复核：仅 `audit_documented_bom.py` 披露跳过（66 executed / 22 skipped，原因为 `docs/production/JLC_CN_EVIDENCE.md` 缺失），其余 17 道均为无条件 PASS。
+
+---
+
 ## 2026-10-16 - #8 - 恢复人工焊接手册并修复装配图生成脚本（料号过期 + SVG 陈旧）
 
 ### 决策
 
 - **手册按原路径恢复**：`docs/production/HAND_ASSEMBLY_MANUAL.md` 在 `04e275a`（2026-09-30 清除 archive/ + reference/）被删除，`tools/generate_hand_assembly_drawings.py` 硬编码该路径，脚本因此必然崩溃。从 `04e275a^` 恢复原文，而非改写脚本路径，以保持生成工具与文档树结构一致。
 - **`POWER_VALIDATION.md` 不做恢复，做重定向**：归档原件含 4 个内部死链且 L1 描述已过期；改为指向 `../tracking/OPEN_ITEMS.md` 的电源验证条目与 `../design/DESIGN.md §6`。
-- **不新增门禁**：`tools/generate_hand_assembly_drawings.py` 仍不注册进 `AUDITS`，门禁计数维持 17 道。
+- **不新增门禁（已于 #9 撤销）**：本节初稿决定不注册进 `AUDITS`、门禁计数维持 17 道；随后按要求改为注册为第 18 道，见 `#9`。
 
 ### 变更
 

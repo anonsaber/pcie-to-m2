@@ -231,10 +231,10 @@
 | DRC unconnected | 0 |
 | DRC warning | 4（基线既有项：H6 missing_courtyard、H6 npth_inside_courtyard、H7 ×2） |
 | ERC | 0 / 0 |
-| 审计门禁 | 17 道，17/17 PASS |
+| 审计门禁 | 18 道，18/18 PASS（第 18 道为 `generate_hand_assembly_drawings.py`，重生成 3 张装配图并逐条比对 L1 等全部 LCSC 料号） |
 | Gerber 生成 | `tools/generate_manufacturing_preview.py` 生成预览；`fabrication/` 与 `outputs/` 为 gitignored 本地产物 |
 
-**4 条 warning 说明**：全部为基线既有项（H6/H7 丝印 courtyard），已在第六轮审计⑪A-1 登记为例外，非新增违规。`generate_manufacturing_preview` 释放检查因存在 warning 而以非零码退出（无 allowlist），但这不代表门禁失败——审计门禁 17/17 PASS 才是放行判据。
+**4 条 warning 说明**：全部为基线既有项（H6/H7 丝印 courtyard），已在第六轮审计⑪A-1 登记为例外，非新增违规。`generate_manufacturing_preview` 释放检查因存在 warning 而以非零码退出（无 allowlist），但这不代表门禁失败——审计门禁 18/18 PASS 才是放行判据。
 
 ---
 
