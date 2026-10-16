@@ -4,6 +4,24 @@
 
 ---
 
+## 2026-10-16 - #8 - 恢复人工焊接手册并修复装配图生成脚本（料号过期 + SVG 陈旧）
+
+### 决策
+
+- **手册按原路径恢复**：`docs/production/HAND_ASSEMBLY_MANUAL.md` 在 `04e275a`（2026-09-30 清除 archive/ + reference/）被删除，`tools/generate_hand_assembly_drawings.py` 硬编码该路径，脚本因此必然崩溃。从 `04e275a^` 恢复原文，而非改写脚本路径，以保持生成工具与文档树结构一致。
+- **`POWER_VALIDATION.md` 不做恢复，做重定向**：归档原件含 4 个内部死链且 L1 描述已过期；改为指向 `../tracking/OPEN_ITEMS.md` 的电源验证条目与 `../design/DESIGN.md §6`。
+- **不新增门禁**：`tools/generate_hand_assembly_drawings.py` 仍不注册进 `AUDITS`，门禁计数维持 17 道。
+
+### 变更
+
+- `docs/production/HAND_ASSEMBLY_MANUAL.md`：恢复（21 个位号装配表、DNP/`CP` 禁止规则、焊接能力、检查与首次上电流程、签核表）；L1 行修正为 `C3002649`（CKST0605-6.8uH/M，5.0 A 额定 / 7.0 A 饱和）；电源验证引用重定向；§8 补充"脚本会逐一比对 LCSC 编号，换料必须同时改文档与脚本"。
+- `tools/generate_hand_assembly_drawings.py`：`EXPECTED_CNUMS["L1"]` 过期料号 `C3002635` → `C3002649`。此前即使手册恢复正确，脚本仍会以 `Assembly manual BOM mismatch` 失败。
+- `docs/assets/assembly/*.svg`（3 个文件）：**重新生成，非格式改动**。已提交版本来自 `4d1cb21`（2026-09-14），而 `PCIe_to_M2.kicad_pcb` 此后又推进 14 个提交至 `5d153d8`（2026-09-30），故三张图内容陈旧——每个文件新增 15 个圆形几何元素（焊盘相关），源自其间封装庭院同步、L1 F.Fab 轮廓变更等 PCB 提交。21 个编号标记（POWER 1–16、CONNECTOR 17–21）位置已逐一核对。
+- `docs/README.md`：活跃文档 13→14 个、`production/` 5→6 个文件、索引行与目录树登记手册。
+- `docs/CHANGELOG.md`：本条目
+
+---
+
 ## 2026-10-15 - #7 - announce 修改管控约束：两次人工确认 + 基线一致性门禁
 
 ### 决策

@@ -8,7 +8,7 @@
 
 ---
 
-## 1. 当前活跃文档（13 个文件）
+## 1. 当前活跃文档（14 个文件）
 
 ### 根目录
 
@@ -36,6 +36,7 @@
 | `JLC_ORDER_CHECKLIST.md` | 实际下单参数、优惠券条件、四层 Gerber 映射、禁止替代规则。 |
 | `IMPEDANCE_REQUIREMENTS.md` | 受控阻抗要求：层叠（`JLC04161H-3313`）、板厚、铜厚、线宽与公差。 |
 | `BOARD_DATA.md` | 首板制造数据清单：从工程文件提取的全部下单硬数据（板框、层叠、阻抗、BOM/CPL、钻孔、电源值、门禁状态）。 |
+| `HAND_ASSEMBLY_MANUAL.md` | **首板人工焊接手册**：可交付焊接人员的操作文件（21 个位号逐项装配表、DNP/`CP` 禁止规则、焊接能力要求、检查与首次上电流程、签核表）。 |
 
 ### tracking/
 
@@ -52,8 +53,9 @@
 3. `design/DESIGN.md` — 电气设计规格与验收条件。
 4. `tracking/OPEN_ITEMS.md` — 当前阻塞项与验证关卡。
 5. `production/JLC_ORDER_CHECKLIST.md` — 实际下单参数。
-6. 需要追溯某个结论时，查看 `REFERENCE_CONNECTOR.md` 或 `REFERENCE_SCHEMATIC.md`。
-7. 需要了解历史审计结论，查看 `AUDIT_HISTORY.md`。
+6. `production/HAND_ASSEMBLY_MANUAL.md` — Route B 手工装配首板时交给焊接人员的操作文件。
+7. 需要追溯某个结论时，查看 `REFERENCE_CONNECTOR.md` 或 `REFERENCE_SCHEMATIC.md`。
+8. 需要了解历史审计结论，查看 `AUDIT_HISTORY.md`。
 
 ---
 
@@ -64,7 +66,7 @@
 | 目录 | 职责 |
 | --- | --- |
 | `design/` | 设计规范（当前活跃：DESIGN.md） |
-| `production/` | 制造与下单（当前活跃：5 个文件） |
+| `production/` | 制造与下单（当前活跃：6 个文件） |
 | `tracking/` | 事项台账（当前活跃：OPEN_ITEMS.md） |
 
 ### 参考矩阵
@@ -100,7 +102,8 @@ docs/
 │   ├── BOM.md
 │   ├── JLC_ORDER_CHECKLIST.md
 │   ├── IMPEDANCE_REQUIREMENTS.md
-│   └── BOARD_DATA.md
+│   ├── BOARD_DATA.md
+│   └── HAND_ASSEMBLY_MANUAL.md
 ├── tracking/
 │   └── OPEN_ITEMS.md
 └── assets/
