@@ -4,6 +4,32 @@
 
 ---
 
+## 2026-10-17 - #10 - 新增 Gerber 打包工具 `tools/package_gerber_preview.py`（固化 2026-10-16 的一次性打包流程）
+
+### 决策
+
+- **固化而非复制**：2026-10-16 的打包（`fabrication/jlcdfm_preview_2026-10-16/`）由一次性驱动脚本完成。由于 §1.1 登记的 4 条 H6/H7 warning 基线使发布流水线 `generate_manufacturing_preview.py` 的 DRC 门（`run()` 语义，任何非零即中止）按设计停摆，流水线**到达不了**导出步，因此需要一条一等公民的打包路径：新工具逐步复刻流水线，唯一偏差是 DRC 命令原样执行（含 `--exit-code-violations --severity-all`）但**容错其非零退出**，并在 MANIFEST 的 `drc_gate` 块如实记录（命令、退出码 5、4 violations / 4 warning 条目 / 0 unconnected / 0 footprint errors，以及理由）。
+- **fail-closed 基线锁（§6.3）**：容错不等于放行。DRC 报告必须复现 §1.1 文档基线（4 warnings、0 errors、0 unconnected、0 footprint errors）才继续打包；任何偏离（含报告格式本身不可解析）中止，不产出包。
+- **不新增门禁**：`package_gerber_preview.py` 是交付工具而非门禁，未注册进 `AUDITS`（保持 18 道不变，§6.4）；但登记进 `VERIFICATION_TOOLS`（静态清单），使 MANIFEST 记录其 sha256，保持可追溯。
+- **消除 MANIFEST 列表漂移源**：`first_board_order_blockers`（4 项）与 `production_release_gates_after_first_board`（2 项）原为 `main()` 局部变量，复制进第二份 MANIFEST 构建器会漂移（本仓库 2026-09-30 fff14f2 教训同构）；已提升为模块级常量 `FIRST_BOARD_ORDER_BLOCKERS` / `PRODUCTION_RELEASE_GATES_AFTER_FIRST_BOARD`，两个 MANIFEST 构建器共用同一来源，内容逐字不变。
+
+### 变更
+
+- `tools/package_gerber_preview.py`：新增。`--date`（ISO 8601，§5.5，默认当日）参数；复用流水线的 `KICAD_CLI` / 路径常量 / `run` / `sha256` / `normalize_generated_timestamps` / `write_deterministic_zip` / `check_bom_cpl_drift`；产出与流水线同构的 `fabrication/jlcdfm_preview_<日期>/`（package/ 15 文件、checks/ 22 文件、双 ZIP、MANIFEST.json 含 `drc_gate` 与 `audits_ran` 字段）。
+- `tools/generate_manufacturing_preview.py`：`VERIFICATION_TOOLS` 追加 `"tools/package_gerber_preview.py"`；两个 MANIFEST 列表提升为模块级常量，`main()` 改用常量。无门禁阈值或判定逻辑改动。
+- `docs/production/BOARD_DATA.md`：用途行改为指向 `package_gerber_preview.py --date <生成日>`；「Gerber 生成」行同步。
+- `docs/production/PRODUCTION.md`：99.3 mm 本地预览生成说明改为 `python3 tools/package_gerber_preview.py --date YYYY-MM-DD` 并注明唯一偏差与 fail-closed 基线；「下单前重新生成」注记同步。
+- `docs/CHANGELOG.md`：本条目。
+
+### 验证
+
+- `python3 tools/package_gerber_preview.py --date 2026-10-17` 端到端 **PASS**：`fabrication/jlcdfm_preview_2026-10-17/` 生成，`PCIe_to_M2_GERBER_DRILL_PREVIEW_2026-10-17.zip`（67,742 字节，sha256 `aae5c34542588a561ee2ecbd9860c59937bd3011cddf88cff6d1a4ab1d1a162f`）、`PCIe_to_M2_JLC_DFM_UPLOAD_2026-10-17.zip`（63,706 字节，sha256 `7485d9c73964f37acec809130e9626459cf4a6fe17a14505b4e503f448f3773d`）；MANIFEST `drc_gate` 记录退出码 5、基线 4/4/0/0 复核通过，`audits_ran = 18`。
+- 与 2026-10-16 一次性包的 MANIFEST 对照：`first_board_order_blockers`（4 项）与 `production_release_gates_after_first_board`（2 项）**逐字一致**，确认常量化重构无内容漂移。
+- 发布流水线行为不变：`python3 tools/generate_manufacturing_preview.py --date 2026-10-17` 仍按 §1.1 设计在 DRC 门中止（`Release check failed`，无 allowlist 的既有语义），BOM/CPL 前置刷新正常。
+- 18 道 `AUDITS` 按流水线同款跑法（`python3 tools/<脚本>`）逐条独立执行：**18 PASS / 0 FAIL**（输出留存 `/tmp/audit18c/`）。PASS 措辞按 §5.1 复核：仅 `audit_documented_bom.py` 披露跳过（66 executed / 22 skipped，`JLC_CN_EVIDENCE.md` 缺失），其余 17 道无条件 PASS。
+
+---
+
 ## 2026-10-16 - #9 - 装配图生成脚本注册为第 18 道门禁
 
 ### 决策

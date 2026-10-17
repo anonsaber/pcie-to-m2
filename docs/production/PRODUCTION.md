@@ -33,9 +33,9 @@
 - JLC 贴装审查暴露并允许修正活动指示灯极性：`DACT1` 在 CPL 中为 180 度，1 脚/阴极位于 `DAS_DSS#`，2 脚/阳极位于电阻馈电的 `ACT_LED_A` 网络。
 - 项目记录的下单流程可以到达最终报价页面，没有 BOM 或贴装阻塞。2026-08-18 观察到的五板 PCB+装配报价为 USD 179.21；没有保存到购物车，也没有下单。
 - `fabrication/jlcdfm_preview_2026-08-28/` 及其哈希只属于旧 110 mm 版本，已失去当前放行资格。
-- 99.3 mm 本地预览由 `tools/generate_manufacturing_preview.py --date YYYY-MM-DD` 生成到 `fabrication/jlcdfm_preview_<日期>/`。脚本分别生成含阻抗工作表的完整资料包，以及只含 Gerber、Gerber job、独立 PTH/NPTH 钻孔文件的 `JLC_DFM_UPLOAD` 包；在线 DFM 只允许上传后者。历史 08-30 包的 SHA-256 为 `5c20fbf57f2f9bcef813fcaef3735edfc053c3afe41c0a6d9d2a5d07c3e08397`。
+- 99.3 mm 本地预览由 `python3 tools/package_gerber_preview.py --date YYYY-MM-DD` 生成到 `fabrication/jlcdfm_preview_<日期>/`。脚本复用 `tools/generate_manufacturing_preview.py` 的全部帮助函数与路径常量，逐步复刻其检查流程，唯一偏差是：DRC 按发布流水线原样执行（`--exit-code-violations --severity-all`）但**容错其非零退出**而非中止，因为 §1.1 登记的 4 条 H6/H7 courtyard warning 基线使该命令按设计以非零码退出；MANIFEST 的 `drc_gate` 块如实记录这一偏差（命令、退出码、4/4/0/0 基线复核结果），且报告偏离基线即 fail-closed 中止（§6.3）。脚本分别生成含阻抗工作表的完整资料包，以及只含 Gerber、Gerber job、独立 PTH/NPTH 钻孔文件的 `JLC_DFM_UPLOAD` 包；在线 DFM 只允许上传后者。`generate_manufacturing_preview.py` 因同一 DRC 门按设计中止，到达不了导出步，故打包必须走 `package_gerber_preview.py`。历史 08-30 包的 SHA-256 为 `5c20fbf57f2f9bcef813fcaef3735edfc053c3afe41c0a6d9d2a5d07c3e08397`。
 
-  > **2026-09-15 注记（避免误用旧包）**：`fabrication/` 是**本地可再生、且已被 `.gitignore` 排除**的临时导出目录，不入库。工作区现存快照（`2026-09-05`、`2026-09-08`）与上文 08-28 / 08-30 引用均**早于 2026-09-14/15 的 J2 端固定焊盘 90° 旋转整改**（会改变 J2 的 F.Cu / F.Mask / F.Paste 几何），因此 **08-28 / 08-30 引用在本工作区已无对应目录、上述任一快照都不能作为当前下单包**。下单前必须用 `python3 tools/generate_manufacturing_preview.py --date <实际生成日>` **重新生成**，并以新 `JLC_DFM_UPLOAD` 包重新上传领取新的在线 CAM/DFM 任务号与危险全零结果；08-30 的 SHA-256 只用于追溯当时上传的文件，**不得**用于核对新生成的包。
+  > **2026-09-15 注记（避免误用旧包）**：`fabrication/` 是**本地可再生、且已被 `.gitignore` 排除**的临时导出目录，不入库。工作区现存快照（`2026-09-05`、`2026-09-08`）与上文 08-28 / 08-30 引用均**早于 2026-09-14/15 的 J2 端固定焊盘 90° 旋转整改**（会改变 J2 的 F.Cu / F.Mask / F.Paste 几何），因此 **08-28 / 08-30 引用在本工作区已无对应目录、上述任一快照都不能作为当前下单包**。下单前必须用 `python3 tools/package_gerber_preview.py --date <实际生成日>` **重新生成**，并以新 `JLC_DFM_UPLOAD` 包重新上传领取新的在线 CAM/DFM 任务号与危险全零结果；08-30 的 SHA-256 只用于追溯当时上传的文件，**不得**用于核对新生成的包。
 
 阻止下单的事项：
 

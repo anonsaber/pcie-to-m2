@@ -107,8 +107,24 @@ VERIFICATION_TOOLS = (
     "tools/apply_jlc_dfm_round3.py",
     "tools/apply_jlc_dfm_round4.py",
     "tools/apply_jlc_dfm_round5.py",
+    "tools/package_gerber_preview.py",
     *(f"tools/{audit}" for audit in AUDITS),
 )
+
+# Shared manifest inputs: the packaging pass (tools/package_gerber_preview.py)
+# must record these verbatim, so both manifest builders read one source here
+# instead of each keeping a copy that can drift.
+FIRST_BOARD_ORDER_BLOCKERS = [
+    "order lock to JLC04161H-3313, 1 oz outer / 0.5 oz inner copper, and 85-ohm +/-20% controlled impedance (the free impedance-control tier; confirm the exact delivered meaning on the final order page)",
+    "surface finish: ENIG 1 µin soft gold (project-lead choice of 2026-09-08 to stay inside the 2-4 layer ENIG coupon; 2 µin carries an extra plating fee). Soft gold of either thickness does not meet the PCIe CEM hard-gold insertion-durability requirement, so this board is a low-insertion-count first prototype only",
+    "J1 gold-finger 30-degree bevel within the 1.60 mm inner-layer maximum keep-out band, and green solder mask",
+    "one assembly route closed per docs/production/ASSEMBLY_ROUTES.md: JLC SMT with an approved removable panel that does not touch J1 plus server-side BOM/CPL preview, or PCB-only with BOM, assembly method, and pre-power checks explicitly approved",
+]
+
+PRODUCTION_RELEASE_GATES_AFTER_FIRST_BOARD = [
+    "incoming-board edge-thickness screening against the PCIe 1.44..1.70 mm range",
+    "first-board electrical and mechanical tests including the M.2 M-key 2280 MT7916 target and the 2260-to-2280 printed adapter",
+]
 
 
 def sha256(path: Path) -> str:
@@ -354,16 +370,8 @@ def main() -> None:
                     "files": [path.name for path in sorted(dfm_files)],
                 },
             },
-            "first_board_order_blockers": [
-                "order lock to JLC04161H-3313, 1 oz outer / 0.5 oz inner copper, and 85-ohm +/-20% controlled impedance (the free impedance-control tier; confirm the exact delivered meaning on the final order page)",
-                "surface finish: ENIG 1 µin soft gold (project-lead choice of 2026-09-08 to stay inside the 2-4 layer ENIG coupon; 2 µin carries an extra plating fee). Soft gold of either thickness does not meet the PCIe CEM hard-gold insertion-durability requirement, so this board is a low-insertion-count first prototype only",
-                "J1 gold-finger 30-degree bevel within the 1.60 mm inner-layer maximum keep-out band, and green solder mask",
-                "one assembly route closed per docs/production/ASSEMBLY_ROUTES.md: JLC SMT with an approved removable panel that does not touch J1 plus server-side BOM/CPL preview, or PCB-only with BOM, assembly method, and pre-power checks explicitly approved",
-            ],
-            "production_release_gates_after_first_board": [
-                "incoming-board edge-thickness screening against the PCIe 1.44..1.70 mm range",
-                "first-board electrical and mechanical tests including the M.2 M-key 2280 MT7916 target and the 2260-to-2280 printed adapter",
-            ],
+            "first_board_order_blockers": FIRST_BOARD_ORDER_BLOCKERS,
+            "production_release_gates_after_first_board": PRODUCTION_RELEASE_GATES_AFTER_FIRST_BOARD,
         }
         (temp / "MANIFEST.json").write_text(
             json.dumps(manifest, indent=2, ensure_ascii=True) + "\n", encoding="utf-8"

@@ -2,7 +2,7 @@
 
 本文件是首板下单前的一站式数据参考，集中记录从 KiCad 工程与生产约束文档中提取的全部可直接用于嘉立创下单页面填写的硬数据。本文档为自包含参考（AGENTS.md §5.4），不依赖外部链接；所有数值均来自工程文件 `PCIe_to_M2.kicad_pcb`（KiCad 10，generator pcbnew 10.0，version 20260206）与 `docs/production/` 下正式约束文档，提取日期 2026-10-15。
 
-**用途**：项目负责人自行打包 Gerber 提交嘉立创订单时，按本文档逐项核对下单页面参数。本文档不替代 `JLC_ORDER_CHECKLIST.md` 的下单步骤流程，只提供被引用的数值本身。
+**用途**：项目负责人用 `python3 tools/package_gerber_preview.py --date <生成日>` 打包 Gerber 提交嘉立创订单时，按本文档逐项核对下单页面参数。本文档不替代 `JLC_ORDER_CHECKLIST.md` 的下单步骤流程，只提供被引用的数值本身。
 
 **首板路线**：Route B —— 仅 PCB，不含嘉立创 SMT 贴片与钢网；元器件由项目负责人本地/人工装配。
 
@@ -232,7 +232,7 @@
 | DRC warning | 4（基线既有项：H6 missing_courtyard、H6 npth_inside_courtyard、H7 ×2） |
 | ERC | 0 / 0 |
 | 审计门禁 | 18 道，18/18 PASS（第 18 道为 `generate_hand_assembly_drawings.py`，重生成 3 张装配图并逐条比对 L1 等全部 LCSC 料号） |
-| Gerber 生成 | `tools/generate_manufacturing_preview.py` 生成预览；`fabrication/` 与 `outputs/` 为 gitignored 本地产物 |
+| Gerber 生成 | `tools/package_gerber_preview.py --date <日期>` 打包为 `fabrication/jlcdfm_preview_<日期>/`（含完整资料包与 `JLC_DFM_UPLOAD` 包）；`fabrication/` 与 `outputs/` 为 gitignored 本地产物，不入库 |
 
 **4 条 warning 说明**：全部为基线既有项（H6/H7 丝印 courtyard），已在第六轮审计⑪A-1 登记为例外，非新增违规。`generate_manufacturing_preview` 释放检查因存在 warning 而以非零码退出（无 allowlist），但这不代表门禁失败——审计门禁 18/18 PASS 才是放行判据。
 
