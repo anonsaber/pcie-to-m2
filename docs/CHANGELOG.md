@@ -4,6 +4,63 @@
 
 ---
 
+## 2026-10-19 - #12 - 路线优先级切换：路线 A 为推荐线路、路线 B 降为备份线路；可重复生成产物不入库
+
+### 决策
+
+- **路线优先级切换（2026-10-19）**：项目负责人决定采用顶部工艺边方案后，
+  **嘉立创生产（路线 A）取代手工路线成为推荐线路**，**手工路线（路线 B）为备份线路**。
+  该切换只改变推荐/回退优先级，**不改变放行状态**：`TOP_EDGE_PANEL_PLAN.md §4` 五项 PASS
+  完成度仍为 0/5（第 2 项图纸半边完成），路线 A 下单前仍保持 BLOCKED；备份线路随时可下单。
+- **可重复生成的产物不提交**：项目负责人明确「可以重复生成的产物不提交」。因此
+  **不建立 `docs/production/gerber_previews/` 归档副本**（该目录在本次工作中已删除，
+  删除前确认从未纳入版本控制）；拼板产物、导出包、制造包一律留在 gitignored 的
+  `fabrication/` 与 `outputs/`，可追溯性由入库的生成/打包脚本承担。
+
+### 变更
+
+- `PRODUCTION.md §6`：新增 2026-10-19 推荐/备份状态表；路线 A 节首条改为
+  「推荐线路（2026-10-19 起），但放行前保持 BLOCKED」；路线 B 节由「当前选择」改为
+  「状态：备份线路」。§7 由「路线 B 已选定」改为推荐/备份并列，最终行动清单第 1、3、5 项
+  改为两条路线并列执行口径。§1.1 历史行中两处「已选路线 B」改为「备份路线 B（2026-09-08 选定）」。
+  **门禁字面量全部保留**：`路线 A 保持 BLOCKED`、`路线 B`、`V-cut`、`结构性判定仍为 FAIL`、
+  成品高度硬上限、`38.5 mm`、`38.2 mm`、`V-cut +/-0.4 mm` 38.4 mm。
+- `OPEN_ITEMS.md`：「首板装配路线」行改为推荐/备份双行状态，行动清单项 7 同步；
+  `JLC BOM/CPL（仅路线 A）`、`首板下单阻塞项`、`首板后量产放行关卡`、`禁止降级成` 保留。
+- `TOP_EDGE_PANEL_PLAN.md`：首段记录路线切换；§4 第 2 项证据列、§4 归档物、§6 文档同步清单、
+  §7 现状条目改为「脚本已入库 + 产物 gitignored 可重放」口径，删除「由项目负责人决定，
+  本阶段未擅动」的搁置表述。§6 中指向 `ASSEMBLY_ROUTES.md` 的同步项标注为**该文件不存在于
+  本仓库**（2026-09-08 闭环记录实际在 `OPEN_ITEMS.md`），不新建文件。
+- `JLC_ORDER_CHECKLIST.md §1`：补注该节为 2026-09-08 历史记录，路线 A 获批后需按
+  `TOP_EDGE_PANEL_PLAN.md §5` 重新填写；§2 表格原值保持不变。
+- `CHANGELOG.md #11`：「生成脚本亦未入库」「归档缺口由项目负责人决定」两处过时表述改为
+  指向本条目。
+
+### 验证
+
+- **导出包能力**：`tools/package_lceda_import.py` 重跑通过——`export-ready: PASS`
+  （22 个原理图元件 / 27 个 PCB 封装匹配，5 个纯机械 PCB-only：H3–H7），产出
+  `outputs/lceda/PCIe_to_M2_KiCad_Project_2026-10-19_4fcafa5.zip`
+  （57 文件，166951 字节，gitignored，未提交）。
+- **DFM 检查与制造包能力**：`tools/package_gerber_preview.py` 重跑通过，产出
+  `fabrication/jlcdfm_preview_2026-10-19/`（GERBER_DRILL_PREVIEW 67744 字节、
+  JLC_DFM_UPLOAD 63708 字节，gitignored，未提交）。18 道 `AUDITS` 全 PASS，
+  BOM/CPL 快照 8 项漂移引用新鲜。
+- **DRC 门禁基线复现（fail-closed）**：manifest `drc_gate` 记录
+  `exit_code 5`、`violations 4`、`warnings 4`、`unconnected 0`、`footprint errors 0`，
+  与 `PRODUCTION.md §1.1` 登记的 H6/H7 courtyard 4 条 warning 基线逐项一致；
+  该命令非零退出属预期行为，门禁状态由 18/18 `AUDITS` 单独确立。
+- **主 PCB 未被触碰**：`git status --porcelain -- PCIe_to_M2.kicad_pcb` 为空；
+  两条打包路径均在副本或临时工作副本上操作。
+- **18 道门禁全部 PASS**（`tools/generate_manufacturing_preview.py` 的 18 项 `AUDITS`
+  直接执行：18 PASS / 0 FAIL；整条 release pipeline 仍在自身 DRC 关卡按基线非零退出，
+  属预期行为，非回归）。
+- **仍未完成、不得混淆为已完成**：§4 五项 0/5，第 1、3、4、5 项与第 2 项在线预览半边
+  必须在线完成；拼板 fiducial 开放项随第 4 项裁决；`3313` Gerber 的新在线 CAM/DFM 任务号
+  仍未取得，`PREVIEW_ONLY_NOT_RELEASED` 保持不变。
+
+---
+
 ## 2026-10-19 - #11 - 路线 A 重开候选建立：顶部（金手指对侧）单边 ≥32 mm 无铜工艺边方案
 
 ### 决策
@@ -26,7 +83,8 @@
   PCB/Gerber/BOM；18 道 `AUDITS` 不受影响。
 - `fabrication/panel_top_edge/`（**gitignored，未入库**）：`panel.kicad_pcb`（99.3 × 70.0 mm，
   主板内容逐字节复制 + 32 mm 顶部工艺边，工艺边无铜无件）、`gerber/`（Edge.Cuts/Gerger/drill
-  预览）、`MANIFEST.txt`；生成脚本 `generate_panel.py` 亦未入库。
+  预览）、`MANIFEST.txt`；生成脚本已按 #12 决定入库为 `tools/generate_panel.py`
+  （提交 `4fcafa5`），产物保持 gitignored 并可一键重放再生。
 - `TOP_EDGE_PANEL_PLAN.md §3.2.1`：分离线（俯视 y=38 = KiCad Y=0）最近铜距离实测
   **0.800 mm**（最近对象 `PCB_TRACK`，≥0.5 mm，余量 0.300 mm）；阶梯 0.800/0.900 mm（走线）、
   1.000 mm（过孔）、1.350/1.500 mm（走线）、1.550 mm（焊盘 C2/C1）；H4 焊盘场底 6.025 mm、
@@ -47,10 +105,10 @@
 - **范围限定**：拼板按 §3.1 用工艺孔 + 锯切分离，0.800 mm 是对**锯线**的裕量证明；
   §3.2 的 V-cut 路线（dome 0.6–1.0 mm）仍属备选未启用，若改走 V-cut 须将 0.800 mm 与
   dome 宽度叠加重算后方可启用。
-- **归档缺口（现状如实记录）**：`fabrication/` 在 `.gitignore` 内，上述拼板产物与
-  `generate_panel.py` 均未入库，拼板图「归档」（§4 归档物）当前只存在于本地磁盘，
-  尚不构成可追溯归档证据；`generate_panel.py` 是否移入 `tools/` 入库（使拼板可复现、
-  可被门禁/审查复核）由项目负责人决定，本阶段未擅动。
+- **归档口径（按 2026-10-19 负责人指示修订，取代本条目初稿的「由项目负责人决定是否入库」表述）**：
+  「可重复生成的产物不提交」——拼板产物保持 gitignored，不成立
+  `docs/production/gerber_previews/` 之类归档副本；可追溯性由入库的生成脚本承担
+  （已入库为 `tools/generate_panel.py`，提交 `4fcafa5`，详见 #12）。
 
 ---
 
