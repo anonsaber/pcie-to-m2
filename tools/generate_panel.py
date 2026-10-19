@@ -129,6 +129,7 @@ def build_panel(outline: list) -> None:
     outer rectangle; re-emit the original outline on F.Fab as a break/saw
     reference line; add three F.Fab text notes (incl. the §4-2 clearance
     annotation).  Does NOT touch copper."""
+    OUT.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(str(MAIN), str(PANEL))
     b = pcbnew.LoadBoard(str(PANEL))
 
