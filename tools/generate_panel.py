@@ -42,9 +42,25 @@ pcbnew 10.0.6 runtime notes (verified empirically):
 
 Outputs (gitignored, under fabrication/panel_top_edge/):
   - panel.kicad_pcb : the panel board source
+  - panel.kicad_pro : COPY of PCIe_to_M2.kicad_pro pinning the DRC rule set
+                      (identical except meta.filename, which b.Save() re-stamps
+                      to panel.kicad_pro on every board save — see MAIN_PRO;
+                      without the pin kicad-cli invents KiCad-10 defaults and
+                      reports 460 spurious errors)
   - gerber/*.gbr    : exported Gerber preview
   - *.drl           : exported Excellon drill preview
   - MANIFEST.txt    : summary of what was generated and how to verify
+
+DRC baseline (measured, fail-closed): with panel.kicad_pro pinned to the main
+board's, `kicad-cli pcb drc` on the panel reports 4 violations / 4 warnings /
+0 unconnected pads / 0 footprint errors — identical to the shipped main board
+(PRODUCTION.md §1.1 round-6 baseline).  Justification: the panel's copper
+(footprints, tracks, vias, zones) is byte-identical to the main board's and
+never translated; the panel adds only the 70 mm Edge.Cuts frame, the F.Fab
+re-emission of the original outline, and three F.Fab notes.  No copper is
+added, so no new electrical rule can fire.  The packaging tool
+(tools/package_gerber_preview.py --panel) re-runs that gate fail-closed on
+every build and records it in its MANIFEST.
 """
 from __future__ import annotations
 
@@ -62,9 +78,29 @@ ensure_pcbnew()
 import pcbnew  # noqa: E402
 
 MAIN = ROOT / "PCIe_to_M2.kicad_pcb"
+# The .kicad_pro next to a board carries the DRC rule set (clearance,
+# track width, copper-edge clearance, net classes).  It MUST be copied
+# alongside the board: kicad-cli auto-generates a .kicad_pro with
+# KiCad-10 default rules when none is present, and those defaults
+# (track 0.200 / clearance 0.200 / copper_edge 0.500 mm, all severity
+# "error") misjudge this 0.1575 mm diff-pair geometry — measured 460
+# spurious "error" violations vs. the documented 4/4/0/0 baseline.
+# Pinning the main board's pro makes the panel's DRC baseline reproducible
+# at 4 violations / 4 warnings / 0 unconnected / 0 footprint errors,
+# identical to the main board (the panel adds no copper, only the 70 mm
+# Edge.Cuts frame + F.Fab reference line + three F.Fab notes).
+MAIN_PRO = ROOT / "PCIe_to_M2.kicad_pro"
+# Pre-build state guard (see check_pro_pin()).  build_panel() re-pins
+# panel.kicad_pro before LoadBoard, so THIS build always uses the main board's
+# rule set; a divergence flags STALE state in OUT/ — the panel.kicad_pcb,
+# Gerbers, drills and MANIFEST.txt still there were produced under a different
+# rule set than today's main board.  Aborting before any export keeps OUT/ from
+# being published in a mixed state that reports one DRC baseline while its
+# sibling artifacts describe another.
 # Products land in the gitignored working dir, NOT in tools/ (a tracked dir).
 OUT = ROOT / "fabrication" / "panel_top_edge"
 PANEL = OUT / "panel.kicad_pcb"
+PANEL_PRO = OUT / "panel.kicad_pro"
 
 W, H, EXT = 99.3, 38.0, 32.0          # board width, board height, process-edge width
 Y0 = -EXT                              # new panel bottom (process strip runs here)
@@ -124,6 +160,52 @@ def no_copper_check(board, label: str) -> bool:
     return True
 
 
+def check_pro_pin() -> bool:
+    """Pre-build guard: fail closed if a leftover panel.kicad_pro in OUT/ no
+    longer matches the main board's DRC ruleset.
+
+    build_panel() itself re-pins the pro (copyfile) before LoadBoard, so the
+    upcoming build is always measured against the main board's rules.  The
+    hazard this guard covers is STALE STATE: the panel.kicad_pcb, Gerbers,
+    drills and MANIFEST.txt already in OUT/ were produced under whatever rule
+    set was pinned at that earlier run — kicad-cli's auto-generated KiCad-10
+    defaults (460 spurious errors) or an older main-board pro.  If the pro
+    diverged since, the directory mixes two baselines; abort before overwriting
+    anything so the directory is not published half-regenerated.  Deleting
+    OUT/ (or just the stale pro) restores the clean path.
+    """
+    import json as _json
+
+    def pro_rules(p: Path) -> dict:
+        d = _json.loads(p.read_text())
+        d.get("meta", {}).pop("filename", None)
+        return d
+
+    if not PANEL_PRO.exists():
+        print(f"DRC settings pin: no stale {PANEL_PRO.name} in OUT/ "
+              f"-> build_panel() will pin the main board's ruleset")
+        return True
+    main_rules = pro_rules(MAIN_PRO)
+    panel_rules = pro_rules(PANEL_PRO)
+    pinned = main_rules == panel_rules
+    verdict = ("already PINNED (ruleset identical to PCIe_to_M2.kicad_pro)"
+               if pinned else "DIVERGED from the main board's ruleset!")
+    print(f"DRC settings pin: pre-existing panel.kicad_pro {verdict}")
+    if pinned:
+        return True
+    for key in sorted(set(main_rules) | set(panel_rules)):
+        if main_rules.get(key) != panel_rules.get(key):
+            print(f"  diverging pro key: {key}")
+    print("ERROR: the leftover panel.kicad_pro no longer matches the main "
+          "board's DRC settings, so the artifacts already in OUT/ were "
+          "produced under a different rule set than this build would use.  "
+          "Aborting before any export so OUT/ is not published in a mixed "
+          "state: delete fabrication/panel_top_edge/ (or at least "
+          "panel.kicad_pro and the stale panel.kicad_pcb/gerber/drills) "
+          "and re-run this script for a fully consistent regeneration.")
+    return False
+
+
 def build_panel(outline: list) -> None:
     """Copy main board to the panel path; swap Edge.Cuts for a clean 70mm
     outer rectangle; re-emit the original outline on F.Fab as a break/saw
@@ -131,6 +213,13 @@ def build_panel(outline: list) -> None:
     annotation).  Does NOT touch copper."""
     OUT.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(str(MAIN), str(PANEL))
+    # Pin the DRC rule set (see MAIN_PRO comment): without a pinned pro,
+    # kicad-cli auto-generates panel.kicad_pro with KiCad-10 defaults and a
+    # DRC run against the panel reports 460 spurious "error" violations
+    # instead of the documented 4/4/0/0 baseline.  Copying overwrites any
+    # stale auto-generated pro left in OUT/ by an earlier run, so every
+    # replay of THIS script uses the main board's rule set.
+    shutil.copyfile(str(MAIN_PRO), str(PANEL_PRO))
     b = pcbnew.LoadBoard(str(PANEL))
 
     # Remove the original Edge.Cuts shapes.  GetDrawings() returns a fresh
@@ -211,6 +300,10 @@ def main() -> int:
           f"({sum(1 for s in outline if s[0]=='LINE')} lines, "
           f"{sum(1 for s in outline if s[0]=='ARC')} arcs)")
     if not no_copper_check(main_board, "main board (panel content is byte-identical)"):
+        return 1
+
+    # Step 1b: pre-build guard against a stale leftover pro (fail closed).
+    if not check_pro_pin():
         return 1
 
     # Step 2: build + save the panel file.
@@ -314,9 +407,44 @@ Design intent: docs/production/TOP_EDGE_PANEL_PLAN.md (tracked doc)
 
 Artifacts (this directory, gitignored under fabrication/):
   panel.kicad_pcb  : panel board source (main board content verbatim + new 70mm Edge.Cuts frame)
+  panel.kicad_pro  : COPY of PCIe_to_M2.kicad_pro — this pins the DRC
+                     rule set.  Identical to the main board's pro except
+                     meta.filename (b.Save() re-stamps the adjacent pro's
+                     filename on every board save, so a byte compare would
+                     always fail; this script compares the full ruleset
+                     minus that one key and fails closed on any difference).
+                     Deleted or absent, kicad-cli auto-generates a
+                     KiCad-10-default pro and the panel DRC reports 460
+                     spurious "error" violations (defaults: track 0.200 /
+                     clearance 0.200 / copper_edge 0.500 mm vs. this board's
+                     0.1575 mm diff pairs).  See the "DRC baseline" section
+                     below; this script fails closed if the two differ.
   gerber/*.gbr     : exported Gerber preview (panel-Edge_Cuts.gm1 is a clean 99.3 x 70.0 rectangle)
   *.drl            : exported Excellon drill preview
   MANIFEST.txt     : this file
+
+DRC baseline (measured 2026-10-19, fail-closed expectation):
+  - Command: kicad-cli pcb drc --refill-zones --save-board
+    --exit-code-violations --severity-all panel.kicad_pcb
+  - Result with panel.kicad_pro pinned to the main board's: exit 5,
+    4 violations / 4 warnings / 0 unconnected pads / 0 footprint errors
+    — byte-identical to the shipped main board's documented baseline
+    (PRODUCTION.md §1.1 round-6 A-1): two [missing_courtyard] and two
+    [npth_inside_courtyard] at H6/H7, each recorded as
+    "Local override; warning".
+  - Justification for expecting the panel to equal the main board: the
+    panel's footprints, tracks, vias and zones are a byte-verbatim,
+    untranslated copy of the main board's, so no electrical rule can fire
+    differently.  The panel adds only the 70 mm Edge.Cuts frame, the
+    F.Fab re-emission of the original outline and three F.Fab notes —
+    none of it copper, so no clearance/track-width/copper-edge rule applies.
+  - The 460-error artifact seen before this file pinned panel.kicad_pro
+    was NOT a design defect: it was kicad-cli running against KiCad-10
+    default rules it had invented because no .kicad_pro existed next to
+    the panel.  Control experiments: main board + its pro -> 4/4/0/0;
+    panel + main board's pro -> 4/4/0/0; panel + auto-generated pro ->
+    460 errors.  Only the rule set changed, not the geometry.
+  - Re-verified by tools/package_gerber_preview.py --panel on every build.
 
 Geometry:
   - Main board: {W} x {H} mm; J1 gold fingers at KiCad Y={Y1} (top edge, straight, unchanged).
