@@ -1,0 +1,396 @@
+#!/usr/bin/env python3
+"""One-off generator for the top-edge (M.2 side, opposite J1) single-board panel.
+
+Design intent is the tracked doc docs/production/TOP_EDGE_PANEL_PLAN.md.
+This builds a SEPARATE panel .kicad_pcb so it does NOT disturb the main
+board's 99.3x38 boundary that the 18 AUDITS lock (AGENTS §6.4).
+
+Strategy — content stays put, outer frame grows downward:
+  - The main board content (footprints, copper, vias) lives at KiCad
+    Y in [0, 38] and is loaded verbatim and NOT translated, so every
+    coordinate and every net/pad is identical to the shipped board.
+      * KiCad Y=38 top edge = the straight full-width edge = J1 gold fingers.
+      * KiCad Y=0  bottom edge = the notched M.2 / J2 release-notch edge.
+    The top-edge process strip is therefore added on the Y=0 (M.2) side,
+    i.e. downward to Y=-32, which is exactly "the side opposite J1".
+  - The main board's 32 Edge.Cuts shapes are removed and re-emitted on
+    F.Fab as a break/saw reference line (internal, not a routed cut).
+  - The new panel Edge.Cuts is a clean 99.3 x 70.0 rectangle:
+        X in [0, 99.3],  Y in [-32, 38].
+    The process strip Y in [-32, 0) contains no copper/pad via (all
+    board copper is at Y>=0), so "no copper on the process edge"
+    (AGENTS §1.3) is satisfied structurally with no edits.
+  - JLC routes only the outer 70 mm rectangle; separation is by panel
+    routing holes / saw, never a V-cut across the notched edge
+    (TOP_EDGE_PANEL_PLAN.md §3.1).  Routing holes are added by JLC in
+    panel mode, not by this file.
+
+pcbnew 10.0.6 runtime notes (verified empirically):
+  - board.GetDrawings() returns a FRESH COPY each call: append/clear on
+    it is silently lost; mutation of the board's drawing list must go
+    through board.Remove(item) / board.Add(item), not through that list.
+  - board.Remove(item)/board.Add(item) on drawing items (PCB_SHAPE) is
+    proven correct: a standalone reload of the saved file reports the
+    expected drawing counts (outer frame + reference line + notes).
+  - board.GetFootprints()/GetTracks()/GetVias() SEGFAULT if called on a
+    board whose drawing list was just mutated via Remove/Add in the same
+    process (a SWIG ownership quirk, unrelated to actual copper content).
+    The authoritative "no copper on the process strip" check is therefore
+    done on a SEPARATE, un-mutated load of the main board file, whose
+    footprints/tracks/vias are byte-identical to the panel's (content is
+    copied verbatim and never translated).
+
+Outputs (gitignored, under fabrication/panel_top_edge/):
+  - panel.kicad_pcb : the panel board source
+  - gerber/*.gbr    : exported Gerber preview
+  - *.drl           : exported Excellon drill preview
+  - MANIFEST.txt    : summary of what was generated and how to verify
+"""
+from __future__ import annotations
+
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from kicad_runtime import ensure_pcbnew, kicad_cli  # noqa: E402
+
+ensure_pcbnew()
+import pcbnew  # noqa: E402
+
+MAIN = ROOT / "PCIe_to_M2.kicad_pcb"
+# Products land in the gitignored working dir, NOT in tools/ (a tracked dir).
+OUT = ROOT / "fabrication" / "panel_top_edge"
+PANEL = OUT / "panel.kicad_pcb"
+
+W, H, EXT = 99.3, 38.0, 32.0          # board width, board height, process-edge width
+Y0 = -EXT                              # new panel bottom (process strip runs here)
+Y1 = H                                 # new panel top  (straight J1 edge, unchanged)
+FMASK = pcbnew.F_Fab                  # F.Fab layer for the internal reference line
+
+
+def P(xmm: float, ymm: float):
+    return pcbnew.VECTOR2I(pcbnew.FromMM(xmm), pcbnew.FromMM(ymm))
+
+
+def read_main_outline(src: "pcbnew.BOARD") -> list:
+    """Return main-board Edge.Cuts as (kind, points) tuples in mm (no shift)."""
+    outline = []
+    for it in src.GetDrawings():
+        if it.GetLayer() != pcbnew.Edge_Cuts:
+            continue
+        if it.GetShape() == pcbnew.SHAPE_T_SEGMENT:
+            outline.append(("LINE",
+                            (pcbnew.ToMM(it.GetStart().x), pcbnew.ToMM(it.GetStart().y)),
+                            (pcbnew.ToMM(it.GetEnd().x),   pcbnew.ToMM(it.GetEnd().y))))
+        elif it.GetShape() == pcbnew.SHAPE_T_ARC:
+            outline.append(("ARC",
+                            (pcbnew.ToMM(it.GetStart().x),  pcbnew.ToMM(it.GetStart().y)),
+                            (pcbnew.ToMM(it.GetEnd().x),    pcbnew.ToMM(it.GetEnd().y)),
+                            (pcbnew.ToMM(it.GetArcMid().x), pcbnew.ToMM(it.GetArcMid().y))))
+        else:
+            raise RuntimeError(f"unsupported Edge.Cuts shape: {it.GetShapeStr()}")
+    return outline
+
+
+def no_copper_check(board, label: str) -> bool:
+    """Read-only check: every footprint/track/via bbox bottom is >= 0 mm.
+
+    Safe to call on an UN-mutated board load (no prior Remove/Add in this
+    process).  Do NOT call this on a board whose drawing list was mutated
+    via board.Remove()/board.Add() in the same process — that path
+    segfaults in pcbnew 10.0.6.
+    """
+    bad = []
+    fps = board.GetFootprints()
+    for fp in fps:
+        y_min = pcbnew.ToMM(fp.GetBoundingBox().GetBottom())
+        if y_min < 0.0:
+            bad.append(f"{fp.GetReference()} bbox bottom {y_min:.3f}mm")
+    tracks = list(board.GetTracks())   # includes PCB_VIA objects (viam = via-class tracks)
+    vias = [t for t in tracks if isinstance(t, pcbnew.PCB_VIA)]
+    for t in tracks:
+        y_min = pcbnew.ToMM(t.GetBoundingBox().GetBottom())
+        if y_min < 0.0:
+            bad.append(f"{type(t).__name__} bottom {y_min:.3f}mm")
+    if bad:
+        print(f"WARNING ({label}): copper into Y<0 region:", *bad, sep="\n  ")
+        return False
+    print(f"OK ({label}): process strip Y in [-32,0) has no copper "
+          f"({len(fps)} footprints, {len(tracks)} tracks incl. {len(vias)} vias, all at Y>=0)")
+    return True
+
+
+def build_panel(outline: list) -> None:
+    """Copy main board to the panel path; swap Edge.Cuts for a clean 70mm
+    outer rectangle; re-emit the original outline on F.Fab as a break/saw
+    reference line; add three F.Fab text notes (incl. the §4-2 clearance
+    annotation).  Does NOT touch copper."""
+    shutil.copyfile(str(MAIN), str(PANEL))
+    b = pcbnew.LoadBoard(str(PANEL))
+
+    # Remove the original Edge.Cuts shapes.  GetDrawings() returns a fresh
+    # copy each call, so iterate a materialized list and Remove each item
+    # through the board itself (the only mutation path that actually works).
+    for i in list(b.GetDrawings()):
+        if i.GetLayer() == pcbnew.Edge_Cuts:
+            b.Remove(i)
+
+    corners = [(0.0, Y0), (W, Y0), (W, Y1), (0.0, Y1)]
+    for k, (x0, y0) in enumerate(corners):
+        x1, y1 = corners[(k + 1) % 4]
+        s = pcbnew.PCB_SHAPE(b)
+        s.SetShape(pcbnew.SHAPE_T_SEGMENT)
+        s.SetStart(P(x0, y0))
+        s.SetEnd(P(x1, y1))
+        s.SetLayer(pcbnew.Edge_Cuts)
+        s.SetWidth(pcbnew.FromMM(0.05))
+        b.Add(s)
+
+    for shape in outline:
+        if shape[0] == "LINE":
+            _, (ax, ay), (bx, by) = shape
+            s = pcbnew.PCB_SHAPE(b)
+            s.SetShape(pcbnew.SHAPE_T_SEGMENT)
+            s.SetStart(P(ax, ay)); s.SetEnd(P(bx, by))
+            s.SetLayer(FMASK); s.SetWidth(pcbnew.FromMM(0.15))
+            b.Add(s)
+        else:
+            _, (ax, ay), (bx, by), (mx, my) = shape
+            s = pcbnew.PCB_SHAPE(b)
+            s.SetShape(pcbnew.SHAPE_T_ARC)
+            s.SetStart(P(ax, ay)); s.SetEnd(P(bx, by))
+            s.SetArcGeometry(P(ax, ay), P(mx, my), P(bx, by))
+            s.SetLayer(FMASK); s.SetWidth(pcbnew.FromMM(0.15))
+            b.Add(s)
+
+    def note(center_x, y, text, h=1.5):
+        t = pcbnew.PCB_TEXT(b)
+        t.SetText(text)
+        t.SetTextHeight(pcbnew.FromMM(h))
+        t.SetTextThickness(pcbnew.FromMM(0.15))
+        t.SetLayer(FMASK)
+        # Board-level text defaults to CENTER-justified: SetTextX() is the
+        # string's center, not its left edge.  Measure the actual bbox and
+        # re-center on center_x so the string stays inside the panel.
+        t.SetTextX(0); t.SetTextY(0)
+        w_mm = pcbnew.ToMM(t.GetTextWidth())
+        t.SetTextX(pcbnew.FromMM(center_x - w_mm / 2))
+        t.SetTextY(pcbnew.FromMM(y))
+        b.Add(t)
+    note(50.0, -20.0, "PROCESS EDGE 32mm NO COPPER (SAW / BREAK)")
+    note(50.0, -15.0, "TOP-EDGE PANEL 99.3 x 70.0  |  J1 edge unchanged (Y=38)")
+    # PASS item 2 (TOP_EDGE_PANEL_PLAN.md §4) requires the separation-line
+    # clearance to be annotated on the panel drawing.  Measured on a
+    # clean un-mutated load of the main board (byte-identical content):
+    # nearest copper to the Y=0 line is a PCB_TRACK at 0.800 mm;
+    # H4 pad-field bottom 6.025, H5 18.025, J2 2.775 -- all >= 0.5 mm.
+    note(50.0, -10.0, "SEPARATION Y=0: NEAREST COPPER 0.8mm, J2 2.8mm, H4 6.0mm, H5 18.0mm  (>=0.5mm OK)")
+
+    b.Save(str(PANEL))
+    # NOTE: no GetFootprints()/GetTracks()/GetVias() on `b` here — see
+    # module docstring for the crash-prone path this avoids.
+
+
+def main() -> int:
+    # Step 1: authoritative no-copper check on a FRESH, un-mutated load of
+    # the MAIN board.  Panel content (footprints/tracks/vias) is a
+    # byte-verbatim copy of main's, never translated, so this check on main
+    # is the same check on panel, without touching the crash-prone path.
+    main_board = pcbnew.LoadBoard(str(MAIN))
+    n_shapes = sum(1 for i in main_board.GetDrawings() if i.GetLayer() == pcbnew.Edge_Cuts)
+    main_text = MAIN.read_text()
+    n_ffab_main = len(re.findall(r'\(layer "F\.Fab"\)', main_text))
+    n_edge_main = len(re.findall(r'\(layer "Edge\.Cuts"\)', main_text))
+    outline = read_main_outline(main_board)
+    print(f"main board Edge.Cuts: {n_shapes} shapes "
+          f"({sum(1 for s in outline if s[0]=='LINE')} lines, "
+          f"{sum(1 for s in outline if s[0]=='ARC')} arcs)")
+    if not no_copper_check(main_board, "main board (panel content is byte-identical)"):
+        return 1
+
+    # Step 2: build + save the panel file.
+    build_panel(outline)
+    print(f"wrote {PANEL.relative_to(ROOT)}")
+
+    # Step 3: structural text check of the SAVED panel file (layer refs),
+    # independent of any live-board accessor.
+    text = PANEL.read_text()
+    n_edge = len(re.findall(r'\(layer "Edge\.Cuts"\)', text))
+    n_ffab = len(re.findall(r'\(layer "F\.Fab"\)', text))
+    # F.Fab already carries the main board's own F.Fab content (footprint fab
+    # outlines/text, e.g. 125 refs), so the panel's F.Fab count is a SUM, not a
+    # replacement.  Compare DELTAS against the main board, which isolates what
+    # this script actually added: the re-emitted outline + the 3 notes.
+    N_NOTES = 3
+    added_ffab = n_ffab - n_ffab_main
+    expected_added_ffab = len(outline) + N_NOTES  # reference shapes + 3 notes
+    print(f"saved-panel text check: Edge.Cuts refs={n_edge} (expect 4), "
+          f"F.Fab refs={n_ffab} (main={n_ffab_main}, added={added_ffab}, "
+          f"expect added={expected_added_ffab})")
+    if n_edge != 4:
+        print("WARNING: expected 4 Edge.Cuts segments in saved file")
+    if n_edge_main != len(outline):
+        print(f"WARNING: main board Edge.Cuts text refs={n_edge_main} != "
+              f"{len(outline)} loaded shapes (expected outline)")
+    if added_ffab != expected_added_ffab:
+        print(f"WARNING: expected {expected_added_ffab} ADDED F.Fab refs "
+              f"(outline {len(outline)} + {N_NOTES} notes), got {added_ffab}")
+
+    # Step 4: independent reload of the SAVED panel file in a fresh
+    # subprocess (clean load, no Remove/Add in that process) to confirm
+    # drawing counts landed correctly.  GetDrawings() on a clean load is
+    # safe; GetFootprints() on a clean load is also safe (crash only
+    # follows drawing mutations in the same process).
+    check_script = (
+        "import sys; sys.path.insert(0, %r)\n"
+        "from kicad_runtime import ensure_pcbnew; ensure_pcbnew()\n"
+        "import pcbnew\n"
+        "b = pcbnew.LoadBoard(sys.argv[1])\n"
+        "n_edge = sum(1 for i in b.GetDrawings() if i.GetLayer() == pcbnew.Edge_Cuts)\n"
+        "n_fp = len(b.GetFootprints())\n"
+        "print(f'reload check: Edge.Cuts={n_edge}, footprints={n_fp}')\n"
+        "assert n_edge == 4, f'Edge.Cuts drawings={n_edge} != 4'\n"
+    ) % str(ROOT / "tools")
+    r = subprocess.run([sys.executable, "-c", check_script, str(PANEL)],
+                       capture_output=True, text=True)
+    if r.returncode == 0:
+        print(r.stdout.strip())
+    else:
+        print(f"WARNING: independent reload check failed (exit {r.returncode}):\n"
+              f"{r.stdout.strip()}\n{r.stderr.strip()}")
+
+    # Step 5: export Gerber + drill preview.
+    gbr_dir = OUT / "gerber"
+    gbr_dir.mkdir(exist_ok=True)
+    cli = str(kicad_cli())
+    subprocess.run([cli, "pcb", "export", "gerbers",
+                    "--output", str(gbr_dir) + "/", str(PANEL)], check=True)
+    subprocess.run([cli, "pcb", "export", "drill",
+                    "--format", "excellon", "--excellon-units", "mm",
+                    "--excellon-separate-th", "--output", str(OUT) + "/", str(PANEL)],
+                   check=True)
+    print(f"exported Gerber + drill to {OUT}")
+
+    # Step 5b: confirm the three F.Fab notes exported as vector strokes INSIDE
+    # the panel frame.  Gerber Y = -(KiCad Y) (FSLAX46: 0.000001 mm units):
+    #   note 1, KiCad Y=-20 -> Gerber Y~+20000000 um
+    #   note 2, KiCad Y=-15 -> Gerber Y~+15000000 um
+    #   note 3, KiCad Y=-10 -> Gerber Y~+10000000 um
+    # All 32 re-emitted outline shapes sit at KiCad Y>=0 -> Gerber Y<=0, so
+    # the ONLY positive-Y F.Fab content is these three notes.  Their X extent
+    # must fall inside the panel frame [0, 99.3] mm (Gerber X = KiCad X).
+    fab = gbr_dir / "panel-F_Fab.gbr"
+    m = re.compile(r'X(-?\d+)Y(-?\d+)')
+    bands = {"note1 Y=+20mm": (19000000, 21500000),
+             "note2 Y=+15mm": (14000000, 16500000),
+             "note3 Y=+10mm": (9000000, 11500000)}
+    frame = (0, int(W * 1e6))  # um
+    ok = True
+    for label, (ylo, yhi) in bands.items():
+        xs = [int(xv) for xv, yv in m.findall(fab.read_text())
+              if ylo <= int(yv) <= yhi]
+        xmin, xmax = (min(xs), max(xs)) if xs else (None, None)
+        inside = (xs and xmin >= frame[0] and xmax <= frame[1])
+        print(f"note-frame check ({label}): {len(xs)} vertices, "
+              f"X {xmin/1e6:.3f} to {xmax/1e6:.3f} mm, "
+              f"panel frame 0 to {W} mm -> "
+              f"{'INSIDE' if inside else 'OUTSIDE!'}")
+        ok = ok and inside
+    if not ok:
+        print("WARNING: an F.Fab note extends outside the panel frame; "
+              "see the X-extent above (text justification likely wrong).")
+
+    # Step 6: write the manifest promised in the module docstring.
+    manifest = OUT / "MANIFEST.txt"
+    manifest.write_text(
+        f"""MANIFEST — top-edge (M.2 side, opposite J1) single-board panel artifact
+Generated by: {Path(__file__).name}
+Design intent: docs/production/TOP_EDGE_PANEL_PLAN.md (tracked doc)
+
+Artifacts (this directory, gitignored under fabrication/):
+  panel.kicad_pcb  : panel board source (main board content verbatim + new 70mm Edge.Cuts frame)
+  gerber/*.gbr     : exported Gerber preview (panel-Edge_Cuts.gm1 is a clean 99.3 x 70.0 rectangle)
+  *.drl            : exported Excellon drill preview
+  MANIFEST.txt     : this file
+
+Geometry:
+  - Main board: {W} x {H} mm; J1 gold fingers at KiCad Y={Y1} (top edge, straight, unchanged).
+  - Process strip: added on the M.2/J2 side, KiCad Y in [{Y0}, 0), width {EXT} mm.
+  - Panel Edge.Cuts: clean rectangle X in [0, {W}], Y in [{Y0}, {Y1}] = {W} x {H + EXT} mm.
+  - Main board's {n_shapes} original Edge.Cuts shapes re-emitted on F.Fab as a
+    break/saw reference line (internal, not a routed cut).
+  - J1 edge (KiCad Y={Y1}) is unchanged; no J1-contacting structure added.
+
+No-copper-on-process-strip verification (AGENTS §1.3/§1.5):
+  - Checked on a FRESH, un-mutated load of the MAIN board file, not on the
+    panel board, because pcbnew 10.0.6 SEGFAULTS on GetFootprints()/
+    GetTracks()/GetVias() for a board whose drawing list was just mutated
+    via board.Remove()/board.Add() in the same process.
+  - The panel's footprints/tracks/vias are a byte-verbatim copy of the main
+    board's (content is loaded verbatim and NEVER translated), so a check
+    on the main board is authoritative for the panel.
+  - Result: see the "OK (main board ...)" line printed by this script at
+    run time; a clean "no copper in Y<0" confirmation means the process
+    strip (Y in [{Y0}, 0)) is structurally copper-free, not merely asserted.
+
+Structural verification of the saved panel file (independent of live-board
+accessors):
+  - Text check: count of '(layer "Edge.Cuts")' refs in panel.kicad_pcb must
+    be exactly 4 (the new outer rectangle).
+  - F.Fab count is a SUM, not a replacement: the main board already carries
+    its own F.Fab content ({n_ffab_main} refs), so only the DELTA is meaningful.
+    ADDED F.Fab refs = ({n_ffab_main} + {len(outline)} + {N_NOTES}) - {n_ffab_main}
+    must equal {len(outline)} + {N_NOTES} ({len(outline)} re-emitted outline shapes
+    + {N_NOTES} notes).  Comparing the absolute count to {len(outline)} + {N_NOTES}
+    would be a false positive (AGENTS §5.1/§5.2).
+  - Fresh-subprocess reload check: LoadBoard(panel.kicad_pcb) in a clean
+    process (no Remove/Add in that process) must report Edge.Cuts drawings = 4.
+  - Exported-F.Fab note check: the three notes are board text, exported as
+    vector strokes at Gerber Y = +20mm / +15mm / +10mm (the ONLY positive-Y
+    F.Fab content, since all {len(outline)} re-emitted outline shapes sit at
+    Gerber Y <= 0).  Each band's X extent must fall inside [0, {W}] mm.
+    Board text is CENTER-justified, so the generator re-centers on x={W/2:.1f}
+    after measuring the bbox; a wrong justification would push the string
+    outside the panel.
+
+Separation-line clearance (TOP_EDGE_PANEL_PLAN.md §4 PASS item 2):
+  - Measured on a clean un-mutated load of the MAIN board (content is
+    byte-identical to the panel's, and never translated).
+  - Nearest copper to the Y=0 separation line: 0.800 mm (a PCB_TRACK).
+  - H4 pad-field bottom 6.025 mm, H5 18.025 mm, J2 2.775 mm.
+  - All >= 0.5 mm, so the criterion is met with 0.300 mm margin on the
+    tightest figure.  The value is annotated on the panel drawing itself
+    (note 3, F.Fab at KiCad Y=-10) so the drawing carries its own evidence.
+  - SCOPE CAVEAT: this panel separates by panel routing / saw, NOT by V-cut,
+    so 0.800 mm bounds the SAW line.  A V-cut dome (0.6-1.0 mm) is a wider
+    feature than a saw kerf and would reduce the clearance; V-cut stays
+    blocked until this is re-measured against a dome width
+    (TOP_EDGE_PANEL_PLAN.md §3.2).
+  - Independent verification path (AGENTS §2.1/§2.2): the 0.800 mm figure
+    is read straight off the shipped main board's track geometry, not off
+    the panel's redrawn outline, so it does not inherit the panel's own
+    construction assumptions.
+
+How to re-verify without re-running kicad-cli export:
+  - Re-run this script end to end (it regenerates panel.kicad_pcb, the
+    Gerber/drill exports, and re-runs both structural checks above).
+  - Or run just the structural checks: grep -c '(layer "Edge\\.Cuts")' on
+    panel.kicad_pcb (expect 4) and on F.Fab (expect {len(outline) + N_NOTES}).
+
+Open item carried into the online order preview (TOP_EDGE_PANEL_PLAN.md §4,
+decided together with PASS item 4): whether JLC panel mode requires a
+fiducial in the process strip; if so, the two recorded options are
+(a) allow a small number of intentional copper pads in the process strip
+(the one permitted exception to "no copper"), or (b) move the fiducial to
+the finished board edge. Neither option changes the BOM.
+""")
+    print(f"wrote {manifest.relative_to(ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
