@@ -4,6 +4,153 @@
 
 ---
 
+## 2026-10-20 - #14 - 锯线偏移由 0.2 mm 增至 0.5 mm，成品高 38.5 mm（正好等于硬上限）；两处距离误判更正
+
+### 决策
+
+- **锯线偏移 0.2 → 0.5 mm（2026-10-20，项目负责人）**：「你把成品板从 38.2 改为
+  38.5，问题 2 不就不紧了嘛」。执行方式与 #13 相同——**不改设计、不移动任何元件、
+  不放宽 `≥ 0.5 mm` 锯线净距判据，只把锯线本身从 KiCad `Y=−0.2` 再向下挪 0.3 mm 到
+  `Y=−0.5`**。成品板高 `38.2 → 38.5 mm`，正好**等于** `DESIGN.md §2` 硬上限、未超出。
+  拼板外框 `99.3 × 70.0 mm`、工艺边 `W ≥ 32 mm` 均未改动；锯线不额外加宽工艺边，
+  而是吃掉工艺边内侧 0.5 mm，锯线以下可抛弃牺牲条为 `31.5 mm`。该许可仍**仅限
+  顶部工艺边方案**；单板/V-cut/邮票孔等其它拆分方式成品高仍为 `38.0 mm`。
+- **两处距离误判更正（2026-10-20，本次复核发现）**：
+  1. **0805 焊盘误判**：C1#1 / C2#1 实际为 90° 旋转，近边在 `Y=0.550` 而非 0.325。
+     F.Cu 最近铜是过孔环 @(29.500, 0.700)，r=0.300，近边 `Y=0.400`。该过孔在 Gerber
+     中按圆弧（G02/G03）出图，坐标正则只取到圆心，直接量 Gerber 会误读为 0.700。
+     层集为 F.Cu + In1_Cu + In2_Cu + B.Cu。
+  2. **内层"锯线够不到"误判**：拼板锯切贯穿全部铜层。In1/In2 GND 铺铜**轮廓**故意
+     比板框外扩 0.5 mm 画出（KiCad 常规做法），量轮廓得无意义的 0.000；必须量
+     FILL。In1/In2 GND FILL 底边 `Y=0.2005`，与 manifest 的 `copper_ymax_mm` 逐位一致。
+- **关键后果——#13 的结论在内层不成立**：在旧锯线 `Y=−0.2` 下，In1/In2 实际净距仅
+  **0.4005 mm，低于 0.5 mm 判据**。#13 记载的「F.Cu 0.525 mm、余量仅 0.025 mm，判据
+  满足」在最紧的内层上并不成立（真实最紧处是 0.4005 mm 的内层，而非 0.525 mm 的
+  F.Cu）。故 0.5 mm 的偏移量是为消除这处**真实的不足 0.5 mm** 而设，不是单纯多留板高。
+
+### 变更
+
+- `tools/generate_panel.py`：`SAW_Y = -0.5`，`FIN = 38.5`（`FIN = H + abs(SAW_Y)`，
+  `FIN_HARD_LIMIT = 38.5` 不变）；`H <= FIN <= FIN_HARD_LIMIT` 护栏原本即允许恰好
+  38.5，未改动；第 1 条 F.Fab 标注改 `PROCESS EDGE 31.5mm NO COPPER`，第 3 条改
+  `"SAW Y=-0.5: GAP 0.9mm F/B (via ring) / 0.7mm In1-2 (GND fill) OK >=0.5mm"`；
+  MANIFEST 生成器改写为输出**按层距离阶梯**（F/B 0.9000 mm、In1/In2 0.7005 mm，
+  锣边 ±0.2 mm 后 In1/In2 净 0.5005 mm）与上述两处更正，数值由计算得出而非字面量；
+  模块注释修正三处已过期的 `board.GetVias()` 表述（该 pcbnew 中不存在此 API，过孔以
+  `PCB_VIA` 形式出现在 `board.GetTracks()` 内，取其 extents 须用
+  `GetBoundingBox()`）。
+- `docs/design/DESIGN.md §2`：特别许可偏移量 `0.2 → 0.5 mm`、成品高 `38.2 → 38.5 mm`；
+  上限表述由「38.5 mm，不得超过」改为「成品板高硬上限为 `38.5 mm`（等于即上限，不得
+  超出）」，以消除「恰好等于上限」与「不得超过」的表面矛盾。
+- `docs/production/TOP_EDGE_PANEL_PLAN.md`：§1 末条（成品 38.5 mm、正好等于硬上限）
+  并新增**工艺边宽度与锯线偏移取舍**条目（38 + 32 = 70 不变，锯线以下牺牲条 31.5 mm，
+  并注明 MANIFEST 的 `32.0 mm` 量的是 `y=38→70` 整段工艺边、两个测量区间不冲突）；
+  §3.1（锯线位置）、§3.2.1（重写为两轮更正 + 按层阶梯表 + 旧值废止及后果）、§4 第
+  1/2 项、§7 两处距离标注表述同步。**门禁字面量全部保留**：`路线 A 保持 BLOCKED`、
+  `路线 B`、`V-cut`、`38.5 mm`。V-cut 路线维持 BLOCKED。
+- `fabrication/panel_top_edge/`（gitignored，未提交）：拼板重出，Edge.Cuts 仍为
+  99.3 × 70.0 mm 净矩形（`Y0 = -32` 未改动）。
+
+### 验证
+
+- **生成脚本重放**：`python3 tools/generate_panel.py` 全绿——锯线 `Y=-0.5 mm →
+  成品 38.5 mm`（设计 38.0、硬上限 38.5、仅工艺边方案）；主板 Edge.Cuts 32 形
+  （27 直线 5 弧）重放；工艺边无铜检查 OK（27 封装、749 走线含 95 过孔全部 Y≥0，
+  铜层未被移动）；pro PINNED；F.Fab refs=4（预期 4）、F.Fab 增量 36（预期 36）；
+  reload 检查 Edge.Cuts=4、封装 27；三条标注框均在 0–99.3 mm 板框内。
+- **铜层阶梯独立复算**：按层最近铜 F.Cu/B.Cu 近边 0.4000、In1/In2 FILL 底边 0.2005，
+  KiCad 与 Gerber 交叉核对，内层逐位一致（−0.2005）；距 `Y=−0.5` 锯线分别为
+  0.9000 / 0.7005 mm。
+- **打包门禁**：`python3 tools/package_gerber_preview.py --panel` PASS，`AUDITS`
+  18 项全跑（`audits_ran: 18`）；`drc_gate` 记录 `exit_code 5 / violations 4 /
+  unconnected 0 / footprint errors 0 / zones_refilled false`，与 #13 基线一致，全程
+  无 `--refill-zones` / `--save-board`，未重新铺铜；BOM/CPL 快照 8 项漂移引用新鲜。
+- **DRC 快照时效性核对**：打包产出的 `checks/drc.rpt`（2026-10-20 13:48）哈希与
+  MANIFEST `checks.drc.rpt` 条目逐位一致，与拼板目录 `panel-drc.rpt` 正文仅时间戳
+  一行不同——4 条 violation 基线确为本次重出后的当前状态，非旧快照。
+- **主 PCB 未被触碰**：`git status --porcelain -- PCIe_to_M2.kicad_pcb` 为空。
+
+### 仍未完成、不得混淆为已完成
+
+- §4 五项 0/5；第 1、3、4、5 项与第 2 项在线预览半边必须在线完成；拼板 fiducial
+  开放项随第 4 项裁决。路线 A 仍 BLOCKED（推荐线路状态见 `PRODUCTION.md §6`）。
+  本条替换 #13 中的成品高度与距离阶梯结论；#13 保留为历史记录。
+
+---
+
+## 2026-10-20 - #13 - 工艺边方案特别许可：锯线偏移 0.2 mm，成品高 38.2 mm（≤ 38.5 mm 硬上限）；0.800 mm 距离值更正；拼板 DRC 基线 31 条之谜解决
+
+### 决策
+
+- **锯线位置与成品高度（2026-10-20，项目负责人）**：「记录文档，允许锯线完成后成品从
+  38.0 变成最大 38.5，来执行吧」+「这是工艺边方案下的特别许可」。执行方式经确认：
+  **不改设计、不移动任何元件、不放宽 `≥ 0.5 mm` 锯线净距判据，只把锯线本身从
+  `y=38`（KiCad `Y=0` 板边）向下挪 `0.2 mm` 到空工艺边内（KiCad `Y=−0.2`）**。
+  成品板高 `38.0 → 38.2 mm`，在 `DESIGN.md §2` 硬上限 `38.5 mm` 内（余量 0.3 mm）。
+  拼板外框 `99.3 × 70.0 mm`、工艺边宽 `32 mm` 均不变。该许可**仅限顶部工艺边方案**，
+  已按此口径写入 `DESIGN.md §2` 与 `TOP_EDGE_PANEL_PLAN.md`；单板/V-cut/邮票孔等其它
+  拆分方式成品高仍为 `38.0 mm`。
+- **距离值更正**：文档记载的「最近铜 0.800 mm、余量 0.300 mm」是**量到 `y=38` 板边**
+  的值，对锯线（`Y=−0.2`）不成立。锯线处真实最近铜是 0805 焊盘 C1#1/C2#1 的近边
+  （Y=0.325）：**F.Cu 0.525 mm（余量仅 0.025 mm，最紧处）**、B.Cu 0.600 mm
+  （过孔 @(29.5, 0.7)，近边 Y=0.400）、In1/In2 0.7005 mm（内层，锯线够不到）。
+  两个外层值均 ≥ 0.5 mm，判据仍满足。已按 AGENTS §4.3 在
+  `TOP_EDGE_PANEL_PLAN.md §3.2.1` 记录更正依据，图纸 F.Fab 第 3 条标注改为
+  `"SAW Y=0.2: NEAREST COPPER 0.525mm F.Cu pads / 0.600mm B.Cu  (>=0.5mm OK)"`。
+- **拼板 DRC 基线 31 条之谜（2026-10-20 定位）**：拼板 DRC 一度报 31 条（真实 4 +
+  27 条 `[lib_footprint_issues]`）。根因：拼板目录缺 `fp-lib-table`，kicad-cli 的
+  `${KIPRJMOD}` 解析到 `fabrication/panel_top_edge/` 而非仓库根，`Custom`/`Production`
+  两个 pretty 库全部解析失败。控制实验：主板放进同样新目录、库解析失败后同样报
+  31；补上指回仓库根 `libraries/` 的重定向表后立即回到 4/4/0/0。拼板铜层为主板的
+  逐字节复制，电学规则不可能产生差异——是解析问题，不是设计问题。
+
+### 变更
+
+- `tools/generate_panel.py`：锯线常量 `SAW_Y = -0.2`，`FIN = 38.2`，
+  `FIN_HARD_LIMIT = 38.5`；新增 Step-0 fail-closed 前置护栏；独立 F.Fab 锯线段
+  （KiCad `Y=-0.2`、宽 0.2 mm）与第 3 条 F.Fab 距离标注（新数值）；**每轮运行
+  重写拼板目录的 `fp-lib-table`**（URI 为 `${KIPRJMOD}/../../libraries/*.pretty`），
+  与既有 `panel.kicad_pro` 钉死一同保证拼板 DRC 基线可从干净检出重放；MANIFEST
+  生成器新增 `fp-lib-table` 工件条目与「31 条假象」成因说明（含控制实验）。
+- `docs/design/DESIGN.md §2`：板框 38.0 mm 行之后新增**工艺边方案特别许可**条目
+  （38.2 mm、仅限该方案、非一般性放宽、后续偏移须重新申请）。
+- `docs/production/TOP_EDGE_PANEL_PLAN.md`：§1 末条（成品 38.2 mm + 许可口径 +
+  硬上限 38.5 mm）、§3.1（锯线位置表述）、§3.2.1（2026-10-20 更正阶梯
+  0.525/0.600/0.7005，保留 2026-10-19 首轮 0.800 记录作历史）、§4 第 1/2 项
+  （成品 `99.3 × 38.2 mm`、标注新数值）、§7（DRC 基线双输入条目 + 完成度表述
+  更新）。**门禁字面量全部保留**：`路线 A 保持 BLOCKED`、`路线 B`、`V-cut`、
+  `38.5 mm`；新增 `38.2 mm`。V-cut 路线维持 BLOCKED（dome 0.6–1.0 mm 宽于锯缝，
+  需按 dome 宽度重测后才能启用）。
+- `fabrication/panel_top_edge/`（gitignored，未提交）：`fp-lib-table` 由生成脚本写入；
+  拼板重出后 `panel-drc.rpt` 回到 4 条 warning / 0 未连接 / 0 封装错误。
+
+### 验证
+
+- **生成脚本重放**：`python3 tools/generate_panel.py` 全绿——锯线 `Y=-0.2 mm →
+  成品 38.2 mm`；主板 Edge.Cuts 32 形（27 直线 5 弧）重放；工艺边无铜检查
+  OK（27 封装、749 走线含 95 过孔全部 Y≥0）；pro PINNED；F.Fab 增量 36
+  （32 轮廓 + 1 锯线 + 3 标注）；reload 检查 Edge.Cuts=4、封装 27；三条
+  标注框均在 0–99.3 mm 板框内。
+- **拼板 DRC 基线复现（不重铺铜）**：拼板目录就地
+  `kicad-cli pcb drc --exit-code-violations --severity-all panel.kicad_pcb`
+  → 退出码 5、4 条 violation（2× `[missing_courtyard]` + 2×
+  `[npth_inside_courtyard]`，H6/H7，均 `Local override; warning`），
+  与主板文档化基线一致。全程无 `--refill-zones` / `--save-board`。
+- **打包门禁**：`python3 tools/package_gerber_preview.py --panel` PASS，
+  `drc_gate` 记录 `exit_code 5 / violations 4 / warnings 4 / unconnected 0 /
+  footprint errors 0 / zones_refilled false`；`AUDITS` 18 项全 PASS；BOM/CPL
+  快照 8 项漂移引用新鲜。
+- **主 PCB 未被触碰**：`git status --porcelain -- PCIe_to_M2.kicad_pcb` 为空。
+
+### 仍未完成、不得混淆为已完成
+
+- §4 五项 0/5；第 1、3、4、5 项与第 2 项在线预览半边必须在线完成；拼板
+  fiducial 开放项随第 4 项裁决。路线 A 仍 BLOCKED（推荐线路状态见
+  `PRODUCTION.md §6`）。`tools/package_gerber_preview.py` 的 `--panel`
+  能力为本次一并验证、待提交的改动，与本条目同批入版本控制。
+
+---
+
 ## 2026-10-19 - #12 - 路线优先级切换：路线 A 为推荐线路、路线 B 降为备份线路；可重复生成产物不入库
 
 ### 决策
