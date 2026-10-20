@@ -14,7 +14,17 @@ Strategy — content stays put, outer frame grows downward:
     The top-edge process strip is therefore added on the Y=0 (M.2) side,
     i.e. downward to Y=-32, which is exactly "the side opposite J1".
   - The main board's 32 Edge.Cuts shapes are removed and re-emitted on
-    F.Fab as a break/saw reference line (internal, not a routed cut).
+    F.Fab at the Y=0 board edge as the design boundary reference (internal,
+    not a routed cut).  ONE separate F.Fab saw line is added at Y=SAW_Y,
+    offset down into the empty strip from Y=0 — the saw line is the actual
+    cut location, so the finished board (J1 edge kept up) grows from the
+    38.0 mm design height to FIN = 38.5 mm.  That growth is a special
+    permission scoped to this top-edge process-edge plan (owner decision
+    2026-10-20, DESIGN.md §2 hard limit 38.5 mm): no design change, no
+    component moved, and the >= 0.5 mm saw-line clearance criterion is NOT
+    relaxed — the offset is what lifts every copper layer to >= 0.7 mm
+    clearance.  At FIN = 38.2 (saw Y=-0.2) the In1/In2 GND fill sat at
+    0.4005 mm, under the criterion.
   - The new panel Edge.Cuts is a clean 99.3 x 70.0 rectangle:
         X in [0, 99.3],  Y in [-32, 38].
     The process strip Y in [-32, 0) contains no copper/pad via (all
@@ -32,9 +42,13 @@ pcbnew 10.0.6 runtime notes (verified empirically):
   - board.Remove(item)/board.Add(item) on drawing items (PCB_SHAPE) is
     proven correct: a standalone reload of the saved file reports the
     expected drawing counts (outer frame + reference line + notes).
-  - board.GetFootprints()/GetTracks()/GetVias() SEGFAULT if called on a
-    board whose drawing list was just mutated via Remove/Add in the same
-    process (a SWIG ownership quirk, unrelated to actual copper content).
+  - board.GetFootprints()/GetTracks() SEGFAULT if called on a board whose
+    drawing list was just mutated via Remove/Add in the same process (a
+    SWIG ownership quirk, unrelated to actual copper content).  There is
+    no board.GetVias() in this pcbnew: vias surface as PCB_VIA items
+    inside board.GetTracks() (tracks + vias + arcs), and a via ring's
+    extents must be taken from GetBoundingBox() — PCB_VIA exposes no
+    pad-size or shape accessor.
     The authoritative "no copper on the process strip" check is therefore
     done on a SEPARATE, un-mutated load of the main board file, whose
     footprints/tracks/vias are byte-identical to the panel's (content is
@@ -57,8 +71,9 @@ board's, `kicad-cli pcb drc` on the panel reports 4 violations / 4 warnings /
 (PRODUCTION.md §1.1 round-6 baseline).  Justification: the panel's copper
 (footprints, tracks, vias, zones) is byte-identical to the main board's and
 never translated; the panel adds only the 70 mm Edge.Cuts frame, the F.Fab
-re-emission of the original outline, and three F.Fab notes.  No copper is
-added, so no new electrical rule can fire.  The packaging tool
+re-emission of the original outline, one F.Fab saw line, and three F.Fab
+notes.  No copper is added, so no new electrical rule can fire.  The packaging
+tool
 (tools/package_gerber_preview.py --panel) re-runs that gate fail-closed on
 every build and records it in its MANIFEST.
 """
@@ -101,11 +116,51 @@ MAIN_PRO = ROOT / "PCIe_to_M2.kicad_pro"
 OUT = ROOT / "fabrication" / "panel_top_edge"
 PANEL = OUT / "panel.kicad_pcb"
 PANEL_PRO = OUT / "panel.kicad_pro"
+PANEL_LIBTABLE = OUT / "fp-lib-table"
+
+# The fp-lib-table next to a board names its footprint libraries; kicad-cli
+# resolves `${KIPRJMOD}` to the directory holding the board's .kicad_pro.  This
+# repo's root table points at ${KIPRJMOD}/libraries/*.pretty, which is correct
+# for the MAIN board (pro at repo root) but NOT for the panel: its project
+# directory is fabrication/panel_top_edge/, so ${KIPRJMOD}/libraries/ resolves
+# to a path that does not exist.  Consequence (measured 2026-10-20): kicad-cli
+# fails to resolve every "Custom:" / "Production:" footprint ref in the board
+# and emits 27 extra [lib_footprint_issues] warnings ("The current
+# configuration does not include the footprint library 'Custom'/'Production'"),
+# inflating the panel DRC from the documented 4/4/0/0 to 31 violations.
+# Control experiment proving this is resolution and not geometry: the main
+# board in an identical fresh directory also reports 31 once its libraries
+# become unresolvable; and this panel reports exactly 4/4/0/0 as soon as this
+# re-pointed table is present.  The panel's copper is a byte-verbatim copy of
+# the main board's, so no electrical rule can legitimately differ.
+# The relative jump is ../../: fabrication/panel_top_edge/ -> repo root.
+PANEL_LIBTABLE_TEXT = """\
+(fp_lib_table
+  (lib (name "Custom")(type "KiCad")(uri "${KIPRJMOD}/../../libraries/Custom.pretty")(options "")(descr "Project-local review placeholders for PCIe_to_M2"))
+  (lib (name "Production")(type "KiCad")(uri "${KIPRJMOD}/../../libraries/Production.pretty")(options "")(descr "Project-local production candidate footprints for PCIe_to_M2"))
+)
+"""
 
 W, H, EXT = 99.3, 38.0, 32.0          # board width, board height, process-edge width
 Y0 = -EXT                              # new panel bottom (process strip runs here)
 Y1 = H                                 # new panel top  (straight J1 edge, unchanged)
 FMASK = pcbnew.F_Fab                  # F.Fab layer for the internal reference line
+# The saw/break line is NOT the Y=0 board edge: it is offset SAW_Y down into
+# the empty process strip, so the finished board (kept above the saw, J1
+# edge up) grows from the 38.0 mm design height to FIN = 38.5 mm.  This is a
+# special permission scoped to the top-edge process-edge plan only (owner
+# decision 2026-10-20): finished height may reach at most 38.5 mm, the
+# hard limit in docs/design/DESIGN.md §2.  No design change, no component
+# moved, and the >= 0.5 mm saw-line clearance criterion is NOT relaxed —
+# the offset is exactly what lifts every copper layer above that criterion:
+# the nearest copper edge per layer (unmutated main-board bbox scan, 2026-10-20)
+# is 0.4000 (via ring @(29.500, 0.700)) on F.Cu/B.Cu and 0.2005 (In1/In2 GND
+# zone FILL bottom) on the inner layers, so the gaps are 0.9000 and 0.7005.
+# At the old SAW_Y = -0.2 the inner-layer gap was 0.4005 — under the criterion,
+# and the old "In1/In2 0.7005, saw cannot reach" record was wrong.
+SAW_Y = -0.5                           # saw/break line Y position (into the strip)
+FIN = H + abs(SAW_Y)                   # finished board height = 38.5 mm
+FIN_HARD_LIMIT = 38.5                  # DESIGN.md §2: finished height may not exceed this
 
 
 def P(xmm: float, ymm: float):
@@ -133,7 +188,13 @@ def read_main_outline(src: "pcbnew.BOARD") -> list:
 
 
 def no_copper_check(board, label: str) -> bool:
-    """Read-only check: every footprint/track/via bbox bottom is >= 0 mm.
+    """Read-only check: every footprint/track/via near-edge (bbox TOP, the
+    Y=0-boundary side) is >= 0 mm, i.e. no copper crosses into the strip.
+
+    BOX2I semantics in pcbnew 10.0.6: GetTop() is the SMALLER-Y edge and
+    GetBottom() the LARGER-Y edge (proven: a 0.6mm track at Y=0.7
+    reports Top=0.4 / Bottom=1.0).  The strip lives at Y<0, so the
+    near-edge that can violate is Top.
 
     Safe to call on an UN-mutated board load (no prior Remove/Add in this
     process).  Do NOT call this on a board whose drawing list was mutated
@@ -143,15 +204,15 @@ def no_copper_check(board, label: str) -> bool:
     bad = []
     fps = board.GetFootprints()
     for fp in fps:
-        y_min = pcbnew.ToMM(fp.GetBoundingBox().GetBottom())
-        if y_min < 0.0:
-            bad.append(f"{fp.GetReference()} bbox bottom {y_min:.3f}mm")
+        y_near = pcbnew.ToMM(fp.GetBoundingBox().GetTop())
+        if y_near < 0.0:
+            bad.append(f"{fp.GetReference()} bbox top {y_near:.3f}mm")
     tracks = list(board.GetTracks())   # includes PCB_VIA objects (viam = via-class tracks)
     vias = [t for t in tracks if isinstance(t, pcbnew.PCB_VIA)]
     for t in tracks:
-        y_min = pcbnew.ToMM(t.GetBoundingBox().GetBottom())
-        if y_min < 0.0:
-            bad.append(f"{type(t).__name__} bottom {y_min:.3f}mm")
+        y_near = pcbnew.ToMM(t.GetBoundingBox().GetTop())
+        if y_near < 0.0:
+            bad.append(f"{type(t).__name__} top {y_near:.3f}mm")
     if bad:
         print(f"WARNING ({label}): copper into Y<0 region:", *bad, sep="\n  ")
         return False
@@ -208,9 +269,10 @@ def check_pro_pin() -> bool:
 
 def build_panel(outline: list) -> None:
     """Copy main board to the panel path; swap Edge.Cuts for a clean 70mm
-    outer rectangle; re-emit the original outline on F.Fab as a break/saw
-    reference line; add three F.Fab text notes (incl. the §4-2 clearance
-    annotation).  Does NOT touch copper."""
+    outer rectangle; re-emit the original outline on F.Fab as the design
+    boundary reference; add ONE dedicated F.Fab saw line at Y=SAW_Y and
+    three F.Fab text notes (incl. the §4-2 clearance annotation).
+    Does NOT touch copper."""
     OUT.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(str(MAIN), str(PANEL))
     # Pin the DRC rule set (see MAIN_PRO comment): without a pinned pro,
@@ -220,6 +282,13 @@ def build_panel(outline: list) -> None:
     # stale auto-generated pro left in OUT/ by an earlier run, so every
     # replay of THIS script uses the main board's rule set.
     shutil.copyfile(str(MAIN_PRO), str(PANEL_PRO))
+    # Pin the footprint-library table too (see PANEL_LIBTABLE_TEXT comment):
+    # without it, ${KIPRJMOD} resolves to fabrication/panel_top_edge/ and the
+    # Custom/Production pretty dirs become unresolvable, so kicad-cli DRC
+    # reports 31 violations (27 [lib_footprint_issues] + the real 4) instead
+    # of the documented 4/4/0/0 baseline.  Rewritten every run so a stale or
+    # missing table can never silently change the panel's DRC baseline.
+    PANEL_LIBTABLE.write_text(PANEL_LIBTABLE_TEXT)
     b = pcbnew.LoadBoard(str(PANEL))
 
     # Remove the original Edge.Cuts shapes.  GetDrawings() returns a fresh
@@ -239,6 +308,17 @@ def build_panel(outline: list) -> None:
         s.SetLayer(pcbnew.Edge_Cuts)
         s.SetWidth(pcbnew.FromMM(0.05))
         b.Add(s)
+
+    # Dedicated saw/break line on F.Fab at Y=SAW_Y: the actual cut location,
+    # offset down from the Y=0 board edge into the empty process strip.
+    # Drawn distinct from the re-emitted original outline below, which stays
+    # at Y=0 as the design boundary reference.
+    saw = pcbnew.PCB_SHAPE(b)
+    saw.SetShape(pcbnew.SHAPE_T_SEGMENT)
+    saw.SetStart(P(0.0, SAW_Y)); saw.SetEnd(P(W, SAW_Y))
+    saw.SetLayer(FMASK)
+    saw.SetWidth(pcbnew.FromMM(0.2))
+    b.Add(saw)
 
     for shape in outline:
         if shape[0] == "LINE":
@@ -271,21 +351,47 @@ def build_panel(outline: list) -> None:
         t.SetTextX(pcbnew.FromMM(center_x - w_mm / 2))
         t.SetTextY(pcbnew.FromMM(y))
         b.Add(t)
-    note(50.0, -20.0, "PROCESS EDGE 32mm NO COPPER (SAW / BREAK)")
+    note(50.0, -20.0, "PROCESS EDGE 31.5mm NO COPPER (SAW / BREAK)")
     note(50.0, -15.0, "TOP-EDGE PANEL 99.3 x 70.0  |  J1 edge unchanged (Y=38)")
-    # PASS item 2 (TOP_EDGE_PANEL_PLAN.md §4) requires the separation-line
-    # clearance to be annotated on the panel drawing.  Measured on a
-    # clean un-mutated load of the main board (byte-identical content):
-    # nearest copper to the Y=0 line is a PCB_TRACK at 0.800 mm;
-    # H4 pad-field bottom 6.025, H5 18.025, J2 2.775 -- all >= 0.5 mm.
-    note(50.0, -10.0, "SEPARATION Y=0: NEAREST COPPER 0.8mm, J2 2.8mm, H4 6.0mm, H5 18.0mm  (>=0.5mm OK)")
+    # PASS item 2 (TOP_EDGE_PANEL_PLAN.md §4) requires the saw-line clearance
+    # to be annotated on the panel drawing.  Measured on a clean un-mutated
+    # load of the main board (byte-identical content), nearest-copper ladder
+    # to the saw line at Y=-0.5, 2026-10-20: the F.Cu/B.Cu nearest edge is
+    # the via ring @(29.500, 0.700) (edge Y=0.4000), and the In1/In2 nearest
+    # edge is the GND zone FILL bottom (Y=0.2005, the 0.5mm intentional
+    # zone-outline overhang is not copper).  Gaps: F.Cu/B.Cu 0.9000 mm,
+    # In1/In2 0.7005 mm — all layers clear the >= 0.5 mm criterion with
+    # 0.2005 mm to spare.  (Earlier records at Y=-0.2 were wrong: the real
+    # F.Cu gap was 0.600 mm via the via ring, and In1/In2 was 0.4005 mm,
+    # under the criterion.)  Finished board 38.5 mm, at the 38.5 mm hard
+    # limit (DESIGN.md §2, scoped special permission of the process-edge plan).
+    note(50.0, -10.0, "SAW Y=-0.5: GAP 0.9mm F/B (via ring) / 0.7mm In1-2 (GND fill) OK >=0.5mm")
 
     b.Save(str(PANEL))
-    # NOTE: no GetFootprints()/GetTracks()/GetVias() on `b` here — see
+    # NOTE: no GetFootprints()/GetTracks() on `b` here — see
     # module docstring for the crash-prone path this avoids.
 
 
 def main() -> int:
+    # Step 0: finished-height guard (DESIGN.md §2).  The saw line sits at
+    # Y=SAW_Y inside the empty process strip, so the finished board grows to
+    # FIN = H + |SAW_Y| = 38.5 mm.  That is a special permission scoped to
+    # the top-edge process-edge plan: finished height may reach at most
+    # FIN_HARD_LIMIT = 38.5 mm.  Fail closed if either the saw line is not
+    # strictly inside the strip (Y in (Y0, 0)) or the finished height walks
+    # past the hard limit.
+    if not (Y0 < SAW_Y < 0.0):
+        print(f"ERROR: saw line Y={SAW_Y} must be strictly inside the empty "
+              f"process strip Y in ({Y0}, 0); refusing to build.")
+        return 1
+    if not (H <= FIN <= FIN_HARD_LIMIT):
+        print(f"ERROR: finished board height {FIN} mm is outside "
+              f"[{H}, {FIN_HARD_LIMIT}] mm (DESIGN.md §2 hard limit); "
+              f"refusing to build.")
+        return 1
+    print(f"saw line Y={SAW_Y} mm -> finished board {FIN} mm "
+          f"(design {H}, hard limit {FIN_HARD_LIMIT} mm, process-edge plan only)")
+
     # Step 1: authoritative no-copper check on a FRESH, un-mutated load of
     # the MAIN board.  Panel content (footprints/tracks/vias) is a
     # byte-verbatim copy of main's, never translated, so this check on main
@@ -320,8 +426,9 @@ def main() -> int:
     # replacement.  Compare DELTAS against the main board, which isolates what
     # this script actually added: the re-emitted outline + the 3 notes.
     N_NOTES = 3
+    N_SAW = 1          # the dedicated saw line segment on F.Fab at Y=SAW_Y
     added_ffab = n_ffab - n_ffab_main
-    expected_added_ffab = len(outline) + N_NOTES  # reference shapes + 3 notes
+    expected_added_ffab = len(outline) + N_SAW + N_NOTES  # outline + saw + 3 notes
     print(f"saved-panel text check: Edge.Cuts refs={n_edge} (expect 4), "
           f"F.Fab refs={n_ffab} (main={n_ffab_main}, added={added_ffab}, "
           f"expect added={expected_added_ffab})")
@@ -332,7 +439,8 @@ def main() -> int:
               f"{len(outline)} loaded shapes (expected outline)")
     if added_ffab != expected_added_ffab:
         print(f"WARNING: expected {expected_added_ffab} ADDED F.Fab refs "
-              f"(outline {len(outline)} + {N_NOTES} notes), got {added_ffab}")
+              f"(outline {len(outline)} + {N_SAW} saw line + {N_NOTES} notes), "
+              f"got {added_ffab}")
 
     # Step 4: independent reload of the SAVED panel file in a fresh
     # subprocess (clean load, no Remove/Add in that process) to confirm
@@ -419,15 +527,33 @@ Artifacts (this directory, gitignored under fabrication/):
                      clearance 0.200 / copper_edge 0.500 mm vs. this board's
                      0.1575 mm diff pairs).  See the "DRC baseline" section
                      below; this script fails closed if the two differ.
+  fp-lib-table     : RE-POINTED copy of the repo-root fp-lib-table, with the
+                     library URIs jumped to ${{KIPRJMOD}}/../../libraries/*.pretty.
+                     Required for the same reason: kicad-cli resolves
+                     ${{KIPRJMOD}} to the directory holding this board's
+                     .kicad_pro, i.e. fabrication/panel_top_edge/, so the
+                     root table's ${{KIPRJMOD}}/libraries/*.pretty resolves to a
+                     directory that does not exist here.  Deleted or absent,
+                     kicad-cli cannot resolve any "Custom:" or "Production:"
+                     footprint reference and reports 27 extra
+                     [lib_footprint_issues] warnings on top of the real 4,
+                     inflating the panel DRC to 31 violations (see the "DRC
+                     baseline" section).  Rewritten from a literal in this
+                     script on every run.
   gerber/*.gbr     : exported Gerber preview (panel-Edge_Cuts.gm1 is a clean 99.3 x 70.0 rectangle)
   *.drl            : exported Excellon drill preview
   MANIFEST.txt     : this file
 
 DRC baseline (measured 2026-10-19, fail-closed expectation):
-  - Command: kicad-cli pcb drc --refill-zones --save-board
-    --exit-code-violations --severity-all panel.kicad_pcb
-  - Result with panel.kicad_pro pinned to the main board's: exit 5,
-    4 violations / 4 warnings / 0 unconnected pads / 0 footprint errors
+  - Command: kicad-cli pcb drc --exit-code-violations --severity-all
+    panel.kicad_pcb
+    (no --refill-zones / --save-board: the panel build deliberately avoids
+    re-pouring copper; zone fills are plotted as-is.  The packaging tool
+    tools/package_gerber_preview.py --panel records this deviation in its
+    own manifest and re-runs this gate on every build.)
+  - Result with panel.kicad_pro AND fp-lib-table both pinned as described
+    above: exit 5, 4 violations / 4 warnings / 0 unconnected pads /
+    0 footprint errors
     — byte-identical to the shipped main board's documented baseline
     (PRODUCTION.md §1.1 round-6 A-1): two [missing_courtyard] and two
     [npth_inside_courtyard] at H6/H7, each recorded as
@@ -436,29 +562,58 @@ DRC baseline (measured 2026-10-19, fail-closed expectation):
     panel's footprints, tracks, vias and zones are a byte-verbatim,
     untranslated copy of the main board's, so no electrical rule can fire
     differently.  The panel adds only the 70 mm Edge.Cuts frame, the
-    F.Fab re-emission of the original outline and three F.Fab notes —
-    none of it copper, so no clearance/track-width/copper-edge rule applies.
+    F.Fab re-emission of the original outline, one F.Fab saw line and three
+    F.Fab notes — none of it copper, so no clearance/track-width/copper-edge
+    rule applies.
   - The 460-error artifact seen before this file pinned panel.kicad_pro
     was NOT a design defect: it was kicad-cli running against KiCad-10
     default rules it had invented because no .kicad_pro existed next to
     the panel.  Control experiments: main board + its pro -> 4/4/0/0;
     panel + main board's pro -> 4/4/0/0; panel + auto-generated pro ->
     460 errors.  Only the rule set changed, not the geometry.
+  - A 31-violation artifact (4 real + 27 [lib_footprint_issues]) is the
+    SAME class of problem with the second pinned input missing: when the
+    panel directory has no fp-lib-table, kicad-cli cannot resolve the
+    Custom:/Production: pretty libraries because ${{KIPRJMOD}} points at
+    fabrication/panel_top_edge/ rather than the repo root, so every
+    footprint ref is flagged "not in the current configuration".  With
+    the re-pointed fp-lib-table written by this script the count returns
+    to the 4/4/0/0 baseline above.  Control: deleting only the
+    fp-lib-table (pro still pinned) reproduces the 31 count; restoring
+    it returns to 4.  Neither artifact reflects the copper, which is a
+    byte-verbatim copy of the main board's.
   - Re-verified by tools/package_gerber_preview.py --panel on every build.
 
 Geometry:
   - Main board: {W} x {H} mm; J1 gold fingers at KiCad Y={Y1} (top edge, straight, unchanged).
   - Process strip: added on the M.2/J2 side, KiCad Y in [{Y0}, 0), width {EXT} mm.
   - Panel Edge.Cuts: clean rectangle X in [0, {W}], Y in [{Y0}, {Y1}] = {W} x {H + EXT} mm.
-  - Main board's {n_shapes} original Edge.Cuts shapes re-emitted on F.Fab as a
-    break/saw reference line (internal, not a routed cut).
+    The strip is NOT widened by the saw offset: {H} mm design height plus a
+    {EXT} mm strip stays at {H + EXT} mm, so the JLC >=70 mm minimum panel
+    side is still met.  The saw consumes {abs(SAW_Y)} mm of it, leaving
+    {abs(Y0) - abs(SAW_Y):.1f} mm of sacrificial routing margin below the cut.
+  - Main board's {n_shapes} original Edge.Cuts shapes re-emitted on F.Fab at
+    the Y=0 board edge as the DESIGN BOUNDARY reference (internal, not a
+    routed cut).
+  - Dedicated saw/break line: one F.Fab segment at KiCad Y={SAW_Y} (width
+    0.2 mm), offset down into the empty process strip from the Y=0 board
+    edge — this is the actual cut location.  Cutting with the J1 edge kept
+    up, the finished board grows from the {H} mm design height to
+    FIN = {FIN} mm.  This is a special permission scoped to the top-edge
+    process-edge plan only (owner decision 2026-10-20): finished height may
+    reach at most {FIN_HARD_LIMIT} mm, the DESIGN.md §2 hard limit; {FIN} mm
+    sits exactly at that limit.  No design change, no component moved, and
+    the >= 0.5 mm saw-line clearance criterion is NOT relaxed — the offset
+    is what lifts every copper layer above it (see the clearance section).
   - J1 edge (KiCad Y={Y1}) is unchanged; no J1-contacting structure added.
 
 No-copper-on-process-strip verification (AGENTS §1.3/§1.5):
   - Checked on a FRESH, un-mutated load of the MAIN board file, not on the
     panel board, because pcbnew 10.0.6 SEGFAULTS on GetFootprints()/
-    GetTracks()/GetVias() for a board whose drawing list was just mutated
-    via board.Remove()/board.Add() in the same process.
+    GetTracks() for a board whose drawing list was just mutated
+    via board.Remove()/board.Add() in the same process.  (There is no
+    board.GetVias() in this pcbnew; vias surface inside GetTracks() as
+    PCB_VIA items.)
   - The panel's footprints/tracks/vias are a byte-verbatim copy of the main
     board's (content is loaded verbatim and NEVER translated), so a check
     on the main board is authoritative for the panel.
@@ -472,43 +627,75 @@ accessors):
     be exactly 4 (the new outer rectangle).
   - F.Fab count is a SUM, not a replacement: the main board already carries
     its own F.Fab content ({n_ffab_main} refs), so only the DELTA is meaningful.
-    ADDED F.Fab refs = ({n_ffab_main} + {len(outline)} + {N_NOTES}) - {n_ffab_main}
-    must equal {len(outline)} + {N_NOTES} ({len(outline)} re-emitted outline shapes
-    + {N_NOTES} notes).  Comparing the absolute count to {len(outline)} + {N_NOTES}
-    would be a false positive (AGENTS §5.1/§5.2).
+    ADDED F.Fab refs = ({n_ffab_main} + {len(outline)} + {N_SAW} + {N_NOTES})
+    - {n_ffab_main}
+    must equal {len(outline)} + {N_SAW} + {N_NOTES} ({len(outline)} re-emitted
+    outline shapes + {N_SAW} saw line + {N_NOTES} notes).  Comparing the
+    absolute count to that sum would be a false positive (AGENTS §5.1/§5.2).
   - Fresh-subprocess reload check: LoadBoard(panel.kicad_pcb) in a clean
     process (no Remove/Add in that process) must report Edge.Cuts drawings = 4.
   - Exported-F.Fab note check: the three notes are board text, exported as
-    vector strokes at Gerber Y = +20mm / +15mm / +10mm (the ONLY positive-Y
-    F.Fab content, since all {len(outline)} re-emitted outline shapes sit at
-    Gerber Y <= 0).  Each band's X extent must fall inside [0, {W}] mm.
+    vector strokes at Gerber Y = +20mm / +15mm / +10mm.  The {len(outline)}
+    re-emitted outline shapes sit at Gerber Y <= 0, and the saw line sits at
+    Gerber Y = +{abs(SAW_Y):.1f} mm (KiCad Y={SAW_Y}) — both far outside the
+    note bands — so the ONLY positive-Y F.Fab content inside those bands is
+    the notes.  Each band's X extent must fall inside [0, {W}] mm.
     Board text is CENTER-justified, so the generator re-centers on x={W/2:.1f}
     after measuring the bbox; a wrong justification would push the string
     outside the panel.
 
 Separation-line clearance (TOP_EDGE_PANEL_PLAN.md §4 PASS item 2):
   - Measured on a clean un-mutated load of the MAIN board (content is
-    byte-identical to the panel's, and never translated).
-  - Nearest copper to the Y=0 separation line: 0.800 mm (a PCB_TRACK).
-  - H4 pad-field bottom 6.025 mm, H5 18.025 mm, J2 2.775 mm.
-  - All >= 0.5 mm, so the criterion is met with 0.300 mm margin on the
-    tightest figure.  The value is annotated on the panel drawing itself
-    (note 3, F.Fab at KiCad Y=-10) so the drawing carries its own evidence.
+    byte-identical to the panel's, and never translated), not off the
+    panel's redrawn outline, so it does not inherit this script's own
+    construction assumptions (AGENTS §2.1/§2.2).  Scan covers footprints
+    (rotated bboxes), tracks, vias (bbox extents — PCB_VIA exposes no
+    pad-size accessor) and zone FILLs; zone outlines are excluded, because
+    the In1/In2 GND outlines deliberately overhang the board edge by 0.5 mm
+    (owner-confirmed intentional KiCad practice) and are not copper.
+  - Nearest copper to the SAW LINE at KiCad Y={SAW_Y} (not the Y=0 board
+    edge), KiCad Y of the copper's near edge:
+        F.Cu    edge Y=0.4000  -> gap {FIN - H + 0.4:.4f} mm  (via ring @(29.500, 0.700), r=0.300)
+        B.Cu    edge Y=0.4000  -> gap {FIN - H + 0.4:.4f} mm  (same via ring, F+B+In1+In2)
+        In1_Cu  edge Y=0.2005  -> gap {FIN - H + 0.2005:.4f} mm  (/GND zone FILL bottom)
+        In2_Cu  edge Y=0.2005  -> gap {FIN - H + 0.2005:.4f} mm  (/GND zone FILL bottom)
+        (0805 pads C1-1/C2-1 sit at edge Y=0.5500 — rotated 90 deg, so their
+         rotated bbox is 1.45 x 1.00 and NOT the nearest copper on any layer)
+  - Every copper layer clears the >= 0.5 mm criterion, tightest being
+    In1/In2 at {FIN - H + 0.2005:.4f} mm.  After the +/-0.2 mm 锣边 (edge
+    routing) tolerance recorded in TOP_EDGE_PANEL_PLAN.md §3, In1/In2 still
+    nets {FIN - H + 0.2005 - 0.2:.4f} mm.  The value is annotated on the
+    panel drawing itself (note 3, F.Fab at KiCad Y=-10) so the drawing
+    carries its own evidence.
+  - Two earlier records are WRONG, both corrected 2026-10-20 (second pass,
+    after the saw line moved from Y=-0.2 to Y=-0.5):
+    (1) "F.Cu 0.525 mm — 0805 pads C1-1/C2-1, near edge Y=0.325".  C1-1/C2-1
+        are rotated 90 deg, so their near edge is Y=0.5500 not 0.325, and
+        they are not the F.Cu nearest copper at all — the via ring @(29.500,
+        0.700) is, at edge Y=0.4000.  The true F.Cu gap at the old Y=-0.2
+        saw was 0.600 mm.
+    (2) "In1/In2 0.7005 mm — internal layers, the saw cannot reach them".
+        A panel saw does cut through all layers, so the exclusion was wrong;
+        and the figure was wrong at the old saw too, where In1/In2 was
+        0.4005 mm — BELOW the >= 0.5 mm criterion.  That record's
+        "criterion met, 0.025 mm margin on F.Cu" verdict was therefore not
+        safe on the inner layers.  The {abs(SAW_Y):.1f} mm offset exists to
+        fix that, not to buy board height.
+  - Finished board height after the cut: {FIN} mm (design {H} mm +
+    {abs(SAW_Y)} mm of saw offset), exactly at the {FIN_HARD_LIMIT} mm hard
+    limit (DESIGN.md §2).  Scoped to this top-edge process-edge plan only;
+    every other separation method stays at {H} mm.
   - SCOPE CAVEAT: this panel separates by panel routing / saw, NOT by V-cut,
-    so 0.800 mm bounds the SAW line.  A V-cut dome (0.6-1.0 mm) is a wider
-    feature than a saw kerf and would reduce the clearance; V-cut stays
-    blocked until this is re-measured against a dome width
+    so these figures bound the SAW line.  A V-cut dome (0.6-1.0 mm) is a
+    wider feature than a saw kerf and would reduce the clearance; V-cut
+    stays blocked until this is re-measured against a dome width
     (TOP_EDGE_PANEL_PLAN.md §3.2).
-  - Independent verification path (AGENTS §2.1/§2.2): the 0.800 mm figure
-    is read straight off the shipped main board's track geometry, not off
-    the panel's redrawn outline, so it does not inherit the panel's own
-    construction assumptions.
 
 How to re-verify without re-running kicad-cli export:
   - Re-run this script end to end (it regenerates panel.kicad_pcb, the
     Gerber/drill exports, and re-runs both structural checks above).
   - Or run just the structural checks: grep -c '(layer "Edge\\.Cuts")' on
-    panel.kicad_pcb (expect 4) and on F.Fab (expect {len(outline) + N_NOTES}).
+    panel.kicad_pcb (expect 4) and on F.Fab (expect {len(outline) + N_SAW + N_NOTES}).
 
 Open item carried into the online order preview (TOP_EDGE_PANEL_PLAN.md §4,
 decided together with PASS item 4): whether JLC panel mode requires a
