@@ -4,6 +4,54 @@
 
 ---
 
+## 2026-10-20 - #16 - 高速长度审计补结论行与量级阈值（由「恒 PASS」改为可失败的门禁）
+
+### 问题
+
+`tools/audit_high_speed_lengths.py` 是注册门禁之一（`generate_manufacturing_preview.py`
+的 `AUDITS` 元组），但**只输出长度表、没有 PASS/FAIL 结论行、没有阈值、恒 `exit=0`**。
+后果是它事实上不构成门禁：任何靠结论行（机械扫描）或退出码判定的自动化都读不到结论，
+布线回归也不会让打包器中止。复核时该脚本的 `checks/audit_high_speed_lengths.txt`
+因此被计为 PASS=0，实际数据其实全在（最大对内偏斜 `0.000008 mm`）。这是**门禁措辞与
+覆盖范围的完善，不是设计缺陷**：长度与偏斜数值自始正确。
+
+### 变更
+
+- `tools/audit_high_speed_lengths.py` 新增 `SKEW_TOL_MM = 0.001`，表后追加两行：
+  阈值声明行 + `Result: **PASS/FAIL**` 结论行。超限即 `exit=1` 并逐对列出偏差；
+  某对 P/N 铜长均为 0 mm（未布线）同样 FAIL（fail-closed，AGENTS.md §6.3）。
+- **阈值来源与前后值（AGENTS.md §6.4）**：
+  - 改前：无阈值、无结论行、恒 `exit=0` —— 该门禁不可能失败。
+  - 改后：最大对内 P/N 铜长偏斜 ≤ `0.001 mm`，超限 `exit=1`。
+  - 取值依据：直接复用仓库内**已存在且已验证**的同名量级锁
+    `tools/audit_document_drift.py` 的 `SKEW_TOL_MM = 0.001`（AGENTS.md §2.6 先搜仓库再重推、
+    §4.4 量级锁而非小数精确锁）。两锁分工见 `docs/design/DESIGN.md §5.5`。
+  - **无既有问题被掩盖**：实测最大偏斜 `0.000008 mm`，比新阈值低三个数量级，
+    新阈值不会放行任何现状下未报的问题；两把锁容差相同，不存在松紧倒挂。
+- `docs/design/DESIGN.md §5.5` 的「P/N 偏差」段落改为并列两道锁，并写明新阈值
+  与它此前不存在的事实（AGENTS.md §4.3 锁定值必须文档化）。9 个逐对锁定数值一字未动。
+
+### 验证
+
+- 表体逐字节不变：`tools/audit_document_drift.py` 的表格行正则（第 4 列取偏斜）与
+  `tools/analyze_pcie_gen3_channel.py` 的 `ROW.fullmatch` 均不受影响——结论行是表后
+  追加的非表格行，不参与行匹配。
+- 复跑 `audit_high_speed_lengths.py`：**PASS**（9 对实测），`exit=0`。
+- FAIL 路径实测（临时把阈值压到 `1e-9 mm`，不改动任何设计或脚本文件）：
+  输出 9 条逐对明细 + `Result: **FAIL**`，`main()` 返回 `1`，`sys.exit(main())` 生效。
+- 复跑 `audit_document_drift.py`：**PASS**（9 checks executed）。
+- 复跑声明类门禁：`audit_announce_invariants` **PASS**（6 份声明）、
+  `audit_announce_modification` **PASS**（与基线一致）、
+  `audit_manufacturing_claims` **PASS**（35 checks executed）。
+
+### 范围
+
+只改 1 个工具脚本 + 2 个文档段落；未改任何设计（无元件移动、无铺铜重铺）、
+未改 AUDITS 元组注册（该脚本本已注册，只是这次它第一次真的能失败）、
+未改任何锁定偏斜数值、未动其它门禁的阈值。
+
+---
+
 ## 2026-10-20 - #15 - 补齐 PRODUCTION.md §6 残留的距离标注旧值 0.800 mm
 
 #14 同步 38.5 mm 结论时，`PRODUCTION.md §6` 路线 A 放行条件里漏了一处引用：仍写着
