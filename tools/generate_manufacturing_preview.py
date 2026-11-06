@@ -37,6 +37,7 @@ AUDITS = (
     "audit_high_speed_lengths.py",
     "audit_j1_dummy_no_copper.py",
     "audit_j2_orientation.py",
+    "verify_j2_library_equivalence.py",
     "audit_manufacturing_claims.py",
     "audit_jlc_dfm_constraints.py",
     "audit_document_drift.py",
