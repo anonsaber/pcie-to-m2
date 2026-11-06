@@ -40,10 +40,10 @@ def main():
         # Evidence checks (only if file exists)
         if evidence_exists:
             expected_url = f"https://www.jlc-smt.com/lcsc/detail/{c_number}.html"
-            if expected_url not in evidence:
-                findings.append(f"JLC_CN_EVIDENCE.md does not link {expected_url}")
-            else:
-                checks_executed += 1
+            checks_executed += 1
+            rows = [line for line in evidence.splitlines() if expected_url in line]
+            if len(rows) != 1 or mpn not in rows[0]:
+                findings.append(f"JLC_CN_EVIDENCE.md must pair {expected_url} with {mpn} in one row")
         else:
             checks_skipped += 1
         if footprint not in bom and footprint.split(":")[-1] not in bom:
@@ -102,7 +102,7 @@ def main():
         f"All {len(expected_refs)} assembly references and "
         f"{len(expected_codes)} unique JLC C-numbers are covered by the readable BOM"
         + (
-            " and the domestic-site evidence matrix, including MPN and footprint identity."
+            "; the domestic-site matrix pairs each C-number URL with its MPN. Footprint strings are checked in BOM.md; page content and physical land patterns are not verified by this script."
             if evidence_exists
             else "."
         )
