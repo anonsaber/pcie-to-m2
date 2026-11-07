@@ -1,6 +1,6 @@
 {
   "pcb": "PCIe_to_M2.kicad_pcb",
-  "pcb_sha256": "f00cf6b6999c14d1d62c8f371874bb60eeee1c816aad8773bee807da8e75e9cf",
+  "pcb_sha256": "50abad76e54b6fc98fdb6c8a2b3135e09ddf0b004394521bf4fe1b5d9042786c",
   "schematic_sha256": "939aae1a62a40822a48443ba7161e878fc55afa913f68956cba3561f83c6b6f8",
   "bom_refs": [
     "C1",

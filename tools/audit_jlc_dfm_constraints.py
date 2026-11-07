@@ -80,6 +80,18 @@ def main():
     if not gaps or min(gaps) < 0.23 - 0.001:
         findings.append("H7 drill to In1.Cu +3V3 clearance below 0.23 mm or trunk missing")
 
+    # J2 +3V3 pin fanout and feed bridge: overlap avoids a tangent copper seam.
+    bridge = [t for t in board.Tracks() if not isinstance(t, pcbnew.PCB_VIA)
+              and t.GetLayer() == pcbnew.F_Cu and net_of(t) == "+3V3"
+              and endpoints(t) == frozenset(((25.3, 22.9), (31.5, 22.9)))
+              and abs(mm(t.GetWidth()) - 0.6) <= 0.001]
+    fanout = [t for t in board.Tracks() if not isinstance(t, pcbnew.PCB_VIA)
+              and t.GetLayer() == pcbnew.F_Cu and net_of(t) == "+3V3"
+              and endpoints(t) == frozenset(((29.1249, 22.5), (31.5, 22.5)))
+              and abs(mm(t.GetWidth()) - 0.3) <= 0.001]
+    if len(bridge) != 1 or len(fanout) != 1:
+        findings.append("J2 +3V3 bridge/fanout overlap geometry missing")
+
     high_speed_tracks = [
         item for item in board.Tracks()
         if not isinstance(item, pcbnew.PCB_VIA) and net_of(item) in HIGH_SPEED_NETS
@@ -219,7 +231,7 @@ def main():
         "as one copper/mask object with separate vendor-sized paste graphics, preserves "
         "logical pin anchors, removes the reviewed same-net copper/mask slivers, and keeps "
         "ordinary vias outside U1's exposed solder land, and removes the eight reviewed "
-        "pre-round5 acute vertices, and checks H7 drill clearance to the In1.Cu +3V3 trunk. Online JLC DFM remains "
+        "pre-round5 acute vertices, checks H7 drill clearance and J2 +3V3 bridge overlap. Online JLC DFM remains "
         "the release authority for the generated Gerber hash."
     )
 
