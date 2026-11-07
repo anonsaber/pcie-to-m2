@@ -63,6 +63,23 @@ def main():
     board = pcbnew.LoadBoard(str(board_path.resolve()))
     findings = []
 
+    # H7 mechanical drill centre (board coordinates), radius 0.80 mm; the
+    # adjacent 3V3 inner-layer trunk must keep at least 0.23 mm from the hole.
+    hole = (26.85, 4.0)
+    gaps = []
+    for item in board.Tracks():
+        if isinstance(item, pcbnew.PCB_VIA) or item.GetLayer() != pcbnew.In1_Cu or net_of(item) != "+3V3":
+            continue
+        a = (mm(item.GetStart().x), mm(item.GetStart().y))
+        z = (mm(item.GetEnd().x), mm(item.GetEnd().y))
+        dx, dy = z[0]-a[0], z[1]-a[1]
+        length2 = dx*dx + dy*dy
+        t = max(0.0, min(1.0, ((hole[0]-a[0])*dx + (hole[1]-a[1])*dy) / length2)) if length2 else 0.0
+        gap = math.dist(hole, (a[0]+t*dx, a[1]+t*dy)) - 0.8 - mm(item.GetWidth())/2
+        gaps.append(gap)
+    if not gaps or min(gaps) < 0.23 - 0.001:
+        findings.append("H7 drill to In1.Cu +3V3 clearance below 0.23 mm or trunk missing")
+
     high_speed_tracks = [
         item for item in board.Tracks()
         if not isinstance(item, pcbnew.PCB_VIA) and net_of(item) in HIGH_SPEED_NETS
@@ -202,7 +219,7 @@ def main():
         "as one copper/mask object with separate vendor-sized paste graphics, preserves "
         "logical pin anchors, removes the reviewed same-net copper/mask slivers, and keeps "
         "ordinary vias outside U1's exposed solder land, and removes the eight reviewed "
-        "pre-round5 acute vertices. Online JLC DFM remains "
+        "pre-round5 acute vertices, and checks H7 drill clearance to the In1.Cu +3V3 trunk. Online JLC DFM remains "
         "the release authority for the generated Gerber hash."
     )
 
