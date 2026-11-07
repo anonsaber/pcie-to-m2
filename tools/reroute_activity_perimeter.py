@@ -57,7 +57,7 @@ def main():
             board.Delete(item)
 
     source_via = (30.40, 21.50)
-    top_via = (29.50, 0.70)
+    top_via = (29.50, 2.40)
     led_via = (8.30, 25.70)
 
     add_path(
@@ -77,7 +77,7 @@ def main():
     add_path(
         board,
         net,
-        [top_via, (0.50, 0.70), (0.50, 24.70), (7.30, 24.70), led_via],
+        [top_via, (29.50, 0.70), (0.50, 0.70), (0.50, 24.70), (7.30, 24.70), led_via],
         pcbnew.B_Cu,
     )
     add_via(board, net, led_via)
