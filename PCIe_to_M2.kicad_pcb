@@ -1487,8 +1487,8 @@
 			(uuid "2296965d-f49a-4e78-8f51-9840f181b977")
 		)
 		(fp_circle
-			(center -2.25 -2.5)
-			(end -2.35 -2.5)
+			(center -3.8 -1.9)
+			(end -3.9 -1.9)
 			(stroke
 				(width 0.12)
 				(type default)
