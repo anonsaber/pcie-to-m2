@@ -190,10 +190,10 @@ def main():
 
     prohibited_vias = {
         (2.4, 4.0), (5.9, 17.3), (23.0, 24.0), (4.4, 15.4),
-        (11.0, 13.765), (11.3, 13.765)
+        (11.0, 13.765), (11.3, 13.765), (23.6, 24.0)
     }
     required_vias = {
-        (2.2, 4.0), (6.0, 17.3), (23.6, 24.0), (3.93, 15.035), (11.5, 13.765)
+        (2.2, 4.0), (6.0, 17.3), (24.2, 24.0), (3.93, 15.035), (11.5, 13.765)
     }
     all_vias = {location(item) for item in board.Tracks() if isinstance(item, pcbnew.PCB_VIA)}
     if all_vias & prohibited_vias:

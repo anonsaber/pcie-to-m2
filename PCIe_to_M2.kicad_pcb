@@ -5389,7 +5389,7 @@
 	)
 	(segment
 		(start 22.35 24.35)
-		(end 23.6 24)
+		(end 24.2 24)
 		(width 0.25)
 		(layer "F.Cu")
 		(net "/GND")
@@ -5429,7 +5429,7 @@
 	)
 	(segment
 		(start 23 24)
-		(end 23.6 24)
+		(end 24.2 24)
 		(width 0.25)
 		(layer "F.Cu")
 		(net "/GND")
@@ -5692,7 +5692,7 @@
 		(uuid "91931a0b-c3bc-4049-93a1-fe56da060535")
 	)
 	(via
-		(at 23.6 24)
+		(at 24.2 24)
 		(size 0.6)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
