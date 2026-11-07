@@ -53,7 +53,7 @@
 - 当前 KiCad 与 DXF 在 `99.3 x 38 mm` 下双向匹配，共有 27 条线、5 个弧、1 个 PTH 和 4 个 NPTH；任何板框或机械孔变更后都必须重复此检查。
 - 项目负责人最新确认成品高度硬上限为 `38.5 mm`。嘉立创普通锣边 `+/-0.2 mm` 对名义 38.0 mm 的最坏结果为 38.2 mm，保留 0.3 mm 余量；V-cut `+/-0.4 mm` 的最坏结果为 38.4 mm，尺寸能力同样 PASS，但毛边/纤维是否计入公差仍未获证明，路线 A 仍须检查分板成品。
 - M.2 连接器封装已根据下载的 UMAX/JLC 图纸检查；本地 pin-1、Top 面、90° 旋转和插入轴审计通过。路线 A 仍须在当前服务器预览复核焊盘叠加，实际连接器/卡配合在首板后验证。
-- PCIe Gen3 x4 受控阻抗以及低速/电源/GND 布线已完成；本地 DRC 报告为 0 error / 0 unconnected（余 H6/H7 courtyard 4 条 warning，见 §1.1），自动相邻参考平面检查记录为通过。
+- PCIe Gen3 x4 受控阻抗以及低速/电源/GND 布线已完成；本地 DRC 报告为 0 error / 0 unconnected，H6/H7 定位孔产生 4 条预期的 warning 提示，属于已确认的设计情况（见 §1.1）；自动相邻参考平面检查记录为通过。
 - RT8296A 器件选型、补偿网络、电感/电容降额（derating）和散热铜箔**已针对打样首板确定**；热行为、降额余量和原型稳定性**尚未通过实物验证**，量产最终确认待首板实测。
 - 本地 BOM/CPL 和装配面数据通过当前硬校验；历史 JLC 服务器预览曾接受旧版数据。2026-08-24 封装修正后尚未重新上传，路线 A 不得引用旧预览作为当前 PASS。
 - 旧的 `--schematic-parity` 结果产生了 180 条未归一化警告。确定性交叉检查现为 0 差异；H3/H4/H5 和 J2 的无编号外壳固定焊盘是明确记录的 PCB-only 机械对象。
@@ -61,7 +61,7 @@
 
 ### 1.1 已知例外与本地基线（避免把预期状态误读成缺陷）
 
-- **DRC 交付态**：0 error、0 unconnected、0 封装错误；**余 4 条 warning** = H6 `missing_courtyard` + H6 `npth_inside_courtyard` + H7 同样两条（`PCIe_to_M2-drc.rpt`）。这是已逐条裁决、**显式登记的例外**（第六轮 ⑪ A-1，见 `../tracking/OPEN_ITEMS.md`），不是未处置缺陷。因此本文件其余处出现的「DRC 干净 / 0 违规」表述，一律按「0 error 级违规」理解；若需零 warning，需另行处置这 4 条并重新验收。
+- **DRC 交付态**：0 error、0 unconnected、0 封装错误；H6/H7 定位孔共产生 **4 条预期的 warning 提示**，每孔分别为 `missing_courtyard` 和 `npth_inside_courtyard`（`PCIe_to_M2-drc.rpt`）。这些提示对应已确认的设计情况，已逐条登记（第六轮 ⑪ A-1，见 `../tracking/OPEN_ITEMS.md`），不是未处置缺陷。因此本文件其余处出现的「DRC 干净 / 0 违规」表述，一律按「0 error 级违规」理解；原始报告仍保留这 4 条提示。
 - **例外原因**：H6/H7 是 J2 定位柱对应的 PCB-only 非金属孔，直径分别为 1.10/1.60 mm，中心距 20 mm；孔位于 J2 本体 courtyard 内是装配所需。孔封装未定义独立 courtyard，故分别触发 missing_courtyard 和 npth_inside_courtyard。孔径、端别及孔间距已与连接器图纸核对；实物配合仍待首板验证。
 - **`generate_manufacturing_preview.py` 的 release check 会因此以非零退出（`DRC found 4 violations` → `Release check failed`）**。脚本调用的是 `kicad-cli pcb drc --exit-code-violations --severity-all`，warning 也计入非零，**脚本内没有 allowlist**。这是预期行为，**不等于门禁失败**。要确认门禁状态，请运行 `AUDITS` 清单里的 20 个脚本；其中 `verify_2280_adapter_sync.py` 检查 PCB DXF、接口示意和设计文档，不验证仓库外的打印件几何或实物配合。
 - **预览快照不会因 DRC 中止而停摆**：`generate_jlc_bom_cpl.py` 的调用已前移到 DRC/ERC 门禁之前（第七轮 R7-②），并有独立门禁 `tools/audit_bom_cpl_drift.py`（AUDITS 第 15 项）防止 `bom/jlc_preview_current/` 快照陈旧。
@@ -190,7 +190,7 @@
 - 项目负责人已于 2026-09-09 接受“不做厚度方向斜边 + 1 µin 沉金”的低插拔次数首板风险；这不关闭量产机械耐久关卡。
 - KiCad/DXF 的 J1 外形差异（outline delta）已同步或明确接受。
 - 已根据 TE 图纸和真实连接器方向检查 M.2 连接器封装。
-- 当前原理图和 PCB 已存在，且 ERC 为 0、一致性和制造声明审计均通过；DRC 为 0 error / 0 unconnected，仅余 H6/H7 courtyard 4 条已登记 warning（见 §1.1）。注意 `generate_manufacturing_preview.py` 的 release check 会因此非零退出，那是预期行为。首板下单仍需在线预览，量产声明仍需首板实测。
+- 当前原理图和 PCB 已存在，且 ERC 为 0、一致性和制造声明审计均通过；DRC 为 0 error / 0 unconnected，H6/H7 定位孔的 4 条 warning 为预期提示（见 §1.1）。注意 `generate_manufacturing_preview.py` 的 release check 会因此非零退出，那是预期行为。首板下单仍需在线预览，量产声明仍需首板实测。
 - 已完成 PCIe Gen3 x4 受控阻抗布线。
 - RT8296AHZSP 器件、补偿、电感、电容和散热铜箔已针对打样首板确定（量产最终确认待首板实测，见 §1）。
 - BOM/CPL 和装配面选择已准备好。
