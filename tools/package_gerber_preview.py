@@ -95,6 +95,9 @@ EXPECTED_FOOTPRINT_ERRORS = 0
 PANEL_DIR = ROOT / "fabrication" / "panel_top_edge"
 PANEL_PCB = PANEL_DIR / "panel.kicad_pcb"
 PANEL_PRO = PANEL_DIR / "panel.kicad_pro"
+# Panel-specific checks depend on a generated panel and therefore do not run
+# in the bare-board AUDITS list.
+PANEL_AUDITS = ("verify_panel_outline.py",)
 
 # AGENTS §1.3/§1.5: no copper in the process strip on ANY layer. Gerber Y is
 # negated KiCad Y, so the strip (KiCad Y in [-32, 0)) is Gerber Y in (0, +32].
@@ -324,6 +327,12 @@ def main() -> None:
     args = parser.parse_args()
     date = args.date
     panel = args.panel
+
+    if panel:
+        for audit in PANEL_AUDITS:
+            result = subprocess.run([sys.executable, str(ROOT / "tools" / audit)], cwd=ROOT)
+            if result.returncode:
+                raise SystemExit(f"Panel audit {audit} failed; refusing to package the panel")
 
     if not KICAD_CLI.exists():
         raise SystemExit(f"KiCad CLI not found: {KICAD_CLI}")

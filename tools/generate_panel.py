@@ -13,9 +13,9 @@ Strategy — content stays put, outer frame grows downward:
       * KiCad Y=0  bottom edge = the notched M.2 / J2 release-notch edge.
     The top-edge process strip is therefore added on the Y=0 (M.2) side,
     i.e. downward to Y=-32, which is exactly "the side opposite J1".
-  - The main board's 32 Edge.Cuts shapes are removed and re-emitted on
-    F.Fab at the Y=0 board edge as the design boundary reference (internal,
-    not a routed cut).  ONE separate F.Fab saw line is added at Y=SAW_Y,
+  - The original Edge.Cuts are retained except the single straight shared
+    Y=0 edge, replaced by three process-strip boundary segments. The full
+    original outline is also re-emitted on F.Fab as a boundary reference.  ONE separate F.Fab saw line is added at Y=SAW_Y,
     offset down into the empty strip from Y=0 — the saw line is the actual
     cut location, so the finished board (J1 edge kept up) grows from the
     38.0 mm design height to FIN = 38.5 mm.  That growth is a special
@@ -25,12 +25,12 @@ Strategy — content stays put, outer frame grows downward:
     relaxed — the offset is what lifts every copper layer to >= 0.7 mm
     clearance.  At FIN = 38.2 (saw Y=-0.2) the In1/In2 GND fill sat at
     0.4005 mm, under the criterion.
-  - The new panel Edge.Cuts is a clean 99.3 x 70.0 rectangle:
+  - The routed panel bounds are 99.3 x 70.0 mm, retaining all J1 cutouts:
         X in [0, 99.3],  Y in [-32, 38].
     The process strip Y in [-32, 0) contains no copper/pad via (all
     board copper is at Y>=0), so "no copper on the process edge"
     (AGENTS §1.3) is satisfied structurally with no edits.
-  - JLC routes only the outer 70 mm rectangle; separation is by panel
+  - JLC routes the retained profile and process-strip boundary; separation is by panel
     routing holes / saw, never a V-cut across the notched edge
     (TOP_EDGE_PANEL_PLAN.md §3.1).  Routing holes are added by JLC in
     panel mode, not by this file.
@@ -80,6 +80,7 @@ every build and records it in its MANIFEST.
 from __future__ import annotations
 
 import re
+import os
 import shutil
 import subprocess
 import sys
@@ -268,8 +269,8 @@ def check_pro_pin() -> bool:
 
 
 def build_panel(outline: list) -> None:
-    """Copy main board to the panel path; swap Edge.Cuts for a clean 70mm
-    outer rectangle; re-emit the original outline on F.Fab as the design
+    """Copy the main board and extend only its straight process-strip edge;
+    preserve the other routed edges and re-emit the outline on F.Fab as the design
     boundary reference; add ONE dedicated F.Fab saw line at Y=SAW_Y and
     three F.Fab text notes (incl. the §4-2 clearance annotation).
     Does NOT touch copper."""
@@ -291,16 +292,20 @@ def build_panel(outline: list) -> None:
     PANEL_LIBTABLE.write_text(PANEL_LIBTABLE_TEXT)
     b = pcbnew.LoadBoard(str(PANEL))
 
-    # Remove the original Edge.Cuts shapes.  GetDrawings() returns a fresh
-    # copy each call, so iterate a materialized list and Remove each item
-    # through the board itself (the only mutation path that actually works).
-    for i in list(b.GetDrawings()):
-        if i.GetLayer() == pcbnew.Edge_Cuts:
-            b.Remove(i)
+    # Only the full-width edge at Y=0 is shared with the process strip.
+    # All other routed edges (including the J1 key and cutouts) must survive.
+    shared = [i for i in list(b.GetDrawings())
+              if i.GetLayer() == pcbnew.Edge_Cuts
+              and i.GetShape() == pcbnew.SHAPE_T_SEGMENT
+              and { (i.GetStart().x, i.GetStart().y), (i.GetEnd().x, i.GetEnd().y) }
+                  == { (P(0, 0).x, P(0, 0).y), (P(W, 0).x, P(W, 0).y) }]
+    if len(shared) != 1:
+        raise RuntimeError("expected one straight shared Edge.Cuts at Y=0")
+    b.Remove(shared[0])
 
-    corners = [(0.0, Y0), (W, Y0), (W, Y1), (0.0, Y1)]
-    for k, (x0, y0) in enumerate(corners):
-        x1, y1 = corners[(k + 1) % 4]
+    strip_edges = [((0.0, 0.0), (0.0, Y0)),
+                   ((0.0, Y0), (W, Y0)), ((W, Y0), (W, 0.0))]
+    for (x0, y0), (x1, y1) in strip_edges:
         s = pcbnew.PCB_SHAPE(b)
         s.SetShape(pcbnew.SHAPE_T_SEGMENT)
         s.SetStart(P(x0, y0))
@@ -429,11 +434,12 @@ def main() -> int:
     N_SAW = 1          # the dedicated saw line segment on F.Fab at Y=SAW_Y
     added_ffab = n_ffab - n_ffab_main
     expected_added_ffab = len(outline) + N_SAW + N_NOTES  # outline + saw + 3 notes
-    print(f"saved-panel text check: Edge.Cuts refs={n_edge} (expect 4), "
+    expected_edges = len(outline) + 2
+    print(f"saved-panel text check: Edge.Cuts refs={n_edge} (expect {expected_edges}), "
           f"F.Fab refs={n_ffab} (main={n_ffab_main}, added={added_ffab}, "
           f"expect added={expected_added_ffab})")
-    if n_edge != 4:
-        print("WARNING: expected 4 Edge.Cuts segments in saved file")
+    if n_edge != expected_edges:
+        raise RuntimeError(f"expected {expected_edges} Edge.Cuts shapes, got {n_edge}")
     if n_edge_main != len(outline):
         print(f"WARNING: main board Edge.Cuts text refs={n_edge_main} != "
               f"{len(outline)} loaded shapes (expected outline)")
@@ -455,15 +461,18 @@ def main() -> int:
         "n_edge = sum(1 for i in b.GetDrawings() if i.GetLayer() == pcbnew.Edge_Cuts)\n"
         "n_fp = len(b.GetFootprints())\n"
         "print(f'reload check: Edge.Cuts={n_edge}, footprints={n_fp}')\n"
-        "assert n_edge == 4, f'Edge.Cuts drawings={n_edge} != 4'\n"
-    ) % str(ROOT / "tools")
+        "assert n_edge == %d, f'unexpected Edge.Cuts count: {n_edge}'\n"
+    ) % (str(ROOT / "tools"), expected_edges)
     r = subprocess.run([sys.executable, "-c", check_script, str(PANEL)],
                        capture_output=True, text=True)
     if r.returncode == 0:
         print(r.stdout.strip())
     else:
-        print(f"WARNING: independent reload check failed (exit {r.returncode}):\n"
-              f"{r.stdout.strip()}\n{r.stderr.strip()}")
+        raise RuntimeError(f"independent reload check failed (exit {r.returncode}):\n"
+                           f"{r.stdout.strip()}\n{r.stderr.strip()}")
+
+    subprocess.run([sys.executable, str(ROOT / "tools/verify_panel_outline.py")],
+                   cwd=ROOT, check=True)
 
     # Step 5: export Gerber + drill preview.
     gbr_dir = OUT / "gerber"
@@ -540,7 +549,7 @@ Artifacts (this directory, gitignored under fabrication/):
                      inflating the panel DRC to 31 violations (see the "DRC
                      baseline" section).  Rewritten from a literal in this
                      script on every run.
-  gerber/*.gbr     : exported Gerber preview (panel-Edge_Cuts.gm1 is a clean 99.3 x 70.0 rectangle)
+  gerber/*.gbr     : exported Gerber preview (panel-Edge_Cuts.gm1 retains the routed main-board outline)
   *.drl            : exported Excellon drill preview
   MANIFEST.txt     : this file
 
@@ -587,14 +596,13 @@ DRC baseline (measured 2026-10-19, fail-closed expectation):
 Geometry:
   - Main board: {W} x {H} mm; J1 gold fingers at KiCad Y={Y1} (top edge, straight, unchanged).
   - Process strip: added on the M.2/J2 side, KiCad Y in [{Y0}, 0), width {EXT} mm.
-  - Panel Edge.Cuts: clean rectangle X in [0, {W}], Y in [{Y0}, {Y1}] = {W} x {H + EXT} mm.
+  - Panel Edge.Cuts: bounds X in [0, {W}], Y in [{Y0}, {Y1}] = {W} x {H + EXT} mm; original routed cutouts retained.
     The strip is NOT widened by the saw offset: {H} mm design height plus a
     {EXT} mm strip stays at {H + EXT} mm, so the JLC >=70 mm minimum panel
     side is still met.  The saw consumes {abs(SAW_Y)} mm of it, leaving
     {abs(Y0) - abs(SAW_Y):.1f} mm of sacrificial routing margin below the cut.
-  - Main board's {n_shapes} original Edge.Cuts shapes re-emitted on F.Fab at
-    the Y=0 board edge as the DESIGN BOUNDARY reference (internal, not a
-    routed cut).
+  - Main board outline is also re-emitted on F.Fab as a design boundary
+    reference; all but the shared straight Y=0 edge remain on Edge.Cuts.
   - Dedicated saw/break line: one F.Fab segment at KiCad Y={SAW_Y} (width
     0.2 mm), offset down into the empty process strip from the Y=0 board
     edge — this is the actual cut location.  Cutting with the J1 edge kept
@@ -624,7 +632,7 @@ No-copper-on-process-strip verification (AGENTS §1.3/§1.5):
 Structural verification of the saved panel file (independent of live-board
 accessors):
   - Text check: count of '(layer "Edge.Cuts")' refs in panel.kicad_pcb must
-    be exactly 4 (the new outer rectangle).
+    be exactly {expected_edges}; the separate outline checker compares all shapes.
   - F.Fab count is a SUM, not a replacement: the main board already carries
     its own F.Fab content ({n_ffab_main} refs), so only the DELTA is meaningful.
     ADDED F.Fab refs = ({n_ffab_main} + {len(outline)} + {N_SAW} + {N_NOTES})
@@ -633,7 +641,7 @@ accessors):
     outline shapes + {N_SAW} saw line + {N_NOTES} notes).  Comparing the
     absolute count to that sum would be a false positive (AGENTS §5.1/§5.2).
   - Fresh-subprocess reload check: LoadBoard(panel.kicad_pcb) in a clean
-    process (no Remove/Add in that process) must report Edge.Cuts drawings = 4.
+    process (no Remove/Add in that process) must report Edge.Cuts drawings = {expected_edges}.
   - Exported-F.Fab note check: the three notes are board text, exported as
     vector strokes at Gerber Y = +20mm / +15mm / +10mm.  The {len(outline)}
     re-emitted outline shapes sit at Gerber Y <= 0, and the saw line sits at
@@ -709,4 +717,17 @@ the finished board edge. Neither option changes the BOM.
 
 
 if __name__ == "__main__":
+    if sys.platform == "darwin" and os.environ.get("PCIE_PANEL_WX_CHILD") != "1":
+        # Keep wx.App alive in the launcher while runpy releases the mutated
+        # board module. KiCad 10's macOS bindings otherwise crash on shutdown.
+        env = dict(os.environ, PCIE_PANEL_WX_CHILD="1")
+        launcher = (
+            "import sys, runpy; sys.path.insert(0, sys.argv[2]); "
+            "from kicad_runtime import ensure_pcbnew; ensure_pcbnew(); "
+            "import wx; app = wx.App(False); "
+            "runpy.run_path(sys.argv[1], run_name='__main__')"
+        )
+        result = subprocess.run([sys.executable, "-c", launcher, __file__,
+                                 str(ROOT / "tools")], env=env)
+        raise SystemExit(result.returncode)
     raise SystemExit(main())
