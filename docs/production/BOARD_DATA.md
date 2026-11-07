@@ -231,7 +231,7 @@
 | DRC unconnected | 0 |
 | DRC warning | 4（基线既有项：H6 missing_courtyard、H6 npth_inside_courtyard、H7 ×2） |
 | ERC | 0 / 0 |
-| 审计门禁 | 19 道，待本次全量复跑（第 18 道为 `generate_hand_assembly_drawings.py`，重生成 3 张装配图并逐条比对 L1 等全部 LCSC 料号） |
+| 审计门禁 | 20 道，2026-11-07 独立复跑 20/20 退出码为 0（其中 `generate_hand_assembly_drawings.py`，重生成 3 张装配图并逐条比对 L1 等全部 LCSC 料号） |
 | Gerber 生成 | `tools/package_gerber_preview.py --date <日期>` 打包为 `fabrication/jlcdfm_preview_<日期>/`（含完整资料包与 `JLC_DFM_UPLOAD` 包）；`fabrication/` 与 `outputs/` 为 gitignored 本地产物，不入库 |
 
 **4 条 warning 说明**：全部为基线既有项（H6/H7 定位孔与 J2 courtyard），已在第六轮审计⑪A-1 登记为例外，非新增违规。`generate_manufacturing_preview` 释放检查因存在 warning 而以非零码退出（无 allowlist），但这不代表门禁失败——审计门禁全部 PASS 才是放行判据。
