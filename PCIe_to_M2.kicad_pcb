@@ -1480,7 +1480,7 @@
 			(start -2 -2.55)
 			(end 2 -2.55)
 			(stroke
-				(width 0.12)
+				(width 0.16)
 				(type default)
 			)
 			(layer "F.SilkS")
