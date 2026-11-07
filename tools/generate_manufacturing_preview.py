@@ -37,6 +37,7 @@ AUDITS = (
     "audit_high_speed_lengths.py",
     "audit_j1_dummy_no_copper.py",
     "audit_j2_orientation.py",
+    "verify_2280_adapter_sync.py",
     "verify_j2_library_equivalence.py",
     "audit_manufacturing_claims.py",
     "audit_jlc_dfm_constraints.py",
@@ -45,7 +46,7 @@ AUDITS = (
     "audit_bom_cpl_drift.py",
     "audit_announce_invariants.py",
     "audit_announce_modification.py",
-    # 18th gate: regenerates the three hand-assembly SVGs and cross-checks
+    # Regenerate the three hand-assembly SVGs and cross-check
     # every LCSC C-number against HAND_ASSEMBLY_MANUAL.md, so a stale drawing
     # or a part-number drift fails the release instead of shipping to assembly.
     "generate_hand_assembly_drawings.py",

@@ -63,7 +63,7 @@
 
 - **DRC 交付态**：0 error、0 unconnected、0 封装错误；**余 4 条 warning** = H6 `missing_courtyard` + H6 `npth_inside_courtyard` + H7 同样两条（`PCIe_to_M2-drc.rpt`）。这是已逐条裁决、**显式登记的例外**（第六轮 ⑪ A-1，见 `../tracking/OPEN_ITEMS.md`），不是未处置缺陷。因此本文件其余处出现的「DRC 干净 / 0 违规」表述，一律按「0 error 级违规」理解；若需零 warning，需另行处置这 4 条并重新验收。
 - **例外原因**：H6/H7 是 J2 定位柱对应的 PCB-only 非金属孔，直径分别为 1.10/1.60 mm，中心距 20 mm；孔位于 J2 本体 courtyard 内是装配所需。孔封装未定义独立 courtyard，故分别触发 missing_courtyard 和 npth_inside_courtyard。孔径、端别及孔间距已与连接器图纸核对；实物配合仍待首板验证。
-- **`generate_manufacturing_preview.py` 的 release check 会因此以非零退出（`DRC found 4 violations` → `Release check failed`）**。脚本调用的是 `kicad-cli pcb drc --exit-code-violations --severity-all`，warning 也计入非零，**脚本内没有 allowlist**。这是预期行为，**不等于门禁失败**。要确认门禁状态，请单独跑 `AUDITS` 清单里的 19 个脚本（`tools/generate_manufacturing_preview.py` AUDITS 元组注册的完整列表），每个 exit 0 即为 19/19 通过。
+- **`generate_manufacturing_preview.py` 的 release check 会因此以非零退出（`DRC found 4 violations` → `Release check failed`）**。脚本调用的是 `kicad-cli pcb drc --exit-code-violations --severity-all`，warning 也计入非零，**脚本内没有 allowlist**。这是预期行为，**不等于门禁失败**。要确认门禁状态，请运行 `AUDITS` 清单里的 20 个脚本；其中 `verify_2280_adapter_sync.py` 检查 PCB DXF、接口示意和设计文档，不验证仓库外的打印件几何或实物配合。
 - **预览快照不会因 DRC 中止而停摆**：`generate_jlc_bom_cpl.py` 的调用已前移到 DRC/ERC 门禁之前（第七轮 R7-②），并有独立门禁 `tools/audit_bom_cpl_drift.py`（AUDITS 第 15 项）防止 `bom/jlc_preview_current/` 快照陈旧。
 - **KiCad 运行时自动探测**：所有脚本通过 `tools/kicad_runtime.py` 跨平台探测 KiCad Python API 和 CLI 路径，无需设置环境变量。若自动探测失败，可通过以下环境变量覆盖（例如 CI 环境中明确指定安装位置）：
   - `PCIE_M2_KICAD_PYTHON=1`：信任当前 Python 解释器，跳过探测直接加载 pcbnew

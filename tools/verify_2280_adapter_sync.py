@@ -14,8 +14,8 @@ This check covers everything that actually exists inside this repository:
      adapter-interface artifact. Calibrated against the PCB outline rectangle
      (x=80px -> 0mm, 10 px/mm), H3 must read 85.10 and the 2280 target 105.10,
      with a 20.0 mm span between them.
-  3. docs/mechanical/M2_2260_TO_2280_ADAPTER.md -- the authoritative document.
-     It must state 105.1000 and may only mention 104.0000 as superseded history.
+  3. docs/design/DESIGN.md -- the current design's installation requirement.
+     It must state the 2280 and 2260 mounting centres.
 
 The printed adapter body (STL/STEP) and any dedicated adapter DXF are NOT
 stored in this repository; the script reports that explicitly instead of
@@ -34,7 +34,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DXF = ROOT / "SPEC-PCIE-to-M.2.dxf"
 SVG = ROOT / "docs/assets/mechanical/m2_2260_to_2280_adapter.svg"
-DOC = ROOT / "docs/mechanical/M2_2260_TO_2280_ADAPTER.md"
+DOC = ROOT / "docs/design/DESIGN.md"
 
 TOL = 0.02  # mm
 
@@ -131,6 +131,7 @@ def svg_cx(r_px: float, cx_px: float) -> float | None:
 h3c = next((c for c in circles_svg if near(float(c.get("r", "0")), 30.0)), None)
 tgt = next((c for c in circles_svg if near(float(c.get("r", "0")), 22.0)), None)
 h45 = [c for c in circles_svg if near(float(c.get("r", "0")), 17.0)]
+check(len(h45) == 2, "two H4/H5 markers present", f"expected two H4/H5 markers, got {len(h45)}")
 
 if h3c is None:
     check(False, "", "svg H3 marker (r=30) not found")
@@ -151,21 +152,15 @@ for c in h45:
     x = svg_cx(17.0, float(c.get("cx")))
     check(near(x, 92.0), f"H4/H5 marker at x={x:.2f} mm (unchanged)", f"H4/H5 marker x={x:.2f} != 92.00")
 
-print("== 3. M2_2260_TO_2280_ADAPTER.md (authoritative document) ==")
-text = DOC.read_text(encoding="utf-8")
-check("105.1000" in text or "105.10" in text, "document states 105.10", "document lacks 105.10")
-stale = [ln for ln in text.splitlines() if "104.0" in ln]
-# A 104.0x mention is acceptable only when the same line frames it as superseded
-# history / an explicitly forbidden value, never as a live datum.
-SUPERSEDE_MARKERS = ("修正前", "已", "不得沿用", "旧的", "后记", "superseded")
-bad_stale = [
-    ln for ln in stale if not any(m in ln for m in SUPERSEDE_MARKERS)
-]
-check(
-    not bad_stale,
-    "104.00 appears only as superseded/forbidden history (if at all)",
-    f"live 104.00 reference: {bad_stale}",
-)
+print("== 3. DESIGN.md (current installation requirement) ==")
+if DOC.is_file():
+    lines = DOC.read_text(encoding="utf-8").splitlines()
+    check(any("2280 固定中心" in line and "(105.10,14)" in line
+              and "(85.10,14)" in line for line in lines),
+          "current installation requirement states both mounting centres",
+          "current installation requirement lacks the expected mounting centres")
+else:
+    check(False, "", f"required design document missing: {DOC}")
 
 print("== 4. out-of-repo artifacts (reported, not verifiable here) ==")
 import subprocess
@@ -182,7 +177,7 @@ print("  tracked adapter DXF / printed-body model:", adapter_files or "NONE")
 if not adapter_files:
     print("  NOTE  the 2280 adapter DXF and the printed body (STL/STEP) live outside this")
     print("        repository; their geometry must be produced from the 105.10 datum in")
-    print("        docs/mechanical/M2_2260_TO_2280_ADAPTER.md. In-repo artifacts are in sync.")
+    print("        docs/design/DESIGN.md; their geometry and fit remain unverified.")
 
 print()
 if failures:
