@@ -1,6 +1,6 @@
 {
   "pcb": "PCIe_to_M2.kicad_pcb",
-  "pcb_sha256": "12a78201ea168dc871fc4dc84950f0ebefe169898f0b023a0da78883b0c4b9d0",
+  "pcb_sha256": "d794331b52a58b0a022fc3e97f1fe62b2079d18cdd2ab489cf1ef0cd1018b1ba",
   "schematic_sha256": "939aae1a62a40822a48443ba7161e878fc55afa913f68956cba3561f83c6b6f8",
   "bom_refs": [
     "C1",
@@ -76,10 +76,13 @@
     "remaining_external_check": "Confirm the server-side JLC domestic assembly preview and physical front-side card insertion direction."
   },
   "coordinate_note": "CPL keeps KiCad CSV PosY (negative board-file Y), following the JLC KiCad column-renaming workflow.",
+  "jlc_cpl_rotation_overrides": {
+    "U1": "270.000000"
+  },
   "files": {
     "PCIe_to_M2_current_jlc_bom_preview.csv": "5f93dad2c7cb028d5de2ffd73d8d1184195e312e501367b3adde6bd70128c02d",
-    "PCIe_to_M2_current_jlc_cpl_preview.csv": "030ca0509c3fbd6f6b8ec54a7346c2c8fc7af7f2d5f4fbe0553e4d142b22da2f",
-    "PCIe_to_M2_current_front_cpl_raw.csv": "dca804e462a9ebad06ee72d0fa7c036e95ce442a9d3db135186e9ccaf1cbae7a"
+    "PCIe_to_M2_current_jlc_cpl_preview.csv": "567ce632601aab92f66daa0b5ca5222d26f4cd0041f7386dfa23fe7d9c9cf562",
+    "PCIe_to_M2_current_front_cpl_raw.csv": "6c12f3202b698ddea920da7131a1f4d8102b944f73922a90a73188ff04b712c8"
   },
   "local_result": "PASS"
 }

@@ -36,7 +36,7 @@ def main():
     # RCOMP1 runs vertically beside U1. CCOMP1 sits immediately above it so
     # their shared COMP_RC pads face one another and need only a short link.
     move(board, "RCOMP1", 12.00, 16.20, 90.0)
-    move(board, "CCOMP1", 12.80, 14.60, 90.0)
+    move(board, "CCOMP1", 13.20, 14.60, 90.0)
 
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     args.output.parent.mkdir(parents=True, exist_ok=True)

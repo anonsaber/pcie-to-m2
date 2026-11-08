@@ -9,8 +9,8 @@
 	(property "Description" "6.8uH +/-20%, Irms 5.0A, Isat 7.0A, DCR 44mOhm max, 7.5x6.6x5.0mm max" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1.27 1.27))))
 	(property "JLCPCB" "C3002649" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1.27 1.27))))
 	(fp_rect (start -3.75 -3.3) (end 3.75 3.3) (stroke (width 0.1) (type default)) (fill no) (layer "F.Fab") (uuid "8068203d-67ce-4f1d-9da4-145437e3b902"))
-	(pad "1" smd roundrect (at -3.025 0 0) (size 2.35 3.5) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.08) (uuid "ccfc1855-f065-4af9-8784-675ee86848b8"))
-	(pad "2" smd roundrect (at 3.025 0 0) (size 2.35 3.5) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.08) (uuid "86441fd7-5803-4d80-83b9-b9f0fbcff61c"))
+	(pad "1" smd roundrect (at -3.025 0 0) (size 2.45 3.5) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.08) (uuid "ccfc1855-f065-4af9-8784-675ee86848b8"))
+	(pad "2" smd roundrect (at 3.025 0 0) (size 2.45 3.5) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.08) (uuid "86441fd7-5803-4d80-83b9-b9f0fbcff61c"))
 	(embedded_fonts no)
 		(fp_line
 			(start -4.45 -3.55)

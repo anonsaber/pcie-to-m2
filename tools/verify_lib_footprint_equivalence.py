@@ -4,7 +4,8 @@
 角度、全局位置、F.Cu 铜多边形对称差面积。期望全 0（库与板内几何逐位等价）。
 """
 import os, sys
-REPO = "/home/okabe/Repo/pcie-to-m2"
+from pathlib import Path
+REPO = str(Path(__file__).resolve().parents[1])
 BOARD = os.path.join(REPO, "PCIe_to_M2.kicad_pcb")
 TOL = 1e-7
 
@@ -12,6 +13,9 @@ from kicad_runtime import ensure_pcbnew
 
 ensure_pcbnew()
 import pcbnew  # noqa
+import wx  # noqa
+
+_wx_app = wx.App(False)
 
 # 目标：18 个新转存（Production:PCIE_M2_<REF>@20260916）+ 5 个既有本地封装
 NEW_18 = ["C1","C2","C3","C4","CIN1","CIN2","COUT1","COUT2","CBOOT1","CCOMP1","CSS1",
@@ -21,7 +25,7 @@ EXISTING = [("H3","Custom.pretty","M2_2260_standoff_GND_H3"),
             ("H5","Custom.pretty","M3_NPTH_3.4mm"),
             ("J1","Production.pretty","PCIe_x8_mech_x4_active_edge_candidate"),
             ("U1","Production.pretty","RT8296AHZSP_SOP8_EP_Option1_JLC_C259730"),
-            ("L1","Production.pretty","L_CKST0603_7p4x6p6_JLC_C3002635"),
+            ("L1","Production.pretty","L_CKST0605_7p5x6p6_JLC_C3002649"),
             ("J2","Production.pretty","UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195")]
 
 def poly(pad, layer=pcbnew.F_Cu):

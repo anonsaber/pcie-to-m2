@@ -55,6 +55,11 @@ EXPECTED_PLACEMENT = {
     "DACT1": {"side": "top", "rotation": "180.000000"},
 }
 
+# JLC's SMT model is rotated 90 degrees relative to the KiCad footprint model.
+# Keep the raw KiCad export above as the design truth; apply this order-preview
+# override only to the JLC-facing CPL after the online 1-pin/pad overlay check.
+JLC_CPL_ROTATION_OVERRIDES = {"U1": "270.000000"}
+
 
 def write_csv(path: Path, header: list[str], rows: list[list[str]]) -> None:
     with path.open("w", newline="", encoding="utf-8") as stream:
@@ -180,7 +185,9 @@ def main() -> None:
                     "expected": expected,
                 }
         raw_rows.append([row[key] for key in ["Ref", "Val", "Package", "PosX", "PosY", "Rot", "Side"]])
-        cpl_rows.append([ref, row["PosX"], row["PosY"], "Top", row["Rot"]])
+        cpl_rows.append(
+            [ref, row["PosX"], row["PosY"], "Top", JLC_CPL_ROTATION_OVERRIDES.get(ref, row["Rot"])]
+        )
 
     raw_out = OUT / "PCIe_to_M2_current_front_cpl_raw.csv"
     write_csv(raw_out, ["Ref", "Val", "Package", "PosX", "PosY", "Rot", "Side"], raw_rows)
@@ -217,6 +224,7 @@ def main() -> None:
             "remaining_external_check": "Confirm the server-side JLC domestic assembly preview and physical front-side card insertion direction.",
         },
         "coordinate_note": "CPL keeps KiCad CSV PosY (negative board-file Y), following the JLC KiCad column-renaming workflow.",
+        "jlc_cpl_rotation_overrides": JLC_CPL_ROTATION_OVERRIDES,
         "files": {
             bom_path.name: file_sha256(bom_path),
             cpl_path.name: file_sha256(cpl_path),

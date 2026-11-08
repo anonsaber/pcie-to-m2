@@ -39,6 +39,7 @@ AUDITS = (
     "audit_j2_orientation.py",
     "verify_2280_adapter_sync.py",
     "verify_j2_library_equivalence.py",
+    "verify_lib_footprint_equivalence.py",
     "audit_manufacturing_claims.py",
     "audit_jlc_dfm_constraints.py",
     "audit_document_drift.py",
@@ -137,6 +138,9 @@ BOM_CPL_DIR = ROOT / "bom" / "jlc_preview_current"
 SAVED_CPL = BOM_CPL_DIR / "PCIe_to_M2_current_jlc_cpl_preview.csv"
 SAVED_BOM = BOM_CPL_DIR / "PCIe_to_M2_current_jlc_bom_preview.csv"
 CPL_DRIFT_REFS = ("CSS1", "U1", "L1", "J2", "CIN1", "CBOOT1", "CCOMP1", "RCOMP1")
+# The tracked JLC-facing CPL includes this verified server model correction;
+# raw KiCad placement remains separately captured in the front export.
+CPL_ROTATION_OVERRIDES = {"U1": "270.000000"}
 
 
 def check_bom_cpl_drift() -> None:
@@ -188,7 +192,8 @@ def check_bom_cpl_drift() -> None:
             drift.append(f"{ref}: missing from fresh PCB position export")
             continue
         sx, sy, sl, sr = saved[ref]
-        fx, fy, fr = fresh[ref]["PosX"], fresh[ref]["PosY"], fresh[ref]["Rot"]
+        fx, fy = fresh[ref]["PosX"], fresh[ref]["PosY"]
+        fr = CPL_ROTATION_OVERRIDES.get(ref, fresh[ref]["Rot"])
         if (sx, sy, sl, sr) != (fx, fy, "Top", fr):
             drift.append(
                 f"{ref}: saved=({sx},{sy},{sl},{sr}) fresh=({fx},{fy},Top,{fr})"

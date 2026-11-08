@@ -48,6 +48,9 @@ PCB = ROOT / "PCIe_to_M2.kicad_pcb"
 SAVED_CPL = ROOT / "bom" / "jlc_preview_current" / "PCIe_to_M2_current_jlc_cpl_preview.csv"
 SNAPSHOT_JSON = ROOT / "bom" / "jlc_preview_current" / "PCIe_to_M2_current_local_bom_cpl_check.json"
 CPL_DRIFT_REFS = ("CSS1", "U1", "L1", "J2", "CIN1", "CBOOT1", "CCOMP1", "RCOMP1")
+# The tracked JLC-facing CPL includes this verified server model correction;
+# raw KiCad placement remains separately captured in the front export.
+CPL_ROTATION_OVERRIDES = {"U1": "270.000000"}
 SNAPSHOT_FILE_MAP = {
     "PCIe_to_M2_current_jlc_bom_preview.csv": ROOT / "bom" / "jlc_preview_current" / "PCIe_to_M2_current_jlc_bom_preview.csv",
     "PCIe_to_M2_current_jlc_cpl_preview.csv": ROOT / "bom" / "jlc_preview_current" / "PCIe_to_M2_current_jlc_cpl_preview.csv",
@@ -149,7 +152,8 @@ def main() -> int:
             drift.append(f"{ref}: missing from fresh PCB position export")
             continue
         sx, sy, sl, sr = saved[ref]
-        fx, fy, fr = fresh[ref]["PosX"], fresh[ref]["PosY"], fresh[ref]["Rot"]
+        fx, fy = fresh[ref]["PosX"], fresh[ref]["PosY"]
+        fr = CPL_ROTATION_OVERRIDES.get(ref, fresh[ref]["Rot"])
         if (sx, sy, sl, sr) != (fx, fy, "Top", fr):
             drift.append(f"{ref}: saved=({sx},{sy},{sl},{sr}) fresh=({fx},{fy},Top,{fr})")
     if drift:
