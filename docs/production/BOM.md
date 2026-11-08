@@ -48,9 +48,9 @@
 | `J1` | PCIe x8 机械（mechanical）/ x4 有效（active）板边 | 原理图使用 x4 有效焊盘（active pads）；PCB 使用本地修改的板边封装（edge footprint），具有 x8 机械外形和无铜虚拟跨度（dummy span） |
 | `J2` | M.2 M-key | `Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195` |
 | `U1` | RT8296AHZSP | SOP-8 裸露焊盘（exposed pad）；引脚 1=BOOT、2=VIN、3=SW、4/9=GND、5=FB、6=COMP、7=EN、8=SS |
-| `L1` | 6.8 uH | `Production:L_CKST0605_7p5x6p6_JLC_C3002649`；焊盘几何与 CKST0603 完全相同（中心距 6.05 mm、单焊盘 2.35×3.5 mm），F.Fab 轮廓 7.5 mm |
+| `L1` | 6.8 uH | `Production:L_CKST0605_7p5x6p6_JLC_C3002649`；中心距 6.05 mm、当前单焊盘 2.45×3.5 mm（原始库图形为 2.35×3.5 mm，2026-11-08 为消除 SMT PIN 边界危险加宽 0.10 mm；与供应商推荐 land pattern 的适配仍待确认），F.Fab 轮廓 7.5 mm |
 | `CIN1`, `CIN2` | 10 uF / 50 V | `Production:PCIE_M2_CIN1@20260916` / `Production:PCIE_M2_CIN2@20260916`（1206 陶瓷） |
-| `COUT1`, `COUT2` | 22 uF | `Production:PCIE_M2_COUT1@20260916` / `Production:PCIE_M2_COUT2@20260916`（0805 陶瓷） |
+| `COUT1`, `COUT2` | 22 uF | `Production:PCIE_M2_COUT1@20260916` / `Production:PCIE_M2_COUT2@20260916`（0805 陶瓷；正式 pad `1.125×1.30 mm`、中心距 `2.10 mm`、间隙 `0.975 mm`；任务 `DFMP2611080330` SMT 危险/警告为 0；相对 TDK 回流推荐上限的偏差及首板检查要求见 `JLC_CN_REVIEW_2026-11-06.md`） |
 | `CBOOT1`, `CSS1`, `CCOMP1` | 100 nF / 100 nF / 3.3 nF | `Production:PCIE_M2_CBOOT1@20260916` / `Production:PCIE_M2_CSS1@20260916` / `Production:PCIE_M2_CCOMP1@20260916`（0603 陶瓷） |
 
 `CP` 只存在于历史设计说明中；当前正式原理图、PCB、采购 BOM 和 CPL 均不包含该位号。对当前首板装配而言，`CP` 的唯一允许处理是 DNP/不安装，不得把其他空白、测试点或相邻焊盘识别成 `CP`。
@@ -203,7 +203,7 @@ SOP-8 裸露焊盘（exposed pad）的热性能高度取决于布局铜。必须
 - **当前方向：**CENKER `CKST0605-6.8uH/M`，JLCPCB `C3002649`。
 - **规格：**6.8 uH，额定 5.0 A / 饱和 7.0 A，44 mΩ DCR max，模压（molded），7.5 × 6.6 × 5.0 mm。
 - **原因：**2026-09-30 第十轮审计发现 3.3µH 的 ILpeak 4.07A > RT8296A 最小限流 3.8A，正常 3A 输出时余量不足。6.8µH 将 ILpeak 降至 3.52A，同时 7.0A Isat 对 max CL 6.4A 余量 +9.4%。焊盘几何与 CKST0603 完全相同，铜纹零改动。
-- **BOM 状态：**`待原型实测`。焊盘几何与 CKST0603 完全相同（中心距 6.05mm、单焊盘 2.35×3.5mm），F.Fab 轮廓 7.4→7.5mm（非生产层）。首板必测项见 §3.2 与 `JLC_ORDER_CHECKLIST.md` §8。见 `../design/DESIGN.md` §6.5。
+- **BOM 状态：**`待原型实测`。CKST0603 原厂参考焊盘中心距 6.05mm、单焊盘 2.35×3.5mm；当前库焊盘为 2.45×3.5mm（2026-11-08 SMT DFM 复验后加宽 0.10mm），供应商 land pattern 适配尚待确认。F.Fab 轮廓 7.4→7.5mm（非生产层）。首板必测项见 §3.2 与 `JLC_ORDER_CHECKLIST.md` §8。见 `../design/DESIGN.md` §6.5。
 - **嘉立创国内页面：**https://www.jlc-smt.com/lcsc/detail/C3002649.html
 
 ### 5.2 输入电容 — CIN1、CIN2
@@ -218,8 +218,9 @@ SOP-8 裸露焊盘（exposed pad）的热性能高度取决于布局铜。必须
 
 - **当前原型器件：**TDK `C2012X5R1C226KT000E`，嘉立创国内 SMT `C76637`。
 - **规格：**0805，22 uF，16 V，X5R。
-- **原因：**国内页面已核验 0805、22 uF、16 V、X5R 和扩展库状态；正式 PCB 使用 KiCad IPC nominal 0805 焊盘。
-- **锁定前：**服务器端预览确认焊盘叠加；首板验证直流偏压后的瞬态余量。只有实测不足时才重新评估 1206/1210 或增加电容量。
+- **原因：**国内页面已核验 0805、22 uF、16 V、X5R 和扩展库状态；正式 PCB 焊盘几何经嘉立创 SMT DFM 在线复验为零危险、零警告。
+- **焊盘记录：**`1.125×1.30 mm`，中心距 `2.10 mm`、铜间隙 `0.975 mm`。该几何略超 TDK C2012 回流焊盘推荐上限；首板需检查焊料量、焊点质量和器件应力，见 `JLC_CN_REVIEW_2026-11-06.md`。
+- **首板验证：**检查直流偏压后的瞬态余量。只有实测不足时才重新评估 1206/1210 或增加电容量。
 - **嘉立创国内料号：**`C76637`。
 
 ### 5.4 自举（Bootstrap）与软启动电容 — CBOOT1、CSS1
@@ -302,7 +303,7 @@ SOP-8 裸露焊盘（exposed pad）的热性能高度取决于布局铜。必须
 
 当前 PCB 已包含对布局最敏感的降压（buck）器件的当前尺寸方向。供应商焊盘图形（land pattern）和生产确认仍是独立检查：
 
-1. `L1` 采用适用于 `C3002649` 的 7.5 mm × 6.6 mm 级封装（footprint）方向（焊盘几何与 CKST0603 完全相同）。
+1. `L1` 采用适用于 `C3002649` 的 7.5 mm × 6.6 mm 级封装（footprint）方向；当前焊盘比 CKST0603 原始参考图形每侧加宽 0.10 mm，需核实供应商 land pattern 适配。
 2. `CIN1/CIN2` 针对 `C5449000` 采用 1206 尺寸输入电容封装。
 3. `COUT1/COUT2` 针对 `C76637` 采用 0805 尺寸输出电容封装。
 4. 放置这些封装后，降压电源区域（buck island）仍保持 DRC 检查干净。

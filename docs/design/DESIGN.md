@@ -279,11 +279,11 @@ I_L,peak = 3.0 + 1.04 / 2 ≈ 3.52 A
 **结论：本节原记录的「已知接受风险（暂时）」已闭合。** 
 
 - 第九轮独立审计（2026-09-28，R9-②）指出 `10 µH / 5 A` 型号不满足 RT8296A 数据手册对饱和电流的要求（须大于上管限流最大值 `6.4 A`，`5.0 A` 为 −22 %）。2026-09-29 按**同封装换感量**实现闭合 —— 不换封装、不换焊盘、不改铜、不重布线。
-- **第十轮审计（2026-09-30，R10-①）发现 3.3µH 的 ILpeak 4.07A > min CL 3.8A，正常 3A 输出时限流余量不足。2026-09-30 按 `CKST0605-6.8uH/M`（Isat 7.0A）最终选型 —— ILpeak 3.52A，饱和裕量 +9.4%。** CKST0605 与 CKST0603 焊盘几何完全相同（原厂规格书确认），铜纹零改动；F.Fab 轮廓 `7.4 → 7.5 mm`（非生产层）。
+- **第十轮审计（2026-09-30，R10-①）发现 3.3µH 的 ILpeak 4.07A > min CL 3.8A，正常 3A 输出时限流余量不足。2026-09-30 按 `CKST0605-6.8uH/M`（Isat 7.0A）最终选型 —— ILpeak 3.52A，饱和裕量 +9.4%。** 当时采用 CKST0603 参考焊盘（中心距 6.05 mm、单焊盘 2.35×3.5 mm）；2026-11-08 SMT DFM 整改后焊盘宽为 2.45 mm，供应商 land pattern 适配待确认。F.Fab 轮廓 `7.4 → 7.5 mm`（非生产层）。
 
 #### 6.5.1 选型依据（为什么选 6.8 µH）
 
-- **同一封装全系列尺寸与焊盘相同，故换值零铜改动**：CKST 系列尺寸表（`datasheets/cenker/CENKER_CKST_series.pdf` 第 1 页 `SHAPES AND DIMENSIONS`）把 CKST0603 和 CKST0605 系列写成**两行**，但**焊盘几何完全相同** —— 焊盘间距 `6.05 mm`、焊盘宽 `2.35 mm`、焊盘长 `3.5 mm`，**不分感量值**；本体 CKST0603 为 `7.4 Max × 6.6±0.2 × 高 3.0 Max mm`，CKST0605 为 `7.5 Max × 6.6±0.2 × 高 5.0 Max mm`。故换值不改铜、不改焊盘、不改 footprint、不改 courtyard、不改钢网、不改板高，仅 F.Fab 轮廓 `7.4 → 7.5 mm`（非生产层）。
+- **2026-09-30 选型时的封装依据（历史状态）**：CKST 系列尺寸表（`datasheets/cenker/CENKER_CKST_series.pdf` 第 1 页 `SHAPES AND DIMENSIONS`）列出 CKST0603/0605 的焊盘间距 `6.05 mm`、单焊盘宽 `2.35 mm`、长 `3.5 mm`；当时换值未改铜。2026-11-08 为关闭嘉立创 SMT PIN 边界危险，当前焊盘加宽至 `2.45 mm`，该供应商参考范围与新尺寸的贴装适配尚待确认。本体 CKST0603 为 `7.4 Max × 6.6±0.2 × 高 3.0 Max mm`，CKST0605 为 `7.5 Max × 6.6±0.2 × 高 5.0 Max mm`。
 - **饱和裕量按档对比（要求 `Isat > 6.4 A`）**：
 
 | 感量 | Isat | 对 6.4 A | LCSC | 现货 | 备注 |
@@ -335,8 +335,8 @@ I_L,peak = 3.0 + 1.04 / 2 ≈ 3.52 A
 #### 6.5.4 换型执行记录（2026-09-30）
 
 - **原理图**：L1 的 Value（`3.3uH 6A Irms / 9.5A Isat` → `6.8uH 5.0A Irms / 7.0A Isat`）、Description、JLCPCB 料号（C3002635 → C3002649）、料号注释。符号本身不变。
-- **PCB**：L1 footprint 实例的 Value / Description / JLCPCB 与库引用。F.Fab 轮廓 `7.4 → 7.5 mm`（非生产层）。**焊盘几何零改动**（两焊盘 `2.35 × 3.5 mm`，位置不变），SW 走线路径与宽度不变。
-- **库**：`Production:L_CKST0603_7p4x6p6_JLC_C3002635` → `Production:L_CKST0605_7p5x6p6_JLC_C3002649`。库文件名含料号，同步重命名以避免库名指向旧料的失实引用；`pads` 定义未改动（焊盘几何完全相同）。
+- **PCB**：该次换型只更新 L1 footprint 实例属性与库引用；F.Fab 轮廓 `7.4 → 7.5 mm`（非生产层）。该时点焊盘为 `2.35 × 3.5 mm`，2026-11-08 SMT DFM 整改后为 `2.45 × 3.5 mm`，参见生产复验记录。
+- **库**：`Production:L_CKST0603_7p4x6p6_JLC_C3002635` → `Production:L_CKST0605_7p5x6p6_JLC_C3002649`。库文件名含料号，同步重命名以避免库名指向旧料的失实引用；该次换型时 `pads` 定义未改动，2026-11-08 SMT DFM 整改另行加宽。
 - **BOM/CPL**：`../production/BOM.md`、`tools/generate_jlc_bom_cpl.py` 的 PARTS 表、`../production/JLC_ORDER_CHECKLIST.md`、`../production/PRODUCTION.md §6`、`../production/PRODUCTION.md`、`DESIGN.md §6`、`../REFERENCE_MATRIX.md`、`README.md`。
 - **取证依据**：`../AUDIT_HISTORY.md 第十轮`（R10-① 限流余量分析）、`../CHANGELOG.md #6`。
 - **验收**：ERC `0` / DRC `0 error 0 violation` / 全套 audit `15/15 PASS`；网表 diff 与铜层 diff 须为零（本换型不改网络拓扑、不改铜）。

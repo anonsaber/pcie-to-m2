@@ -142,3 +142,34 @@ U1 F.SilkS 直线从 0.12 mm 加粗到 0.16 mm，板内副本和生产库同步�
 本地板文件独立读取：CCOMP1 中心 `(12.8,14.6)`、RCOMP1 中心 `(12.0,16.2)`，两者均为 90°；CCOMP1 的两个焊盘中心 `(12.8,15.4)`、`(12.8,13.8)`，RCOMP1 为 `(12.0,17.0)`、`(12.0,15.4)`。以 0603 标称本体 `1.6 × 0.8 mm`、长边沿 Y 计算，两者本体的名义外接矩形在一角相接，与在线 0 mm 提示相符；具体尺寸公差、模型贴装角及最小改动后的电路性能尚需核验，此几何推算不是工厂装配合格证据。
 
 隔离候选将 CCOMP1 中心从 `(12.8,14.6)` 移至 `(13.1,14.6)`，并将其两条相连走线端点同步横移 0.3 mm，其余器件和网络不变。候选板 SHA-256 `3ac0bb44bd2ae3fa930ec9dcad673067a96b87317195dfb6e30b6df7097619e1`，以项目规则运行 DRC 得到既有四条 H6/H7 courtyard 警告、0 未连接和 0 封装错误；该检查不足以证明装配或制造安全。候选纯 CAM 包 SHA-256 `b1e8d4a63731d4148247340fe039e115c9614aae1f64870720bc5eacfc10ac10`，采用独立 PTH/NPTH 钻孔，两次上传均在解析 99% 停住，未取得任务号或在线复验结果（截图 `comp_candidate_upload_99.jpg`）。候选保存在 gitignored `fabrication/candidate_vias/comp_spacing.kicad_pcb`，不是正式设计或可放行包；换机须重建。必须完成在线 PCB/SMT 复验、评估电源补偿回路和正式项目门禁之后才能决定是否采用。
+
+## 2026-11-08 SMT 危险项闭环复验
+
+### 上传包与结果
+
+第一次零危险试验任务 `DFMP2611080279` 使用纯 CAM 包 SHA-256 `b8de1d94e09bafad4cd795d8c8efadad369dbc70e4e844fac10eba1962f91f77`，BOM 匹配 `21/21`，SMT 各类危险/警告为 0。该试验把 COUT1/COUT2 焊盘扩大到 `1.3×1.3 mm`、中心距 `1.9 mm`；后续与 TDK 回流推荐 land pattern 对照后发现该图形有偏差，因此该零危险结果只保留为被拒候选，不作为当前板设计的放行证据。相关截图：`../assets/dfm/DFMP2611080279_smt_overview.png`。
+
+当前正式候选重新采用 TDK C2012 推荐回流图形：任务 `DFMP2611080282` 上传包 SHA-256 `ec86c456bbddc9b6973997e83027a21e7ae06af354215ecb37ca7287c3693c1a`。正式无表头 BOM SHA-256 `67bb0380499c3bda7e3a6043007de9980beb260e528c37ce6e4a1fd451ef3f5f`、正式 JLC CPL SHA-256 `567ce632601aab92f66daa0b5ca5222d26f4cd0041f7386dfa23fe7d9c9cf562` 已直接上传并匹配 `21/21`。SMT 报告有 4 条 PIN 左边界危险、4 条 PIN 右边界危险、4 条焊脚/焊盘接触危险，警告为 0；全部指向 COUT1/COUT2。PIN 边界值为 `0.17/0.18 mm`（每个位号各两条），接触率为 `0.72`（阈值 `<0.75` 判危险）；接触危险对象名为 `i274x.RoundRect.d18`。板坐标：COUT1 本体 `(14,3)`、两焊盘中心 `(12.95,3)` 与 `(15.05,3)`，网络分别为 `+3V3/GND`；COUT2 本体 `(18,3)`、两焊盘中心 `(16.95,3)` 与 `(19.05,3)`，网络分别为 `+3V3/GND`。详情截图：`../assets/dfm/DFMP2611080282_smt_pin_left.png`、`../assets/dfm/DFMP2611080282_smt_pin_left_detail.png`、`../assets/dfm/DFMP2611080282_smt_pin_right.png`、`../assets/dfm/DFMP2611080282_smt_contact.png`、`../assets/dfm/DFMP2611080282_smt_contact_detail.png`、总览 `../assets/dfm/DFMP2611080282_smt_overview.png`。因此目前仍有 12 条危险记录，路线 A 保持 BLOCKED。
+
+### 根因及最小整改
+
+- **U1 的四条 PIN 无焊盘记录**：JLC 的 U1 SMT 模型相对 KiCad footprint 需使用 `270°`。独立角度叠加试验显示 270° 可使引脚与焊盘及 1 脚标识同时对齐；90° 虽让焊脚对上焊盘，却把 1 脚移到对角。正式 KiCad 原始位置角度保持 0°，仅在 JLC CPL 生成时覆盖 U1 为 270°。`tools/generate_jlc_bom_cpl.py`、BOM/CPL 漂移门禁均记录这一模型角度差异，并保留原始 KiCad 坐标导出供审计。
+- **CCOMP1/RCOMP1 的碰撞与间距**：在线模型报告 0 mm；对照 PCB 坐标、角度和 0603 本体外形后，二者名义矩形在角部相接。CCOMP1 从 `(12.8,14.6)` 最终移至 `(13.2,14.6)`，其两个焊盘和连接走线端点同步横移 0.4 mm；RCOMP1 不移动。原将两器件 CPL 角度改成 0° 的试验会产生新的无焊盘项，故正式 CPL 保持设计角度。
+- **左/右 PIN 边界和无焊盘记录**：在被拒的宽焊盘试验中，0603 焊盘由 `1.0×0.6` 扩至 `1.0×0.9 mm`、CIN1/CIN2 由 `1.2×1.6` 扩至 `1.85×1.7 mm`、L1 焊盘宽由 `2.35` 改至 `2.45 mm`，在线边界危险下降。COUT 重新设为推荐图形后，当前任务的边界与接触危险重新集中到 COUT1/COUT2，根因已定位为 JLC 组件模型焊脚外形与推荐 land pattern 不相容；尚无独立证据证明是模型误差，故不得标作误报。
+- **RCOMP1 DRC 间距**：增加焊盘尺寸后，原 `/COMP` 走线与焊盘的间距小于项目 0.10 mm 规则。将 COMP 走线局部纵向段从 `x=11.40` 移至 `x=11.35 mm`，消除该新 DRC 违规；未变更网络拓扑。
+
+任务 `DFMP2611080282` 对应的 `1.2×0.9 mm`、中心距 `2.1 mm`、铜间隙 `0.9 mm` 推荐图形，在线报告接触率 `0.72`，并报 PIN 左右边界差 `0.17/0.18 mm`；对象为 JLC SMT 模型 `i274x.RoundRect.d18`，均指向 COUT1/COUT2。尺寸隔离试验表明：`1.0×1.3 mm` 时仍有 4 条内边界危险（`0.05 mm`）及 4 条接触警告（`0.9`）；`1.075×1.3 mm` 时内边界剩余 `0.01 mm`；`1.125×1.3 mm` 时危险/警告均为 0。`1.125×1.2 mm` 仍有左右边界危险（`0.02/0.03 mm`）。这表明是在线 JLC 焊脚模型与现有焊盘几何的覆盖边界问题，不能认定原报告误报。
+
+### 本地验证
+
+`python3 tools/package_gerber_preview.py` 重建标准 COUT land pattern 候选成功，报告 BOM/CPL 八个漂移位号新鲜、全套项目审计通过，并复核已登记的四条 DRC H6/H7 courtyard 警告基线及零错误/未连接/封装错误；包 SHA-256 为 `ec86c456bbddc9b6973997e83027a21e7ae06af354215ecb37ca7287c3693c1a`。`python3 tools/verify_lib_footprint_equivalence.py` 通过（25 个封装；焊盘号、位置、角度及 F.Cu 多边形一致）。`python3 tools/verify_schematic_pcb_parity.py` 通过（22 个元件、178 个原理图引脚、0 网络不匹配）；`python3 tools/audit_j1_dummy_no_copper.py` 通过（64 个有效 x4 触点，x8 dummy 区四层无铜且无阻焊开窗）。预览包仍是可再生的 `PREVIEW_ONLY_NOT_RELEASED`，不是已放行订单。
+
+## 2026-11-08 正式 COUT SMT 复验
+
+正式 PCB 与库封装已同步 COUT1/COUT2 焊盘为 `1.125×1.30 mm`，两焊盘中心距 `2.10 mm`、铜间隙 `0.975 mm`；网络及器件位置不变。对应嘉立创正式预览任务 `DFMP2611080330`，纯 CAM 上传包 SHA-256 `7dcffc4374b7a15b35b111a38a73bbd6ee0ae7923646eead721f024aadf7f347`。正式无表头 BOM SHA-256 `67bb0380499c3bda7e3a6043007de9980beb260e528c37ce6e4a1fd451ef3f5f`、CPL SHA-256 `567ce632601aab92f66daa0b5ca5222d26f4cd0041f7386dfa23fe7d9c9cf562`，服务器匹配 `21/21`。全部 18 类 SMT 分析项危险为 0、警告为 0；总览截图 `../assets/dfm/DFMP2611080330_smt_overview_final.png`。
+
+该任务的 PCB 2D 顶层与底层预览截图分别为 `../assets/dfm/DFMP2611080330_pcb_top_2d.png`、`../assets/dfm/DFMP2611080330_pcb_bottom_2d.png`；两面均显示 J1 有效 x4 金手指及键槽，x8-only dummy 区未见铜箔闪现。本地 `audit_j1_dummy_no_copper.py` 复核 64 个有效 x4 触点，四层 dummy 区无铜且无阻焊开窗。
+
+COUT 尺寸相对 TDK C2012 回流推荐 PA `0.90–1.20 mm`、PB `0.70–0.90 mm`、PC `0.90–1.20 mm` 存在小幅几何偏差：焊盘宽度 `1.30 mm` 高于推荐最大值 `0.10 mm`，焊盘间隙 `0.975 mm` 高于推荐最大值 `0.075 mm`。这些尺寸获得在线 SMT DFM 零危险/零警告结果，但在线检测并不等于 TDK 焊接可靠性背书。此为首板候选差异；首板需检查焊料形态、焊点开裂/立碑及输出电容有效容量与瞬态性能。制造包仍是 `PREVIEW_ONLY_NOT_RELEASED`；路线 A 工艺边条件与订单参数另行门禁。
+
+本次正式本地包由 `tools/package_gerber_preview.py` 重建：21 项审计通过；DRC 复现登记基线 4 条 warning、0 errors、0 unconnected pads、0 footprint errors；封装库等价、一致性与 dummy 无铜门禁通过。该可再生预览包不是已放行订单。

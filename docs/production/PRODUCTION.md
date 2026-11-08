@@ -2,7 +2,7 @@
 
 ## 1. 生产就绪度
 
-2026-11-08 拼板和 SMT 更新：任务 `DFMP2611080093` 的 PCB DFM 危险为 0，但装配分析存在危险，其中 U1 有 4 条引脚无焊盘；原因及实际装配适配尚未确认，路线 A 保持 BLOCKED。
+2026-11-08 SMT 更新：正式制造预览包 SHA-256 `7dcffc4374b7a15b35b111a38a73bbd6ee0ae7923646eead721f024aadf7f347` 对应国内任务 `DFMP2611080330`，正式 BOM/CPL 匹配 21/21。SMT 的 18 类危险和警告均为 0；J1 顶/底 2D 预览及本地 dummy 无铜审计通过。COUT1/COUT2 焊盘为 `1.125×1.30 mm`，相对 TDK C2012 回流推荐上限存在 `0.10 mm` 宽度、`0.075 mm` 间隙偏差；在线 SMT 预览接受此候选，首板仍须检查焊点及电容应力。路线 A 仍因 `TOP_EDGE_PANEL_PLAN.md §4` 的五项工艺边门禁保持 BLOCKED，制造包不是已放行订单。完整证据见 `JLC_CN_REVIEW_2026-11-06.md` 的 2026-11-08 SMT 记录。
 
 当前结论：正式机械设计已于 2026-08-30 改为 `99.3 x 38 mm`、2260 板载支撑加 2280 打印转接件。本地 DRC、网络一致性、J2 朝向和 PCB/DXF 外形/孔位双向检查已通过。嘉立创任务 `DFMP2608300272` 只绑定 SHA-256 `5c20fbf...e08397` 的旧 1080 Gerber，不能放行当前 3313 Gerber。当前 3313 单板预览包已取得任务 `DFMP2611080076` 的在线 DFM 危险全零及 J1 正反面图形证据，仍有警告；订单参数和人工装配路线须独立闭环。
 
@@ -69,7 +69,7 @@
 
 - **DRC 交付态**：0 error、0 unconnected、0 封装错误；H6/H7 定位孔共产生 **4 条预期的 warning 提示**，每孔分别为 `missing_courtyard` 和 `npth_inside_courtyard`（`PCIe_to_M2-drc.rpt`）。这些提示对应已确认的设计情况，已逐条登记（第六轮 ⑪ A-1，见 `../tracking/OPEN_ITEMS.md`），不是未处置缺陷。因此本文件其余处出现的「DRC 干净 / 0 违规」表述，一律按「0 error 级违规」理解；原始报告仍保留这 4 条提示。
 - **例外原因**：H6/H7 是 J2 定位柱对应的 PCB-only 非金属孔，直径分别为 1.10/1.60 mm，中心距 20 mm；孔位于 J2 本体 courtyard 内是装配所需。孔封装未定义独立 courtyard，故分别触发 missing_courtyard 和 npth_inside_courtyard。孔径、端别及孔间距已与连接器图纸核对；实物配合仍待首板验证。
-- **`generate_manufacturing_preview.py` 的 release check 会因此以非零退出（`DRC found 4 violations` → `Release check failed`）**。脚本调用的是 `kicad-cli pcb drc --exit-code-violations --severity-all`，warning 也计入非零，**脚本内没有 allowlist**。这是预期行为，**不等于门禁失败**。要确认门禁状态，请运行 `AUDITS` 清单里的 20 个脚本；其中 `verify_2280_adapter_sync.py` 检查 PCB DXF、接口示意和设计文档，不验证仓库外的打印件几何或实物配合。
+- **`generate_manufacturing_preview.py` 的 release check 会因此以非零退出（`DRC found 4 violations` → `Release check failed`）**。脚本调用的是 `kicad-cli pcb drc --exit-code-violations --severity-all`，warning 也计入非零，**脚本内没有 allowlist**。这是预期行为，**不等于门禁失败**。要确认门禁状态，请运行 `AUDITS` 清单里的 21 个脚本；其中 `verify_2280_adapter_sync.py` 检查 PCB DXF、接口示意和设计文档，不验证仓库外的打印件几何或实物配合；`verify_lib_footprint_equivalence.py` 逐焊盘核对 25 个指定板内封装与库封装的焊盘编号、位置、角度和 F.Cu 多边形。
 - **预览快照不会因 DRC 中止而停摆**：`generate_jlc_bom_cpl.py` 的调用已前移到 DRC/ERC 门禁之前（第七轮 R7-②），并有独立门禁 `tools/audit_bom_cpl_drift.py`（AUDITS 第 15 项）防止 `bom/jlc_preview_current/` 快照陈旧。
 - **KiCad 运行时自动探测**：所有脚本通过 `tools/kicad_runtime.py` 跨平台探测 KiCad Python API 和 CLI 路径，无需设置环境变量。若自动探测失败，可通过以下环境变量覆盖（例如 CI 环境中明确指定安装位置）：
   - `PCIE_M2_KICAD_PYTHON=1`：信任当前 Python 解释器，跳过探测直接加载 pcbnew
