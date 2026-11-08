@@ -201,6 +201,28 @@ def main():
     if not required_vias <= all_vias:
         findings.append(f"Moved via pattern is incomplete: {sorted(required_vias - all_vias)}")
 
+    # Hole-to-pad spacing in board coordinates; 0.15 mm minimum is the
+    # documented JLC-DFM good threshold, not a tolerance on electrical nets.
+    for ref, number, via_xy, net in (
+        ("L1", "2", (14.2, 5.4), "+3V3"),
+        ("CIN1", "1", (1.95, 19.2), "+12V"),
+        ("CIN2", "1", (1.95, 19.2), "+12V"),
+    ):
+        fp = board.FindFootprintByReference(ref)
+        pad = fp.FindPadByNumber(number) if fp else None
+        vias = [v for v in board.Tracks() if isinstance(v, pcbnew.PCB_VIA)
+                and location(v) == via_xy and net_of(v) == net]
+        if pad is None or len(vias) != 1:
+            findings.append(f"{ref}.{number}: expected relocated {net} via {via_xy} or pad missing")
+            continue
+        box = pad.GetBoundingBox()
+        x, y = via_xy
+        dx = max(mm(box.GetLeft()) - x, 0, x - mm(box.GetRight()))
+        dy = max(mm(box.GetTop()) - y, 0, y - mm(box.GetBottom()))
+        gap = math.hypot(dx, dy) - mm(vias[0].GetDrillValue()) / 2
+        if gap < 0.15 - 0.001:
+            findings.append(f"{ref}.{number}: via drill-to-pad gap {gap:.4f} mm below 0.15 mm")
+
     u1 = board.FindFootprintByReference("U1")
     if u1 is None or u1.FindPadByNumber("9") is None:
         findings.append("U1 exposed pad is missing")
@@ -231,7 +253,8 @@ def main():
         "as one copper/mask object with separate vendor-sized paste graphics, preserves "
         "logical pin anchors, removes the reviewed same-net copper/mask slivers, and keeps "
         "ordinary vias outside U1's exposed solder land, and removes the eight reviewed "
-        "pre-round5 acute vertices, checks H7 drill clearance and J2 +3V3 bridge overlap. Online JLC DFM remains "
+        "pre-round5 acute vertices, checks H7 drill clearance, J2 +3V3 bridge overlap, "
+        "and relocated L1/CIN1/CIN2 via-drill clearance. Online JLC DFM remains "
         "the release authority for the generated Gerber hash."
     )
 
