@@ -173,3 +173,25 @@ U1 F.SilkS 直线从 0.12 mm 加粗到 0.16 mm，板内副本和生产库同步�
 COUT 尺寸相对 TDK C2012 回流推荐 PA `0.90–1.20 mm`、PB `0.70–0.90 mm`、PC `0.90–1.20 mm` 存在小幅几何偏差：焊盘宽度 `1.30 mm` 高于推荐最大值 `0.10 mm`，焊盘间隙 `0.975 mm` 高于推荐最大值 `0.075 mm`。这些尺寸获得在线 SMT DFM 零危险/零警告结果，但在线检测并不等于 TDK 焊接可靠性背书。此为首板候选差异；首板需检查焊料形态、焊点开裂/立碑及输出电容有效容量与瞬态性能。制造包仍是 `PREVIEW_ONLY_NOT_RELEASED`；路线 A 工艺边条件与订单参数另行门禁。
 
 本次正式本地包由 `tools/package_gerber_preview.py` 重建：21 项审计通过；DRC 复现登记基线 4 条 warning、0 errors、0 unconnected pads、0 footprint errors；封装库等价、一致性与 dummy 无铜门禁通过。该可再生预览包不是已放行订单。
+
+## 2026-11-08 当前 3313 单板与工艺边拼板危险复验
+
+### 上传与报告
+
+- 单板纯 CAM 上传包 SHA-256 `1cf8b7aaef5342de60f00053d901c51276395a7b8709d009d3066eb3b6e7c2fe`，任务 `DFMP2611080476`。已列 PCB DFM 类别危险计数全部为 0；SMT DFM 18 项危险与警告计数全部为 0。
+- 工艺边拼板纯 CAM 上传包 SHA-256 `6deef9b5629ea196b7ceab8a0e910b11d92a7ab6be0dc51d84fd92b60576165f`，任务 `DFMP2611080478`。报告识别 4 层、1.6 mm、拼板尺寸 `99.3 × 70.0 mm`、最小线宽 `0.16 mm`、最小线距 `0.15 mm`、最小孔径 `0.3 mm`、金手指有；所有已列 PCB DFM 类别危险计数均为 0。SMT BOM/CPL 匹配 `21/21`，18 项 SMT 危险与警告计数均为 0。
+- 当前拼板 PCB 警告仍有：走线间距 15、同网络走线间距 2、焊盘距外形 4、盘到线 5、焊盘距焊盘 6、开窗露线 9、碎线填充 3、丝印距焊盘 1、焊盘孔环 200、丢失 PTH 孔 30、PTH 无 Pad 8。红色危险列均为 0；警告保留为警告，不宣称逐项消除或零警告。孔环、丢失 PTH 与 PTH 无 Pad 数量及已有解释依据见前文 2026-11-07 记录；其余警告不作为本次危险闭环的修复目标。
+
+### 修复与图形复核
+
+- 当前 `/COMP` 盘到线根因是 F.Cu `x=11.35 mm`、宽 `0.20 mm` 的走线与 RCOMP1.2 (`/COMP_RC`, 中心 `(12.0,15.4)`) 焊盘边距为 `0.10 mm`。该局部线段从 `x=11.35` 最小移动到 `x=11.30 mm`，不变更网络与拓扑；当前净距为 `0.15 mm`。同一段局部走线此前曾为满足焊盘间距规则移动，故这次只作 `0.05 mm` 回调。
+- GND 过孔由 `(13.35,13.1)` 移至 `(12.2,13.0) mm`，并只调整其直接连接线；避免过孔铜环与邻近焊盘的在线孔/焊盘间距危险，未改网络。
+- 中间单板任务 `DFMP2611080330` 的历史明细截图记录盘到线危险 `0.10 mm`（对象显示为圆角矩形焊盘与宽 `0.20 mm` 走线）及 VIA 孔到焊盘危险 `0.05 mm`；对应截图 `../assets/dfm/DFMP2611080330_pcb_pad_to_line.png`、`../assets/dfm/DFMP2611080330_pcb_via_to_pad.png`。这些旧图用于说明危险类型和边界值，不代表当前报告；当前值以任务 `DFMP2611080478` 所有危险为 0 的在线结果为准。
+- 单板任务 `DFMP2611080476` 的 PCB DFM 总览及 SMT 顶/底检查截图：`../assets/dfm/DFMP2611080476_pcb_overview_zero_hazards.jpg`、`../assets/dfm/DFMP2611080476_smt_top_zero_hazards.jpg`、`../assets/dfm/DFMP2611080476_smt_bottom_zero_hazards.jpg`。拼板任务 `DFMP2611080478` 的报告尺寸与金手指识别截图：`../assets/dfm/DFMP2611080478_pcb_summary.jpg`；2D 顶/底视图显示 J1 金手指与原键槽，x8-only dummy 区未见铜箔闪现：`../assets/dfm/DFMP2611080478_pcb_2d_top.jpg`、`../assets/dfm/DFMP2611080478_pcb_2d_bottom.jpg`。拼板 DFM 总览与钻孔类结果：`../assets/dfm/DFMP2611080478_pcb_overview.jpg`、`../assets/dfm/DFMP2611080478_pcb_drill_categories.jpg`。SMT 顶/底视图：`../assets/dfm/DFMP2611080478_smt_top_panel.jpg`、`../assets/dfm/DFMP2611080478_smt_bottom_panel.jpg`；BOM/CPL 全部 21 项匹配视图：`../assets/dfm/DFMP2611080478_bom_modal2.jpg`。
+- 本地 `audit_j1_dummy_no_copper.py` PASS：64 个 x4 有效触点；dummy 区四层无铜、无阻焊开窗。`verify_panel_outline.py` PASS：主板 27 条直线和 5 个圆弧保留；生成器工艺边宽 `32 mm`、拼板 `99.3 × 70.0 mm`、分板线目标成品高 `38.5 mm`。
+
+### 包门禁与订单边界
+
+以当前 PCB 重建的单板完整预览 ZIP SHA-256 `884df56a58b1b4ce5888de8e111f092ab5babac2043aac464f5dfee2c61d4a49`；拼板完整预览 ZIP SHA-256 `b9cc1152881769586d1b8ef9c747d2dc8cad0f9c45992175b12e39d421a2527e`。两种包的 21 项项目审计均通过。两份 DRC 均与登记的 4 条 H6/H7 courtyard warning 基线一致，0 errors、0 unconnected pads、0 footprint errors；主板包按发布门禁重填铜区，拼板包按工艺边规则不重填铜区。当前 BOM/CPL 上传摘要 SHA-256 分别为 BOM `67bb0380499c3bda7e3a6043007de9980beb260e528c37ce6e4a1fd451ef3f5f`、CPL `567ce632601aab92f66daa0b5ca5222d26f4cd0041f7386dfa23fe7d9c9cf562`。
+
+这关闭了当前单板与拼板的在线 DFM **危险项**，并未关闭或放宽剩余警告。拼板 DFM 文件不是订单生产稿：实际订单页的成品尺寸、分板线/工艺孔位置和数量、工艺边要求、实时料号费用与每个器件料面/旋转/焊膏叠加尚未复核。制造包继续标为 `PREVIEW_ONLY_NOT_RELEASED`，不能据此下单。
