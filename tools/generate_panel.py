@@ -163,6 +163,67 @@ SAW_Y = -0.5                           # saw/break line Y position (into the str
 FIN = H + abs(SAW_Y)                   # finished board height = 38.5 mm
 FIN_HARD_LIMIT = 38.5                  # DESIGN.md §2: finished height may not exceed this
 
+# Manufacturing panel features built directly into the top process strip (Y in [-32, 0)):
+#   - 2.0 mm wide routing slots at Y in [-2.5, -0.5] leaving 3x 6.0 mm breakaway tabs
+#     (top slot edge stays at SAW_Y=-0.5 so finished board height stays <= 38.5 mm).
+#   - 3x 5-hole 0.50 mm NPTH mousebite tabs centered at Y=-0.60 (hole top edge Y=-0.35,
+#     clearing In1/In2 GND fill at Y=+0.2005 by 0.5505 mm >= 0.50 mm).
+#   - 4x 2.0 mm NPTH SMT tooling holes at corners of the process strip.
+#   - 3x asymmetric 1.0 mm copper / 2.0 mm mask SMT fiducials (sole permitted intentional
+#     copper exception in the process strip per TOP_EDGE_PANEL_PLAN.md §2/§4).
+CUSTOM_LIB = ROOT / "libraries" / "Custom.pretty"
+SLOT_Y_TOP = SAW_Y                     # -0.5 mm (finished board edge after break)
+SLOT_Y_BOT = SAW_Y - 2.0               # -2.5 mm (2.0 mm standard JLC routing bit)
+TAB_SPANS = ((12.0, 18.0), (46.65, 52.65), (81.3, 87.3))  # 3x 6.0 mm tabs
+MOUSEBITE_Y = -0.60                    # hole top edge -0.35 -> 0.5505 mm to In1/In2 GND
+TOOLING_HOLES = (
+    ("TOOL1", 5.0, -27.0),
+    ("TOOL2", 94.3, -27.0),
+    ("TOOL3", 5.0, -5.0),
+    ("TOOL4", 94.3, -5.0),
+)
+FIDUCIALS = (
+    ("FID1", 12.0, -27.0),
+    ("FID2", 87.3, -27.0),
+    ("FID3", 12.0, -5.0),
+)
+MOUSEBITES = tuple(
+    (f"MB{idx}", (x0 + x1) / 2.0, MOUSEBITE_Y)
+    for idx, (x0, x1) in enumerate(TAB_SPANS, start=1)
+)
+
+
+def panel_edge_segments() -> list[tuple[tuple[float, float], tuple[float, float]]]:
+    """Return the 19 Edge.Cuts segments replacing the single shared Y=0 edge:
+    outer process-strip perimeter with open left/right routing slots, plus 2
+    closed internal 2.0 mm routing slots between the 3 breakaway tabs."""
+    (t0a, t0b), (t1a, t1b), (t2a, t2b) = TAB_SPANS
+    segs = [
+        # Left outer edge with open 2.0 mm slot X in [0, t0a], Y in [SLOT_Y_BOT, SLOT_Y_TOP]
+        ((0.0, 0.0), (0.0, SLOT_Y_TOP)),
+        ((0.0, SLOT_Y_TOP), (t0a, SLOT_Y_TOP)),
+        ((t0a, SLOT_Y_TOP), (t0a, SLOT_Y_BOT)),
+        ((t0a, SLOT_Y_BOT), (0.0, SLOT_Y_BOT)),
+        ((0.0, SLOT_Y_BOT), (0.0, Y0)),
+        # Bottom outer edge of process strip
+        ((0.0, Y0), (W, Y0)),
+        # Right outer edge with open 2.0 mm slot X in [t2b, W], Y in [SLOT_Y_BOT, SLOT_Y_TOP]
+        ((W, Y0), (W, SLOT_Y_BOT)),
+        ((W, SLOT_Y_BOT), (t2b, SLOT_Y_BOT)),
+        ((t2b, SLOT_Y_BOT), (t2b, SLOT_Y_TOP)),
+        ((t2b, SLOT_Y_TOP), (W, SLOT_Y_TOP)),
+        ((W, SLOT_Y_TOP), (W, 0.0)),
+    ]
+    # Two closed internal 2.0 mm routing slots between tabs
+    for xa, xb in ((t0b, t1a), (t1b, t2a)):
+        segs.extend([
+            ((xa, SLOT_Y_TOP), (xb, SLOT_Y_TOP)),
+            ((xb, SLOT_Y_TOP), (xb, SLOT_Y_BOT)),
+            ((xb, SLOT_Y_BOT), (xa, SLOT_Y_BOT)),
+            ((xa, SLOT_Y_BOT), (xa, SLOT_Y_TOP)),
+        ])
+    return segs
+
 
 def P(xmm: float, ymm: float):
     return pcbnew.VECTOR2I(pcbnew.FromMM(xmm), pcbnew.FromMM(ymm))
@@ -303,9 +364,7 @@ def build_panel(outline: list) -> None:
         raise RuntimeError("expected one straight shared Edge.Cuts at Y=0")
     b.Remove(shared[0])
 
-    strip_edges = [((0.0, 0.0), (0.0, Y0)),
-                   ((0.0, Y0), (W, Y0)), ((W, Y0), (W, 0.0))]
-    for (x0, y0), (x1, y1) in strip_edges:
+    for (x0, y0), (x1, y1) in panel_edge_segments():
         s = pcbnew.PCB_SHAPE(b)
         s.SetShape(pcbnew.SHAPE_T_SEGMENT)
         s.SetStart(P(x0, y0))
@@ -313,6 +372,25 @@ def build_panel(outline: list) -> None:
         s.SetLayer(pcbnew.Edge_Cuts)
         s.SetWidth(pcbnew.FromMM(0.05))
         b.Add(s)
+
+    def add_panel_fp(fp_name: str, ref: str, x: float, y: float) -> None:
+        fp = pcbnew.FootprintLoad(str(CUSTOM_LIB), fp_name)
+        if fp is None:
+            raise RuntimeError(f"cannot load footprint Custom:{fp_name}")
+        fp.SetFPIDAsString(f"Custom:{fp_name}")
+        fp.SetReference(ref)
+        fp.SetPosition(P(x, y))
+        fp.SetLayer(pcbnew.F_Cu)
+        fp.SetExcludedFromBOM(True)
+        fp.SetExcludedFromPosFiles(True)
+        b.Add(fp)
+
+    for ref, x, y in TOOLING_HOLES:
+        add_panel_fp("Panel_ToolingHole_2.0mm_NPTH", ref, x, y)
+    for ref, x, y in FIDUCIALS:
+        add_panel_fp("Panel_Fiducial_1.0mm", ref, x, y)
+    for ref, x, y in MOUSEBITES:
+        add_panel_fp("Panel_Mousebite_5x0.5mm_P1.0mm", ref, x, y)
 
     # Dedicated saw/break line on F.Fab at Y=SAW_Y: the actual cut location,
     # offset down from the Y=0 board edge into the empty process strip.
@@ -356,7 +434,7 @@ def build_panel(outline: list) -> None:
         t.SetTextX(pcbnew.FromMM(center_x - w_mm / 2))
         t.SetTextY(pcbnew.FromMM(y))
         b.Add(t)
-    note(50.0, -20.0, "PROCESS EDGE 31.5mm NO COPPER (SAW / BREAK)")
+    note(50.0, -20.0, "PROCESS EDGE 31.5mm: 4x TOOLING + 3x FIDUCIAL + 3x MOUSEBITE TABS")
     note(50.0, -15.0, "TOP-EDGE PANEL 99.3 x 70.0  |  J1 edge unchanged (Y=38)")
     # PASS item 2 (TOP_EDGE_PANEL_PLAN.md §4) requires the saw-line clearance
     # to be annotated on the panel drawing.  Measured on a clean un-mutated
@@ -434,7 +512,7 @@ def main() -> int:
     N_SAW = 1          # the dedicated saw line segment on F.Fab at Y=SAW_Y
     added_ffab = n_ffab - n_ffab_main
     expected_added_ffab = len(outline) + N_SAW + N_NOTES  # outline + saw + 3 notes
-    expected_edges = len(outline) + 2
+    expected_edges = len(outline) - 1 + len(panel_edge_segments())
     print(f"saved-panel text check: Edge.Cuts refs={n_edge} (expect {expected_edges}), "
           f"F.Fab refs={n_ffab} (main={n_ffab_main}, added={added_ffab}, "
           f"expect added={expected_added_ffab})")
@@ -705,12 +783,12 @@ How to re-verify without re-running kicad-cli export:
   - Or run just the structural checks: grep -c '(layer "Edge\\.Cuts")' on
     panel.kicad_pcb (expect 4) and on F.Fab (expect {len(outline) + N_SAW + N_NOTES}).
 
-Open item carried into the online order preview (TOP_EDGE_PANEL_PLAN.md §4,
-decided together with PASS item 4): whether JLC panel mode requires a
-fiducial in the process strip; if so, the two recorded options are
-(a) allow a small number of intentional copper pads in the process strip
-(the one permitted exception to "no copper"), or (b) move the fiducial to
-the finished board edge. Neither option changes the BOM.
+Built-in SMT panel features (TOP_EDGE_PANEL_PLAN.md §2/§4):
+  - 4x 2.0 mm NPTH tooling holes (TOOL1-TOOL4) at (5,-27), (94.3,-27), (5,-5), (94.3,-5).
+  - 3x asymmetric 1.0 mm copper / 2.0 mm mask fiducials (FID1-FID3) at (12,-27), (87.3,-27), (12,-5)
+    (permitted intentional copper exception; excluded from BOM/CPL).
+  - 4x 2.0 mm wide routing slots at Y in [-2.5, -0.5] + 3x 6.0 mm breakaway tabs with
+    5x 0.50 mm NPTH mousebites at Y=-0.60 (hole top edge -0.35 -> 0.5505 mm clearance to In1/In2 GND).
 """)
     print(f"wrote {manifest.relative_to(ROOT)}")
     return 0
