@@ -43,9 +43,9 @@
 4. `docs/production/JLC_ORDER_CHECKLIST.md`：查看每个料号和金手指结论的国内嘉立创证据；
 5. `docs/production/PRODUCTION.md §4`：查看金手指斜边、内层禁铜和绝对禁止事项；
 6. `docs/design/DESIGN.md`：查看完整电气与机械要求；
-7. `docs/REFERENCE_SCHEMATIC.md`：查看位号、机械对象、制造层表达、跨 EDA 导入和证据分级的硬规则；
-8. `docs/design/DESIGN.md §6`：电源架构、RT8296A 降压电路和首板到货后的实测步骤；
-9. `docs/design/DESIGN.md §6`：电源平均模型与 PCIe 参数分析、结果和适用边界。
+7. `docs/production/TOP_EDGE_PANEL_PLAN.md`：查看顶部单边 32 mm 工艺边（定位孔、MARK、邮票孔分板槽）与路线 A 五项 PASS 门禁；
+8. `docs/REFERENCE_SCHEMATIC.md`：查看位号、机械对象、制造层表达、跨 EDA 导入和证据分级的硬规则；
+9. `docs/design/DESIGN.md §6`：电源架构、RT8296A 降压电路、电源/PCIe 仿真分析及首板到货后的实测步骤。
 
 项目以 `PCIe_to_M2.kicad_sch` 和 `PCIe_to_M2.kicad_pcb` 为正式设计。文档解释设计意图，BOM/CPL 告诉贴片厂购买和放置什么，Gerber/预览图属于可重新生成结果，不能反过来替代正式设计。
 
@@ -116,12 +116,11 @@
 | `docs/REFERENCE_SCHEMATIC.md §2.2` | M.2 2260→2280 转接件：99.3 mm 板框、2260 支撑、两个 M3 孔和 2280 打印转接件的尺寸接口。 |
 | `docs/production/BOM.md` | 当前正式 BOM、Buck 电源设计、封装核对、JLC/LCSC 采购策略和风险。 |
 | `docs/production/PRODUCTION.md` | 嘉立创制造方案、生产就绪度、BOM/CPL、Gerber、金手指和下单前检查。 |
-| `docs/production/JLC_ORDER_CHECKLIST.md` | 嘉立创实际下单参数、优惠券条件、四层 Gerber 映射、禁止替代规则和最终提交前检查。 |
-| `docs/production/JLC_ORDER_CHECKLIST.md` | 嘉立创国内站元件/工艺证据、逐料号参数、J1 人工确认问题和首板放行边界。 |
-| `docs/design/DESIGN.md §6` | 电源架构、理论计算、原型测试计划、实测数据和电源验证结论。 |
-| `docs/design/DESIGN.md §6` | 可复现的 RT8296A 平均模型、PCIe Gen3 参数分析及不能替代的验证项目。 |
-| `docs/production/PRODUCTION.md §6` | 嘉立创 SMT 可拆工艺边与人工装配两条首板技术路线、在线检查结果和各自 PASS 条件。 |
-| `docs/production/PRODUCTION.md §6` | 可直接交给焊接人员的首板人工装配手册，包含 21 个贴装位号、定位图、极性、DNP 禁装规则和首次上电检查。 |
+| `docs/production/JLC_ORDER_CHECKLIST.md` | 嘉立创实际下单参数、优惠券条件、四层 Gerber 映射、订单备注与最终提交前检查。 |
+| `docs/production/TOP_EDGE_PANEL_PLAN.md` | 路线 A 顶部单边 32 mm 工艺边拼板方案（定位孔、MARK、38.5 mm 邮票孔分板槽）与五项 PASS 门禁。 |
+| `docs/production/JLC_CN_REVIEW_2026-11-06.md` | 嘉立创国内站 DFM、BOM 实时报价与订单草稿核验记录。 |
+| `docs/production/HAND_ASSEMBLY_MANUAL.md` | 备份路线 B 的首板人工焊接手册（21 个位号、定位图、极性、DNP 规则和首次上电检查）。 |
+| `docs/design/DESIGN.md §6` | 电源架构、RT8296A 平均模型、PCIe Gen3 参数分析及首板实测计划。 |
 | `docs/tracking/OPEN_ITEMS.md` | 首板下单阻塞项与首板后量产验证关卡的单一清单。 |
 | `docs/AUDIT_HISTORY.md` | 已淘汰、替换、拒绝和未进入正式设计的历史方案及其影响。 |
 | `docs/REFERENCE_SCHEMATIC.md` | 原理图/PCB 网络交叉检查、PCB-only 对象和元数据差异记录。 |
@@ -146,7 +145,8 @@
 | `outputs/` | 工具生成的分析输出、阻抗工作簿和预览图；其中的生成脚本源码例外保留。 |
 | `review/` | 面向人工检查的 PCB 前后视 SVG/PNG 和讨论图；可重新生成。 |
 | `simulation/` | 电源平均模型和 PCIe 参数分析生成的 CSV、JSON、SVG；由 `tools/` 中脚本重新生成，仅本地保留。 |
-| `tools/` | 修改、布线、审计、BOM/CPL 生成、预览和机械同步校验脚本。 |
+| `skills/` | 仓库内可复用的 AI 审查技能包（`kicad-jlc-pcb-review`：KiCad/嘉立创发布前审查流程、对抗式提示词与插件参考）。 |
+| `tools/` | 修改、布线、审计、BOM/CPL 生成、拼板生成、预览和机械同步校验脚本。 |
 
 ## 当前文件归属
 

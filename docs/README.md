@@ -8,7 +8,7 @@
 
 ---
 
-## 1. 当前活跃文档（14 个文件）
+## 1. 当前活跃文档（17 个文件）
 
 ### 根目录
 
@@ -37,6 +37,9 @@
 | `IMPEDANCE_REQUIREMENTS.md` | 受控阻抗要求：层叠（`JLC04161H-3313`）、板厚、铜厚、线宽与公差。 |
 | `BOARD_DATA.md` | 首板制造数据清单：从工程文件提取的全部下单硬数据（板框、层叠、阻抗、BOM/CPL、钻孔、电源值、门禁状态）。 |
 | `HAND_ASSEMBLY_MANUAL.md` | **首板人工焊接手册**：可交付焊接人员的操作文件（21 个位号逐项装配表、DNP/`CP` 禁止规则、焊接能力要求、检查与首次上电流程、签核表）。 |
+| `TOP_EDGE_PANEL_PLAN.md` | **顶部工艺边方案**：路线 A 顶部单边 32 mm 工艺边几何（定位孔、MARK、38.5 mm 邮票孔分板槽）与五项 PASS 门禁。 |
+| `JLC_CN_EVIDENCE.md` | 嘉立创国内站元件与工艺核验的原始依据索引。 |
+| `JLC_CN_REVIEW_2026-11-06.md` | 嘉立创国内站 DFM 复验、SMT 实时报价与订单草稿核验记录（持续追加）。 |
 
 ### tracking/
 
@@ -66,7 +69,7 @@
 | 目录 | 职责 |
 | --- | --- |
 | `design/` | 设计规范（当前活跃：DESIGN.md） |
-| `production/` | 制造与下单（当前活跃：6 个文件） |
+| `production/` | 制造与下单（当前活跃：9 个文件） |
 | `tracking/` | 事项台账（当前活跃：OPEN_ITEMS.md） |
 
 ### 参考矩阵
@@ -103,10 +106,14 @@ docs/
 │   ├── JLC_ORDER_CHECKLIST.md
 │   ├── IMPEDANCE_REQUIREMENTS.md
 │   ├── BOARD_DATA.md
-│   └── HAND_ASSEMBLY_MANUAL.md
+│   ├── HAND_ASSEMBLY_MANUAL.md
+│   ├── TOP_EDGE_PANEL_PLAN.md
+│   ├── JLC_CN_EVIDENCE.md
+│   └── JLC_CN_REVIEW_2026-11-06.md
 ├── tracking/
 │   └── OPEN_ITEMS.md
 └── assets/
     ├── assembly/         ← 人工装配定位图 SVG
+    ├── dfm/              ← 嘉立创在线 DFM / SMT 截图归档
     └── mechanical/       ← 转接件尺寸图 SVG
 ```
