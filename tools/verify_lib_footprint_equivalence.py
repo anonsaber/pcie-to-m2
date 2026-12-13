@@ -13,9 +13,9 @@ from kicad_runtime import ensure_pcbnew
 
 ensure_pcbnew()
 import pcbnew  # noqa
-import wx  # noqa
-
-_wx_app = wx.App(False)
+if sys.platform == "darwin" or os.environ.get("DISPLAY"):
+    import wx  # noqa
+    _wx_app = wx.App(False)
 
 # 目标：18 个新转存（Production:PCIE_M2_<REF>@20260916）+ 5 个既有本地封装
 NEW_18 = ["C1","C2","C3","C4","CIN1","CIN2","COUT1","COUT2","CBOOT1","CCOMP1","CSS1",
