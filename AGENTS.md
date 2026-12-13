@@ -8,12 +8,9 @@ When the user (typically writing in Chinese) requests changes involving non-obvi
 ## 2. Hard Guardrails
 - **Never fake green**: Never relax thresholds, extend timeouts, add blind retries, or suppress checks to force a pass. Report missing prerequisites explicitly as `NOT_AVAILABLE` / `SKIPPED`.
 - **No KiCad ERC/DRC claims without KiCad 10**: Local non-KiCad audits never substitute for native KiCad 10.0.6 ERC/DRC (`kicad/kicad:10.0.6-full` in GitHub Actions).
-- **Never touch `announce/*`**: Protected by SHA-256 baseline (`tools/announce_baseline.json`) and 2-human-approval policy.
-- **No `file:line` anchors**: Reference code via `path::symbol` only; never hardcode line numbers in Markdown.
-- **No archive or mirror copies**: Never create archive directories or translated mirror docs; rely on git history (`b7e80c6`) as the cold archive.
-- **No blind zone-crossing edits**: Never move signal vias/footprints across pre-filled `In1.Cu`/`In2.Cu` zones via script without KiCad zone refill.
-- **No real orders/payments**: Never submit or pay JLCPCB orders without explicit user approval. Temporary part stockouts do not trigger part substitution; never reintroduce removed capacitor `CP`.
-- **Branch discipline**: Never push directly to `main`; commit on a feature branch and run applicable audits before pushing.
+- **No blind zone-crossing edits**: Never move signal vias/footprints across pre-filled `In1.Cu`/`In2.Cu` zones via script without KiCad zone refill (`B`) — stale antipads short moved vias to GND.
+- **No real orders/payments or unapproved BOM swaps**: Never submit/pay JLCPCB orders without explicit approval. Temporary stockouts never trigger part substitution; removed capacitor `CP` is permanently banned.
+- **Branch discipline**: Never push directly to `main`; commit on a feature branch and run all zero-KiCad gates before pushing. (Doc hygiene, `announce/*` SHA-256 lock, `kicad-review.toml`, and CI Docker flags are mechanically enforced by `tools/check_docs_and_invariants.py` and `tools/audit_announce_*.py`.)
 
 ## 3. On-Demand Documentation Routing (Do NOT Preload All Docs)
 Load only the file matching your current task:
@@ -38,5 +35,7 @@ Load only the file matching your current task:
   - `python3 tools/audit_announce_invariants.py`
   - `python3 tools/audit_announce_modification.py`
   - `python3 tools/audit_manufacturing_claims.py`
+  - `python3 tools/verify_2280_adapter_sync.py`
+  - `python3 tools/audit_body_envelope.py`
 - **KiCad 10 CI (`.github/workflows/repo-gates-kicad10.yml` & `kicad-review.yml`)**:
   - `audit_document_drift.py`, `audit_documented_bom.py`, `verify_schematic_pcb_parity.py`, `verify_export_ready.py`, `generate_panel.py`, `package_gerber_preview.py --panel`.

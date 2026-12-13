@@ -8,6 +8,7 @@ on:
       - 'README.md'
       - 'kicad-review.toml'
       - 'PCIe_to_M2.kicad_*'
+      - 'SPEC-PCIE-to-M.2.dxf'
       - 'fp-lib-table'
       - 'libraries/**'
       - 'tools/**'
@@ -23,6 +24,7 @@ on:
       - 'README.md'
       - 'kicad-review.toml'
       - 'PCIe_to_M2.kicad_*'
+      - 'SPEC-PCIE-to-M.2.dxf'
       - 'fp-lib-table'
       - 'libraries/**'
       - 'tools/**'
@@ -57,6 +59,8 @@ jobs:
           python3 tools/audit_announce_invariants.py
           python3 tools/audit_announce_modification.py
           python3 tools/audit_manufacturing_claims.py
+          python3 tools/verify_2280_adapter_sync.py
+          python3 tools/audit_body_envelope.py
 
   kicad10-gates-and-panel:
     name: KiCad 10 Audits & Route A Panel Export

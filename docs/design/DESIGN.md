@@ -9,9 +9,10 @@
 - **Board outline**: `99.300 × 38.000 × 1.600 mm` (`Edge.Cuts` synced with `SPEC-PCIE-to-M.2.dxf`: 27 lines, 5 arcs, 5 mechanical holes).
 - **Finished-height hard limit (Route A panel only)**: `38.5 mm` (`38.0 mm` design + `0.5 mm` saw offset into empty top process strip).
 - **Coordinate convention**: Top-view `y=0` is the J1 gold-finger edge (`KiCad Y=38`, `Gerber Y=0`); top-view `y=38` is the M.2/J2 far edge (`KiCad Y=0`, `Gerber Y=-38`).
+- **M.2 2260 / 2280 mounting datum**: `2280 mounting center` at `(105.10,14)` via external adapter anchored to `H4`/`H5` (`x=92.00`), `20.00 mm` beyond the on-board 2260 standoff `H3` at `(85.10,14)`.
 - **PCB-only mechanical holes (`H3–H7`)**:
-  - `H3`: M.2 2260 grounded standoff (`Custom:M2_2260_standoff_GND_H3`)
-  - `H4`, `H5`: 2× Ø3.4 mm M3 NPTH tail mounting holes for 2280 bracket (`Custom:M3_NPTH_3.4mm`)
+  - `H3`: M.2 2260 grounded standoff at `(85.10,14)` (`Custom:M2_2260_standoff_GND_H3`, Ø3.20 mm PTH)
+  - `H4`, `H5`: 2× Ø3.4 mm M3 NPTH tail mounting holes at `(92.00,20)` / `(92.00,8)` for 2280 bracket (`Custom:M3_NPTH_3.4mm`)
   - `H6`, `H7`: J2 locating holes Ø1.10 mm / Ø1.60 mm (`Custom:J2_Locating_Hole_1p10mm`, `1p60mm`)
 - **J1 Edge Connector**: x8 mechanical width, x4 active electrical span (`64` active contacts), `1.60 mm` inner-layer copper keepout along card edge, x8-only dummy region 4-layer copper-free and unplated.
 
