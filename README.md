@@ -1,215 +1,36 @@
-# PCIe x4 to M.2 M-Key Adapter
+# PCIe-to-M.2 Adapter (`PCIe_to_M2`)
 
-这是一个把标准 PCIe 插槽转换成 M.2 M-Key 插座的四层适配器板。电路板按 PCIe Gen3 x4 完整布线；外形因为安装空间特殊，底部保留 x8 的机械长度，但只有前 x4 区域有电气金手指。
+4-layer PCIe Gen3 x4 (x8 mechanical / x4 electrical edge) to M.2 M-Key 2280 adapter designed in **KiCad 10.0** for **JLCPCB** (`JLC04161H-3313`).
 
-## 先看结论
+## Key Specifications
 
-当前设计已经完成原理图、PCB 布线、本地规则检查以及当前 3313 工艺边拼板的在线零危险 DFM 复验，但**还不能直接下单**。2026-08-30 经批准将未使用的右端缩短，正式板框现为 `99.3 x 38 x 1.6 mm`；板载固定点改为 2260，2280 卡通过外置 3D 打印转接件固定。差分线已按 `JLC04161H-3313` 对应的 0.1575 mm 几何重布，本地 DRC、网络一致性、J2 朝向以及 PCB/DXF 外形和孔位双向校验均通过。2026-11-09 顶部单边工艺边拼板（`99.3 × 70.0 mm`）国内 DFM 任务 `DFMP2611090679` 已确认 PCB 危险为 0（仍有已登记警告）、SMT 18 类危险/警告均为 0、BOM/CPL 在线匹配 21/21。2026-10-19 起推荐路线为**路线 A（嘉立创 SMT + 顶部单边 ≥32 mm 工艺边）**，路线 B（只制 PCB 后人工装配）保留为备份；2026-12-12 订单侧复核后路线 A 五项门禁完成度为 `1/5`（仍 BLOCKED），待闭环分板线、工艺孔/MARK 几何与订单侧 CPL 贴装预览。
-
-目前已经证明：
-
-- ERC 为 0；标准 DRC 为 0 error、0 未连接，另有 H6/H7 定位孔相关 4 条已登记 warning；
-- 原理图与 PCB 的已连接引脚逐项比对为 0 差异；
-- 独立的 PCIe/M.2 外部引脚映射检查已通过，并锁定 J1 A 面在 B.Cu、B 面在 F.Cu。注意：该检查早期版本把 `PET*`/`PER*` 按端点视角硬编码（A16/A17=PET、B14/B15=PER），掩盖了通道 0-3 的主机/端点方向接反问题；2026-09-14 已按主机/平台视角修正原理图与 PCB 网络并同步更新检查脚本；
-- PCB 板框与 DXF 的外形和机械孔双向比对通过，当前边界为 99.3 x 38 mm；
-- 当前 BOM 有 14 条合并物料、21 个贴装位置，全部有明确嘉立创料号；
-- BOM/CPL 生成工具会同时拒绝位号、数值、封装或嘉立创料号不一致的版本；
-- 2026-08-24 14:30 CST 已从嘉立创国内 SMT 元件库逐页重新核验 14/14 个装配料号；商品编号、制造商型号和封装均匹配，且当时均显示有库存；
-- 正式 BOM 与国内站证据矩阵的自动覆盖检查通过：21/21 个贴装位号、14/14 个 C-number、MPN 和正式封装均有对应记录；
-- L1 曾使用不匹配的通用焊盘，现已按 C3002649 国内详情页所链接图纸的推荐焊盘修正；
-- J1 后半段 dummy 舌片已设置为四层禁铜，并由自动检查确认无焊盘、走线、过孔、铺铜和阻焊开窗；完整 x8 插入边的两个内层另有 `1.60 mm` 斜边禁铜带。
-- PCIe CEM 5.1 明确给出 x4 电气宽度配更长机械外形、且更长区段可不放置手指的实现例；本项目的 x8 机械/x4 有效结构据此通过标准结构审查。
-- 嘉立创公开规则说明阻焊开窗只有与外层铜重合才会形成露铜/沉金；官方回复还明确说明无铜开窗只露 FR-4 基材，而 FR-4 具有良好的电气绝缘性能。dummy 区四层无铜，因此“不漏铜、不镀金、保持绝缘”已经证据化 PASS；绿油覆盖只影响额外表面保护和外观，不是首板电气放行条件。
-- 嘉立创官方阻抗计算器已按 4 层、1.6 mm、外层 1 oz、内层 0.5 oz、85 ohm、6 mil 间距复算：`JLC04161H-3313` 给出的线宽 6.2 mil，与正式 PCB 的 0.1575 mm 一致；下单时必须锁定同一层叠和参数。原 `JLC04161H-1080` 的 4.84 mil 几何已因免费打样限制废弃；本板下单选择免费的阻抗管控 `+/-20%` 档（2026-09-15 项目负责人决定，撤销 2026-09-14 的付费 `+/-10%`（￥200）档位），其确切交付含义仍须在最终订单中核对。
-- 2026-08-30 的历史纯 CAM 包已分离 97 个 PTH 与 4 个 NPTH；官方分析数据逐孔确认 NPTH 类型且当时在线全部 DFM 危险为 0。该结论不适用于后续 3313 Gerber。
-
-首板下单前尚未完成（路线 A 目前 `1/5 PASS`，仍 BLOCKED）：
-
-- **成品分板线与工艺孔/MARK（第 1、2、4 项）**：`99.3 × 70.0 mm` 顶部工艺边拼板已满足 SMT `≥ 70 × 70 mm` 要求，但订单页不提供 `99.3 × 38.5 mm` 成品分板线参数，也未展示嘉立创代加工艺孔/MARK 的坐标、数量与孔径，尚无法在订单页确认不接触 J1 插入边；
-- **订单侧 CPL 贴装预览（第 3 项）**：21/21 个位号与 14/14 个料号在 BOM 备料页已全部系统匹配，但嘉立创 SMT 贴片坐标图形预览页需在提交并关联未发货 PCB 订单后才可进入，因此旋转角（含 U1=270° 1 脚）、焊盘与焊膏叠加尚待订单侧确认；
-- **最终订单锁定与提交**：PCB 草稿已核对 `JLC04161H-3313`、1 oz/0.5 oz、85 ohm、免费 `+/-20%` 阻抗管控、不做厚度方向斜边与 1 µin 沉金（2026-12-12 实测 PCB ¥288.16、SMT 预估 ¥449.92、可用优惠券 0 张）；提交前须显式保存 L1–L4 层序映射（`panel-F_Cu.gbr` 等），并由项目负责人确认板上标志与发货方式。
-
-首板到货后的量产放行验证（不阻塞首板下单）：
-
-- 嘉立创刚性板厚公差为 +/-10%；到板后必须测量金手指区厚度，只有 `1.44..1.70 mm` 才进入插槽试验；
-- RT8296A 电源在真实 3 A 动态负载下的纹波、温升和稳定性；
-- J2 本地 pin-1/插入轴和 LED 的本地极性/旋转已经锁定；首件机械配合、实际发光行为以及真实 PCIe Gen3 x4 链路训练结果仍只能靠实物确认。
-
-建议第一次阅读按这个顺序：
-
-1. 本 README：理解项目是什么、当前走到哪里；
-2. `docs/tracking/OPEN_ITEMS.md`：只看真正阻塞下单的事项；
-3. `docs/production/PRODUCTION.md §6`：选择嘉立创 SMT 可拆工艺边或人工装配路线；
-4. `docs/production/JLC_ORDER_CHECKLIST.md`：查看每个料号和金手指结论的国内嘉立创证据；
-5. `docs/production/PRODUCTION.md §4`：查看金手指斜边、内层禁铜和绝对禁止事项；
-6. `docs/design/DESIGN.md`：查看完整电气与机械要求；
-7. `docs/production/TOP_EDGE_PANEL_PLAN.md`：查看顶部单边 32 mm 工艺边（定位孔、MARK、邮票孔分板槽）与路线 A 五项 PASS 门禁；
-8. `docs/REFERENCE_SCHEMATIC.md`：查看位号、机械对象、制造层表达、跨 EDA 导入和证据分级的硬规则；
-9. `docs/design/DESIGN.md §6`：电源架构、RT8296A 降压电路、电源/PCIe 仿真分析及首板到货后的实测步骤。
-
-项目以 `PCIe_to_M2.kicad_sch` 和 `PCIe_to_M2.kicad_pcb` 为正式设计。文档解释设计意图，BOM/CPL 告诉贴片厂购买和放置什么，Gerber/预览图属于可重新生成结果，不能反过来替代正式设计。
-
-> 如果当前机器没有 KiCad，可以整理文字和证据，但不能把 ERC、DRC、板框同步或 BOM/CPL 状态改成 PASS。设计发生变化后，必须回到安装了 KiCad 的机器重新运行项目检查并重新导出制造文件。
-
-### 最少术语
-
-| 术语 | 在本项目中的意思 |
+| Parameter | Locked Value |
 | --- | --- |
-| 原理图 | 说明哪些元件和引脚在电气上相连。 |
-| PCB | 说明元件实际放在哪里、焊盘多大、铜线怎样走。 |
-| ERC | 检查原理图连接是否违反已知电气规则；通过不代表实物一定工作。 |
-| DRC | 检查 PCB 间距、短路、未连接和板框等规则；通过不代表制造商一定接受特殊工艺。 |
-| BOM | 物料表，告诉贴片厂每个位号应买哪个器件。 |
-| CPL | 坐标表，告诉贴片厂器件放置面、位置和旋转角度。 |
-| 金手指 | 插入 PCIe 插槽并与插槽弹片接触的裸露金属焊盘。 |
-| dummy 区 | 为保持 x8 机械长度而保留的后半段板材；当前 KiCad 设计在这里四层都禁铜，表面也不开阻焊窗。 |
-| 斜边/倒角 | 沿插入边把 1.6 mm 板厚削成斜面，帮助插入；不是顶视图中的三角缺口。 |
+| Dimensions | `99.3 × 38.0 × 1.6 mm` (Route A finished height hard limit `38.5 mm`) |
+| Stackup | 4-layer FR-4, `JLC04161H-3313` (1 oz outer / 0.5 oz inner) |
+| Impedance | Nominal `85 Ω` diff pairs (`0.1575 mm` width / `0.1524 mm` gap), JLCPCB free `+/-20%` tier |
+| Surface Finish | ENIG `1 µin` soft gold, no thickness bevel (first-article accepted deviation) |
+| Power | `12 V` PCIe input → `RT8296AHZSP` (`C259730`) synchronous buck → `3.3 V / 3 A` (`L1 = 6.8 µH`, `C3002649`) |
+| Assembly BOM | 21 Top-side SMD designators, 14 unique LCSC C-numbers (7 Basic + 7 Extended) |
+| Scope Exclusions | No USB, Bluetooth sideband, SMBus, redriver/retimer, Gen4, or Gen5 |
 
-## 项目规格
+## Authoritative Sources & CI
 
-| 参数 | 当前目标 |
+- **Design files**: `PCIe_to_M2.kicad_sch`, `PCIe_to_M2.kicad_pcb`, `PCIe_to_M2.kicad_pro`, `fp-lib-table`, `libraries/`, `SPEC-PCIE-to-M.2.dxf`.
+- **Automated KiCad 10 CI**:
+  - `.github/workflows/kicad-review.yml` + `kicad-review.toml`: native KiCad `10.0.6` ERC/DRC/parity/BOM/release checks + offline interactive HTML diff report (`ERC 0/0`, `DRC 0 err / 4 baseline warn`, `Parity 0/0`).
+  - `.github/workflows/repo-gates-kicad10.yml`: non-KiCad hygiene/invariant checks, KiCad 10 repo gates, Route A top-edge panel generation (`tools/generate_panel.py`), and JLCPCB upload ZIP packaging (`tools/package_gerber_preview.py --panel`).
+- **Cold archive**: Removed historical audit/session logs are preserved in git history at commit `b7e80c6`.
+
+## Directory Map
+
+| Path | Role |
 | --- | --- |
-| 接口 | PCIe Gen3 x4 -> M.2 M-Key |
-| 板尺寸 | 名义 99.3 mm x 38.0 mm；成品高度硬上限 38.5 mm |
-| 层数 | 4 层，嘉立创国内 PCB 工艺 |
-| 板厚 | 1.6 mm |
-| 差分阻抗 | 85 ohm |
-| 输入电源 | PCIe 插槽提供 +12 V |
-| 输出电源 | RT8296AHZSP Buck，+3.3 V / 3 A |
-| M.2 插座 | UMAX 91302-42-067RDM，JLC C601195 |
-| 金手指 | 只有有效 x4 区域有接触铜；2026-09-09 为满足免费券条件，项目负责人决定首板不做厚度方向斜边、使用 1 µin 沉金软金并严格限制插拔次数；这不是 PCIe CEM 合规方案 |
-| 目标模块 | 标准 M.2 M-Key 2280；板载孔位为 2260，通过两个 M3 NPTH 固定的外置 3D 打印件延伸到 2280 |
-
-## 主要器件
-
-| 位号 | 器件 | JLC/LCSC 编号 |
-| --- | --- | --- |
-| U1 | RT8296AHZSP，3 A Buck | C259730 |
-| J2 | M.2 M-Key，4.2 mm 插座 | C601195 |
-| L1 | 6.8 uH 功率电感 | C3002649 |
-| CIN1/2 | 10 uF / 50 V / 1206 / X7R 输入电容 | C5449000 |
-| COUT1/2 | 22 uF / 16 V / 0805 / X5R 输出电容 | C76637 |
-
-## 正式设计入口
-
-### KiCad 和机械源文件
-
-| 文件 | 用途 |
-| --- | --- |
-| `PCIe_to_M2.kicad_pro` | KiCad 工程配置、设计规则和工程级设置。 |
-| `PCIe_to_M2.kicad_sch` | 当前正式原理图，定义器件、网络和连接关系；在项目规则下 ERC-clean。 |
-| `PCIe_to_M2.kicad_pcb` | 当前正式 PCB，定义板框、封装、铜层、布线、铺铜和制造几何。 |
-| `SPEC-PCIE-to-M.2.dxf` | PCB 机械 DXF；包含 OUTLINE、PTH、NPTH 三类几何，必须与正式 PCB 双向一致。制造钻孔仍以 KiCad 导出的 Excellon 为准。 |
-| `fp-lib-table` | KiCad 本地封装库映射，注册 `libraries/Custom.pretty` 和 `libraries/Production.pretty`。 |
-
-### 项目文档
-
-> 下表是主干文档的快捷入口；`docs/` 下**全部文档、取证证据包与归档的完整索引与目录命名说明见 [`docs/README.md`](docs/README.md)**。
-
-| 文件 | 用途 |
-| --- | --- |
-| `README.md` | 项目简介、规格、主要器件、正式文件入口、仓库结构和维护规则。 |
-| `docs/README.md` | `docs/` 的文档总入口：目录职责、命名对照、建议阅读顺序与完整文件索引。 |
-| `docs/design/DESIGN.md` | 电气设计规格、机械约束、PCIe/M.2 引脚映射、供电预算和验收条件。 |
-| `docs/design/DESIGN.md §4` | 层叠、阻抗、差分对、回流路径、布线、DRC 和 J1/DXF 同步规则。 |
-| `docs/REFERENCE_SCHEMATIC.md` | 位号与对象命名、机械/电气对象分离、制造层表达、跨 EDA 导入和证据化放行规则。 |
-| `docs/REFERENCE_SCHEMATIC.md §2.2` | M.2 2260→2280 转接件：99.3 mm 板框、2260 支撑、两个 M3 孔和 2280 打印转接件的尺寸接口。 |
-| `docs/production/BOM.md` | 当前正式 BOM、Buck 电源设计、封装核对、JLC/LCSC 采购策略和风险。 |
-| `docs/production/PRODUCTION.md` | 嘉立创制造方案、生产就绪度、BOM/CPL、Gerber、金手指和下单前检查。 |
-| `docs/production/JLC_ORDER_CHECKLIST.md` | 嘉立创实际下单参数、优惠券条件、四层 Gerber 映射、订单备注与最终提交前检查。 |
-| `docs/production/TOP_EDGE_PANEL_PLAN.md` | 路线 A 顶部单边 32 mm 工艺边拼板方案（定位孔、MARK、38.5 mm 邮票孔分板槽）与五项 PASS 门禁。 |
-| `docs/production/JLC_CN_REVIEW_2026-11-06.md` | 嘉立创国内站 DFM、BOM 实时报价与订单草稿核验记录。 |
-| `docs/production/HAND_ASSEMBLY_MANUAL.md` | 备份路线 B 的首板人工焊接手册（21 个位号、定位图、极性、DNP 规则和首次上电检查）。 |
-| `docs/design/DESIGN.md §6` | 电源架构、RT8296A 平均模型、PCIe Gen3 参数分析及首板实测计划。 |
-| `docs/tracking/OPEN_ITEMS.md` | 首板下单阻塞项与首板后量产验证关卡的单一清单。 |
-| `docs/AUDIT_HISTORY.md` | 已淘汰、替换、拒绝和未进入正式设计的历史方案及其影响。 |
-| `docs/REFERENCE_SCHEMATIC.md` | 原理图/PCB 网络交叉检查、PCB-only 对象和元数据差异记录。 |
-| `docs/REFERENCE_MATRIX.md` | 外部标准、数据手册、连接器、器件和制造资料的参考矩阵。 |
-
-## 仓库结构
-
-以下是项目根目录一级目录的职责。本清单覆盖一级目录和项目根目录文件；子目录中的文件按父目录职责归类，不逐个展开。带有“本地”或“可重新生成”说明的目录不属于 Git 交付内容。
-
-| 目录 | 职责 |
-| --- | --- |
-| `.github/workflows/` | GitHub Actions 自动化流水线（`kicad-review.yml` 真 KiCad 10 ERC/DRC 与可视化 Diff；`repo-gates-kicad10.yml` 仓库门禁与 Route A 拼板 Gerber 自动导出），配套根目录 `kicad-review.toml`。 |
-| `.history/` | KiCad/编辑过程的本地历史快照；由 `.gitignore` 忽略，不是设计源文件。 |
-| `.trace/` | 项目协作或追踪上下文及历史备份；仅本地保留。 |
-| `docs/` | 项目文档总目录，按设计、生产、跟踪和参考资料分类。 |
-| `libraries/` | 项目本地 KiCad 封装库，包含评审占位封装和生产候选封装。 |
-| `PCIe_to_M2-backups/` | KiCad 工程历史 ZIP 备份；仅用于本地回溯，不作为当前设计输入。 |
-| `artifacts/` | 临时或通用构建产物预留目录；当前为空，内容可重新生成。 |
-| `audit/` | PCB 审查证据、路由候选、DRC 报告、器件/装配检查图和审查预览；本地可复现。 |
-| `bom/` | BOM、JLC/LCSC 选型审查和当前/历史 BOM/CPL 预览；由正式 PCB/原理图及工具重新生成。 |
-| `datasheets/` | 外部器件数据手册、机械图纸和 EasyEDA/JLC 本地数据。 |
-| `fabrication/` | Gerber、钻孔、阻抗要求等制造预览包；可从正式 PCB 重新生成。 |
-| `outputs/` | 工具生成的分析输出、阻抗工作簿和预览图；其中的生成脚本源码例外保留。 |
-| `review/` | 面向人工检查的 PCB 前后视 SVG/PNG 和讨论图；可重新生成。 |
-| `simulation/` | 电源平均模型和 PCIe 参数分析生成的 CSV、JSON、SVG；由 `tools/` 中脚本重新生成，仅本地保留。 |
-| `skills/` | 仓库内可复用的 AI 审查技能包（`kicad-jlc-pcb-review`：KiCad/嘉立创发布前审查流程、对抗式提示词与插件参考）。 |
-| `tools/` | 修改、布线、审计、BOM/CPL 生成、拼板生成、预览和机械同步校验脚本。 |
-
-## 当前文件归属
-
-### 当前权威来源
-
-- 当前可编辑设计以 `PCIe_to_M2.kicad_sch` 和 `PCIe_to_M2.kicad_pcb` 为准。
-- 设计意图和约束以 `docs/design/DESIGN.md`、`docs/production/BOM.md`、`docs/production/PRODUCTION.md` 和 `docs/tracking/OPEN_ITEMS.md` 为准。
-- `libraries/` 中的封装变更必须同步检查 `fp-lib-table`、原理图/PCB 引用以及 BOM/CPL。
-- 审查目录中的历史或实验文件不能替代正式 KiCad 设计或项目文档。
-
-## 当前总体结论
-
-当前项目已完成本机能够自动证明的设计与交叉检查，以及当前 3313 顶部工艺边拼板的在线零危险 DFM 复验。2026-08-30 机械更新后，正式板为 `99.3 x 38 mm`，H3 为 2260 接地支撑孔，H4/H5 为打印转接件使用的 Ø3.4 mm M3 NPTH；当前设计的 DRC 为 0 error / 0 unconnected（余 H6/H7 courtyard 4 条已登记 warning，见 `docs/production/PRODUCTION.md` §1.1），未连接焊盘为 0，原理图/PCB 网络、外部引脚映射、板框/DXF、J1 dummy 和 J2 朝向均通过。需要如实说明：2026-09-14 发现早期「外部引脚映射」检查把 `PET*`/`PER*` 按端点视角硬编码，导致 PCIe 通道 0-3 的主机/端点方向接反未被识别（假阴性）；现已按主机/平台视角修正原理图与 PCB 网络、3V3/3V3aux 拆分和 J2 14/16 补接，并同步更新检查脚本；3313 叠构下的高速 lane 走线已于 2026-09-08 重布完成（整改③），2026-11-09 顶部工艺边拼板任务 `DFMP2611090679` 已复验 PCB 危险为 0、SMT 危险/警告均为 0、BOM/CPL 匹配 21/21。
-
-- **首板下单阻塞项：**2026-10-19 起推荐路线为路线 A（嘉立创 SMT + 顶部 32 mm 工艺边，`99.3 × 70.0 mm` 拼板），路线 B（只制 PCB 后人工装配）降为备份。2026-12-12 订单侧核验已完成第 5 项实时料号与报价复核（PASS；PCB ¥288.16、SMT 预估 ¥449.92、21/21 匹配、可用券 0 张、临时缺货不换料），路线 A 完成度 `1/5` 仍 BLOCKED：尚缺 `99.3 × 38.5 mm` 成品分板线与工艺孔/MARK 几何确认，以及提交 PCB 单后进入 SMT 坐标预览页的逐项旋转/焊膏复核；提交前仍须保存 L1–L4 层序映射。
-- **量产放行关卡，不阻塞首板下单：**卡边厚度筛选、RT8296A 电源/温升验证、J2 配合与电源针触点电阻/分流实测、CIN/COUT 温升与容漂、LED 行为、目标 MT7916 实卡功能和 PCIe Gen3 x4 链路实测。
-- 备份路线 B 的人工焊接手册与三张装配定位图已就绪，仅在路线 A 无法于订单侧闭环时启用。
-- 4 层 `JLC04161H-3313` 与 85 ohm 几何已由嘉立创官方计算器复算；下单时必须选择完全相同的层叠、铜厚和阻抗控制，不能自动替换。`JLC04161H-1080` 已不再支持免费打样。
-
-当前保留完整的输入滤波、输出滤波、补偿、软启动、反馈、使能和 M.2 去耦网络，不以减少元件数量作为优化目标。
-
-### 本地状态和历史文件
-
-以下文件可能存在于本地，但不提交 Git：
-
-| 文件 | 用途 |
-| --- | --- |
-| `.gitignore` | 排除编辑器交换文件、KiCad 本地状态、备份/历史快照和可复现产物。 |
-| `PCIe_to_M2.drc.rpt` | KiCad PCB DRC 报告快照，可重新运行 DRC 生成。 |
-| `PCIe_to_M2.erc.rpt` | KiCad 原理图 ERC 报告快照，可重新运行 ERC 生成。 |
-| `PCIe_to_M2.kicad_prl` | KiCad 本地会话/界面偏好，不是电路设计权威来源。 |
-| `PCIe_to_M2.kicad_pcb.backup` | PCB 编辑过程备份。 |
-| `PCIe_to_M2.kicad_pcb.stale` | 过期 PCB 历史版本，用于本地追溯或比较。 |
-| `PCIe_to_M2.kicad_sch.stale` | 过期原理图历史版本，用于本地追溯或比较。 |
-| `PCIe_to_M2.trace_pcb` / `.backup` | PCB 追踪/协作辅助状态及备份。 |
-| `PCIe_to_M2.trace_sch` / `.backup` | 原理图追踪/协作辅助状态及备份。 |
-
-`outputs/` 中只保存本地生成结果，整个目录不提交 Git。正式阻抗要求保存在 `docs/production/PRODUCTION.md`，不再依赖工作簿生成脚本。`simulation/` 中同样只保存本地生成结果；仿真脚本保存在 `tools/`（`analyze_pcie_gen3_channel.py`、`simulate_rt8296a_power.py`），可读结论记录在 `docs/design/DESIGN.md §6`，需要提交 Git。
-
-## 生成物和工作流
-
-- `audit/`、`bom/`、`fabrication/`、`outputs/`、`review/` 和 `simulation/` 中的内容由工具或审查流程生成。
-- 修改正式设计后，应按相关文档和 `tools/` 脚本重新生成这些本地产物。
-- 在线 DFM 下载的 JSON/ZIP 只作为本地缓存，不得用 `git add -f` 绕过忽略规则；Git 中只固化任务编号、输入包哈希、结论、关键数值和必要的可读截图。
-- 在安装了 KiCad 的机器上，运行 `python3 tools/generate_manufacturing_preview.py` 可先执行全部发布检查，再生成制造预览包；`MANIFEST.json` 会哈希原理图、PCB、DXF、正式文档、生产封装、验证工具、BOM/CPL 和制造输出，防止不同版本被误拼在一起。
-- `PCIe_to_M2.drc.rpt` 和 `PCIe_to_M2.erc.rpt` 是检查快照，不能替代重新运行 DRC/ERC。
-- `.git/` 等版本控制元数据和 `.DS_Store` 等操作系统元数据不属于项目交付内容。
-
-## 文档维护规则
-
-当发生以下变更时，必须在同一次变更中更新本 README：
-
-- 根目录或一级目录新增、删除、重命名，或目录职责发生变化。
-- 正式源文件、候选文件、历史文件和生成物之间的归属发生变化。
-- 文档、封装库、工具脚本或生成目录的路径发生变化。
-- 工具链改变了 `audit/`、`bom/`、`fabrication/`、`outputs/`、`review/` 或 `simulation/` 的职责。
-- 新增可由正式设计和工具重新生成的报告、预览、缓存、备份或会话状态文件。
-- 日期命名的候选、审查和生成物保留本地历史版本；除非目录职责改变，否则不需要因单个生成物增删而修改本 README。
-
-更新后确认：
-
-1. 实际存在的一级目录都有对应说明。
-2. 实际存在的项目文件都有对应说明。
-3. README 中的路径与工程、脚本和 `fp-lib-table` 一致。
-4. 当前正式文件与实际 KiCad 工程状态一致。
+| `AGENTS.md` | Agent entry rules, on-demand doc routing, hard guardrails |
+| `docs/` | Engineering specs, production policies, anti-priors, and active gaps (see `docs/README.md`) |
+| `tools/` | KiCad 10 audit, BOM/CPL, panel build, packaging, and repo-hygiene scripts |
+| `libraries/` | Local `Custom.pretty` and `Production.pretty` KiCad footprints |
+| `bom/` | Generated JLCPCB BOM/CPL snapshots (`bom/jlc_preview_current/`) |
+| `skills/` | Reusable `kicad-jlc-pcb-review` AI review skill |
+| `announce/` | Frozen public statement package (protected by SHA-256 baseline) |
+| `datasheets/` | Vendor datasheets and mechanical drawings |

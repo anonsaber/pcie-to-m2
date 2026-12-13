@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Document-drift gate (15th gate): LAYOUT.md's locked P/N skew values must
+"""Document-drift gate (15th gate): DESIGN.md's locked P/N skew values must
 agree with the live measurement from tools/audit_high_speed_lengths.py.
 
 What it guards against
 ----------------------
 The external audit round-4 retrospective flagged one systemic process gap:
-LAYOUT.md records specific per-pair P/N skew numbers ("locked" values) that can
+DESIGN.md records specific per-pair P/N skew numbers ("locked" values) that can
 silently go stale after a re-route — the 38187e7 re-route changed them by four
 orders of magnitude and no document was updated. This gate closes that gap by
 re-measuring and diffing on every gate-suite run.
 
 Design notes
 ------------
-- Pure stdlib: reads LAYOUT.md, runs audit_high_speed_lengths.py as a
+- Pure stdlib: reads DESIGN.md, runs audit_high_speed_lengths.py as a
   subprocess, parses its markdown table, and compares. No direct pcbnew import
   here (pcbnew is pulled in transitively by the subprocess).
 - Tolerance: SKEW_TOL_MM = 0.001 mm. Skew values are printed to 6 decimal
@@ -33,10 +33,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-# |measured - documented| must be ≤ this for every pair.
+# |measured - documented| must be <= this for every pair.
 SKEW_TOL_MM = 0.001
 
-# The nine high-speed pairs, in LAYOUT.md / audit_high_speed_lengths.py order.
+# The nine high-speed pairs, in DESIGN.md / audit_high_speed_lengths.py order.
 PAIRS = (
     "REFCLK",
     "PET0",
@@ -53,7 +53,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 # ---------------------------------------------------------------------------
-# Parse LAYOUT.md
+# Parse DESIGN.md
 # ---------------------------------------------------------------------------
 
 def parse_layout_md_skews(layout_path: Path) -> dict[str, float] | None:
@@ -61,21 +61,18 @@ def parse_layout_md_skews(layout_path: Path) -> dict[str, float] | None:
 
     Target pattern (docs/design/DESIGN.md):
 
-        **P/N 偏差**：REFCLK `0.000008 mm`，PET0 `0.000004 mm`，PET1 `0.000004 mm`，
-        PET2 `0.000003 mm`，PET3 `0.000001 mm`，PER0 `0.000001 mm`，
-        PER1 `0.000003 mm`，PER2 `0.000006 mm`，PER3 `0.000001 mm`，最大值 `0.000008 mm`
+        **P/N Skew**: REFCLK `0.000008 mm`, PET0 `0.000004 mm`, PET1 `0.000004 mm`,
+        PET2 `0.000003 mm`, PET3 `0.000001 mm`, PER0 `0.000001 mm`,
+        PER1 `0.000003 mm`, PER2 `0.000006 mm`, PER3 `0.000001 mm`, Max `0.000008 mm`.
 
     Returns {pair: skew_mm} or None if no value could be extracted.
     """
     text = layout_path.read_text(encoding="utf-8")
 
-    # The recorded line is:  **...P/N 偏差**：REFCLK `0.000008 mm`，...
-    # Note the closing bold ** sits between 偏差 and the Chinese colon. The
-    # value list ends at the Chinese fullstop 。 or the word 最大值. Accept
-    # either the ASCII or Chinese colon, allow [**\s] in between.
+    # Accept English (**P/N Skew**: ... Max ...) and legacy (**P/N 偏差**：... 最大值 ...)
     rest_re = re.compile(
-        r"P/N\s*偏差[*\s]*[：:]\s*.*?(?=最大值|。|$)",
-        re.S,
+        r"P/N\s*(?:Skew|偏差)[*\s]*[：:]\s*.*?(?=Max|最大值|\n|$)",
+        re.S | re.I,
     )
     rest_m = rest_re.search(text)
     if not rest_m:
@@ -84,7 +81,7 @@ def parse_layout_md_skews(layout_path: Path) -> dict[str, float] | None:
 
     result: dict[str, float] = {}
     for pair in PAIRS:
-        # E.g.  REFCLK `0.000008 mm`  →  0.000008
+        # E.g.  REFCLK `0.000008 mm`  ->  0.000008
         pair_re = re.compile(
             rf"{re.escape(pair)}\s+[`'\"]?(\d+\.\d+)\s*mm\b"
         )
@@ -110,7 +107,6 @@ def run_length_audit() -> dict[str, float] | None:
         return None
 
     env = dict(os.environ)
-    # 保留用户显式设置的 PCIE_M2_KICAD_PYTHON，但不自动添加：让子进程自行探测
 
     try:
         proc = subprocess.run(
@@ -200,7 +196,7 @@ def main() -> int:
     if not layout.is_file():
         print(f"WARN: {layout} not found — skipping P/N skew drift check", file=sys.stderr)
         print("Result: **PASS** (0 checks executed, 1 skipped)")
-        print(f"  Note: 1 check skipped due to missing source file")
+        print("  Note: 1 check skipped due to missing source file")
         return 0
 
     checks_executed = 0
@@ -210,10 +206,10 @@ def main() -> int:
 
     documented = parse_layout_md_skews(layout)
     if documented is None:
-        print("FAIL: could not locate the P/N 偏差 block in DESIGN.md")
+        print("FAIL: could not locate the P/N Skew block in DESIGN.md")
         print(
-            "      Expected pattern: '**P/N 偏差**：REFCLK `0.000008 mm`，"
-            "PET0 `0.000004 mm`，..."
+            "      Expected pattern: '**P/N Skew**: REFCLK `0.000008 mm`, "
+            "PET0 `0.000004 mm`, ...'"
         )
         return 1
 
@@ -247,13 +243,13 @@ def main() -> int:
 
     findings = compare(documented, measured)
     if findings:
-        checks_executed = len(documented)  # All documented pairs compared
+        checks_executed = len(documented)
         print(f"Result: **FAIL** ({len(findings)} findings, {checks_executed} executed)\n")
         for f in findings:
             print(f"- {f}")
         return 1
 
-    checks_executed = 9  # All nine pairs compared
+    checks_executed = 9
     print(
         f"Result: **PASS** ({checks_executed} checks executed). "
         "All nine pairs: documented and measured skew agree "

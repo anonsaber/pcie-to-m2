@@ -1,81 +1,38 @@
-# PCIe to M.2 受控阻抗要求
+# Controlled-Impedance Requirements (`PCIe_to_M2`)
 
-本文档是 `PCIe_to_M2.kicad_pcb` 的正式生产约束之一，用于下单和生产工程确认。它不是可直接上传至嘉立创在线 CAM/DFM 的 Gerber ZIP 内容；提交订单时应将本文档作为独立生产说明提供，并在订单参数中锁定相同的层叠和阻抗要求。
+Formal fabrication constraint for `PCIe_to_M2.kicad_pcb`. **Do not bundle inside the JLCPCB CAM/DFM Gerber ZIP**; supply separately and lock matching parameters on the order page.
 
-## 板材与层叠
+## 1. Stackup & Material Parameters
 
-| 项目 | 要求 |
+| Parameter | Locked Requirement |
 | --- | --- |
-| 层数 | 4 层 |
-| 下单名义板厚 | 1.6 mm |
-| 唯一允许的指定层叠 | `JLC04161H-3313` |
-| 该层叠页面显示的实际总厚度 | 约 1.5642 mm，浮动范围 +/-10% |
-| 与 1.6 mm 下单值的名义差异 | 约 0.0358 mm；小于原 `JLC04161H-1080` 的 0.0818 mm |
-| 外层铜厚 | 1 oz |
-| 内层铜厚 | 0.5 oz |
+| Layer Count | 4 layers (`F.Cu`, `In1.Cu`, `In2.Cu`, `B.Cu`) |
+| Nominal Board Thickness | `1.6 mm` |
+| Only Allowed Stackup | **`JLC04161H-3313`** (free standard stackup) |
+| Actual Stackup Thickness | `~1.5642 mm +/-10%` (`0.0358 mm` below `1.6 mm` nominal) |
+| Copper Weights | Outer `1 oz` / Inner `0.5 oz` |
+| Prepreg Dielectric Constant (`εr`) | `3313`: **`4.1`** (JLCPCB official; core `4.6`, solder mask `3.8`). Loss tangent `0.018` in CAD is an unofficial placeholder (not published by JLCPCB). |
 
-当前 PCB 的 PCIe Gen3 差分线几何是按 `JLC04161H-3313` 计算并布线的，因此下单时必须选择这个层叠。项目负责人批准比较 `JLC04161H-3313` 与 `JLC04161H-7628` 两个免费选项；比较后采用 3313：在相同 0.1524 mm 间距下，3313 的 85 ohm 线宽为 0.1575 mm，一对差分线总占宽约 0.4674 mm；7628 需要 0.2896 mm，一对总占宽约 0.7316 mm，增加约 57%，会把 9 对高速走线带入重新排列、移动过孔和复核参考平面的重新设计范围。`JLC04161H-1080` 已被在线系统拒绝作为免费打样叠层；“无要求”则没有阻抗保证。若要改用其他层叠，必须先用嘉立创官方阻抗计算器重新计算 85 ohm 几何，修改 PCB 线宽/间距，重新运行 ERC、DRC、参考平面和制造文件审计，并对新 Gerber 重新完成在线 CAM/DFM；未经这套闭环不得投产。
+## 2. Differential Impedance Target
 
-`1.5642 mm` 是 `JLC04161H-3313` 在下单页面给出的层叠实际厚度，不是选错板厚。它与名义 `1.6 mm` 相差约 `0.0358 mm`，小于原 `JLC04161H-1080` 的 `0.0818 mm` 差异。层叠由 1080 切换为 3313 是在项目负责人批准比较两个免费选项、并于 2026-09-09 同意记录比较结论后采用的方案；该决定不授权替换铜厚、阻抗档位或差分几何。
-
-## 差分阻抗
-
-| 信号层 | 参考层 | 类型 | 目标阻抗 | 线宽 | 差分间距 | 下单选项 |
+| Signal Layer | Reference Plane | Coupling | Target `Zdiff` | Trace Width | Pair Gap | Order Option |
 | --- | --- | --- | --- | --- | --- | --- |
-| F.Cu（L1） | In1.Cu（L2，GND） | 边耦合差分 | 85 ohm | 0.1575 mm | 0.1524 mm | +/-20% |
-| B.Cu（L4） | In2.Cu（L3，GND） | 边耦合差分 | 85 ohm | 0.1575 mm | 0.1524 mm | +/-20% |
+| `F.Cu` (`L1`) | `In1.Cu` (`L2`, GND) | Edge-coupled diff | `85 Ω` | `0.1575 mm` | `0.1524 mm` | Free `+/-20%` impedance control |
+| `B.Cu` (`L4`) | `In2.Cu` (`L3`, GND) | Edge-coupled diff | `85 Ω` | `0.1575 mm` | `0.1524 mm` | Free `+/-20%` impedance control |
 
-PCB 的名义设计目标始终是 `85 ohm`。项目负责人于 2026-09-15 决定取免费的阻抗管控 `+/-20%` 档（撤销 2026-09-14 曾选定的付费 `+/-10%`（￥200 附加费）档位，不产生附加费与叠构费，保留 `JLC04161H-3313` 免费打样资格）。档位变更历史：2026-09-09 起为免费 `+/-20%` → 2026-09-14 改为付费 `+/-10%`（￥200）→ 2026-09-15 改回免费 `+/-20%`。下单页面只有在选择「需要阻抗管控」时才提供受控阻抗档位。`68–102 ohm` 只是 `85 +/-20%` 的数学范围，用于风险分析（付费 `+/-10%` 档的 `76.5–93.5 ohm` 数学范围保留作对照参考）；在取得与本订单绑定的制造商确认前，不得把它写成嘉立创已承诺的成品实测保证窗口。本表的 `0.1575 mm` 是按官方计算器得到的目标设计点，也不是成品实测保证值。
+Applies to the long coupled segments between `J1` (PCIe edge) and `J2` (M.2 socket) for all 9 high-speed pairs: `REFCLK_P/N`, `PET0_P/N`–`PET3_P/N`, and `PER0_P/N`–`PER3_P/N`. Short connector fanout and taper segments may narrow locally.
 
-上述要求适用于 J2 M.2 插座与 J1 PCIe 板边连接器之间下列信号在 F.Cu 和 B.Cu 上的长距离耦合走线段：
+## 3. Fabrication & Substitution Guardrails
 
-- `REFCLK_P/N`
-- `PET0_P/N` 至 `PET3_P/N`
-- `PER0_P/N` 至 `PER3_P/N`
+1. **No silent stackup substitution**:
+   - `JLC04161H-1080` is rejected by JLCPCB for free prototyping.
+   - `JLC04161H-7628` requires `0.2896 mm` trace width (`1.84×` wider) for `85 Ω` — full re-route required; never substitute directly.
+   - Paid `A`-series stackups (`3313A`/`7628A`/`1080A`, ~¥302 fee) and `"No requirement"` (zero impedance control) are forbidden.
+   - Any stackup change requires re-calculating `85 Ω` geometry in the JLCPCB calculator, updating `PCIe_to_M2.kicad_pcb` and `tools/route_high_speed_pairs.py::PREPREG_EPSILON_R`, and re-running full ERC/DRC/reference-plane/online-DFM closure.
+2. **Tolerance discipline**: Nominal target is `85 Ω`. Owner selected the free `+/-20%` impedance-control tier (`2026-09-15`). `68–102 Ω` is the arithmetic range for risk analysis only—do not claim it as a vendor-guaranteed finished-board window unless confirmed on the final order.
+3. **CAM adjustments**: If factory CAM proposes changing trace width, gap, stackup, or copper weight, require updated engineering files and owner approval before fabrication.
+4. **Items still subject to vendor confirmation**: Pressed dielectric thickness, finished copper weight, post-etch trace/gap vs. `85 Ω`, and measured `3313` Dk/loss or coupon report (if available).
 
-## 生产说明
-
-1. In1.Cu 和 In2.Cu 是受控阻抗外层走线相邻的连续 GND 参考平面。
-2. 连接器逃逸和渐变短段可能小于上述线宽；阻抗控制对象是上述长距离 `0.1575/0.1524 mm` 耦合走线段。
-3. 如果生产工程需要调整线宽、差分间距、层叠或铜厚，必须先提供调整后的生产文件和阻抗参数，经确认后方可投产。
-4. 下单页面必须选择 `JLC04161H-3313`、85 ohm 和阻抗管控 `+/-20%`（免费档）选项，并核对外层 1 oz、内层 0.5 oz 与本表一致。费用和该选项的确切交付含义以项目负责人最终核对的订单页面为准。
-5. 页面若出现 `JLC04161H-1080`（不再支持免费打样）、`JLC04161H-7628`（85 ohm 需 0.2896 mm，3313 的 1.84 倍，属重新设计级别）、`JLC04161H-3313A` / `JLC04161H-7628A` 等付费叠构（叠构费约 ¥301.89），或“无要求”，必须停止下单并恢复本文件规定的参数；不得因为优惠券、价格或交期而接受自动替代。若页面强制回退到未受控档位或写死为其他公差承诺，同样必须停止，并回报项目负责人重新核对订单选项。
-
-## 3313 官方参数复核（2026-09-15）
-
-第三轮独立审计指出「工程中的 3313 材料说明写着 εr/loss 沿用 1080 数据、并非 3313 官方值」。经查嘉立创官方页面，确认该指摘成立，并已完成更正：
-
-| 材料 | 嘉立创公开值 | 来源 |
-| --- | --- | --- |
-| 7628 prepreg | εr **4.4** | 能力页「FR-4 Dielectric Constants」+ 阻抗页介电常数表 |
-| **3313 prepreg** | εr **4.1** | 同上 |
-| 1080 prepreg | εr **3.91** | 同上（← 本工程此前误用的即此值） |
-| 2116 prepreg | εr 4.16 | 同上 |
-| Core | εr 4.6 | 阻抗页介电常数表 |
-| 阻焊（solder mask） | CEr 3.8（C1 1.2 mil / C2 0.6 mil / C3 1.2 mil） | 阻抗页介电常数表 |
-| FR-4（两层板） | εr 4.5 | 能力页 |
-
-**结论与处置**：
-1. **几何不变**。本表 `0.1575 / 0.1524 mm` 是嘉立创官方阻抗计算器在**选中 `JLC04161H-3313` 层叠**时给出的 85 ohm 结果（6.2 mil），即已经按 3313 的材料参数计算；本次更正只影响 CAD/文档里记录的材料常数，不涉及任何线宽、间距或布线改动。
-2. **已更正 εr 3.91 → 4.1**，三处同步：`PCIe_to_M2.kicad_pcb` 两处 prepreg 叠层定义、布线脚本 `tools/route_high_speed_pairs.py` 的 `PREPREG_EPSILON_R` 常量（否则下次重布会被写回旧值）、本文件。
-3. **loss tangent 未取得官方值**：嘉立创未公开 3313 的损耗角数据，CAD 中 `0.018` 保持为**非官方占位值**并在材料串中标注，不用于任何交付结论。
-4. **敏感性**：即便按 √εeff 口径把 εr 由 3.91 改成 4.1，CAD 记录的差分阻抗变化量级也在 1–2 ohm（远小于 85 ohm 的 ±20% 交付窗口，也落在更紧的 ±10% 带宽内），不构成几何调整依据；**以官方计算器/板厂复核结果为准**。
-
-**免费叠构与费用实况（复核）**：
-- `JLC04161H-3313` 属**免费通用叠构**：不产生叠构费、保持免费打样资格（1080 已被在线系统拒绝作为免费打样叠层；`3313A` / `7628A` / `1080A` 等 A 系列为付费叠构，叠构费约 ¥301.89）。
-- 阻抗管控：嘉立创官方能力页明确「标准公差 **±10%**，±5% 需特别申请（需受控介质与专门层叠设计，可能产生额外验证）」；本工程于 2026-09-15 起采用免费 `+/-20%` 档（撤销 2026-09-14 的付费 `+/-10%`（￥200）档位；不产生附加费与叠构费）。
-- 以上费用与档位以项目负责人下单时核对的订单页面为准（见「生产说明」第 4/5 条）。
-
-**仍需板厂确认（不因本次更正而消失）**：
-1. 该订单实际压合后的介质厚度与成品铜厚；
-2. 成品线宽/间距（蚀刻后）与目标 85 ohm 的对应关系；
-3. 3313 的实测 Dk 与损耗数据（若可提供）；
-4. 阻抗报告或测试条（如可提供）。
-
-## 依据
-
-- PCB 源文件：`PCIe_to_M2.kicad_pcb`
-- 正式布线审计日期：2026-08-18
-- 嘉立创官方阻抗计算器复算结论记录：`README.md` 和 `docs/production/PRODUCTION.md`
-- 3313 官方介电常数复核（2026-09-15）：嘉立创能力页 `https://jlcpcb.com/capabilities/pcb-stackup`（FR-4 Dielectric Constants：7628 = 4.4 / 3313 = 4.1 / 2116 = 4.16 / 2 层 FR-4 = 4.5）与阻抗页 `https://jlcpcb.com/impedance`（介电常数表另含 1080 = 3.91、Core = 4.6、阻焊 CEr = 3.8）；阻抗公差与能力说明见同一能力页 FAQ（±10% 标准、±5% 需特别申请）
-
+## 4. Sources
+- PCB source: `PCIe_to_M2.kicad_pcb` (formal routing audit `2026-08-18`).
+- JLCPCB capabilities & dielectric constants (`2026-09-15` check): `https://jlcpcb.com/capabilities/pcb-stackup` and `https://jlcpcb.com/impedance`.

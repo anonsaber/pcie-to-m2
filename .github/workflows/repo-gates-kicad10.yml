@@ -4,22 +4,30 @@ name: Repo Gates & KiCad 10 Panel Build
 on:
   pull_request:
     paths:
+      - 'AGENTS.md'
+      - 'README.md'
+      - 'kicad-review.toml'
       - 'PCIe_to_M2.kicad_*'
       - 'fp-lib-table'
       - 'libraries/**'
       - 'tools/**'
       - 'docs/**'
+      - 'skills/**'
       - 'bom/**'
       - 'announce/**'
       - '.github/workflows/repo-gates-kicad10.yml'
   push:
     branches: ['main']
     paths:
+      - 'AGENTS.md'
+      - 'README.md'
+      - 'kicad-review.toml'
       - 'PCIe_to_M2.kicad_*'
       - 'fp-lib-table'
       - 'libraries/**'
       - 'tools/**'
       - 'docs/**'
+      - 'skills/**'
       - 'bom/**'
       - 'announce/**'
       - '.github/workflows/repo-gates-kicad10.yml'
@@ -45,6 +53,7 @@ jobs:
 
       - name: Run non-KiCad repository audits
         run: |
+          python3 tools/check_docs_and_invariants.py
           python3 tools/audit_announce_invariants.py
           python3 tools/audit_announce_modification.py
           python3 tools/audit_manufacturing_claims.py
