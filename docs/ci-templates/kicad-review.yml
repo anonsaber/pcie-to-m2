@@ -1,0 +1,36 @@
+# KiCad 10 automated review: visual diff, ERC/DRC/parity/JLCPCB-limit checks,
+# interactive offline HTML report, and fabrication zips on version tags.
+# Upstream: https://github.com/Cameronrlewis/kicad-review
+name: KiCad review
+on:
+  pull_request:
+    paths: ['**.kicad_*', '**-lib-table', 'kicad-review.toml', 'kicad-review-waivers.toml']
+  push:
+    branches: ['**']
+    tags: ['v*']
+    paths: ['**.kicad_*', '**-lib-table', 'kicad-review.toml', 'kicad-review-waivers.toml']
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Base revision (commit, branch or tag); leave empty with snapshot_only
+        required: false
+      head:
+        description: Head revision (commit, branch or tag)
+        required: true
+        default: main
+      snapshot_only:
+        description: Only make the single-revision design snapshot of head
+        type: boolean
+        default: true
+
+permissions:
+  contents: write       # release assets and screenshot branch
+  pull-requests: write  # PR review comment
+  checks: write         # per-check GitHub check runs (ERC, DRC, Parity, Fab limits)
+
+jobs:
+  review:
+    uses: Cameronrlewis/kicad-review/.github/workflows/review.yml@v1
+    secrets:
+      DIGIKEY_CLIENT_ID: ${{ secrets.DIGIKEY_CLIENT_ID }}
+      DIGIKEY_CLIENT_SECRET: ${{ secrets.DIGIKEY_CLIENT_SECRET }}

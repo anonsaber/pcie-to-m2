@@ -1,0 +1,81 @@
+# Repository-specific quality gates + Route A top-edge panel generation on official KiCad 10.0.6 image.
+name: Repo Gates & KiCad 10 Panel Build
+
+on:
+  pull_request:
+    paths:
+      - 'PCIe_to_M2.kicad_*'
+      - 'fp-lib-table'
+      - 'libraries/**'
+      - 'tools/**'
+      - 'docs/**'
+      - 'bom/**'
+      - 'announce/**'
+      - '.github/workflows/repo-gates-kicad10.yml'
+  push:
+    branches: ['main']
+    paths:
+      - 'PCIe_to_M2.kicad_*'
+      - 'fp-lib-table'
+      - 'libraries/**'
+      - 'tools/**'
+      - 'docs/**'
+      - 'bom/**'
+      - 'announce/**'
+      - '.github/workflows/repo-gates-kicad10.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repo-python-audits:
+    name: Non-KiCad Repo Audits
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run non-KiCad repository audits
+        run: |
+          python3 tools/audit_announce_invariants.py
+          python3 tools/audit_announce_modification.py
+          python3 tools/audit_manufacturing_claims.py
+
+  kicad10-gates-and-panel:
+    name: KiCad 10 Audits & Route A Panel Export
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container:
+      # Same pinned official KiCad 10.0.6 image used by Cameronrlewis/kicad-review
+      image: kicad/kicad:10.0.6-full@sha256:e36e29b5f4a638a1a7238eba3d2fcbc8e061ffed1e99a8f39cb722706c94a58e
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify KiCad 10 runtime
+        run: |
+          kicad-cli --version
+          python3 -c "import pcbnew; print('pcbnew:', pcbnew.Version())"
+
+      - name: Run KiCad 10 schematic/PCB/BOM/doc-drift gates
+        run: |
+          python3 tools/audit_document_drift.py
+          python3 tools/audit_documented_bom.py
+          python3 tools/verify_schematic_pcb_parity.py
+          python3 tools/verify_export_ready.py
+
+      - name: Generate Route A top-edge panel & verify outline
+        run: |
+          python3 tools/generate_panel.py
+
+      - name: Upload Route A panel artifacts (Gerbers + Drill + panel.kicad_pcb)
+        uses: actions/upload-artifact@v4
+        with:
+          name: panel-top-edge-kicad10-${{ github.sha }}
+          path: fabrication/panel_top_edge/
+          if-no-files-found: error
+          retention-days: 30

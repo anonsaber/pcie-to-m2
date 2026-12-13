@@ -1490,7 +1490,7 @@
 			(center -3.8 -1.9)
 			(end -3.9 -1.9)
 			(stroke
-				(width 0.12)
+				(width 0.15)
 				(type default)
 			)
 			(fill yes)
@@ -5253,7 +5253,7 @@
 	)
 	(segment
 		(start 4.85 20.4)
-		(end 6 20.4)
+		(end 6.2 20.4)
 		(width 0.3)
 		(layer "F.Cu")
 		(net "/GND")
@@ -5293,7 +5293,7 @@
 	)
 	(segment
 		(start 5.1 16.305)
-		(end 6 17.3)
+		(end 6.15 17.15)
 		(width 0.3)
 		(layer "F.Cu")
 		(net "/GND")
@@ -5525,7 +5525,7 @@
 	)
 	(segment
 		(start 4.85 18)
-		(end 6 17.3)
+		(end 6.15 17.15)
 		(width 0.3)
 		(layer "F.Cu")
 		(net "/GND")
@@ -5596,7 +5596,7 @@
 		(uuid "3a2063ed-aedb-40c1-9ecd-a1f03faf1045")
 	)
 	(via
-		(at 6 17.3)
+		(at 6.15 17.15)
 		(size 0.6)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
@@ -5628,7 +5628,7 @@
 		(uuid "4bc15b77-5911-4200-bc4d-31c148199ca5")
 	)
 	(via
-		(at 6 20.4)
+		(at 6.2 20.4)
 		(size 0.6)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
