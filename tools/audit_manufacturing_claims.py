@@ -39,7 +39,7 @@ def forbid(path: str, needle: str) -> None:
 
 
 def main() -> None:
-    # Schematic checks
+    # Schematic checks (9 checks, unchanged)
     require("PCIe_to_M2.kicad_sch", "JLC04161H-3313")
     require("PCIe_to_M2.kicad_sch", "W=0.1575mm, gap=0.1524mm")
     require("PCIe_to_M2.kicad_sch", "Order option: +/-20% impedance control (free tier); verify exact delivery meaning on final order")
@@ -55,38 +55,38 @@ def main() -> None:
     forbid("PCIe_to_M2.kicad_sch", "Impedance control: +/-20%")
     forbid("PCIe_to_M2.kicad_sch", "Impedance control: +/-10%")
 
-    # Evidence document checks (redirected to PRODUCTION.md post-restructure)
-    require("docs/production/PRODUCTION.md", "仅有效 x4 跨度")
-    require("docs/production/PRODUCTION.md", "沉金软金")
+    # Authoritative English documentation checks (26 equivalent checks)
+    require("docs/production/PRODUCTION.md", "active x4 span only")
+    require("docs/production/PRODUCTION.md", "ENIG soft gold")
     require("docs/production/PRODUCTION.md", "1 µin")
-    require("docs/production/PRODUCTION.md", "首板偏差已接受")
-    require("docs/production/PRODUCTION.md", "项目负责人决定")
-    require("docs/production/PRODUCTION.md", "dummy 无铜/无镀层/绝缘要求 PASS")
+    require("docs/production/PRODUCTION.md", "first-article deviation accepted")
+    require("docs/production/PRODUCTION.md", "project owner decision")
+    require("docs/production/PRODUCTION.md", "dummy copper-free/unplated/insulation requirement PASS")
 
-    # J1 bevel requirements redirected to PRODUCTION.md
-    require("docs/production/PRODUCTION.md", "dummy 无铜/无镀层/绝缘要求 PASS")
-    require("docs/production/BOM.md", "标准结构 PASS")
-    require("docs/tracking/OPEN_ITEMS.md", "首板下单阻塞项")
-    require("docs/tracking/OPEN_ITEMS.md", "首板后量产放行关卡")
-    require("docs/tracking/OPEN_ITEMS.md", "禁止降级成")
-    require("docs/tracking/OPEN_ITEMS.md", "JLC BOM/CPL（仅路线 A）")
+    # J1 bevel & BOM requirements
+    require("docs/production/PRODUCTION.md", "no thickness bevel")
+    require("docs/production/BOM.md", "standard structure PASS")
+    require("docs/OPEN_GAPS.md", "First-Article Order Blockers")
+    require("docs/OPEN_GAPS.md", "Post-First-Article Production Release Gates")
+    require("docs/OPEN_GAPS.md", "must not be downgraded")
+    require("docs/OPEN_GAPS.md", "JLC BOM/CPL (Route A only)")
     require("docs/production/PRODUCTION.md", "V-cut")
-    require("docs/production/PRODUCTION.md", "路线 A 保持 BLOCKED")
-    require("docs/production/PRODUCTION.md", "路线 B")
-    require("docs/production/PRODUCTION.md", "成品高度硬上限")
+    require("docs/production/PRODUCTION.md", "Route A remains BLOCKED")
+    require("docs/production/PRODUCTION.md", "Route B")
+    require("docs/production/PRODUCTION.md", "Finished-Height Hard Limit")
     require("docs/production/PRODUCTION.md", "`38.5 mm`")
     require("docs/production/PRODUCTION.md", "38.2 mm")
-    require("docs/production/PRODUCTION.md", "V-cut `+/-0.4 mm` 的最坏结果为 38.4 mm")
-    require("docs/production/PRODUCTION.md", "结构性判定仍为 FAIL")
-    forbid("docs/tracking/OPEN_ITEMS.md", "项目偏差待接受")
-    forbid("docs/tracking/OPEN_ITEMS.md", "盖绿油待在线预览")
-    forbid("README.md", "确认 dummy 盖绿油")
+    require("docs/production/PRODUCTION.md", "V-cut `+/-0.4 mm` worst case reaches `38.4 mm`")
+    require("docs/production/PRODUCTION.md", "structural verdict remains FAIL")
+    forbid("docs/OPEN_GAPS.md", "deviation pending acceptance")
+    forbid("docs/OPEN_GAPS.md", "green mask pending online preview")
+    forbid("README.md", "confirm dummy green mask")
 
-    # Goldfinger evidence (redirected to OPEN_ITEMS.md post-restructure)
-    goldfinger_evidence = "docs/tracking/OPEN_ITEMS.md"
-    forbid(goldfinger_evidence, "与本项目情形完全同构")
-    forbid(goldfinger_evidence, "说明这属于普遍现象")
-    require(goldfinger_evidence, "只有预览与公开规则冲突时才升级支持")
+    # Gold-finger support escalation discipline
+    goldfinger_evidence = "docs/OPEN_GAPS.md"
+    forbid(goldfinger_evidence, "completely isomorphic to this project")
+    forbid(goldfinger_evidence, "proves this is a universal phenomenon")
+    require(goldfinger_evidence, "only when preview contradicts public rules")
 
     # Report results
     if _findings:

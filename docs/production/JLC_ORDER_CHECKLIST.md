@@ -1,260 +1,68 @@
-# 嘉立创 PCB 下单参数清单
+# JLCPCB Order Parameter Checklist & First-Article Bring-Up Criteria
 
-本文档用于把正式 PCB、制造文件和嘉立创订单页面逐项对齐。它不是 Gerber，也不得放入在线 CAM/DFM 上传 ZIP。下单人员应按本清单逐项选择并在最终提交前复核；页面自动默认值、优惠券、价格或交期都不能覆盖本项目的电气和机械约束。
+Align every JLCPCB order-page field with the formal PCB (`PCIe_to_M2.kicad_pcb`) before submission. **Do not include this file inside any CAM/DFM upload ZIP.** Page defaults, coupons, price, or lead time must never override electrical or mechanical constraints.
 
-## 2026-11-09 国内站当前上传与参数草稿
+## 1. Current Domestic-Site Draft Baseline (`2026-12-12`, No Active Order)
 
-当前顶部工艺边 Gerber 已先从国内 PCB 下单入口上传并解析，再进入订单参数页；对应在线
-DFM 任务为 `DFMP2611090679`。订单草稿已保存四层 `FR-4`、名义板厚 `1.6 mm`、外层铜
-`1 oz`、内层铜 `0.5 oz`、免费层叠 `JLC04161H-3313`、免费阻抗管控 `+/-20%`，并将
-L1-L4 映射到 F.Cu/In1.Cu/In2.Cu/B.Cu。当前页面另显示绿色阻焊、白色字符、沉金 `1 µin`、
-最小孔径 `0.30 mm`、不做金手指厚度方向斜边和 AOI 全测+飞针全测。该配置已与本设计
-要求对齐；这些值目前是**订单草稿状态**，尚未形成制造商确认订单。
+- **DFM Baseline**: `DFMP2611090679` (`2026-11-09`) on `99.3 × 70.0 mm` top-edge panel — `0` PCB DFM hazards (PCB warnings remain), `0` SMT DFM hazards/warnings, `21/21` BOM/CPL matched.
+- **Route A Live Verification (`2026-12-12`)**:
+  - 5 pcs, 4-layer FR-4, `1.6 mm`, `1 oz` outer / `0.5 oz` inner, `JLC04161H-3313`, free `+/-20%` impedance control, green mask, white silk, ENIG `1 µin`, no thickness bevel, AOI + flying probe.
+  - SMT BOM check (5 pcs, Top only): `14/14` C-numbers and `21/21` refs matched (`7` Basic + `7` Extended). Selecting SMT automatically cancels standalone stencil. Owner directive: temporary stockouts (`C3002649`/`C76637` consignment or `C601195` order-in) do **not** trigger part substitution.
+  - **L1–L4 Layer Mapping** (explicitly saved in order dialog; never use "I am a buyer / unclear"):
+    - `L1 (Top)` → `panel-F_Cu.gbr` (single-board Route B: `PCIe_to_M2-F_Cu.gbr`)
+    - `L2 (Inner 1)` → `panel-In1_Cu.gbr` (`PCIe_to_M2-In1_Cu.gbr`)
+    - `L3 (Inner 2)` → `panel-In2_Cu.gbr` (`PCIe_to_M2-In2_Cu.gbr`)
+    - `L4 (Bottom)` → `panel-B_Cu.gbr` (`PCIe_to_M2-B_Cu.gbr`)
+  - **Production-File Confirmation**: Set to **Required (manual CAM confirmation, ¥3.00)** so the factory cannot silently alter process rails or depaneling lines.
+  - **Order Status**: Unpaid test order `Y12` (¥281.16 excl. shipping, standard quality contract) was cancelled on `2026-12-12`. **No active order or payment exists.**
+- **Domestic-Site Order Remark (Verbatim Paste String for JLCPCB CN)**:
+  > `{按客户已拼版资料出货}【我文件中没有层压顺序，现在提供层压顺序】1. 仅允许在顶部32mm无铜工艺边内添加SMT定位孔和MARK点，严禁在底部J1金手指插入边任何位置添加工艺边、孔、MARK或连接桥；2. 成品有效区为下方99.3x38.5mm（保留底边键槽与小切角），请在距金手指底边38.5mm处（顶边向下31.5mm）加铣槽/邮票孔分离顶部工艺边，确保分板后成品高度<=38.5mm；3. 保持JLC04161H-3313层叠与L1-L4层序，不做金手指斜边，不得自动替换。`
+- **Next Resubmission Sequence**: Upload latest CI Route A panel ZIP (`fabrication/jlcdfm_preview_*_panel/`) → wait for full Gerber parse → lock L1–L4 mapping + parameters below → paste remark → upload `bom/jlc_preview_current/PCIe_to_M2_current_jlc_cpl_preview.csv` for Item #3 visual preview → pause at final confirmation for owner sign-off.
 
-订单检查摘要中“阻焊覆盖”显示为“过孔盖油”；同一页面注明 Gerber 文件下单时该控件无效，
-过孔属性一律按 Gerber 文件生产。因此该摘要标签不代表已将 KiCad/Gerber 中的过孔开窗或
-盖油属性改写；下单前仍以当前上传 Gerber 和 CAM 预览核对实际孔属性。
+## 2. Locked PCB Parameters
 
-PCB 在线 DFM 所有已列危险计数为 0，仍有 PCB 警告；SMT DFM 18 类危险/警告计数均为
-0，BOM/CPL 匹配 `21/21`。拼板订单最终成品尺寸、分板线和工艺孔位置/数量仍待订单预览
-确认。板上标志及发货方式按项目负责人要求留待其本人选择；没有替其填入默认项，也没有
-提交订单或付款。工艺边路线的剩余放行条件见 `TOP_EDGE_PANEL_PLAN.md §4`。
-
-**2026-11-09 订单侧技术预审（未提交）**：订单检查识别拼板 `99.3 × 70.0 mm`、5 块、
-单一拼板款、按客户拼板资料出货；其尺寸与当前上传包一致，但页面没有给出成品分板线、
-工艺孔或 MARK 的工程坐标。订单草稿 PCB 参数仍为 `JLC04161H-3313`、4 层、1.6 mm、
-外层 1 oz、内层 0.5 oz、`+/-20%` 阻抗管控、绿色阻焊、白色字符、1 µin 沉金、普锣
-`±0.2 mm`。
-
-路线 A 的钢网曾在此草稿中选为“不需要”，与 `TOP_EDGE_PANEL_PLAN.md §5` 不一致；本次
-已改为草稿参数：嘉立创标准带框钢网 `30 × 40 cm`（页面标示有效区 `14 × 24 cm`，覆盖
-当前 `99.3 × 70.0 mm` 拼板）、仅顶层一张、锡膏网。正式 CPL 21 个贴装位号均为 Top。
-J2 间距 `0.5 mm`，按页面建议选电解抛光；另选细间距元件适用的纳米镀膜，不选超声波
-清洗。草稿显示钢网费 `￥128`（标准钢网 `￥68`、电解抛光 `￥30`、纳米镀膜 `￥30`）；
-这是未提交草稿报价，不构成付款或订单。正式提交前仍须复核钢网工程图、SMT 逐项贴装和
-最终费用。
-
-**2026-12-12 国内站实时核验（未提交、未付款）**：实测 PCB 草稿（5 片、4 层、`JLC04161H-3313`、
-`+/-20%` 阻抗、1 µin 沉金、不做斜边）报价 **¥288.16**（工程费 ¥150.00 + 板费 ¥23.29 + 沉金喷镀费
-¥104.87 + 品质赔付费 ¥10.00）；当前账户**可用优惠券 0 张**（仅有 1 张不可用的 6-32 层板券）。
-PCB 页勾选“需要 SMT 贴片”时系统会自动取消单独 ¥128 钢网；BOM 备料页（5 片、只贴顶层）确认
-14/14 料号、21/21 位号全部系统匹配（7 基础库 + 7 扩展库），SMT 预估报价 **¥449.92**（元器件 ¥76.12 +
-加工费 ¥373.80，含换料费 ¥168.00 与 SMT 内含钢网费 ¥50）。L1–L4 层序映射文件（`panel-F_Cu.gbr`、`panel-In1_Cu.gbr`、`panel-In2_Cu.gbr`、`panel-B_Cu.gbr`）已在弹窗中显式保存。项目负责人确认临时缺货不换料（`C3002649`/`C76637` 走邮寄、`C601195` 订货）。
-
-**2026-12-12 方案 2 表单固化（未提交、未付款）**：为在不重出 Gerber 的前提下锁死工艺边、分板线与 J1 避让要求，PCB 下单草稿页已将“确认生产稿”设为 **`需要（确认2次，收费 ¥3.00，手动确认）`**（替代 §3 原“不需要”默认项），PCB 草稿总价由 ¥288.16 更新为 **¥291.16**（含 ¥3.00 确认生产稿费；交期 `72-96小时免费加急`、快递 `顺丰电商标快`）。已在“PCB 订单备注”填入以下原文：
-
-> `{按客户已拼版资料出货}【我文件中没有层压顺序，现在提供层压顺序】1. 仅允许在顶部32mm无铜工艺边内添加SMT定位孔和MARK点，严禁在底部J1金手指插入边任何位置添加工艺边、孔、MARK或连接桥；2. 成品有效区为下方99.3x38.5mm（保留底边键槽与小切角），请在距金手指底边38.5mm处（顶边向下31.5mm）加铣槽/邮票孔分离顶部工艺边，确保分板后成品高度<=38.5mm；3. 保持JLC04161H-3313层叠与L1-L4层序，不做金手指斜边，不得自动替换。`
-
-随后曾将品质赔付改回“按标准合同常规处理”（免除 ¥10）、确认订单方式设为“手动确认订单”、“是否 SMT 贴片”选为 **需要**，于 `2026-12-12 23:44:47` 提交生成未付款 PCB 订单 **`Y12`**（¥281.16 不含运费），并验证 `jlc-smt.com/order` 可直接关联该单与历史 BOM。因项目负责人保留微调可能，同日已将未付款订单 **`Y12` 取消**（状态已确认为**已取消**）。后续恢复下单时，按上列参数、L1–L4 映射与三条备注重新提交并上传 `bom/jlc_preview_current/PCIe_to_M2_current_jlc_cpl_preview.csv` 完成第 3 项预览与 CAM 生产稿确认。
-
-## 1. 2026-09-08 在线操作状态
-
-本节是 2026-09-08 的历史记录，保持原样不改。2026-10-19 起路线优先级已切换：**路线 A
-（嘉立创 SMT + 顶部单边 ≥32 mm 工艺边）为推荐线路，路线 B（只制 PCB 后人工装配）为备份线路**
-（`PRODUCTION.md §6`、`TOP_EDGE_PANEL_PLAN.md`）。路线 A 放行前保持 BLOCKED，五项 PASS 完成前
-不得按 §2 的"不需要 SMT/不需要钢网"参数下单；本节参数在路线 A 获批时需按
-`TOP_EDGE_PANEL_PLAN.md §5` 表重新填写。
-
-本次已登录嘉立创国内 PCB 在线下单页并填写大部分参数，但用户随后终止了浏览器任务：
-
-- **没有提交订单，没有创建已确认订单，也没有付款。**
-- 当前 Gerber 尚未在该订单会话中上传，四层文件映射尚未填写。
-- 页面显示“有 1 张可用优惠券”，但本次没有实际选择或应用优惠券，因此不能宣称优惠券已经抵扣或订单已经满足活动后台规则。
-- 已明确选择路线 B：只制 PCB，**不需要嘉立创 SMT，也不需要嘉立创钢网**。后续元件由人工/本地装配流程处理。
-
-## 2. 优惠券条件
-
-项目负责人提供的 `2-4 层沉金通用券` 规则如下：
-
-| 条件 | 本项目选择 | 判断 |
+| Parameter | Required Setting | Constraint / Note |
 | --- | --- | --- |
-| 板材 | FR-4 | 符合 |
-| 层数 | 2-4 层 | 4 层，符合 |
-| 名义板厚 | 0.8-1.6 mm | 1.6 mm，符合 |
-| 数量 | 5 片 | 5 片，符合 |
-| 阻焊 | 绿油 | 绿色，符合 |
-| 表面处理 | 沉金 | 1 µin 沉金，符合 |
-| 单片尺寸 | 长宽均不超过 10 cm | 99.3 x 38.0 mm，符合 |
-| 出货方式 | 单片出货，不拼板 | 单片资料、单片出货，符合 |
+| Material / Layers | FR-4, 4-layer | Mandatory |
+| Dimensions | Route A: `99.3 × 70.0 mm` panel (finished `<= 38.5 mm`); Route B: `99.3 × 38.0 mm` single | Never allow V-cut or bottom-edge rails |
+| Quantity | `5` pcs | Standard prototype lot |
+| Nominal Thickness | `1.6 mm` | Actual `JLC04161H-3313` press thickness `~1.5642 mm +/-10%` |
+| Copper Weight | `1 oz` outer / `0.5 oz` inner | Locked to `85 Ω` geometry |
+| Stackup | **`JLC04161H-3313`** (only allowed) | Reject `1080` (no free proto), `7628` (`0.2896 mm` trace — full redesign), paid `3313A/7628A`, or "No requirement" |
+| Impedance Control | Nominal `85 Ω`, free `+/-20%` tier | Never revert to "No requirement"; do not claim `68–102 Ω` as vendor guarantee without order confirmation |
+| Mask / Silk / Finish | Green mask, white silk, ENIG `1 µin` | Low insertion count soft gold (not hard gold); via tenting follows Gerber |
+| Min Drill / Pad | `0.30 mm` drill / `0.40–0.45 mm` annular | Free tier |
+| Gold-Finger Bevel | **None** (`No`) | Owner first-article decision (`2026-09-09`): top-view corner chamfers kept, no thickness bevel; screen edge thickness `1.44–1.70 mm`, inspect burrs, slow straight insertion; do not claim CEM compliance |
+| Outline Tolerance / Test | Standard routing `+/-0.2 mm`, AOI + flying probe | IPC Class 2; no on-board order number/barcode |
+| Production Proof / Confirmation | Manual order confirm + manual CAM production-proof confirm | Required for Route A panel |
 
-优惠券只用于降低费用。2026-09-09 项目负责人在明确知道机械风险后，为满足免费券条件决定首板不做厚度方向金手指斜边；除此以外，不得取消 `JLC04161H-3313`、85 ohm +/-20% 阻抗管控、1 µin 沉金或其他功能约束。阻抗管控、沉金和“不加板上标志”等附加费是否在免费范围内，以最终订单页面实际抵扣结果为准。
+## 3. First-Article Hardware Bring-Up Criteria (Mandatory Before Release)
 
-## 3. 必须锁定的 PCB 参数
+None of the criteria below are verified until physical boards arrive. Keep `announce/04-power-budget.md` tightened until all four pass.
 
-以下是 2026-09-08 页面已经选择、且与正式设计一致的参数：
+### 3.1 J2 / SSD `3.3 V` Voltage & Ripple
+- **Condition**: `25 ± 5 °C` ambient, `+12 V` input, `3 A` sustained load across J2 `3.3 V` rail.
+- **Pass**: Terminal voltage `>= 3.135 V` (`-5%` NVMe floor); AC-coupled ripple (`>= 10 MHz` BW) `< 50 mV pk-pk`.
+- **Fail Action**: Evaluate `0.1%` `RFB1/RFB2` or layout/decoupling revision.
 
-| 页面项目 | 必须选择 | 说明 |
-| --- | --- | --- |
-| 板材类别 | FR-4 | 优惠券硬条件 |
-| 板子尺寸 | 9.93 cm x 3.8 cm | 等于 99.3 x 38.0 mm |
-| 数量 | 5 | 优惠券硬条件 |
-| 层数 | 4 | 正式 PCB 为 4 层 |
-| 产品类型 | 工业/消费/其他类电子产品 | 当前页面选择 |
-| 确认生产稿 | 不需要 | 不进入生产稿反复确认流程 |
-| 拼板款数 | 1 | 单一设计 |
-| 出货方式 | 单片资料、单片出货 | 禁止拼板改变成品边缘 |
-| 名义板厚 | 1.6 mm | 页面选项；实际层叠厚度见下文 |
-| 板材牌号/TG 控件 | 无要求：TG135 | 与下方“指定层叠”是两个独立页面控件；此项不得覆盖或取消 3313 |
-| 外层铜厚 | 1 oz | 与阻抗计算一致 |
-| 内层铜厚 | 0.5 oz | 与阻抗计算一致 |
-| 指定层叠 | `JLC04161H-3313` | 唯一允许结构，免费通用叠构；`JLC04161H-1080` 已不支持免费打样 |
-| 实际层叠厚度 | 约 1.5642 mm，+/-10% | 与 1.6 mm 名义值相差约 0.0358 mm；小于原 `JLC04161H-1080` 的 0.0818 mm |
-| 阻抗管控 | 名义目标 85 ohm；页面选阻抗管控 +/-20%（免费档） | 项目负责人于 2026-09-15 选定的订单选项（撤销 2026-09-14 的付费 +/-10% ￥200 档）；其确切交付含义须在最终订单页核对，不得把 68–102 ohm 写成未经订单证据确认的成品保证窗口；禁止回退为“无要求” |
-| 阻焊颜色 | 绿色 | 优惠券硬条件 |
-| 字符颜色 | 白色 | 当前页面选择 |
-| 过孔处理 | 过孔塞油 | Gerber 订单仍以文件中的过孔属性为准 |
-| 焊盘喷镀 | 沉金 | 优惠券硬条件 |
-| 沉金厚度 | 1 µin | 首板低插拔次数方案；2026-09-08 项目负责人选择 1 µin 以保留免费额度，比 2 µin 更不耐反复插拔；不是硬金 |
-| 最小孔径/外径 | 0.3 mm 免费档，外径 0.4/0.45 mm | 当前 Gerber 最小钻孔为 0.3 mm |
-| 金/锡手指斜边 | 不需要 | 2026-09-09 首板决定；保留俯视外形小切角，但不做 PCB 厚度方向斜面 |
-| 斜边角度 | 不适用 | 不得误选 30° 或 45° |
-| 插装限制 | 低插拔次数、先检查毛刺、缓慢直线插入 | 不倒角会增加插入力及刮伤连接器的风险，不得宣称符合 PCIe CEM 卡边要求 |
-| 线路测试 | AOI 全测 + 飞针全测 | 当前页面选择 |
+### 3.2 `U1` / `L1` Thermal Steady-State
+- **Condition**: Current-limited bring-up (`0.1 A` initial) → no-load `5 min` → `3 A` sustained until thermal steady state (`25 ± 5 °C` ambient).
+- **Pass**: `U1` case `<= 60 °C` and `L1` case `<= 60 °C`.
+- **Fail Action**: Add thermal vias, wider copper pour, or heatsink pad and re-verify.
 
-### 3.1 层叠禁止替代规则
+### 3.3 J2 Per-Pin Current Sharing & Contact Temperature Rise
+- **Context**: UMAX `91302-42-067RDM` rates `0.5 A/pin` (`4.5 A` across 9 pins), operating temp `-40..80 °C`, with unpublished contact resistance `r_c`. Dual-feed `In1.Cu` `1.6 mm` trunk + `F.Cu` tie models peak `~0.456 A` at `r_c = 30 mΩ`, crossover `r_c = 18.32–18.36 mΩ`, and model uncertainty band `18.32–27.87 mΩ`. PCI-SIG M.2 Socket 3 spec budgets `2.5 A`; owner accepted `3.0 A` target subject to first-article verification.
+- **Condition**: Target M.2 card (or `3 A` constant-current load) to thermal steady state (`25 ± 5 °C` ambient).
+- **Pass**:
+  - Copper temp rise at both J2 feed points `<= 20 °C`;
+  - J2 housing max surface temp `<= 70 °C` (`10 °C` margin below `80 °C` hard limit);
+  - No isolated local hotspot (`> 10 °C` above adjacent housing);
+  - Source-to-far-pin `3.3 V` drop `<= 80 mV`;
+  - Inferred `r_c >= 18.32 mΩ` (if `r_c < 18.32 mΩ`, **hard-derate continuous load to `<= 2.5 A`** or respin).
+- **Fail Action**: Measure per-pin current with a 9-channel shunt fixture to locate overloaded pins and respin.
 
-当前 PCIe Gen3 差分线是按 `JLC04161H-3313`、外层 1 oz、内层 0.5 oz、85 ohm、线宽 0.1575 mm、差分间距 0.1524 mm 计算和布线的。`JLC04161H-1080` 已不支持免费打样，不再可选；免费 `JLC04161H-7628` 的 85 ohm 需要 0.2896 mm 线宽（3313 的 1.84 倍），属重新设计级别，**不能直接替代**；“无要求”没有任何阻抗保证。
-
-如果必须改用其他层叠，应先重新计算 85 ohm 几何并修改 PCB，然后重跑 ERC、DRC、原理图/PCB 一致性、参考平面审计、制造包生成和在线 CAM/DFM。`1.5642 mm` 厚度差异只适用于 `JLC04161H-3313`，不授权替换层叠、铜厚或阻抗公差。
-
-## 4. 四层 Gerber 映射
-
-层压顺序必须选择“指定层压顺序”。先上传并等待 Gerber 完整解析，再按下表选择；解析前下拉框显示“无数据”是正常现象，不得改选“我是采购我不清楚这个选项”绕过确认。
-
-| 页面层名 | Gerber 文件 |
-| --- | --- |
-| L1（顶层线路） | `PCIe_to_M2-F_Cu.gbr` |
-| L2（内层线路 1） | `PCIe_to_M2-In1_Cu.gbr` |
-| L3（内层线路 2） | `PCIe_to_M2-In2_Cu.gbr` |
-| L4（底层线路） | `PCIe_to_M2-B_Cu.gbr` |
-
-在线 CAM/DFM 只能上传最新制造目录中的 `PCIe_to_M2_JLC_DFM_UPLOAD_<日期时间>.zip`。该 ZIP 只包含 Gerber、Gerber job 以及分开的 PTH/NPTH 钻孔文件；不得上传 KiCad 工程、DXF、PDF、BOM、CPL、阻抗文档或完整制造资料包。PCB 解析可能需要较长时间，必须等待解析完成后再填写层序和执行 DFM。
-
-## 5. 其他订单选项
-
-以下是本次页面已经选择或确认的非电气选项。它们仍应在最终检查页重新核对：
-
-| 页面项目 | 当前选择 |
-| --- | --- |
-| 板上加标志 | 不加任何标志（页面显示收费 10 元） |
-| 不接受打叉板 | 接受打叉板 |
-| 品质赔付服务 | 按标准合同常规处理 |
-| 四线低阻过孔 | 无要求 |
-| 阻抗测试报告 | 不需要 |
-| 半孔 | 不需要 |
-| 金属包边 | 不需要 |
-| 背钻 | 不需要 |
-| 盲槽 | 不需要 |
-| 过孔沉铜方式 | 不指定 |
-| 锣边外形公差 | 普锣 +/-0.2 mm |
-| 压接孔 | 没有 |
-| 字符工艺 | 字符打印或网版印刷（免费） |
-| 隔白纸服务 | 不隔纸 |
-| 板面外观要求 | 按 IPC 二级标准 |
-| 湿度卡 | 不需要 |
-| 指定生产基地 | 无要求 |
-| 出货报告 | 不需要 |
-| 生产条码 | 需要标签，不把条码加在 PCB 上 |
-| 包装要求 | 嘉立创标识盒子 |
-| 标志增加方式 | 无要求 |
-| 是否磨边 | 不需要 |
-| 交期 | 72-96 小时免费加急（页面显示出货率 95%） |
-| 嘉立创 SMT | 不需要 |
-| 嘉立创钢网 | 不需要 |
-| 确认订单方式 | 手动确认订单 |
-| 收据/送货单 | 电子收据/送货单 |
-| 发货方式 | 不同交期订单不一起发货 |
-| 快递 | 顺丰电商标快 |
-
-“不需要嘉立创钢网”只表示本 PCB 订单不购买嘉立创钢网，不取消人工装配对钢网、焊膏、回流/加热板或受控热风设备的要求。
-
-## 6. 恢复下单时的操作顺序（2026-09-08 路线 B 历史基线；现行路线 A 见页首）
-
-1. 从正式 PCB 重新生成带日期时间的制造包，并确认 Git 版本、清单和哈希对应当前源文件。
-2. 只上传最新的 `JLC_DFM_UPLOAD` ZIP，等待 PCB 解析彻底完成。
-3. 核对识别尺寸为 99.3 x 38.0 mm、4 层、金手指“有”，并再次运行在线 CAM/DFM。
-4. 指定 L1-L4 Gerber 映射，随后再次检查 `JLC04161H-3313`、1 oz/0.5 oz、85 ohm +/-20% 阻抗管控、不做金手指斜边和 1 µin 未被页面重置。
-5. 选择 `2-4 层沉金通用券`，核对后台确实接受 FR-4、4 层、1.6 mm、5 片、绿油、沉金、尺寸不超过 10 x 10 cm 和单片出货。页面若要求在嘉立创下单助手或移动端使用，应在对应入口完成同样的参数复核。
-6. 点击“检查订单”，把缺失项清零，逐项对照本文件；记录优惠券抵扣和不能抵扣的附加费。
-7. 停在最终确认页面等待项目负责人批准。未经明确批准，不点击最终“确认并提交”，不创建订单，不付款。
-
-## 7. 最终提交前的阻塞项（2026-09-08 路线 B 历史基线；现行状态见页首与 OPEN_ITEMS.md）
-
-- 最新 Gerber 尚未在本次订单会话上传和解析。
-- L1-L4 层序尚未在本次订单会话保存。
-- 优惠券尚未实际应用，适用金额和附加费尚未由最终页面确认。
-- 本次订单页面尚未完成最终逐项复核，且用户已经终止浏览器任务。
-
-这些状态必须保持为未完成，不能因为历史 DFM PASS、页面曾显示一张可用券或大部分参数已填写而自动放行下单。
-
-## 8. 首板验证清单
-
-> 来源：第八轮独立审计（2026-09-22）处置，路径 A（收紧声明 04 第 2 条「余量充足」口径 + 首板实测确认）；§8.3 来源第九轮独立审计（2026-09-28）处置。以下三项为**必须实测**，未实测前不得宣称声明 04 已完全闭合。
-
-### 8.1 ① J2/SSD 端 3.3 V 电压与纹波
-
-- **测量条件**：环境 25±5 °C；+12 V 输入；J2 端子 9 针理想短接（允许实际分流，不强制均分）；持续 3 A 负载。
-- **仪表**：四端 DMM（端子电压）+ 示波器（纹波 pk-pk，AC 耦合，≥10 MHz 带宽）。
-- **判据**：
-  - 端子电压 **≥ 3.135 V**（NVMe ±5 % 下限，目标设备类别典型规格）
-  - 纹波 **< 50 mV pk-pk**
-- **失败处置**：若端子电压 < 3.135 V 或纹波 ≥ 50 mV pk-pk，启动 0.1 % RFB 评估路径（见 `docs/tracking/OPEN_ITEMS.md` 第八轮条目）。本清单不预设结论。
-
-### 8.2 ② U1/L1 热稳定温度
-
-- **测量条件**：限流上电 → 空载 5 min → 持续 3 A 至 U1/L1 壳温稳定；环境 25±5 °C。
-- **仪表**：非接触红外测温仪（记录 U1 壳温与 L1 壳温）。
-- **判据**：U1 壳温 **≤ 60 °C** 且 L1 壳温 **≤ 60 °C**（homelab 长期在位场景）。
-- **失败处置**：任一壳温 > 60 °C，评估散热措施（增加过孔/加宽铜面/局部加散热焊盘）后重新首板验证。
-
-### 8.3 ③ J2 电源针单针电流与触点温升
-
-**当前版本边界（2026-11-07）**：下述整改⑫数值、坐标和 18.32 mΩ 交叉点属于当时的历史几何。DFM 修复后按现有走线中心线长度近似代入同一模型，30 mΩ 假设下峰值约 0.4562 A、交叉点约 18.36 mΩ；模型仍未覆盖实际铜区扩散、过孔电阻和实测触点。计算方法与限制见待办中的 J2 分流记录。不得仅凭旧 18.32 mΩ 判定 18.32–18.36 mΩ 合格；原不确定区间及首板逐针电流、触点电阻和温升验收保持有效。
-
-- **为什么要测这一项**：UMAXCONN 91302-42-067RDM 官方公布「端子额定电流 (A max) = 0.5」/针（厂商产品页字段，同系列料号页一致；**厂商声明值，未经独立测试验证**），但**未公布接触电阻**（选型系统中按端子类别分类的 `TerminalRated` 字段在全部 17 个 M.2 产品结构中为空）。本板 3 A 设计负载经 J2 主干单点馈入 9 根电源针，各针串在同一条 0.8 mm 主干上（**串联主总线，非独立并联支路**），前（近）针抽走的电流会压低供给后（远）针的电压。
-  **本工程模型（节点法，逐节点压降）**（**V0 单馈入基线，整改前**；整改⑫ 后的数值见 §8.3.1）：触点电阻 0 mΩ 时峰值单针 **1.0208 A**；触点电阻 30 mΩ（内部工程估计，无厂商来源）时 **0.5804 A = 116 %**；触及 0.5 A 的交叉点在触点电阻 **53.952 mΩ**。单针分布极差 **40.7 倍**（最远端针 1.0208 A → 最近端针 0.0251 A），远端针为热敏感点。
-  **独立审计模型**为 0.516–0.780 A（占额定 103–156 %）。两个模型的差额集中在**上板前不可测得的接触电阻**上，因此**单针是否超额定无法在首板前最终判定**。
-  **~~决策性上限~~（2026-09-28 整改⑫ 已推翻其实用结论，见 §8.3.1）**：原判断为「在最优馈入阻抗（R = 1.895 mΩ）下，9 针、3.0 A 峰值单针仍为 0.4974 A，即**布线拓扑已无改善余量，3 A 即为本拓扑物理极限**」。**必须说清它的适用条件**：0.4974 A 是在 **r_c = 0 mΩ（纯铜上界）**、馈入挂接在总线末端节点 B、并只扫馈入电阻值时求出的最优（脚本输出段 `Optimised top-feed resistance (r_contact = 0, I_total = 3.0 A)`，最优 feed = 1.895 mΩ → 0.4974 A，2.000 mΩ → 0.5058 A）。它回答的是「零触点电阻的理想边界下还有多少余量」，**不等于**「实测触点电阻下没有改善余量」。实测工况 r_c = 30 mΩ 下确实有改善余量：V0 为 0.5804 A（116.1 %），把馈入挂点由 B 移到主干中段 M 后为 **0.4561 A（91.2 %）**，超标针 3 → 0。两个数字对应的 r_c 不同（0 vs 30 mΩ），不可直接比大小；原结论作为 r_c=0 的边界陈述仍成立，但**不能外推到实测工况**。
-  **§8.3.1 整改⑫ 落地结果（2026-09-28，commit `3e5088f`）**：J2 电源针第二馈入路径已写入 `PCIe_to_M2.kicad_pcb`。
-  - **改动（纯增量 4 个元素，net `/+3V3`，读自板上既有 F.Cu 底部主干，非人工指定）**：In1.Cu 主干 `(25.100,1.500)→(25.100,22.950)` w=1.60 mm（L=21.45 mm）；F.Cu 短接 `(25.100,22.950)→(31.500,22.950)` w=0.60 mm（L=6.40 mm）；过孔 `(25.100,1.500)` 与 `(25.100,22.950)`，Ø0.600 / 钻孔 Ø0.300，`F.Cu..B.Cu`。板上 segment 642→644、via 93→95、footprint 27=27（uuid 与 lib_id 集合全同，无器件位移）。**铜块 diff = 仅新增 4 项、删除 0**（按铜对象解析比对）。注意：`git diff fc73931..3e5088f -- '*.kicad_pcb'` 显示 200 行新增 / 146 行删除、54 个 hunk，**那是 pcbnew 重新序列化整份文件（zone/chunk 顺序重排）所致，不代表铜层改动量**；判断铜层改动须按铜对象比对，不能数 git 行数。
-  - **未触碰**：Edge.Cuts、H3–H7、J2 封装、全部元器件位置/封装/BOM、REFCLK_P/REFCLK_N。
-  - **为什么主干不能取 x=33.25 或 w=2.0 mm**：原方案走廊在 In1.Cu 的 `/+12V`（0.80 mm）与 M.2 定位孔 H6/H7（x=26.850）之间。用 H7 Ø1.60 左铜边 x=26.050 与 `/+12V` 右铜边 x=24.150 夹逼，**w=2.00 mm 无解**（需 25.15 ≤ x_c ≤ 25.05，矛盾）；w=1.80 mm 铜边贴铜边窗口仅 0.100 mm，**但板上还要满足 0.10 mm 最小净距**——DRC 实测 `1.8mm @ x=25.10 → 1 error: clearance (min 0.1000 / actual 0.0500)`，撞 In1.Cu `/+12V` 对角线，**扣净距后 1.8 mm 可行 x_c 区间为空集，同样不可布**；w=1.60 mm 铜边窗口 0.300 mm，扣 0.10 mm 净距后仍剩可行区间，取 x_c=25.100。右走廊 x=33.25 在 1.6/2.0/2.4 mm 三种线宽下均有 4 条 shorting_items（/REFCLK_P、/GND、/PET0_P、/PEWAKE#），**任何线宽都不可用**。草案的 `x ∈ [32.5,34.0]` 与「主干 2.0 mm」结论**作废**。
-  - **电气复算（当时由 `tools/r9_electrical_check.py` 完成，常量与板上几何逐一对齐；脚本已删除，`git log --oneline -- tools/r9_electrical_check.py` 追溯）**：馈入阻抗 R(M→S8) = 12.870 + 5.120 = **17.990 mΩ**；9 针 3.0 A、r_c=30 mΩ 下峰值单针 **0.5804 A（116.1 %）→ 0.4561 A（91.2 %）**，降 21.4 %；超额定 0.5 A 的针数 **3 → 0**。
-    **口径敏感性（三处建模选择各算一遍，交付值取中，最保守值一并登记）**：上列 91.2 % / 18.32 mΩ 用 In1.Cu = 0.5 oz 名义 17.5 µm（`PRODUCTION.md` 的设计意图）、馈入挂真实分支点 M；若 In1.Cu 取板上 `layer_stackup` 记录值 **15.2 µm**，则馈入阻抗 19.937 mΩ、峰值 **0.4634 A（92.7 %）**、交叉点 **20.19 mΩ**；若馈入按仓库脚本口径挂在总线末端（比 M 远 3.84 mΩ），则峰值 **0.4919 A（98.4 %）**、交叉点 **27.87 mΩ**。三种口径均达标，结论不翻转；但**首板验收阈值的模型不确定带是 r_c ∈ (18.32, 27.87) mΩ**——若实测触点电阻落在该带内，视为临界，不得直接判合规，须同时测针温再判。成品铜厚仍属本表第 17 行未闭合项，首板须一并确认。
-  - **收益区间（重要，勿只读峰值）**：峰值触达 0.5 A 的交叉触点电阻由 53.952 mΩ 收窄至 18.32 mΩ。两者均为 r_c 的单调递减函数，故整改的有效区间是 **r_c ∈ (18.32, 53.952) mΩ**——该区间包含内部工程估计 30 mΩ，故 30 mΩ 工况由超限转为合规。**r_c < 18.32 mΩ 时两方案均超限，本整改不解决低接触电阻工况**；r_c > 53.952 mΩ 时两方案均合规。
-  - **验证**：DRC = **0 error / 0 unconnected / 4 warning**，四条全部是基线既有项（H6 missing_courtyard、H6 npth_inside_courtyard、H7 ×2），**新增违规 0 条**。（注：加 `--severity-all` 时计数变为 31 条 warning，其中多出的 27 条 `lib_footprint_issues` 是库路径解析的环境产物，与本次改动无关，基线同数；本文档统一用标准口径 4 条。）REFCLK 对内偏差 `audit_high_speed_lengths.py` 复跑仍 **0.000008 mm**；Gerber（`kicad-cli pcb export gerbers --check-zones`，基线 `fc73931` vs `3e5088f`）：25 个文件集合一致，**20 个逐字节相同**（剔除 CreationDate / ProjectId 头后），其余 5 个差异全部可归因到上述 4 个元素——`F_Cu.gtl`（新增 0.6 mm 短接段 + 2 个过孔焊盘）、`B_Cu.gbl`（2 个过孔焊盘）、`In1_Cu.g1`（新增 1.6 mm 主干 D14 + 2 个过孔焊盘 + aperture 表重编号）、`In2_Cu.g2`（2 个过孔焊盘 + GND_L3 铜区沿新主干绕流的重铺线）、`job.gbrjob`（仅作业配置）。审计门禁 15 道（`generate_manufacturing_preview.py` AUDITS 元组）**14 道 PASS**，唯一 FAIL `audit_external_pinmap` 因硬编码 macOS 路径（`/Applications/KiCad/...`），基线同样失败，与整改无关。
-  - **位置余量（最小值）**：主干 vs H7 **+0.150 mm**、vs In1.Cu `/+12V` +0.150 mm；短接 vs H6 **+0.200 mm**；过孔 B vs H6 +1.191 mm；过孔 A vs H7 +1.952 mm。主干与短接均满足板规则 `hole_clearance` 0.250 mm 与 `min_clearance` 0.100 mm。
-  - **对 §8.3 判据的影响**：判据不变，但测量点①（J2 电源针主干馈入点铜面温度）现应有**两处**——近端既有主干馈入点与端侧新短接点，两者均需测。判据③（源端到端侧压降 ≤ 80 mV）的「端侧」现指最远端针，端侧双馈入应使其更接近源侧值。
-- **不受上述分歧影响的总量口径**：9 针总容量 9 × 0.5 = 4.5 A，3 A 设计负载占 67%，总量余量 50%；若完全均分则每针 0.333 A（67% 额定）。
-- **测量条件**：接真实目标设备（M.2 形态高性能网卡）持续满负载运行至热稳定；环境 25±5 °C。若无法取得目标设备，改用等效负载（+3.3 V 恒流至 3 A），并在记录中写明替代方式。
-- **仪表**：红外热像仪；四端 DMM（干路电流、源端与端侧电压）。
-- **测量点**：① J2 电源针主干馈入点铜面温度；② J2 插座本体表面温度分布（全域扫描，含本体最高温点）；③ 源端到端侧的 3.3 V 压降。
-- **判据**：
-  - J2 电源针主干馈入点温升 **≤ 20 °C**
-  - J2 插座本体最高表面温度 **≤ 70 °C**（该料号厂商公布工作温度上限 80 °C，此处预留 10 °C 余量；**超出即为料号工作温度范围外运行，属硬不通过**。80 °C 上限有两个独立来源：产品参数页 Operating/Mating Temperature 字段，以及选型系统后端 `Temperature` 字段对本料号与同档 3 款 1.0 A 料号均为 `-40 ~ 80`）
-  - J2 插座表面**无孤立局部热点**（相对相邻区域高出 10 °C 以上的单点视为热点）
-  - 源端到端侧 3.3 V 压降 **≤ 80 mV**
-
-**Socket 3 规范超限说明（2026-09-29）**：PCI-SIG / NGFF《PCI Express M.2 Specification》
-Revision 1.0, 2013-11 §4.3 规定 Socket 3 单 Key 9 针支持 ≤ 2.5 A continuous，
-本项目设计预算 3.0 A 超出 20%。用户拍板维持 3.0 A，接受超出规范事实，
-依据是连接器实测能力大于规范保守值（PCI-SIG 规范本身按 0.5 A/pin × 9 pin = 4.5 A
-连接器能力定义针数）。**若首板实测 r_c < 18.32 mΩ，则必须限持续负载 ≤ 2.5 A。**
-- **失败处置**：出现局部热点或温升超标时，采用**分针分流治具**（9 根电源针各串接已知阻值的精密小电阻）逐针实测电流，定位偏载针并据此改板；本清单不预设治具已具备，也不预设本项会通过。
-- **状态**：整改⑫（端侧第二馈入）已落地 commit `3e5088f`，但**尚未通过实物验证**；首板实测结果未出前，不得据此宣称 J2 单针额定已获满足。本项仍是该不确定性的唯一裁决路径。**额外验收条件**：首板须实测 J2 触点电阻（或等效地测得端侧压降反推），若实测值 < 18.32 mΩ，则 §8.3.1 的收益区间不覆盖该工况，整改不成立，需回到 §8.3 失败处置。
-
-### 8.4 ④ CIN/COUT 壳温与容量漂移
-
-- **为什么要测这一项**：L1 于 2026-09-29 由 `CKST0603-10uH/M` 同封装换为 `CKST0603-3.3uH/M`（Isat `5.0 → 9.5 A`，闭合第九轮审计 R9-② 的饱和裕量缺口），代价是电感电流纹波由 `0.70 A` 增至 `2.13 A`（3×），输出侧 COUT1/COUT2 每颗纹波电流由 `0.102 A` 增至 `0.308 A`（3×，按三角波 `ΔI_L/(2√3·n)` 均分）；输入侧 CIN1/CIN2 每颗由 `0.672 A` 增至 `0.689 A`（+2.5 %，主项与 L 无关）。**厂商 datasheet 中不存在 MLCC 纹波电流额定值**（TDK `C2012X5R1C226KT000E`、CCTC `TCC1206X7R106K500HT` 全文零命中 `ripple`/`Irms`/`fatigue`/`sonication`），热余量按最坏 ESR 估算约 19 mW（非约束），真实失效机理是介质压电振动疲劳，**纸面无法判定，只能首板实测**。
-
-- **2026-09-30 再次换型（第十轮审计驱动）**：L1 由 `CKST0603-3.3uH/M` 换为 `CKST0605-6.8uH/M`（Isat `9.5 → 7.0 A`），闭合 R10-① 的限流余量缺口（ILpeak `4.07 → 3.52 A`，低于 min CL `3.8 A`）。焊盘几何与 CKST0603 完全相同，铜纹零改动；F.Fab 轮廓 `7.4 → 7.5 mm`（非生产层）。纹波电流由 `2.13 A` 降至 `1.04 A`，输出侧 COUT1/COUT2 每颗纹波电流由 `0.308 A` 降至 `0.149 A`，输入侧 CIN1/CIN2 每颗由 `0.689 A` 降至 `0.680 A`。MLCC 纹波疲劳风险较 3.3µH 降低，但仍需首板实测确认。
-- **须如实标注的存量条件**：CIN 的 `0.672 A` 基线是原 10 µH 选型就存在的条件、本项目此前从未验证过，**不是本次换型引入的新增风险**（本次仅增 17 mA）。审计不应把这笔账记到换感量头上。
-- **测量条件**：环境 25±5 °C；+12 V 输入；持续 3 A 负载至四颗 MLCC 壳温稳定；先记 T0 容量，连续满载 30 min 后复测。
-- **仪表**：非接触红外测温仪（壳温）+ LCR 表（容量，1 kHz）。
-- **判据**：CIN1/CIN2/COUT1/COUT2 每颗壳温 **≤ 65 °C**；30 min 满载后单颗有效容量漂移 **≤ 15 %**（相对 T0 值）。
-- **失败处置**：任一项超限 → 降额处理（加大封装 / 增加并联数量 / 分散布局以降低单颗纹波电流），重新首板验证。本清单不预设本项会通过。
-
-**边界条件（全清单通用）：**
-
-- 首板实物未到手，全部为纸上判据，未实测前不得宣称通过。
-- 声明 04 第 2 条「余量充足」的收紧口径见 `../../announce/04-power-budget.md`；本节所有判据未闭合前，该口径保持收紧态。
+### 3.4 `CIN` / `COUT` Case Temp & Capacitance Drift
+- **Context**: `L1 = 6.8 µH` (`CKST0605-6.8uH/M`, `Isat = 7.0 A`, `ILpeak = 3.52 A`) yields `1.04 A` inductor ripple (`0.149 A/cap` on `COUT1/COUT2`, `0.680 A/cap` on `CIN1/CIN2`). MLCC datasheets omit ripple-fatigue ratings, so bench verification is required.
+- **Condition**: `25 ± 5 °C` ambient, `+12 V` input, `3 A` load for `30 min`; measure `1 kHz` LCR capacitance before (`T0`) and after.
+- **Pass**: Each of `CIN1/CIN2/COUT1/COUT2` case temp `<= 65 °C`; capacitance drift `<= 15%` from `T0`.
+- **Fail Action**: Derate via larger package, additional parallel caps, or spread layout.

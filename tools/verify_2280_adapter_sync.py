@@ -155,8 +155,8 @@ for c in h45:
 print("== 3. DESIGN.md (current installation requirement) ==")
 if DOC.is_file():
     lines = DOC.read_text(encoding="utf-8").splitlines()
-    check(any("2280 固定中心" in line and "(105.10,14)" in line
-              and "(85.10,14)" in line for line in lines),
+    check(any(("2280 mounting center" in line or "2280 固定中心" in line)
+              and "(105.10,14)" in line and "(85.10,14)" in line for line in lines),
           "current installation requirement states both mounting centres",
           "current installation requirement lacks the expected mounting centres")
 else:

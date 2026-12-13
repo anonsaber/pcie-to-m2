@@ -1,8 +1,8 @@
-# 嘉立创国内 SMT 元件目录复核
+# JLCPCB Domestic SMT Catalog Evidence
 
-2026-11-06 使用 Neo 逐页读取国内 SMT 详情页，以下记录页面展示的厂家型号、商品编号和商品封装；不表示库存、贴装预览、焊盘几何或实物性能已获保证，下单时须重新核对。项目封装与器件机械图纸的对照另行验证。
+Verified against `jlc-smt.com` domestic part detail pages (`2026-11-06`, re-verified `2026-12-12` on live BOM portal: 14/14 C-numbers and 21/21 Top refs system-matched). Catalog listing does not guarantee stock or physical pad fit; always re-verify at order time.
 
-| 商品编号 | 厂家 | 厂家型号 | 页面商品封装 | 国内详情页 |
+| LCSC # | Manufacturer | MPN | Catalog Package | Domestic Detail URL |
 | --- | --- | --- | --- | --- |
 | C601195 | UMaxconn | 91302-42-067RDM | SMD,P=0.5mm | https://www.jlc-smt.com/lcsc/detail/C601195.html |
 | C259730 | RICHTEK | RT8296AHZSP | SOP-8-EP | https://www.jlc-smt.com/lcsc/detail/C259730.html |
@@ -17,4 +17,4 @@
 | C25803 | UNI-ROYAL | 0603WAF1003T5E | 0603 | https://www.jlc-smt.com/lcsc/detail/C25803.html |
 | C4190 | UNI-ROYAL | 0603WAF2201T5E | 0603 | https://www.jlc-smt.com/lcsc/detail/C4190.html |
 | C23162 | UNI-ROYAL | 0603WAF4701T5E | 0603 | https://www.jlc-smt.com/lcsc/detail/C23162.html |
-| C84267 | 国星光电 | NCD0603G1 | 0603 | https://www.jlc-smt.com/lcsc/detail/C84267.html |
+| C84267 | NationStar | NCD0603G1 | 0603 | https://www.jlc-smt.com/lcsc/detail/C84267.html |

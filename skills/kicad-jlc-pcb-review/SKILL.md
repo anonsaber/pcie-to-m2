@@ -53,7 +53,7 @@ Verify manufacturing outputs against the live JLCPCB order page:
 
 - Confirm 1-to-1 parity across schematic, PCB, BOM, and CPL (designator, value, footprint, LCSC C-number, layer, rotation).
 - Upload pure CAM archives (Gerber + separated PTH/NPTH drills + job file only; no CAD/docs/BOM) for online PCB/SMT DFM and archive task IDs, ZIP SHA-256 hashes, and top/bottom 2D screenshots.
-- On the order page, explicitly verify and lock: layer count, board thickness, copper weights, stackup ID, impedance tolerance tier, surface finish, gold-finger bevel setting, L1-L4 layer order mapping, and production-file confirmation (`确认生产稿`) whenever custom panel features or remarks are required.
+- On the order page, explicitly verify and lock: layer count, board thickness, copper weights, stackup ID, impedance tolerance tier, surface finish, gold-finger bevel setting, L1-L4 layer order mapping, and manual CAM production-proof confirmation whenever custom panel features or remarks are required.
 - For SMT orders, classify parts into Basic vs. Extended library, record feeder-change fees, and confirm pin-1 alignment and paste overlay on the CPL preview page (especially fine-pitch connectors, polarized LEDs, and exposed-pad ICs).
 
 ### Step 5: Staged Documentation and Release Gate
