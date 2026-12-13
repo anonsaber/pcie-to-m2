@@ -98,15 +98,15 @@ J2_NETS = {
 }
 
 DOCUMENTED_ROWS = (
-    "| PCIe 通道 0 主机 TX | B14 / B15 | `PET0_P` / `PET0_N` | 49 / 47 |",
-    "| PCIe 通道 0 主机 RX | A16 / A17 | `PER0_P` / `PER0_N` | 43 / 41 |",
-    "| PCIe 通道 1 主机 TX | B19 / B20 | `PET1_P` / `PET1_N` | 37 / 35 |",
-    "| PCIe 通道 1 主机 RX | A21 / A22 | `PER1_P` / `PER1_N` | 31 / 29 |",
-    "| PCIe 通道 2 主机 TX | B23 / B24 | `PET2_P` / `PET2_N` | 25 / 23 |",
-    "| PCIe 通道 2 主机 RX | A25 / A26 | `PER2_P` / `PER2_N` | 19 / 17 |",
-    "| PCIe 通道 3 主机 TX | B27 / B28 | `PET3_P` / `PET3_N` | 13 / 11 |",
-    "| PCIe 通道 3 主机 RX | A29 / A30 | `PER3_P` / `PER3_N` | 7 / 5 |",
-    "| 参考时钟 | A13 / A14 | `REFCLK_P` / `REFCLK_N` | 55 / 53 |",
+    "| PCIe Lane 0 Host TX | B14 / B15 | `PET0_P` / `PET0_N` | 49 / 47 |",
+    "| PCIe Lane 0 Host RX | A16 / A17 | `PER0_P` / `PER0_N` | 43 / 41 |",
+    "| PCIe Lane 1 Host TX | B19 / B20 | `PET1_P` / `PET1_N` | 37 / 35 |",
+    "| PCIe Lane 1 Host RX | A21 / A22 | `PER1_P` / `PER1_N` | 31 / 29 |",
+    "| PCIe Lane 2 Host TX | B23 / B24 | `PET2_P` / `PET2_N` | 25 / 23 |",
+    "| PCIe Lane 2 Host RX | A25 / A26 | `PER2_P` / `PER2_N` | 19 / 17 |",
+    "| PCIe Lane 3 Host TX | B27 / B28 | `PET3_P` / `PET3_N` | 13 / 11 |",
+    "| PCIe Lane 3 Host RX | A29 / A30 | `PER3_P` / `PER3_N` | 7 / 5 |",
+    "| Reference Clock | A13 / A14 | `REFCLK_P` / `REFCLK_N` | 55 / 53 |",
 )
 
 

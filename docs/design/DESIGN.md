@@ -19,6 +19,20 @@
 ## 3. Stackup & High-Speed Differential Pairs
 - **Stackup**: JLCPCB `JLC04161H-3313` 4-layer FR-4 (`F.Cu` 1 oz / `In1.Cu` GND 0.5 oz / `In2.Cu` GND 0.5 oz / `B.Cu` 1 oz).
 - **Impedance**: Nominal `85 Ω` differential (`0.1575 mm` width / `0.1524 mm` gap), JLCPCB free `+/-20%` order tier.
+- **Canonical High-Speed Pin Map (`J1` PCIe Edge ↔ `J2` M.2 M-Key, audited by `tools/audit_external_pinmap.py`)**:
+
+| Signal | J1 Pins | Net Pair | J2 Pins |
+| --- | --- | --- | --- |
+| PCIe Lane 0 Host TX | B14 / B15 | `PET0_P` / `PET0_N` | 49 / 47 |
+| PCIe Lane 0 Host RX | A16 / A17 | `PER0_P` / `PER0_N` | 43 / 41 |
+| PCIe Lane 1 Host TX | B19 / B20 | `PET1_P` / `PET1_N` | 37 / 35 |
+| PCIe Lane 1 Host RX | A21 / A22 | `PER1_P` / `PER1_N` | 31 / 29 |
+| PCIe Lane 2 Host TX | B23 / B24 | `PET2_P` / `PET2_N` | 25 / 23 |
+| PCIe Lane 2 Host RX | A25 / A26 | `PER2_P` / `PER2_N` | 19 / 17 |
+| PCIe Lane 3 Host TX | B27 / B28 | `PET3_P` / `PET3_N` | 13 / 11 |
+| PCIe Lane 3 Host RX | A29 / A30 | `PER3_P` / `PER3_N` | 7 / 5 |
+| Reference Clock | A13 / A14 | `REFCLK_P` / `REFCLK_N` | 55 / 53 |
+
 - **Locked Intra-Pair P/N Skew** (verified against `tools/audit_high_speed_lengths.py` by `tools/audit_document_drift.py`, tolerance `±0.0010 mm`):
 
 **P/N Skew**: REFCLK `0.000008 mm`, PET0 `0.000004 mm`, PET1 `0.000004 mm`, PET2 `0.000003 mm`, PET3 `0.000001 mm`, PER0 `0.000001 mm`, PER1 `0.000003 mm`, PER2 `0.000006 mm`, PER3 `0.000001 mm`, Max `0.000008 mm`.
