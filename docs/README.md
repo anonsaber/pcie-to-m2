@@ -8,7 +8,7 @@
 
 ---
 
-## 1. 当前活跃文档（17 个文件）
+## 1. 当前活跃文档（18 个文件）
 
 ### 根目录
 
@@ -20,6 +20,7 @@
 | `REFERENCE_MATRIX.md` | 外部标准、数据手册、连接器、器件和制造资料的参考矩阵。 |
 | `REFERENCE_CONNECTOR.md` | **连接器取证汇总**：H3 2260 挂载、J2 land pattern、PEDET 方向、J2 库修复。 |
 | `REFERENCE_SCHEMATIC.md` | **原理图一致性取证汇总**：parity 修复（170→0）、独立审查报告对照。 |
+| `PRE_TWEAK_AUDIT_2026-12-13.md` | **微调前静态审计与真 KiCad 10 CI 核验**：`kicad-tools` + `kicad-happy` 清扫式 P0/P1/P2 清单与 GitHub Actions KiCad 10.0.6 实测结果。 |
 
 ### design/
 
@@ -98,6 +99,7 @@ docs/
 ├── REFERENCE_MATRIX.md    ← 外部参考矩阵
 ├── REFERENCE_CONNECTOR.md ← 连接器取证汇总
 ├── REFERENCE_SCHEMATIC.md ← 原理图一致性取证汇总
+├── PRE_TWEAK_AUDIT_2026-12-13.md ← 微调前静态审计与 KiCad 10 CI 核验
 ├── design/
 │   └── DESIGN.md
 ├── production/

@@ -48,3 +48,20 @@
 - **`fiducials_missing` (`FD-001`)**: Single-board file intentionally omits fiducials; Route A top-edge panel (`tools/generate_panel.py`) supplies 3 asymmetric global fiducials (`FID1–FID3`).
 - **`DC-002` (No decoupling cap within 10 mm of `U1`)**: False positive — `CIN1 (3.4, 18.0)` sits `5.6 mm` from `U1 (7.7, 14.4)`.
 - **`SS-001` (Missing MPN field)**: Repo tracks parts via LCSC C-numbers (`bom/jlc_bom.csv`) rather than generic MPN fields; 21/21 designators verified matched on JLCPCB BOM portal (`2026-12-12`).
+
+---
+
+## Real KiCad 10.0.6 CI Verification (2026-12-13)
+
+Executed automatically on GitHub Actions using official `kicad/kicad:10.0.6-full`:
+
+- **`KiCad review` (`Cameronrlewis/kicad-review@v1`, Run `49062614598`, `28873f1 → 3091b94`)**:
+  - `ERC`: **PASS** (`0` errors, `0` warnings)
+  - `DRC`: **PASS** (`0` errors, `4` baseline warnings, `0` new)
+  - `Schematic/board parity`: **PASS** (`0` errors, `0` warnings)
+  - `BOM fields`: **PASS** (`0` errors, `0` warnings)
+  - `Release package`: **PASS** (`0` errors, `1` warning, `0` new)
+  - Offline interactive HTML report artifact: `kicad-review-28873f1-3091b94-pass.html`
+- **`Repo Gates & KiCad 10 Panel Build` (Run `49061553214`, `main` @ `774c7df`)**:
+  - All 8 repository gates (`audit_announce_*`, `audit_manufacturing_claims.py`, `audit_document_drift.py`, `audit_documented_bom.py`, `verify_schematic_pcb_parity.py`, `verify_export_ready.py`) **PASS**.
+  - `tools/generate_panel.py` + `tools/verify_panel_outline.py` **PASS** (`19` routing-slot/strip edges + `10` panel footprints: `4` tooling, `3` fiducials, `3` mousebite tabs), artifact `panel-top-edge-kicad10-774c7dfa...` uploaded.
