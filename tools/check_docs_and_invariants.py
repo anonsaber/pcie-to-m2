@@ -10,8 +10,11 @@ Enforces Bucket-2 mechanical rules so they never drift into prose-only hopes:
   5. PCIe_to_M2.kicad_pro netclass clearances >= 0.102 mm (JLCPCB 4-layer floor).
   6. tools/generate_panel.py FIN_HARD_LIMIT <= 38.5 and SAW_Y < 0 (top-edge only).
   7. kicad-review.toml [checks] keys strictly match Cameronrlewis/kicad-review@v1.
-  8. .github/workflows/repo-gates-kicad10.yml Docker UID/HOME + xvfb-run guard.
-  9. docs/design/DESIGN.md P/N Skew block parses all 9 high-speed pairs cleanly.
+  8. .github/workflows/repo-gates-kicad10.yml Docker UID/HOME guard, no xvfb-run
+     (absent in kicad/kicad:10.0.6-full), and no unconditional top-level wx.App(
+     in tools/verify_lib_footprint_equivalence.py.
+  9. docs/design/DESIGN.md P/N Skew block parses all 9 high-speed pairs cleanly
+     and carries all 9 canonical pin-map rows from audit_external_pinmap.py.
  10. docs/production/HAND_ASSEMBLY_MANUAL.md 21 fitted refs & C-numbers match
      tools/generate_hand_assembly_drawings.py::EXPECTED_CNUMS.
 """
@@ -207,27 +210,51 @@ def check_kicad_review_toml(findings: list[str]) -> int:
 def check_ci_workflow_invariants(findings: list[str]) -> int:
     wf_path = ROOT / ".github" / "workflows" / "repo-gates-kicad10.yml"
     text = wf_path.read_text(encoding="utf-8")
-    checks = 3
+    checks = 4
     if '-u "$(id -u):$(id -g)"' not in text:
         findings.append("repo-gates-kicad10.yml: docker run missing -u \"$(id -u):$(id -g)\"")
     if "-e HOME=/tmp" not in text:
         findings.append("repo-gates-kicad10.yml: docker run missing -e HOME=/tmp")
-    if "xvfb-run -a python3 tools/package_gerber_preview.py --panel" not in text:
-        findings.append("repo-gates-kicad10.yml: package_gerber_preview.py --panel must run under xvfb-run -a")
+    if "xvfb-run" in text:
+        findings.append("repo-gates-kicad10.yml: xvfb-run is absent in kicad/kicad:10.0.6-full; guard wx.App in Python instead")
+    vlib = ROOT / "tools" / "verify_lib_footprint_equivalence.py"
+    vlib_tree = ast.parse(vlib.read_text(encoding="utf-8"), filename=str(vlib))
+    for node in vlib_tree.body:
+        if isinstance(node, (ast.Assign, ast.Expr)) and "wx.App(" in ast.unparse(node):
+            findings.append("tools/verify_lib_footprint_equivalence.py: unconditional top-level wx.App() crashes headless Linux Docker")
     return checks
 
 
-def check_design_skew_parseable(findings: list[str]) -> int:
+def check_design_skew_and_pinmap(findings: list[str]) -> int:
     sys.path.insert(0, str(ROOT / "tools"))
     import audit_document_drift as drift
 
     design = ROOT / "docs" / "design" / "DESIGN.md"
+    design_text = design.read_text(encoding="utf-8")
     parsed = drift.parse_layout_md_skews(design)
+    checks = 1
     if not parsed or len(parsed) != len(drift.PAIRS):
         findings.append(
             f"docs/design/DESIGN.md: parse_layout_md_skews extracted {0 if not parsed else len(parsed)}/{len(drift.PAIRS)} pairs"
         )
-    return 1
+
+    pinmap_src = (ROOT / "tools" / "audit_external_pinmap.py").read_text(encoding="utf-8")
+    tree = ast.parse(pinmap_src)
+    doc_rows: tuple[str, ...] | None = None
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            if node.targets[0].id == "DOCUMENTED_ROWS":
+                doc_rows = ast.literal_eval(node.value)
+                break
+    checks += 1
+    if not doc_rows:
+        findings.append("tools/audit_external_pinmap.py: DOCUMENTED_ROWS not found")
+    else:
+        for row in doc_rows:
+            checks += 1
+            if row not in design_text:
+                findings.append(f"docs/design/DESIGN.md: missing canonical pin-map row: {row}")
+    return checks
 
 
 def check_hand_assembly_table(findings: list[str]) -> int:
@@ -264,7 +291,7 @@ def main() -> int:
     checks += check_panel_invariants(findings)
     checks += check_kicad_review_toml(findings)
     checks += check_ci_workflow_invariants(findings)
-    checks += check_design_skew_parseable(findings)
+    checks += check_design_skew_and_pinmap(findings)
     checks += check_hand_assembly_table(findings)
 
     if findings:
