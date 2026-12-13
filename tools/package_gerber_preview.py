@@ -163,6 +163,12 @@ def verify_no_copper_in_process_strip(gerbers: Path, strip_mm: float) -> dict:
     layers: dict[str, tuple[str, float, float]] = {}
     unparseable: list[str] = []
 
+    # Intentional F.Cu optical fiducials (FID1-FID3, TOP_EDGE_PANEL_PLAN.md §2/§4)
+    # KiCad (12.0, -27.0), (87.3, -27.0), (12.0, -5.0) -> Gerber Y = -KiCad_Y.
+    allowed_fcu_fiducials = ((12.0, 27.0), (87.3, 27.0), (12.0, 5.0))
+    fiducial_tol_mm = 0.05
+    matched_fiducials: set[tuple[float, float]] = set()
+
     for gbr in sorted(gerbers.glob("*.gbr")):
         text = gbr.read_text(encoding="latin-1")
         lines = text.splitlines()
@@ -175,7 +181,24 @@ def verify_no_copper_in_process_strip(gerbers: Path, strip_mm: float) -> dict:
         if div is None or not coords:
             unparseable.append(f"{gbr.name} ({kind or 'unclassified'})")
             continue
-        layers[gbr.name] = (kind, max(c[1] for c in coords) / div, min(c[1] for c in coords) / div)
+        is_fcu = kind == "copper" and ("F_Cu" in gbr.name or "L1,Top" in header)
+        if is_fcu:
+            filtered_y = []
+            for x_raw, y_raw in coords:
+                x_mm, y_mm = x_raw / div, y_raw / div
+                if y_mm > COPPER_YMAX_TOLERANCE_MM:
+                    hit = next(
+                        (fc for fc in allowed_fcu_fiducials
+                         if abs(x_mm - fc[0]) <= fiducial_tol_mm and abs(y_mm - fc[1]) <= fiducial_tol_mm),
+                        None,
+                    )
+                    if hit is not None:
+                        matched_fiducials.add(hit)
+                        continue
+                filtered_y.append(y_mm)
+            layers[gbr.name] = (kind, max(filtered_y) if filtered_y else float("-inf"), min(c[1] for c in coords) / div)
+        else:
+            layers[gbr.name] = (kind, max(c[1] for c in coords) / div, min(c[1] for c in coords) / div)
 
     if not layers:
         raise SystemExit(
@@ -220,6 +243,7 @@ def verify_no_copper_in_process_strip(gerbers: Path, strip_mm: float) -> dict:
         "edge_cuts_y_max_mm": round(edge_ymax, 6),
         "process_edge_strip_mm": strip_mm,
         "layers_classified": {n: k for n, (k, _, _) in sorted(layers.items())},
+        "matched_fcu_fiducials_gerber_mm": sorted(list(p) for p in matched_fiducials),
         "unparseable_files": unparseable,
     }
 

@@ -1,4 +1,4 @@
-# Repository-specific quality gates + Route A top-edge panel generation on official KiCad 10.0.6 image.
+# Repository-specific quality gates + Route A top-edge panel generation & JLCPCB ZIP packaging on official KiCad 10.0.6 image.
 name: Repo Gates & KiCad 10 Panel Build
 
 on:
@@ -57,9 +57,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Run KiCad 10 audits and Route A panel export inside Docker
+      - name: Run KiCad 10 audits, Route A panel build, and JLCPCB ZIP packaging inside Docker
         run: |
-          docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/w" -w /w "$KICAD_IMAGE" bash -euo pipefail -c '
+          BUILD_DATE=$(date -u +%Y-%m-%d)
+          docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -e BUILD_DATE="$BUILD_DATE" -v "$PWD:/w" -w /w "$KICAD_IMAGE" bash -euo pipefail -c '
             echo "=== KiCad 10 Runtime ==="
             kicad-cli --version
             python3 -c "import pcbnew; print(\"pcbnew:\", pcbnew.Version())"
@@ -72,12 +73,25 @@ jobs:
 
             echo "=== Route A Top-Edge Panel Build & Verify ==="
             python3 tools/generate_panel.py
+
+            echo "=== Route A JLCPCB Upload ZIP Packaging ==="
+            xvfb-run -a python3 tools/package_gerber_preview.py --panel --date "$BUILD_DATE"
           '
 
-      - name: Upload Route A panel artifacts (Gerbers + Drill + panel.kicad_pcb)
+      - name: Upload Route A panel raw files (Gerbers + Drill + panel.kicad_pcb)
         uses: actions/upload-artifact@v4
         with:
           name: panel-top-edge-kicad10-${{ github.sha }}
           path: fabrication/panel_top_edge/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload JLCPCB-ready Route A upload bundle (ZIPs + SHA256SUMS + BOM/CPL)
+        uses: actions/upload-artifact@v4
+        with:
+          name: jlc-route-a-upload-bundle-${{ github.sha }}
+          path: |
+            fabrication/jlcdfm_preview_*_panel/
+            bom/jlc_preview_current/
           if-no-files-found: error
           retention-days: 30
