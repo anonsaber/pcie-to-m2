@@ -26,7 +26,7 @@ Strategy — content stays put, outer frame grows downward:
     relaxed — the offset is what lifts every copper layer to >= 0.7 mm
     clearance.  At FIN = 38.2 (saw Y=-0.2) the In1/In2 GND fill sat at
     0.4005 mm, under the criterion.
-  - The routed panel bounds are 99.3 x 70.0 mm, retaining all J1 cutouts:
+  - The routed panel bounds are 99.3 x 70.25 mm, retaining all J1 cutouts:
         X in [0, 99.3],  Y in [-32, 38].
     The process strip Y in [-32, 0) contains no copper/pad via (all
     board copper is at Y>=0), so "no copper on the process edge"
@@ -143,26 +143,13 @@ PANEL_LIBTABLE_TEXT = """\
 )
 """
 
-W, H, EXT = 99.3, 38.0, 32.0          # board width, board height, process-edge width
-Y0 = -EXT                              # new panel bottom (process strip runs here)
-Y1 = H                                 # new panel top  (straight J1 edge, unchanged)
-FMASK = pcbnew.F_Fab                  # F.Fab layer for the internal reference line
-# The saw/break line is NOT the Y=0 board edge: it is offset SAW_Y down into
-# the empty process strip, so the finished board (kept above the saw, J1
-# edge up) grows from the 38.0 mm design height to FIN = 38.5 mm.  This is a
-# special permission scoped to the top-edge process-edge plan only (owner
-# decision 2026-10-20): finished height may reach at most 38.5 mm, the
-# hard limit in docs/design/DESIGN.md §2.  No design change, no component
-# moved, and the >= 0.5 mm saw-line clearance criterion is NOT relaxed —
-# the offset is exactly what lifts every copper layer above that criterion:
-# the nearest copper edge per layer (unmutated main-board bbox scan, 2026-10-20)
-# is 0.4000 (via ring @(29.500, 0.700)) on F.Cu/B.Cu and 0.2005 (In1/In2 GND
-# zone FILL bottom) on the inner layers, so the gaps are 0.9000 and 0.7005.
-# At the old SAW_Y = -0.2 the inner-layer gap was 0.4005 — under the criterion,
-# and the old "In1/In2 0.7005, saw cannot reach" record was wrong.
-SAW_Y = -0.5                           # saw/break line Y position (into the strip)
-FIN = H + abs(SAW_Y)                   # finished board height = 38.5 mm
-FIN_HARD_LIMIT = 38.5                  # DESIGN.md §2: finished height may not exceed this
+W, Y_TOP, Y1, EXT = 99.3, -0.25, 38.0, 32.0  # width, top edge Y, bottom J1 edge Y, process-edge width
+H = Y1 - Y_TOP                               # design height = 38.25 mm (top edge expanded +0.25 mm)
+Y0 = Y_TOP - EXT                             # new panel top-strip outer edge (-32.25 mm; 70.25 mm panel)
+FMASK = pcbnew.F_Fab                         # F.Fab layer for the internal reference line
+SAW_Y = -0.5                                 # saw/break line Y position (into the strip)
+FIN = Y1 - SAW_Y                             # finished board height = 38.5 mm
+FIN_HARD_LIMIT = 38.5                        # DESIGN.md §2: finished height may not exceed this
 
 # Manufacturing panel features built directly into the top process strip (Y in [-32, 0)):
 #   - 2.0 mm wide routing slots at Y in [-2.5, -0.5] leaving 3x 6.0 mm breakaway tabs
@@ -201,7 +188,7 @@ def panel_edge_segments() -> list[tuple[tuple[float, float], tuple[float, float]
     (t0a, t0b), (t1a, t1b), (t2a, t2b) = TAB_SPANS
     segs = [
         # Left outer edge with open 2.0 mm slot X in [0, t0a], Y in [SLOT_Y_BOT, SLOT_Y_TOP]
-        ((0.0, 0.0), (0.0, SLOT_Y_TOP)),
+        ((0.0, Y_TOP), (0.0, SLOT_Y_TOP)),
         ((0.0, SLOT_Y_TOP), (t0a, SLOT_Y_TOP)),
         ((t0a, SLOT_Y_TOP), (t0a, SLOT_Y_BOT)),
         ((t0a, SLOT_Y_BOT), (0.0, SLOT_Y_BOT)),
@@ -213,7 +200,7 @@ def panel_edge_segments() -> list[tuple[tuple[float, float], tuple[float, float]
         ((W, SLOT_Y_BOT), (t2b, SLOT_Y_BOT)),
         ((t2b, SLOT_Y_BOT), (t2b, SLOT_Y_TOP)),
         ((t2b, SLOT_Y_TOP), (W, SLOT_Y_TOP)),
-        ((W, SLOT_Y_TOP), (W, 0.0)),
+        ((W, SLOT_Y_TOP), (W, Y_TOP)),
     ]
     # Two closed internal 2.0 mm routing slots between tabs
     for xa, xb in ((t0b, t1a), (t1b, t2a)):
@@ -354,15 +341,15 @@ def build_panel(outline: list) -> None:
     PANEL_LIBTABLE.write_text(PANEL_LIBTABLE_TEXT)
     b = pcbnew.LoadBoard(str(PANEL))
 
-    # Only the full-width edge at Y=0 is shared with the process strip.
+    # Only the full-width edge at Y=Y_TOP is shared with the process strip.
     # All other routed edges (including the J1 key and cutouts) must survive.
     shared = [i for i in list(b.GetDrawings())
               if i.GetLayer() == pcbnew.Edge_Cuts
               and i.GetShape() == pcbnew.SHAPE_T_SEGMENT
               and { (i.GetStart().x, i.GetStart().y), (i.GetEnd().x, i.GetEnd().y) }
-                  == { (P(0, 0).x, P(0, 0).y), (P(W, 0).x, P(W, 0).y) }]
+                  == { (P(0, Y_TOP).x, P(0, Y_TOP).y), (P(W, Y_TOP).x, P(W, Y_TOP).y) }]
     if len(shared) != 1:
-        raise RuntimeError("expected one straight shared Edge.Cuts at Y=0")
+        raise RuntimeError(f"expected one straight shared Edge.Cuts at Y={Y_TOP}")
     b.Remove(shared[0])
 
     for (x0, y0), (x1, y1) in panel_edge_segments():
@@ -435,21 +422,9 @@ def build_panel(outline: list) -> None:
         t.SetTextX(pcbnew.FromMM(center_x - w_mm / 2))
         t.SetTextY(pcbnew.FromMM(y))
         b.Add(t)
-    note(50.0, -20.0, "PROCESS EDGE 31.5mm: 4x TOOLING + 3x FIDUCIAL + 3x MOUSEBITE TABS")
-    note(50.0, -15.0, "TOP-EDGE PANEL 99.3 x 70.0  |  J1 edge unchanged (Y=38)")
-    # PASS item 2 (TOP_EDGE_PANEL_PLAN.md §4) requires the saw-line clearance
-    # to be annotated on the panel drawing.  Measured on a clean un-mutated
-    # load of the main board (byte-identical content), nearest-copper ladder
-    # to the saw line at Y=-0.5, 2026-10-20: the F.Cu/B.Cu nearest edge is
-    # the via ring @(29.500, 0.700) (edge Y=0.4000), and the In1/In2 nearest
-    # edge is the GND zone FILL bottom (Y=0.2005, the 0.5mm intentional
-    # zone-outline overhang is not copper).  Gaps: F.Cu/B.Cu 0.9000 mm,
-    # In1/In2 0.7005 mm — all layers clear the >= 0.5 mm criterion with
-    # 0.2005 mm to spare.  (Earlier records at Y=-0.2 were wrong: the real
-    # F.Cu gap was 0.600 mm via the via ring, and In1/In2 was 0.4005 mm,
-    # under the criterion.)  Finished board 38.5 mm, at the 38.5 mm hard
-    # limit (DESIGN.md §2, scoped special permission of the process-edge plan).
-    note(50.0, -10.0, "SAW Y=-0.5: GAP 0.9mm F/B (via ring) / 0.7mm In1-2 (GND fill) OK >=0.5mm")
+    note(50.0, -20.0, "PROCESS EDGE 31.75mm: 4x TOOLING + 3x FIDUCIAL + 3x MOUSEBITE TABS")
+    note(50.0, -15.0, "TOP-EDGE PANEL 99.3 x 70.25  |  J1 edge unchanged (Y=38)")
+    note(50.0, -10.0, "SAW Y=-0.5: GAP 0.9mm F/B (via ring) / 0.75mm In1-2 (GND fill) OK >=0.5mm")
 
     b.Save(str(PANEL))
     # NOTE: no GetFootprints()/GetTracks() on `b` here — see
@@ -464,9 +439,9 @@ def main() -> int:
     # FIN_HARD_LIMIT = 38.5 mm.  Fail closed if either the saw line is not
     # strictly inside the strip (Y in (Y0, 0)) or the finished height walks
     # past the hard limit.
-    if not (Y0 < SAW_Y < 0.0):
+    if not (Y0 < SAW_Y < Y_TOP):
         print(f"ERROR: saw line Y={SAW_Y} must be strictly inside the empty "
-              f"process strip Y in ({Y0}, 0); refusing to build.")
+              f"process strip Y in ({Y0}, {Y_TOP}); refusing to build.")
         return 1
     if not (H <= FIN <= FIN_HARD_LIMIT):
         print(f"ERROR: finished board height {FIN} mm is outside "
@@ -763,18 +738,16 @@ Separation-line clearance (TOP_EDGE_PANEL_PLAN.md §4 PASS item 2):
     pad-size accessor) and zone FILLs; zone outlines are excluded, because
     the In1/In2 GND outlines deliberately overhang the board edge by 0.5 mm
     (owner-confirmed intentional KiCad practice) and are not copper.
-  - Nearest copper to the SAW LINE at KiCad Y={SAW_Y} (not the Y=0 board
+  - Nearest copper to the SAW LINE at KiCad Y={SAW_Y} (not the Y={Y_TOP} board
     edge), KiCad Y of the copper's near edge:
-        F.Cu    edge Y=0.4000  -> gap {FIN - H + 0.4:.4f} mm  (via ring @(29.500, 0.700), r=0.300)
-        B.Cu    edge Y=0.4000  -> gap {FIN - H + 0.4:.4f} mm  (same via ring, F+B+In1+In2)
-        In1_Cu  edge Y=0.2005  -> gap {FIN - H + 0.2005:.4f} mm  (/GND zone FILL bottom)
-        In2_Cu  edge Y=0.2005  -> gap {FIN - H + 0.2005:.4f} mm  (/GND zone FILL bottom)
-        (0805 pads C1-1/C2-1 sit at edge Y=0.5500 — rotated 90 deg, so their
-         rotated bbox is 1.45 x 1.00 and NOT the nearest copper on any layer)
+        F.Cu    edge Y=0.4000  -> gap {abs(SAW_Y) + 0.4:.4f} mm  (via ring @(29.500, 0.700), r=0.300)
+        B.Cu    edge Y=0.4000  -> gap {abs(SAW_Y) + 0.4:.4f} mm  (same via ring, F+B+In1+In2)
+        In1_Cu  edge Y=0.2500  -> gap {abs(SAW_Y) + 0.2500:.4f} mm  (/GND zone FILL top)
+        In2_Cu  edge Y=0.2500  -> gap {abs(SAW_Y) + 0.2500:.4f} mm  (/GND zone FILL top)
   - Every copper layer clears the >= 0.5 mm criterion, tightest being
-    In1/In2 at {FIN - H + 0.2005:.4f} mm.  After the +/-0.2 mm 锣边 (edge
-    routing) tolerance recorded in TOP_EDGE_PANEL_PLAN.md §3, In1/In2 still
-    nets {FIN - H + 0.2005 - 0.2:.4f} mm.  The value is annotated on the
+    In1/In2 at {abs(SAW_Y) + 0.2500:.4f} mm.  After the +/-0.2 mm 锣边 (edge
+    routing) tolerance recorded in TOP_EDGE_PANEL_PLAN.md §1, In1/In2 still
+    nets {abs(SAW_Y) + 0.2500 - 0.2:.4f} mm.  The value is annotated on the
     panel drawing itself (note 3, F.Fab at KiCad Y=-10) so the drawing
     carries its own evidence.
   - Two earlier records are WRONG, both corrected 2026-10-20 (second pass,

@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MAIN = ROOT / "PCIe_to_M2.kicad_pcb"
 PANEL = ROOT / "fabrication/panel_top_edge/panel.kicad_pcb"
 
-W, Y0 = 99.3, -32.0
+W, Y_TOP, Y0 = 99.3, -0.25, -32.25
 SLOT_Y_TOP, SLOT_Y_BOT = -0.5, -2.5
 TAB_SPANS = ((12.0, 18.0), (46.65, 52.65), (81.3, 87.3))
 MOUSEBITE_Y = -0.60
@@ -55,7 +55,7 @@ def mm(x, y):
 def panel_edge_segments():
     (t0a, t0b), (t1a, t1b), (t2a, t2b) = TAB_SPANS
     segs = [
-        ((0.0, 0.0), (0.0, SLOT_Y_TOP)),
+        ((0.0, Y_TOP), (0.0, SLOT_Y_TOP)),
         ((0.0, SLOT_Y_TOP), (t0a, SLOT_Y_TOP)),
         ((t0a, SLOT_Y_TOP), (t0a, SLOT_Y_BOT)),
         ((t0a, SLOT_Y_BOT), (0.0, SLOT_Y_BOT)),
@@ -65,7 +65,7 @@ def panel_edge_segments():
         ((W, SLOT_Y_BOT), (t2b, SLOT_Y_BOT)),
         ((t2b, SLOT_Y_BOT), (t2b, SLOT_Y_TOP)),
         ((t2b, SLOT_Y_TOP), (W, SLOT_Y_TOP)),
-        ((W, SLOT_Y_TOP), (W, 0.0)),
+        ((W, SLOT_Y_TOP), (W, Y_TOP)),
     ]
     for xa, xb in ((t0b, t1a), (t1b, t2a)):
         segs.extend([
@@ -100,7 +100,7 @@ try:
         raise ValueError("cannot load main or panel board")
 
     expected = shapes(main_board)
-    shared = line(mm(0, 0), mm(99.3, 0))
+    shared = line(mm(0, Y_TOP), mm(99.3, Y_TOP))
     if expected[shared] != 1:
         raise ValueError("main board shared straight edge is not unique")
     del expected[shared]

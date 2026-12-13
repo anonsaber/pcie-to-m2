@@ -12,7 +12,7 @@ ensure_pcbnew()
 import pcbnew  # noqa: E402
 
 TOL = 0.002
-BOUNDS = (0.0, 0.0, 99.3, 38.0)
+BOUNDS = (0.0, -0.25, 99.3, 38.0)
 MECHANICAL_HOLE_REFS = {"H3", "H4", "H5", "H6", "H7"}
 HOLE_CONTRACT = {
     ("NPTH", 26.85, 4.0, 1.6), ("NPTH", 26.85, 24.0, 1.1),
@@ -166,7 +166,7 @@ def main():
     contract = {(kind, round(c[0], 2), round(c[1], 2), round(d, 2)) for kind, c, d in pcb_holes}
     if contract != HOLE_CONTRACT: raise RuntimeError(f"Unexpected mechanical-hole contract: {contract}")
     shapes, holes = Counter(i[0] for i in dxf_outline), Counter(i[0] for i in dxf_holes)
-    print(f"mechanical-sync: PASS; PCB<->DXF matched; lines={shapes['LINE']}; arcs={shapes['ARC']}; bounds=99.300 x 38.000 mm; PTH={holes['PTH']}; NPTH={holes['NPTH']}; closed=yes")
+    print(f"mechanical-sync: PASS; PCB<->DXF matched; lines={shapes['LINE']}; arcs={shapes['ARC']}; bounds=99.300 x 38.250 mm; PTH={holes['PTH']}; NPTH={holes['NPTH']}; closed=yes")
 
 
 if __name__ == "__main__": main()

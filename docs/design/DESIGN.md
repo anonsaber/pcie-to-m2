@@ -6,9 +6,9 @@
 - **Explicit Exclusions**: No USB, Bluetooth sideband, SMBus management, redriver/retimer, PCIe Gen4, or Gen5.
 
 ## 2. Mechanical Envelope & Holes
-- **Board outline**: `99.300 × 38.000 × 1.600 mm` (`Edge.Cuts` synced with `SPEC-PCIE-to-M.2.dxf`: 27 lines, 5 arcs, 5 mechanical holes).
-- **Finished-height hard limit (Route A panel only)**: `38.5 mm` (`38.0 mm` design + `0.5 mm` saw offset into empty top process strip).
-- **Coordinate convention**: Top-view `y=0` is the J1 gold-finger edge (`KiCad Y=38`, `Gerber Y=0`); top-view `y=38` is the M.2/J2 far edge (`KiCad Y=0`, `Gerber Y=-38`).
+- **Board outline**: `99.300 × 38.250 × 1.600 mm` (`Edge.Cuts` synced with `SPEC-PCIE-to-M.2.dxf`: 27 lines, 5 arcs, 5 mechanical holes; top edge expanded `+0.25 mm` to `KiCad Y=-0.25 mm`).
+- **Finished-height hard limit (Route A panel only)**: `38.5 mm` (`38.25 mm` design + `0.25 mm` saw offset into empty top process strip).
+- **Coordinate convention**: Top-view `y=0` is the J1 gold-finger edge (`KiCad Y=38`, `Gerber Y=0`); top-view `y=38.25` is the M.2/J2 far edge (`KiCad Y=-0.25`, `Gerber Y=-38.25`).
 - **M.2 2260 / 2280 mounting datum**: `2280 mounting center` at `(105.10,14)` via external adapter anchored to `H4`/`H5` (`x=92.00`), `20.00 mm` beyond the on-board 2260 standoff `H3` at `(85.10,14)`.
 - **PCB-only mechanical holes (`H3–H7`)**:
   - `H3`: M.2 2260 grounded standoff at `(85.10,14)` (`Custom:M2_2260_standoff_GND_H3`, Ø3.20 mm PTH)
@@ -35,7 +35,7 @@
 
 - **Locked Intra-Pair P/N Skew** (verified against `tools/audit_high_speed_lengths.py` by `tools/audit_document_drift.py`, tolerance `±0.0010 mm`):
 
-**P/N Skew**: REFCLK `0.000008 mm`, PET0 `0.000004 mm`, PET1 `0.000004 mm`, PET2 `0.000003 mm`, PET3 `0.000001 mm`, PER0 `0.000001 mm`, PER1 `0.000003 mm`, PER2 `0.000006 mm`, PER3 `0.000001 mm`, Max `0.000008 mm`.
+**P/N Skew**: REFCLK `0.000003 mm`, PET0 `0.000004 mm`, PET1 `0.000004 mm`, PET2 `0.000003 mm`, PET3 `0.000001 mm`, PER0 `0.000001 mm`, PER1 `0.000003 mm`, PER2 `0.000006 mm`, PER3 `0.000001 mm`, Max `0.000006 mm`.
 
 ## 4. Power Budget & Buck Stage (`RT8296AHZSP`)
 - **Input**: `12 V` PCIe slot (`CIN1`, `CIN2`: 2× `10 µF 50V X7R 1206`).

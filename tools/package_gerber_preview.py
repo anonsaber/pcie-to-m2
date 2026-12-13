@@ -28,7 +28,7 @@ packaging a board whose rule-check state changed.
 
 --panel mode (route A)
 ----------------------
-With --panel the source is the 99.3 x 70.0 mm top-edge panel from
+With --panel the source is the 99.3 x 70.25 mm top-edge panel from
 fabrication/panel_top_edge/, so the JLC DFM upload can carry the 32 mm process
 edge on the M.2/J2 side (docs/production/TOP_EDGE_PANEL_PLAN.md).
 
@@ -354,7 +354,7 @@ def main() -> None:
     parser.add_argument(
         "--panel", action="store_true",
         help=(
-            "Package the 99.3 x 70.0 mm top-edge panel "
+            "Package the 99.3 x 70.25 mm top-edge panel "
             "(fabrication/panel_top_edge/) instead of the bare main board, so "
             "the JLC DFM upload carries the 32 mm process edge. Drops "
             "--refill-zones/--save-board from the DRC gate and --check-zones "
@@ -539,7 +539,7 @@ def main() -> None:
             },
             "process_edge": (
                 {
-                    "board_outline_mm": "99.3 x 70.0",
+                    "board_outline_mm": "99.3 x 70.25",
                     "strip_width_mm": PROCESS_EDGE_STRIP_MM,
                     "strip_side": "M.2/J2 side, opposite the J1 gold fingers",
                     "copper_free_verified": True,
