@@ -206,11 +206,11 @@ PASS，也没有提交或付款。当前仍无法独立确认工厂最终切线�
   CPL 坐标与贴装预览页，本次未提交订单故未能完成订单侧图形化旋转/焊膏复核。
 - **方案 2 订单流程验证与撤回（当前无有效订单）**：2026-12-12 已验证保存 L1–L4 层序、开启`确认生产稿（确认2次，¥3.00，手动确认）`、选择“需要 SMT 贴片”并写入三条硬性备注后提交生成未付款 PCB 订单 `Y12`（¥281.16 不含运费）及关联 `jlc-smt.com/order`；因项目负责人保留微调可能，同日已将未付款订单 **`Y12` 取消**（状态：`已取消`）。后续恢复下单时需重新提交并上传 `bom/jlc_preview_current/PCIe_to_M2_current_jlc_cpl_preview.csv` 完成第 3 项与 CAM 生产稿确认。
 
-- **2026-12-13 拼板脚本升级（待本地 KiCad 10 重跑验证）**：已将顶部工艺边制造结构直接写入 `tools/generate_panel.py` 与 `tools/verify_panel_outline.py`（配套 3 个 `libraries/Custom.pretty/Panel_*.kicad_mod` 封装，均排除出 BOM/CPL）：
+- **2026-12-13 拼板脚本升级（已通过 GitHub Actions 真 KiCad 10.0.6 实测生成与校验）**：已将顶部工艺边制造结构直接写入 `tools/generate_panel.py` 与 `tools/verify_panel_outline.py`（配套 3 个 `libraries/Custom.pretty/Panel_*.kicad_mod` 封装，均排除出 BOM/CPL）：
   1. **4× Ø2.0 mm NPTH 工艺定位孔**（`TOOL1–TOOL4`）：`(5.0, -27.0)`、`(94.3, -27.0)`、`(5.0, -5.0)`、`(94.3, -5.0)`；
   2. **3× 非对称光学定位 MARK 点**（`FID1–FID3`，Ø1.0 mm `F.Cu` + Ø2.0 mm `F.Mask` 无锡膏，为本方案 §2/§4 唯一允许的工艺边 intentional 铜例外）：`(12.0, -27.0)`、`(87.3, -27.0)`、`(12.0, -5.0)`；
   3. **`y=38.5 mm`（`KiCad Y=-0.5`）分板铣槽与邮票孔**：在 `Y ∈ [-2.5, -0.5]` 增加 4 段 `2.0 mm` 宽 `Edge.Cuts` 铣槽，保留 3 个 `6.0 mm` 折断桥（`X ∈ [12.0, 18.0]`、`[46.65, 52.65]`、`[81.3, 87.3]`），每桥中心 `Y=-0.60` 布置 5× Ø0.50 mm NPTH 邮票孔（间距 1.0 mm，孔顶边 `Y=-0.35` 距 `In1/In2` GND 铜区 `0.5505 mm ≥ 0.50 mm`）。
-  本改动尚需在安装 KiCad 10 的机器上执行 `python3 tools/generate_panel.py` 与 `python3 tools/package_gerber_preview.py --panel` 重新生成 Gerber 并上传嘉立创复验后，方可用于解锁第 1、2、4 项。
+  2026-12-13 已在 GitHub Actions 官方 `kicad/kicad:10.0.6-full` 镜像（运行 `49061553214`）中完成 `python3 tools/generate_panel.py` 与 `tools/verify_panel_outline.py` 实测：**PASS**（19 条铣槽/工艺边轮廓 + 10 个工艺边封装：4 定位孔、3 Mark 点、3 邮票孔桥全部通过），并产出可下载 Gerber/钻孔产物 `panel-top-edge-kicad10-774c7dfa...`。后续只需将该新版拼板 Gerber 包上传嘉立创复验并确认生产稿（第 1、2、4 项）及关联订单核对 CPL（第 3 项），即可解锁路线 A。
 
 详见 `JLC_CN_REVIEW_2026-11-06.md` 2026-12-12 节。五项完整 PASS 现为 **`1/5`**，路线 A 保持 BLOCKED。
 

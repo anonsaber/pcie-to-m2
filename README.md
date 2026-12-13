@@ -132,6 +132,7 @@
 
 | 目录 | 职责 |
 | --- | --- |
+| `.github/workflows/` | GitHub Actions 自动化流水线（`kicad-review.yml` 真 KiCad 10 ERC/DRC 与可视化 Diff；`repo-gates-kicad10.yml` 仓库门禁与 Route A 拼板 Gerber 自动导出），配套根目录 `kicad-review.toml`。 |
 | `.history/` | KiCad/编辑过程的本地历史快照；由 `.gitignore` 忽略，不是设计源文件。 |
 | `.trace/` | 项目协作或追踪上下文及历史备份；仅本地保留。 |
 | `docs/` | 项目文档总目录，按设计、生产、跟踪和参考资料分类。 |
