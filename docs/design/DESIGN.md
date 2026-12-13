@@ -2,13 +2,13 @@
 
 ## 1. Architecture & Scope
 - **Function**: Passive-signal PCIe Gen3 x4 (x8 mechanical / x4 electrical gold-finger edge `J1`) to M.2 M-Key 2280 (`J2`, 67 contacts: `1–58, 67–75`, key notch `59–66` absent).
-- **Power**: Host `12 V` PCIe rail → synchronous buck `U1` (`RT8296AHZSP`, `C259730`) → `3.3 V / 3 A` M.2 rail. Host `3.3 V` / `3.3Vaux` isolated from M.2 load rail (`3.3Vaux` only feeds sidebands as designed).
+- **Power**: Host `12 V` PCIe rail → synchronous buck `U1` (`RT8296AHZSP`, `C259730`) → `3.3 V / 3 A` M.2 rail. Host `3.3 V` / `3.3Vaux` pins (`A9`/`A10`/`B8`/`B10`) are **isolated / no-connect**: no `3.3Vaux` net exists in the schematic or PCB, and the `PEDET` sideband pull-up (`RPEDET1`) runs from the buck `+3V3` rail, not from the host rail.
 - **Explicit Exclusions**: No USB, Bluetooth sideband, SMBus management, redriver/retimer, PCIe Gen4, or Gen5.
 
 ## 2. Mechanical Envelope & Holes
-- **Board outline**: `99.300 × 38.000 × 1.600 mm` (`Edge.Cuts` synced with `SPEC-PCIE-to-M.2.dxf`: 27 lines, 5 arcs, 5 mechanical holes).
-- **Finished-height hard limit (Route A panel only)**: `38.5 mm` (`38.0 mm` design + `0.5 mm` saw offset into empty top process strip).
-- **Coordinate convention**: Top-view `y=0` is the J1 gold-finger edge (`KiCad Y=38`, `Gerber Y=0`); top-view `y=38` is the M.2/J2 far edge (`KiCad Y=0`, `Gerber Y=-38`).
+- **Board outline**: `99.300 × 38.250 × 1.600 mm` (`Edge.Cuts` synced with `SPEC-PCIE-to-M.2.dxf`: 27 lines, 5 arcs, 5 mechanical holes; top edge expanded `+0.25 mm` to `KiCad Y=-0.25 mm`).
+- **Finished-height hard limit (Route A panel only)**: `38.5 mm` (`38.25 mm` design + `0.25 mm` saw offset into empty top process strip).
+- **Coordinate convention**: Top-view `y=0` is the J1 gold-finger edge (`KiCad Y=38`, `Gerber Y=0`); top-view `y=38.25` is the M.2/J2 far edge (`KiCad Y=-0.25`, `Gerber Y=-38.25`).
 - **M.2 2260 / 2280 mounting datum**: `2280 mounting center` at `(105.10,14)` via external adapter anchored to `H4`/`H5` (`x=92.00`), `20.00 mm` beyond the on-board 2260 standoff `H3` at `(85.10,14)`.
 - **PCB-only mechanical holes (`H3–H7`)**:
   - `H3`: M.2 2260 grounded standoff at `(85.10,14)` (`Custom:M2_2260_standoff_GND_H3`, Ø3.20 mm PTH)
@@ -35,14 +35,17 @@
 
 - **Locked Intra-Pair P/N Skew** (verified against `tools/audit_high_speed_lengths.py` by `tools/audit_document_drift.py`, tolerance `±0.0010 mm`):
 
-**P/N Skew**: REFCLK `0.000008 mm`, PET0 `0.000004 mm`, PET1 `0.000004 mm`, PET2 `0.000003 mm`, PET3 `0.000001 mm`, PER0 `0.000001 mm`, PER1 `0.000003 mm`, PER2 `0.000006 mm`, PER3 `0.000001 mm`, Max `0.000008 mm`.
+**P/N Skew**: REFCLK `0.000003 mm`, PET0 `0.000004 mm`, PET1 `0.000004 mm`, PET2 `0.000003 mm`, PET3 `0.000001 mm`, PER0 `0.000001 mm`, PER1 `0.000003 mm`, PER2 `0.000006 mm`, PER3 `0.000001 mm`, Max `0.000006 mm`.
 
 ## 4. Power Budget & Buck Stage (`RT8296AHZSP`)
 - **Input**: `12 V` PCIe slot (`CIN1`, `CIN2`: 2× `10 µF 50V X7R 1206`).
 - **Output**: `3.3 V / 3 A` (`RFB1 = 75 kΩ 1%`, `RFB2 = 24 kΩ 1%` → `Vout ≈ 3.30 V`; `RCOMP1 = 13 kΩ`, `CCOMP1 = 3.3 nF`; `L1 = 6.8 µH`, `CKST0605-6.8uH/M`, `Isat = 7.0 A`, `ILpeak = 3.52 A`, `+9.4%` saturation margin; `COUT1/COUT2/C1/C2`: 4× `22 µF 16V X5R 0805`).
 - **J2 Power Pin Sharing**: 9× `3.3 V` pins fed via `In1.Cu` `1.6 mm` trunk + `F.Cu` tie + 2 vias. Modeled peak per-pin current `~0.456 A` at `r_c = 30 mΩ` (assumed); uncertainty band `18.32–27.87 mΩ`; must be verified on first article (`docs/OPEN_GAPS.md`).
 
-## 5. First-Article Bring-Up Verification (§6 Acceptance Contract)
+## 5. First-Article Bring-Up Verification
+
+Electrical criteria are specified in `docs/production/JLC_ORDER_CHECKLIST.md` §3; remaining release gates are tracked in `docs/OPEN_GAPS.md` §3.
+
 Before marking the design `RELEASED` for production:
 1. Screen active gold-finger card-edge thickness (`1.44–1.70 mm` only) and inspect edge burrs before slot insertion.
 2. Verify `3.3 V` rail startup, no-load / `0.5 A` / `1 A` / `2 A` / `3 A` regulation, output ripple, load-step transient, `U1`/`L1` thermal rise, and loop stability.

@@ -1,6 +1,6 @@
 {
   "pcb": "PCIe_to_M2.kicad_pcb",
-  "pcb_sha256": "fdb0cd95160e7caaaeabe5ae367efd7cdd572b88c5350588021ed30aecccdfc9",
+  "pcb_sha256": "bfb0d52682358e5e7766424ba14e46c91ab096a342e9b763a4bf73ee41085a63",
   "schematic_sha256": "939aae1a62a40822a48443ba7161e878fc55afa913f68956cba3561f83c6b6f8",
   "bom_refs": [
     "C1",
@@ -81,8 +81,8 @@
   },
   "files": {
     "PCIe_to_M2_current_jlc_bom_preview.csv": "5f93dad2c7cb028d5de2ffd73d8d1184195e312e501367b3adde6bd70128c02d",
-    "PCIe_to_M2_current_jlc_cpl_preview.csv": "567ce632601aab92f66daa0b5ca5222d26f4cd0041f7386dfa23fe7d9c9cf562",
-    "PCIe_to_M2_current_front_cpl_raw.csv": "6c12f3202b698ddea920da7131a1f4d8102b944f73922a90a73188ff04b712c8"
+    "PCIe_to_M2_current_jlc_cpl_preview.csv": "d83ebe36f3923124a11ada1f8a6a7912bc4c8062e62bcb30b268115ef4eaff91",
+    "PCIe_to_M2_current_front_cpl_raw.csv": "d8905be0157a9fa37dc0ddc8e8ba87011ffd97e1cbba91e89895beb50366dee8"
   },
   "local_result": "PASS"
 }

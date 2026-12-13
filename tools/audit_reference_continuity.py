@@ -51,7 +51,9 @@ PLANE_CLEARANCE_MM = 0.20
 # `git log --oneline -1 -- docs/design/REFERENCE_PLANE_CONTINUITY_EVALUATION.md`
 # then `git show fff14f2^:docs/design/REFERENCE_PLANE_CONTINUITY_EVALUATION.md`,
 # implemented by tools/reroute_12v_clear_pet3_fanout.py).  No +12V/high-speed pair deviates now,
-# so the allowance is no longer needed.  See docs/tracking/OPEN_ITEMS.md.
+# so the allowance is no longer needed.  (The historical tracking record
+# lived in docs/tracking/OPEN_ITEMS.md, deleted at git commit `b7e80c6`;
+# live release gaps are tracked in docs/OPEN_GAPS.md.)
 ACCEPTED_PROXIMITY = {
     ("DAS_DSS#", "PET3_N"): (
         0.040,
@@ -66,7 +68,8 @@ ACCEPTED_PROXIMITY = {
         "0.034 mm deep -- below inner-layer pattern tolerance and board-measurement "
         "precision. Unrelated to the +12V rail; re-measured on every run and the "
         "audit fails if the miss grows past this allowance. Recorded in "
-        "docs/tracking/OPEN_ITEMS.md.",
+        "docs/OPEN_GAPS.md (historical record: docs/tracking/OPEN_ITEMS.md, "
+        "archived at git commit b7e80c6).",
     ),
 }
 

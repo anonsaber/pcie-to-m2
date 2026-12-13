@@ -1,19 +1,19 @@
-# Route A Top-Edge Process Strip Plan (`99.3 × 70.0 mm`)
+# Route A Top-Edge Process Strip Plan (`99.3 × 70.25 mm`)
 
-Recommended first-article assembly path: add a **`W >= 32 mm` single top-edge process strip** opposite the J1 gold fingers (`y ∈ (38, 70]` top-view / `KiCad Y ∈ [-32, 0)`), reaching JLCPCB's `70 × 70 mm` SMT minimum while keeping J1 completely untouched. Generated deterministically by `tools/generate_panel.py` into gitignored `fabrication/panel_top_edge/`.
+Recommended first-article assembly path: add a **`W >= 32 mm` single top-edge process strip** opposite the J1 gold fingers (`y ∈ (38.25, 70.25]` top-view / `KiCad Y ∈ [-32.25, -0.25)`), reaching JLCPCB's `70 × 70 mm` SMT minimum while keeping J1 completely untouched. Generated deterministically by `tools/generate_panel.py` into gitignored `fabrication/panel_top_edge/`.
 
 ## 1. Geometry & Clearance Proof
-- **Panel dimensions**: `99.3 × 70.0 mm` (`38.0 mm` design + `32.0 mm` top process strip).
-- **Finished board height**: `38.5 mm` hard limit (`y=38.5 mm` = `KiCad Y=-0.5 mm`, eating `0.5 mm` of the empty strip).
+- **Panel dimensions**: `99.3 × 70.25 mm` (`38.25 mm` design + `32.0 mm` top process strip).
+- **Finished board height**: `38.5 mm` hard limit (`y=38.5 mm` = `KiCad Y=-0.5 mm`, eating `0.25 mm` of the empty strip).
 - **Built-in panel features** (verified on native KiCad `10.0.6` CI, `tools/verify_panel_outline.py` PASS; excluded from BOM/CPL):
   1. **Tooling holes (`TOOL1–TOOL4`)**: 4× Ø2.0 mm NPTH at `(5.0, -27.0)`, `(94.3, -27.0)`, `(5.0, -5.0)`, `(94.3, -5.0)`.
   2. **Asymmetric optical fiducials (`FID1–FID3`)**: 3× Ø1.0 mm `F.Cu` + Ø2.0 mm `F.Mask` (no paste) at `(12.0, -27.0)`, `(87.3, -27.0)`, `(12.0, -5.0)` — the sole permitted intentional copper exception in the process strip (whitelisted in `tools/package_gerber_preview.py::verify_no_copper_in_process_strip`).
-  3. **Depaneling slots & mousebites (`MB1–MB3`)**: 4× `2.0 mm` `Edge.Cuts` routing slots at `Y ∈ [-2.5, -0.5]`, leaving 3× `6.0 mm` tabs (`X ∈ [12.0, 18.0]`, `[46.65, 52.65]`, `[81.3, 87.3]`), each with 5× Ø0.50 mm NPTH mousebites at `Y=-0.60` (hole top edge `Y=-0.35`, clearing `In1/In2` GND fill at `Y=+0.2005` by `0.5505 mm >= 0.50 mm`).
+  3. **Depaneling slots & mousebites (`MB1–MB3`)**: 4× `2.0 mm` `Edge.Cuts` routing slots at `Y ∈ [-2.5, -0.5]`, leaving 3× `6.0 mm` tabs (`X ∈ [12.0, 18.0]`, `[46.65, 52.65]`, `[81.3, 87.3]`), each with 5× Ø0.50 mm NPTH mousebites at `Y=-0.60` (hole top edge `Y=-0.35`, clearing `In1/In2` GND fill at `Y=+0.2500` by `0.6000 mm >= 0.50 mm`).
 
 | Layer | Nearest Copper (KiCad Y) | Clearance to `Y=-0.5` Saw Line | Worst-Case After `±0.2 mm` Route Tol. | Nearest Feature |
 | --- | --- | --- | --- | --- |
 | `F.Cu` / `B.Cu` | `+0.4000 mm` | `0.9000 mm` | `0.7000 mm` | Via ring `@(29.500, 0.700)`, `r=0.300` |
-| `In1.Cu` / `In2.Cu` | `+0.2005 mm` | `0.7005 mm` | `0.5005 mm` (`>= 0.50 mm` PASS) | Inner GND zone fill bottom edge |
+| `In1.Cu` / `In2.Cu` | `+0.2500 mm` | `0.7500 mm` | `0.5500 mm` (`>= 0.50 mm` PASS) | Inner GND zone fill top edge |
 
 ## 2. Five-Item PASS Gate (All 5 Required to Unlock Route A)
 

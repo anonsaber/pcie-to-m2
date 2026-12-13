@@ -30,7 +30,7 @@ permissions:
 
 jobs:
   review:
-    uses: Cameronrlewis/kicad-review/.github/workflows/review.yml@v1
+    uses: Cameronrlewis/kicad-review/.github/workflows/review.yml@63ebd4218386f603a2c40704edbea29ed90999d3 # v1
     secrets:
       DIGIKEY_CLIENT_ID: ${{ secrets.DIGIKEY_CLIENT_ID }}
       DIGIKEY_CLIENT_SECRET: ${{ secrets.DIGIKEY_CLIENT_SECRET }}

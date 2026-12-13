@@ -16,15 +16,15 @@ Align every JLCPCB order-page field with the formal PCB (`PCIe_to_M2.kicad_pcb`)
   - **Production-File Confirmation**: Set to **Required (manual CAM confirmation, ¥3.00)** so the factory cannot silently alter process rails or depaneling lines.
   - **Order Status**: Unpaid test order `Y12` (¥281.16 excl. shipping, standard quality contract) was cancelled on `2026-12-12`. **No active order or payment exists.**
 - **Domestic-Site Order Remark (Verbatim Paste String for JLCPCB CN)**:
-  > `{按客户已拼版资料出货}【我文件中没有层压顺序，现在提供层压顺序】1. 仅允许在顶部32mm无铜工艺边内添加SMT定位孔和MARK点，严禁在底部J1金手指插入边任何位置添加工艺边、孔、MARK或连接桥；2. 成品有效区为下方99.3x38.5mm（保留底边键槽与小切角），请在距金手指底边38.5mm处（顶边向下31.5mm）加铣槽/邮票孔分离顶部工艺边，确保分板后成品高度<=38.5mm；3. 保持JLC04161H-3313层叠与L1-L4层序，不做金手指斜边，不得自动替换。`
+  > `{按客户已拼版资料出货}【我文件中没有层压顺序，现在提供层压顺序】1. 仅允许在顶部32mm无铜工艺边内添加SMT定位孔和MARK点，严禁在底部J1金手指插入边任何位置添加工艺边、孔、MARK或连接桥；2. 成品有效区为下方99.3x38.5mm（保留底边键槽与小切角），请在距金手指底边38.5mm处（顶边向下31.75mm）加铣槽/邮票孔分离顶部工艺边，确保分板后成品高度<=38.5mm；3. 保持JLC04161H-3313层叠与L1-L4层序，不做金手指斜边，不得自动替换。`
 - **Next Resubmission Sequence**: Upload latest CI Route A panel ZIP (`fabrication/jlcdfm_preview_*_panel/`) → wait for full Gerber parse → lock L1–L4 mapping + parameters below → paste remark → upload `bom/jlc_preview_current/PCIe_to_M2_current_jlc_cpl_preview.csv` for Item #3 visual preview → pause at final confirmation for owner sign-off.
 
 ## 2. Locked PCB Parameters
 
 | Parameter | Required Setting | Constraint / Note |
 | --- | --- | --- |
-| Material / Layers | FR-4, 4-layer | Mandatory |
-| Dimensions | Route A: `99.3 × 70.0 mm` panel (finished `<= 38.5 mm`); Route B: `99.3 × 38.0 mm` single | Never allow V-cut or bottom-edge rails |
+| Material / Layers | FR-4 TG135, 4-layer (`TG135`) | Mandatory |
+| Dimensions | Route A: `99.3 × 70.25 mm` panel (finished `<= 38.5 mm`); Route B: `99.3 × 38.25 mm` single | Never allow V-cut or bottom-edge rails |
 | Quantity | `5` pcs | Standard prototype lot |
 | Nominal Thickness | `1.6 mm` | Actual `JLC04161H-3313` press thickness `~1.5642 mm +/-10%` |
 | Copper Weight | `1 oz` outer / `0.5 oz` inner | Locked to `85 Ω` geometry |
