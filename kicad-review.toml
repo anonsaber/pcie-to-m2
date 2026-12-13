@@ -1,4 +1,4 @@
-# kicad-review configuration for PCIe_to_M2 (4-layer JLCPCB target, KiCad 10)
+# kicad-review@v1 configuration for PCIe_to_M2 (4-layer JLCPCB target, KiCad 10)
 # Docs: https://github.com/Cameronrlewis/kicad-review
 
 # "new": fail required checks only on newly introduced errors; existing baseline findings remain visible.
@@ -9,7 +9,6 @@ erc = "required"
 drc = "required"
 parity = "required"
 bom = "informational"
-fab_limits = "informational"
 interfaces = "off"
 release = "informational"
 
@@ -18,7 +17,6 @@ required_fields = ["Value", "Footprint"]
 
 [fabrication]
 preset = "jlcpcb"
-check_limits = true
 part_field = "LCSC"
 
 [3d]
@@ -34,11 +32,4 @@ review = true
 check_runs = true
 
 [inventory]
-enabled = true
-
-[downloads]
-enabled = true
-step = true
-
-[design]
 enabled = true
