@@ -75,7 +75,7 @@ jobs:
             python3 tools/generate_panel.py
 
             echo "=== Route A JLCPCB Upload ZIP Packaging ==="
-            xvfb-run -a python3 tools/package_gerber_preview.py --panel --date "$BUILD_DATE"
+            python3 tools/package_gerber_preview.py --panel --date "$BUILD_DATE"
           '
 
       - name: Upload Route A panel raw files (Gerbers + Drill + panel.kicad_pcb)
