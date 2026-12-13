@@ -23,7 +23,7 @@ Align every JLCPCB order-page field with the formal PCB (`PCIe_to_M2.kicad_pcb`)
 
 | Parameter | Required Setting | Constraint / Note |
 | --- | --- | --- |
-| Material / Layers | FR-4, 4-layer | Mandatory |
+| Material / Layers | FR-4 TG135, 4-layer (`TG135`) | Mandatory |
 | Dimensions | Route A: `99.3 × 70.0 mm` panel (finished `<= 38.5 mm`); Route B: `99.3 × 38.0 mm` single | Never allow V-cut or bottom-edge rails |
 | Quantity | `5` pcs | Standard prototype lot |
 | Nominal Thickness | `1.6 mm` | Actual `JLC04161H-3313` press thickness `~1.5642 mm +/-10%` |

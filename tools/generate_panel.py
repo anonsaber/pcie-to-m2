@@ -3,7 +3,8 @@
 
 Design intent is the tracked doc docs/production/TOP_EDGE_PANEL_PLAN.md.
 This builds a SEPARATE panel .kicad_pcb so it does NOT disturb the main
-board's 99.3x38 boundary that the 18 AUDITS lock (AGENTS §6.4).
+board's 99.3x38 boundary that the release AUDITS list in
+tools/generate_manufacturing_preview.py::AUDITS locks.
 
 Strategy — content stays put, outer frame grows downward:
   - The main board content (footprints, copper, vias) lives at KiCad
@@ -29,7 +30,7 @@ Strategy — content stays put, outer frame grows downward:
         X in [0, 99.3],  Y in [-32, 38].
     The process strip Y in [-32, 0) contains no copper/pad via (all
     board copper is at Y>=0), so "no copper on the process edge"
-    (AGENTS §1.3) is satisfied structurally with no edits.
+    (AGENTS.md hard guardrail) is satisfied structurally with no edits.
   - JLC routes the retained profile and process-strip boundary; separation is by panel
     routing holes / saw, never a V-cut across the notched edge
     (TOP_EDGE_PANEL_PLAN.md §3.1).  Routing holes are added by JLC in
@@ -510,8 +511,20 @@ def main() -> int:
     # this script actually added: the re-emitted outline + the 3 notes.
     N_NOTES = 3
     N_SAW = 1          # the dedicated saw line segment on F.Fab at Y=SAW_Y
+    # Each of the 10 panel footprints (TOOL1-TOOL4, FID1-FID3, MB1-MB3) is
+    # serialized with THREE properties that carry (layer "F.Fab"): Value,
+    # Datasheet and Description.  The library .kicad_mod files carry only the
+    # Value property explicitly; pcbnew.Save() adds the default Datasheet and
+    # Description properties, so the saved footprint contributes 3 refs, not
+    # 1.  Measured on a real panel.kicad_pcb (2026-12-14): 10 footprints x 3
+    # = 30 added F.Fab refs in addition to the outline/saw/notes below.
+    F_FAB_REFS_PER_PANEL_FP = 3
+    n_panel_fps = len(TOOLING_HOLES) + len(FIDUCIALS) + len(MOUSEBITES)
     added_ffab = n_ffab - n_ffab_main
-    expected_added_ffab = len(outline) + N_SAW + N_NOTES  # outline + saw + 3 notes
+    expected_added_ffab = (
+        len(outline) + N_SAW + N_NOTES
+        + n_panel_fps * F_FAB_REFS_PER_PANEL_FP
+    )
     expected_edges = len(outline) - 1 + len(panel_edge_segments())
     print(f"saved-panel text check: Edge.Cuts refs={n_edge} (expect {expected_edges}), "
           f"F.Fab refs={n_ffab} (main={n_ffab_main}, added={added_ffab}, "
@@ -522,9 +535,15 @@ def main() -> int:
         print(f"WARNING: main board Edge.Cuts text refs={n_edge_main} != "
               f"{len(outline)} loaded shapes (expected outline)")
     if added_ffab != expected_added_ffab:
-        print(f"WARNING: expected {expected_added_ffab} ADDED F.Fab refs "
-              f"(outline {len(outline)} + {N_SAW} saw line + {N_NOTES} notes), "
-              f"got {added_ffab}")
+        raise RuntimeError(
+            f"expected {expected_added_ffab} ADDED F.Fab refs (outline "
+            f"{len(outline)} + {N_SAW} saw line + {N_NOTES} notes + "
+            f"{n_panel_fps} panel footprints x {F_FAB_REFS_PER_PANEL_FP} "
+            f"F.Fab properties), got {added_ffab}.  A panel footprint that "
+            f"loses or gains an F.Fab-carrying property would silently change "
+            f"what this check proves; update the constant only against a real "
+            f"regeneration."
+        )
 
     # Step 4: independent reload of the SAVED panel file in a fresh
     # subprocess (clean load, no Remove/Add in that process) to confirm
@@ -693,7 +712,8 @@ Geometry:
     is what lifts every copper layer above it (see the clearance section).
   - J1 edge (KiCad Y={Y1}) is unchanged; no J1-contacting structure added.
 
-No-copper-on-process-strip verification (AGENTS §1.3/§1.5):
+No-copper-on-process-strip verification (AGENTS.md hard guardrails; see also
+docs/NEGATIVE_RESULTS.md, the "copper into the process strip" anti-priors):
   - Checked on a FRESH, un-mutated load of the MAIN board file, not on the
     panel board, because pcbnew 10.0.6 SEGFAULTS on GetFootprints()/
     GetTracks() for a board whose drawing list was just mutated
@@ -713,11 +733,14 @@ accessors):
     be exactly {expected_edges}; the separate outline checker compares all shapes.
   - F.Fab count is a SUM, not a replacement: the main board already carries
     its own F.Fab content ({n_ffab_main} refs), so only the DELTA is meaningful.
-    ADDED F.Fab refs = ({n_ffab_main} + {len(outline)} + {N_SAW} + {N_NOTES})
-    - {n_ffab_main}
-    must equal {len(outline)} + {N_SAW} + {N_NOTES} ({len(outline)} re-emitted
-    outline shapes + {N_SAW} saw line + {N_NOTES} notes).  Comparing the
-    absolute count to that sum would be a false positive (AGENTS §5.1/§5.2).
+    ADDED F.Fab refs = ({n_ffab_main} + {len(outline)} + {N_SAW} + {N_NOTES}
+    + {n_panel_fps} x {F_FAB_REFS_PER_PANEL_FP}) - {n_ffab_main}
+    must equal {len(outline)} + {N_SAW} + {N_NOTES} + {n_panel_fps} x {F_FAB_REFS_PER_PANEL_FP}
+    ({len(outline)} re-emitted outline shapes + {N_SAW} saw line + {N_NOTES}
+    notes + {n_panel_fps} panel footprints each serialized with
+    {F_FAB_REFS_PER_PANEL_FP} F.Fab-carrying properties: Value, Datasheet,
+    Description).  A mismatch fails closed.  Comparing the absolute count to
+    that sum would be a false positive.
   - Fresh-subprocess reload check: LoadBoard(panel.kicad_pcb) in a clean
     process (no Remove/Add in that process) must report Edge.Cuts drawings = {expected_edges}.
   - Exported-F.Fab note check: the three notes are board text, exported as
@@ -734,7 +757,8 @@ Separation-line clearance (TOP_EDGE_PANEL_PLAN.md §4 PASS item 2):
   - Measured on a clean un-mutated load of the MAIN board (content is
     byte-identical to the panel's, and never translated), not off the
     panel's redrawn outline, so it does not inherit this script's own
-    construction assumptions (AGENTS §2.1/§2.2).  Scan covers footprints
+    construction assumptions (measured on the board itself, per the method
+    recorded in docs/production/TOP_EDGE_PANEL_PLAN.md §1).  Scan covers footprints
     (rotated bboxes), tracks, vias (bbox extents — PCB_VIA exposes no
     pad-size accessor) and zone FILLs; zone outlines are excluded, because
     the In1/In2 GND outlines deliberately overhang the board edge by 0.5 mm
@@ -781,7 +805,8 @@ How to re-verify without re-running kicad-cli export:
   - Re-run this script end to end (it regenerates panel.kicad_pcb, the
     Gerber/drill exports, and re-runs both structural checks above).
   - Or run just the structural checks: grep -c '(layer "Edge\\.Cuts")' on
-    panel.kicad_pcb (expect 4) and on F.Fab (expect {len(outline) + N_SAW + N_NOTES}).
+    panel.kicad_pcb (expect {expected_edges}) and on F.Fab
+    (expect {n_ffab_main + expected_added_ffab}).
 
 Built-in SMT panel features (TOP_EDGE_PANEL_PLAN.md §2/§4):
   - 4x 2.0 mm NPTH tooling holes (TOOL1-TOOL4) at (5,-27), (94.3,-27), (5,-5), (94.3,-5).

@@ -37,8 +37,8 @@ pours (GND_L2 on In1.Cu, GND_L3 on In2.Cu) are drawn 0.5 mm past the board
 frame in all four directions -- the standard KiCad pour technique, so the frame
 normally clips the overhang. On the 70 mm panel nothing clips it, so any
 repour fills about 0.5 mm of GND into the process strip (Gerber Y +0.500),
-which breaks "no copper in the process strip on any layer" (AGENTS
-§1.3/§1.5). Panel mode therefore drops --refill-zones/--save-board from the
+which breaks "no copper in the process strip on any layer" (AGENTS.md hard
+guardrail; see also docs/NEGATIVE_RESULTS.md). Panel mode therefore drops --refill-zones/--save-board from the
 DRC gate and --check-zones from the gerber export; both gates then operate on
 the zone fills stored in the board, which were copied verbatim from the main
 board and are strip-clean. The exact command used is recorded in the manifest.
@@ -99,7 +99,7 @@ PANEL_PRO = PANEL_DIR / "panel.kicad_pro"
 # in the bare-board AUDITS list.
 PANEL_AUDITS = ("verify_panel_outline.py",)
 
-# AGENTS §1.3/§1.5: no copper in the process strip on ANY layer. Gerber Y is
+# AGENTS.md hard guardrail + docs/NEGATIVE_RESULTS.md: no copper in the process strip on ANY layer. Gerber Y is
 # negated KiCad Y, so the strip (KiCad Y in [-32, 0)) is Gerber Y in (0, +32].
 # Tolerance is not a rounding fudge: Gerber stores 6 decimals, so a value
 # within this bound cannot have been rounded up out of a genuine 0.
@@ -222,7 +222,7 @@ def verify_no_copper_in_process_strip(gerbers: Path, strip_mm: float) -> dict:
             "copper plotted into the process strip on the panel "
             f"({worst_file} Gerber Ymax {worst:.6f} mm > "
             f"{COPPER_YMAX_TOLERANCE_MM} mm tolerance) -- violates "
-            "AGENTS §1.3/§1.5. A zone repour was almost certainly "
+            "AGENTS.md hard guardrail (see docs/NEGATIVE_RESULTS.md). A zone repour was almost certainly "
             "triggered; panel mode must not repour."
         )
 
@@ -234,6 +234,22 @@ def verify_no_copper_in_process_strip(gerbers: Path, strip_mm: float) -> dict:
             f"({edge_name or 'no profile gerber'} Gerber Ymax "
             f"{edge_ymax:.6f} mm < {strip_mm} mm) -- the copper-free "
             "result above would cover no strip."
+        )
+
+    # Fail closed unless ALL 3 built-in fiducials (FID1-FID3) were actually
+    # matched in the F.Cu plot: a renamed, moved or missing fiducial would
+    # otherwise leave its copper in the strip and be silently attributed to
+    # a no-longer-matched coordinate.  TOP_EDGE_PANEL_PLAN.md §2 lists the
+    # 3 fiducials as the sole permitted copper exception.
+    missing_fiducials = sorted(set(allowed_fcu_fiducials) - matched_fiducials)
+    if missing_fiducials:
+        raise SystemExit(
+            f"expected {len(allowed_fcu_fiducials)} built-in F.Cu fiducials "
+            f"(FID1-FID3, TOP_EDGE_PANEL_PLAN.md §2) but only matched "
+            f"{len(matched_fiducials)} at the whitelisted coordinates; "
+            f"missing (Gerber mm): {missing_fiducials}.  A fiducial that "
+            "moved or vanished makes the whitelist above incomplete, so the "
+            "no-copper result can no longer be trusted."
         )
 
     return {
@@ -343,7 +359,7 @@ def main() -> None:
             "the JLC DFM upload carries the 32 mm process edge. Drops "
             "--refill-zones/--save-board from the DRC gate and --check-zones "
             "from the gerber export so no zone is repoured, then verifies no "
-            "copper plots into the process strip (AGENTS §1.3/§1.5). Route A "
+            "copper plots into the process strip (AGENTS.md hard guardrail). Route A "
             "stays BLOCKED: this is a packaging capability, not a PASS "
             "condition."
         ),
@@ -516,7 +532,7 @@ def main() -> None:
                         "(GND_L2/GND_L3) outline 0.5 mm past the board frame "
                         "(the standard KiCad pour technique), and a repour "
                         "would fill that overhang into the process strip and "
-                        "violate the no-copper rule (AGENTS §1.3/§1.5)"
+                        "violate the no-copper rule (AGENTS.md hard guardrail)"
                     )
                     if not refill_zones else ""
                 ),

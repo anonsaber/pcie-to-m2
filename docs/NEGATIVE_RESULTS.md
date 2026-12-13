@@ -20,6 +20,8 @@ High-density lookup of real hardware, DFM, KiCad, and CI failures already hit in
 | Repouring zones (`--refill-zones` / `--check-zones`) in panel mode | Inner GND zone outlines overhang `0.5 mm` past board frame and would flood into the process strip | Panel mode must omit `--refill-zones`/`--check-zones` (`tools/package_gerber_preview.py::run_drc_gate`) |
 | Script-moving signal vias (`/REFCLK_P/N`) without KiCad zone refill | Pre-filled `In1/In2` GND zone antipads remain at old coordinates, shorting moved signal vias to GND | Only move `/GND` vias or silkscreen via script; move signal vias/footprints interactively in KiCad 10 and refill zones (`B`) |
 | Asking JLCPCB support preemptively or substituting OOS parts | Owner policy: do not escalate unless preview contradicts public rules; temp stockouts do not trigger part swaps | Keep exact 14 LCSC C-numbers; escalate to support only on confirmed rule conflict |
+| "Fixing" the JLCPCB DFM warnings by adding holes/pads to J1 or NPTH | `DFMP2611090679` baseline dispositions: `30` lost-PTH warnings are the J1 double-sided gold fingers (correctly hole-free) and `8` PTH-no-Pad warnings are the intentional NPTH holes (correctly pad-free) | Never add drill holes to J1 gold fingers and never add copper pads to NPTH holes to silence those warnings |
+| Resizing the Ø0.30/Ø0.60 signal vias to clear the `200` annular-ring DFM warnings | Those vias are misread as THT by the DFM checker; they are correct as-designed microvias for the `85 Ω` geometry | Accept the annular-ring warnings as-is; do not resize or re-plate the Ø0.30/Ø0.60 vias |
 
 ## Tooling & CI Anti-Priors
 
