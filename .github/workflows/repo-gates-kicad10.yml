@@ -92,7 +92,7 @@ jobs:
           '
 
       - name: Upload Route A panel raw files (Gerbers + Drill + panel.kicad_pcb)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: panel-top-edge-kicad10-${{ github.sha }}
           path: fabrication/panel_top_edge/
@@ -100,7 +100,7 @@ jobs:
           retention-days: 30
 
       - name: Upload JLCPCB-ready Route A upload bundle (ZIPs + SHA256SUMS + BOM/CPL)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: jlc-route-a-upload-bundle-${{ github.sha }}
           path: |
