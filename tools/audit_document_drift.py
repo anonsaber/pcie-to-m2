@@ -69,9 +69,9 @@ def parse_layout_md_skews(layout_path: Path) -> dict[str, float] | None:
     """
     text = layout_path.read_text(encoding="utf-8")
 
-    # Accept English (**P/N Skew**: ... Max ...) and legacy (**P/N 偏差**：... 最大值 ...)
+    # Accept English (**P/N Skew**: ... Max ...) and the legacy Chinese variant of the same line.
     rest_re = re.compile(
-        r"P/N\s*(?:Skew|偏差)[*\s]*[：:]\s*.*?(?=Max|最大值|\n|$)",
+        r"P/N\s*(?:Skew|\u504f\u5dee)[*\s]*[\uff1a:]\s*.*?(?=Max|\u6700\u5927\u503c|\n|$)",
         re.S | re.I,
     )
     rest_m = rest_re.search(text)
