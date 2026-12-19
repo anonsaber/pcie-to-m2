@@ -40,7 +40,7 @@
 ## 4. Power Budget & Buck Stage (`RT8296AHZSP`)
 - **Input**: `12 V` PCIe slot (`CIN1`, `CIN2`: 2× `10 µF 50V X7R 1206`).
 - **Output**: `3.3 V / 3 A` (`RFB1 = 75 kΩ 1%`, `RFB2 = 24 kΩ 1%` → `Vout ≈ 3.30 V`; `RCOMP1 = 13 kΩ`, `CCOMP1 = 3.3 nF`; `L1 = 6.8 µH`, `CKST0605-6.8uH/M`, `Isat = 7.0 A`, `ILpeak = 3.52 A`, `+9.4%` saturation margin; `COUT1/COUT2/C1/C2`: 4× `22 µF 16V X5R 0805`).
-- **J2 Power Pin Sharing**: 9× `3.3 V` pins fed via `In1.Cu` `1.6 mm` trunk + `F.Cu` tie + 2 vias. Modeled peak per-pin current `~0.456 A` at `r_c = 30 mΩ` (assumed); uncertainty band `18.32–27.87 mΩ`; must be verified on first article (`docs/OPEN_GAPS.md`).
+- **J2 Power Pin Sharing**: 9× `3.3 V` pins fed via `In1.Cu` `1.6 mm` trunk + `F.Cu` tie + 2 vias. Modeled peak per-pin current `~0.456 A` at `r_c = 30 mΩ` (assumed); uncertainty band `18.32–27.87 mΩ`; must be verified on first article (`docs/OPEN_GAPS.md`). The trunk geometry is locked at `x=25.10 mm`, `w=1.60 mm`, `y_top=22.950 mm` (see `tools/r9_binding_scan.py` for the corridor analysis; the rejected `x=26.2/w=2.0/y=24.0` variant produced 8 DRC errors against J2 locating holes `H6`/`H7` and is kept only in git history).
 
 ## 5. First-Article Bring-Up Verification
 

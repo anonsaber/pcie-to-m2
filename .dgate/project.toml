@@ -1,0 +1,13 @@
+# dgate repository-level settings (https://github.com/anonsaber/dgate)
+#
+# Only lint_reminder, [rules.<name>], and [[paths]] are honored here;
+# security-sensitive global keys are ignored.
+
+# tools/ is application source code, not a non-source tree: keep the
+# English-only rule enabled, but allow Chinese comments/docstrings. The
+# Python tool docstrings deliberately carry Chinese technical background
+# (design rationale, anti-regression traps, iteration history) that an
+# English-only rewrite would flatten. punctuation_widths is unchanged
+# (left at the global default) and inherits it.
+[rules.non_english_code_or_comments]
+comment_languages = ["zh"]

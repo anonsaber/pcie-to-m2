@@ -7,11 +7,11 @@ R9-① 落地前置核查（只读，不改板子）。
   1. /+3V3 的真实 netcode —— 照抄既有 F.Cu 主干，不凭猜写
   2. 既有 F.Cu 底轨 (17.05,1.5)->(31.5,1.5) w=0.8 存在且网络为 /+3V3；
      过孔 A 是否落在该轨上
-  3. In1.Cu 走廊 x[25.2,27.2] × y[1.5,24.0] 内既有走线段数 = 0
+  3. In1.Cu 走廊 x[24.1,26.1] × y[1.5,22.95] 内既有走线段数 = 0
      —— **纯文本解析 `(segment ...)`**，因为 pcbnew 在本构建会把铜皮
         (filled_polygon) 展开成 PCB_TRACK 参与迭代（实测 GND_L2 铜皮边缘
         以 w=0.25 的 PCB_TRACK 出现在 GetTracks() 里），会把走廊误判为占用
-  4. 两个新过孔位 (26.2,1.5) / (26.2,24.0) 半径 2.0mm 内的
+  4. 两个新过孔位 (25.1,1.5) / (25.1,22.95) 的邻域内的
      既有过孔、焊盘（含各层）
   5. via SetBottomLayer/SetLayer 次序回归测试（内存对象，不落盘）
 
@@ -47,11 +47,17 @@ VIA_RE = re.compile(
     r"\s*\(layers\s+\"([^\"]+)\"\s+\"([^\"]+)\"\)\s*\(net\s+\"([^\"]+)\"\)"
 )
 
-VIA_A = (26.200, 1.500)
-VIA_B = (26.200, 24.000)
-TRUNK_X = 26.200
-TRUNK_W = 2.0
-TRUNK_Y0, TRUNK_Y1 = 1.500, 24.000
+# R9-① 落地几何（与 tools/implement_r9_dual_feed.py / patch_r9_dual_feed.py 一致）：
+#   x_c = 25.10  走廊中点，H7 与 In1.Cu /+12V 对角线两侧净距恒等 = 0.95 - w/2
+#   w   = 1.60  （理论上限 1.70，取 1.60 留 0.050 钻刀公差；见 implement 注释）
+#   y_top = 22.95  —— /PET3_P 局部覆盖硬下界 22.861 之上，H6 净距 +0.200
+# 旧几何 x=26.2 / w=2.0 / y=24.0 因 H6/H7 定位孔判定 8 条 DRC error 被否定，
+# 仅保留在 git 历史（r9_corridor_scan / r9_binding_scan）作对照。
+VIA_A = (25.100, 1.500)
+VIA_B = (25.100, 22.950)
+TRUNK_X = 25.10
+TRUNK_W = 1.60
+TRUNK_Y0, TRUNK_Y1 = 1.500, 22.950
 
 FAIL = 0
 
@@ -176,7 +182,7 @@ def main() -> int:
             continue
         if y1 < TRUNK_Y0 or y0 > TRUNK_Y1:
             continue
-        # does it actually overlap the trunk footprint x[25.2,27.2] y[1.5,24.0]?
+        # does it actually overlap the trunk footprint x[TRUNK_X±w/2] y[1.5,22.95]?
         if x1 < TRUNK_X - TRUNK_W / 2 or x0 > TRUNK_X + TRUNK_W / 2:
             continue
         if y1 < TRUNK_Y0 or y0 > TRUNK_Y1:
@@ -192,8 +198,8 @@ def main() -> int:
         ok("0 In1.Cu routed segments overlap the trunk footprint")
 
     # also report the PEWAKE#/PERST# horizontals the lead cited, to show they
-    # really start right of x=26.2
-    print("  reference: In1.Cu horizontals crossing x=26.2 (should be none):")
+    # really start right of the trunk x (TRUNK_X)
+    print(f"  reference: In1.Cu horizontals crossing x={TRUNK_X:.2f} (should be none):")
     ref = []
     for s in segs:
         if s["layer"] != "In1.Cu":
@@ -339,9 +345,8 @@ def main() -> int:
         print(f"  NPTH {h['ref']}:{h['pad']} @({h['x']:.3f},{h['y']:.3f}) "
               f"pad_r={h['r']:.3f} drill_r={h['drill_r']:.3f}")
     new_segs = [
-        ("In1 trunk", 26.200, 1.500, 26.200, 24.000, 2.0),
-        ("F.Cu horiz", 26.200, 24.000, 31.500, 24.000, 0.6),
-        ("F.Cu vert ", 31.500, 24.000, 31.500, 23.000, 0.6),
+        ("In1 trunk", 25.100, 1.500, 25.100, 22.950, 1.60),
+        ("F.Cu horiz", 25.100, 22.950, 31.500, 22.950, 0.60),
     ]
     any_pad_overlap = False
     for nm, x1, y1, x2, y2, w in new_segs:
