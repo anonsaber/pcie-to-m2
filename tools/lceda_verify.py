@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -25,10 +26,37 @@ class LcedaRunner:
         self.display = display
         self.xvfb_proc: subprocess.Popen | None = None
         self.session_id: str | None = None
+        self._prev_sigterm = None
+        self._prev_sigint = None
+
+    def _cleanup(self) -> None:
+        if self.session_id:
+            try:
+                self._cli("session", "close", "--session", self.session_id, "--destroy", timeout=30)
+            except Exception:
+                pass
+            self.session_id = None
+        if self.xvfb_proc is not None:
+            try:
+                self._cli("stop", timeout=15)
+            except Exception:
+                pass
+            self.xvfb_proc.terminate()
+            try:
+                self.xvfb_proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                self.xvfb_proc.kill()
+            self.xvfb_proc = None
+
+    def _handle_signal(self, signum: int, _frame: object) -> None:
+        self._cleanup()
+        raise SystemExit(128 + signum)
 
     def __enter__(self) -> "LcedaRunner":
         if shutil.which("lceda-pro") is None:
             raise RuntimeError("NOT_AVAILABLE: lceda-pro not found in PATH")
+        self._prev_sigterm = signal.signal(signal.SIGTERM, self._handle_signal)
+        self._prev_sigint = signal.signal(signal.SIGINT, self._handle_signal)
         if not os.environ.get("DISPLAY"):
             if shutil.which("Xvfb") is None:
                 raise RuntimeError("NOT_AVAILABLE: no DISPLAY and Xvfb not installed")
@@ -41,21 +69,11 @@ class LcedaRunner:
         return self
 
     def __exit__(self, *_: object) -> None:
-        if self.session_id:
-            try:
-                self._cli("session", "close", "--session", self.session_id, "--destroy", timeout=30)
-            except Exception:
-                pass
-        if self.xvfb_proc is not None:
-            try:
-                self._cli("stop", timeout=15)
-            except Exception:
-                pass
-            self.xvfb_proc.terminate()
-            try:
-                self.xvfb_proc.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                self.xvfb_proc.kill()
+        self._cleanup()
+        if self._prev_sigterm is not None:
+            signal.signal(signal.SIGTERM, self._prev_sigterm)
+        if self._prev_sigint is not None:
+            signal.signal(signal.SIGINT, self._prev_sigint)
 
     def _env(self) -> dict[str, str]:
         env = os.environ.copy()
@@ -115,9 +133,10 @@ if (!schs?.length || !pcbs?.length) throw new Error('Timed out waiting for schem
 
 await eda.dmt_EditorControl.openDocument(schs[0].page[0].uuid);
 await eda.dmt_EditorControl.waitForDocumentReady(schs[0].page[0].uuid);
-await eda.sch_Document.waitForAllDocsConsistent?.();
+const consistent = await eda.sch_Document.waitForAllDocsConsistent();
+if (consistent && consistent.ok === false) throw new Error('SCH docs not consistent: ' + JSON.stringify(consistent));
 const schDrc = await eda.sch_Drc.check(true, false, true);
-const schErrors = (schDrc || []).filter(x => x.type === 'error');
+const schErrors = (schDrc || []).filter(x => x.type !== 'warn' && x.type !== 'info');
 const schWarns = (schDrc || []).filter(x => x.type === 'warn');
 
 await eda.dmt_EditorControl.openDocument(pcbs[0].uuid);
@@ -148,15 +167,14 @@ def main() -> int:
         return 2
 
     print(json.dumps(res, indent=2))
-    # Fail on any SCH error or any non-Netlist-Error PCB error (Clearance, Connection, Physical)
+    # Fail on any SCH error or any PCB DRC error (including Netlist Error — never filter/suppress)
     if res["schErrors"] > 0:
         print(f"FAIL: {res['schErrors']} schematic DRC errors")
         return 1
-    bad_groups = [g for g in res["pcbGroups"] if g["group"] != "Netlist Error"]
-    if bad_groups:
-        print(f"FAIL: PCB DRC errors: {bad_groups}")
+    if res["pcbGroups"]:
+        print(f"FAIL: PCB DRC errors: {res['pcbGroups']}")
         return 1
-    print("lceda_verify: PASS (0 SCH errors, 0 PCB Clearance/Connection/Physical errors)")
+    print("lceda_verify: PASS (0 SCH errors, 0 PCB DRC errors)")
     return 0
 
 

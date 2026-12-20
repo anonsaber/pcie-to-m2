@@ -5,7 +5,7 @@ Recommended first-article assembly path: add a **`W >= 32 mm` single top-edge pr
 ## 1. Geometry & Clearance Proof
 - **Panel dimensions**: `99.3 × 70.25 mm` (`38.25 mm` design + `32.0 mm` top process strip).
 - **Finished board height**: `38.5 mm` hard limit (`y=38.5 mm` = `KiCad Y=-0.5 mm`, eating `0.25 mm` of the empty strip).
-- **Built-in panel features** (verified on native KiCad `10.0.6` CI, `tools/verify_panel_outline.py` PASS; excluded from BOM/CPL):
+- **Built-in panel features** (verified by `tools/generate_panel.py` & `tools/check_docs_and_invariants.py` PASS; excluded from BOM/CPL):
   1. **Tooling holes (`TOOL1–TOOL4`)**: 4× Ø2.0 mm NPTH at `(5.0, -27.0)`, `(94.3, -27.0)`, `(5.0, -5.0)`, `(94.3, -5.0)`.
   2. **Asymmetric optical fiducials (`FID1–FID3`)**: 3× Ø1.0 mm `F.Cu` + Ø2.0 mm `F.Mask` (no paste) at `(12.0, -27.0)`, `(87.3, -27.0)`, `(12.0, -5.0)` — the sole permitted intentional copper exception in the process strip (whitelisted in `tools/package_gerber_preview.py::verify_no_copper_in_process_strip`).
   3. **Depaneling slots & mousebites (`MB1–MB3`)**: 4× `2.0 mm` `Edge.Cuts` routing slots at `Y ∈ [-2.5, -0.5]`, leaving 3× `6.0 mm` tabs (`X ∈ [12.0, 18.0]`, `[46.65, 52.65]`, `[81.3, 87.3]`), each with 5× Ø0.50 mm NPTH mousebites at `Y=-0.60` (hole top edge `Y=-0.35`, clearing `In1/In2` GND fill at `Y=+0.2500` by `0.6000 mm >= 0.50 mm`).
@@ -19,8 +19,8 @@ Recommended first-article assembly path: add a **`W >= 32 mm` single top-edge pr
 
 | # | Gate Requirement | Status (`2026-12-13`) | Evidence / Remaining Action |
 | --- | --- | --- | --- |
-| 1 | Order preview shows `>= 70 × 70 mm` panel and `99.3 × 38.5 mm` finished board | **OPEN** | Upload CI-built panel ZIP (`jlc-route-a-upload-bundle-*`) and archive preview + CAM proof |
-| 2 | Preview confirms strip/slots do not touch J1; `>= 0.5 mm` copper clearance holds | **PARTIAL** | Native KiCad 10 CI PASS (`19` slot/strip edges, `10` panel footprints); order-side preview pending |
+| 1 | Order preview shows `>= 70 × 70 mm` panel and `99.3 × 38.5 mm` finished board | **OPEN** | Export Gerber from `fabrication/panel_top_edge/PCIe_to_M2_panel.eprj3` and archive preview + CAM proof |
+| 2 | Preview confirms strip/slots do not touch J1; `>= 0.5 mm` copper clearance holds | **PARTIAL** | Local `generate_panel.py` & `check_docs_and_invariants.py` PASS (`0` strip copper); order-side preview pending |
 | 3 | Server-side BOM/CPL overlay (C-number, Top side, rotation, pads, paste) | **OPEN** | Submit PCB order when final, link on `jlc-smt.com/order`, upload `PCIe_to_M2_current_jlc_cpl_preview.csv` |
 | 4 | Tooling holes & fiducials verified clear of J1/gold fingers | **OPEN** | Confirm built-in `TOOL1–TOOL4` / `FID1–FID3` in JLCPCB order/CAM preview |
 | 5 | Live verification of 14 BOM C-numbers, extended fees, auto-match (stock not a gate) | **PASS** (`2026-12-12`) | 14/14 C-numbers & 21/21 Top refs matched; PCB ~¥288.16 / SMT ~¥449.92 (5 pcs); unpaid test order `Y12` cancelled |

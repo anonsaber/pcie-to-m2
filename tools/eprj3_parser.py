@@ -152,3 +152,19 @@ def pcb_components(doc: EdaDocument) -> dict[str, dict[str, Any]]:
         if des:
             out[str(des)] = {"id": cid, "comp": body, "attrs": ca}
     return out
+
+
+def pcb_pad_nets(doc: EdaDocument) -> dict[tuple[str, str], str]:
+    """Return {(comp_id, pad_num): net_name} from PCB PAD_NET records."""
+    out: dict[tuple[str, str], str] = {}
+    for rid, body in doc.iter_type("PAD_NET"):
+        try:
+            parts = json.loads(rid)
+        except Exception:
+            continue
+        if isinstance(parts, list) and len(parts) >= 3:
+            comp_id = str(parts[1])
+            pad_num = str(parts[2])
+            out[(comp_id, pad_num)] = str(body.get("padNet") or "")
+    return out
+

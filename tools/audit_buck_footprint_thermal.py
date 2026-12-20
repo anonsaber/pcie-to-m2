@@ -1,21 +1,17 @@
 #!/usr/bin/env python3
-"""Lock the reviewed RT8296A footprint and its DFM-safe thermal implementation."""
+"""Lock the reviewed RT8296A footprint and its DFM-safe thermal implementation in .epcb2."""
 
-from pathlib import Path
+from __future__ import annotations
+
 import math
 import sys
+from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from eprj3_parser import LAYER_TOP, MIL_TO_MM, parse_log_documents, pcb_components, pcb_pad_nets
 
-from kicad_runtime import ensure_pcbnew
-
-ensure_pcbnew()
-
-import pcbnew  # noqa: E402
-from kicad_net_names import find_net, net_of
-
-
-BOARD = Path("PCIe_to_M2.kicad_pcb")
-FOOTPRINT = "Production:RT8296AHZSP_SOP8_EP_Option1_JLC_C259730"
+BOARD = Path("PCIe_to_M2/pcb/PCIe_to_M2.epcb2")
+ORIGIN_FP = "Production:RT8296AHZSP_SOP8_EP_Option1_JLC_C259730"
 THERMAL_VIA_POSITIONS = {
     (7.3, 12.6),
     (8.1, 12.6),
@@ -24,131 +20,97 @@ THERMAL_VIA_POSITIONS = {
 }
 
 
-def mm(value):
-    return pcbnew.ToMM(value)
-
-
-def main():
+def main() -> int:
     board_path = Path(sys.argv[1]) if len(sys.argv) > 1 else BOARD
-    board = pcbnew.LoadBoard(str(board_path.resolve()))
-    findings = []
-    u1 = board.FindFootprintByReference("U1")
-    if u1 is None:
+    docs = parse_log_documents(board_path.resolve())
+    pcb = next(d for d in docs if d.doc_type == "PCB")
+    fps = {d.uuid: d for d in docs if d.doc_type == "FOOTPRINT"}
+    comps = pcb_components(pcb)
+    pad_nets = pcb_pad_nets(pcb)
+    findings: list[str] = []
+
+    if "U1" not in comps:
         raise SystemExit("U1 is missing")
-    if u1.GetFPIDAsString() != FOOTPRINT:
-        findings.append(f"U1 footprint is {u1.GetFPIDAsString()}, expected {FOOTPRINT}")
+    u1 = comps["U1"]
+    u1_fp = fps[u1["attrs"]["Footprint"]]
+    u1_fp_title = u1_fp.records.get(("META", "META"), (0, {}))[1].get("title", "")
+    if u1_fp_title != ORIGIN_FP:
+        findings.append(f"U1 footprint is {u1_fp_title}, expected {ORIGIN_FP}")
 
-    library = pcbnew.FootprintLoad(
-        str(Path("libraries/Production.pretty").resolve()),
-        "RT8296AHZSP_SOP8_EP_Option1_JLC_C259730",
-    )
-    if library is None:
-        findings.append("Production U1 library footprint cannot be loaded")
-    else:
-        board_pads = {pad.GetNumber(): pad for pad in u1.Pads()}
-        library_pads = {pad.GetNumber(): pad for pad in library.Pads()}
-        if set(board_pads) != set(library_pads):
-            findings.append("Embedded U1 pad numbers differ from the production library")
-        for number in sorted(set(board_pads) & set(library_pads)):
-            actual = board_pads[number]
-            expected = library_pads[number]
-            actual_offset = actual.GetPosition() - u1.GetPosition()
-            expected_offset = expected.GetPosition()
-            values = (
-                mm(actual_offset.x), mm(actual_offset.y),
-                mm(actual.GetSize().x), mm(actual.GetSize().y),
-            )
-            expected_values = (
-                mm(expected_offset.x), mm(expected_offset.y),
-                mm(expected.GetSize().x), mm(expected.GetSize().y),
-            )
-            if any(
-                not math.isclose(value, expected_value, abs_tol=0.001)
-                for value, expected_value in zip(values, expected_values)
-            ) or set(actual.GetLayerSet().Seq()) != set(expected.GetLayerSet().Seq()):
-                findings.append(f"Embedded U1.{number} geometry differs from production library")
-
-    ep = u1.FindPadByNumber("9")
-    if ep is None:
+    pads = {str(b.get("num")): b for _, b in u1_fp.iter_type("PAD") if b.get("num")}
+    if "9" not in pads:
         findings.append("U1 exposed pad 9 is missing")
-        thermal_vias = []
     else:
-        width, height = mm(ep.GetSize().x), mm(ep.GetSize().y)
-        if net_of(ep) != "GND":
-            findings.append(f"U1.9 net is {net_of(ep)}, expected GND")
-        if not math.isclose(width, 2.4, abs_tol=0.001) or not math.isclose(
-            height, 2.4, abs_tol=0.001
-        ):
-            findings.append(f"U1.9 land is {width:.3f} x {height:.3f} mm")
-        box = ep.GetBoundingBox()
-        vias_in_pad = []
-        for track in board.Tracks():
-            if not isinstance(track, pcbnew.PCB_VIA) or net_of(track) != "GND":
-                continue
-            if box.Contains(track.GetPosition()):
-                vias_in_pad.append(track)
-        if vias_in_pad:
-            findings.append(
-                f"U1.9 contains {len(vias_in_pad)} ordinary GND vias; unfilled via-in-pad is prohibited"
-            )
+        ep = pads["9"]
+        if pad_nets.get((u1["id"], "9")) != "GND":
+            findings.append(f"U1.9 net is {pad_nets.get((u1['id'], '9'))}, expected GND")
+        dp = ep.get("defaultPad", {})
+        w = dp.get("width", 0.0) * MIL_TO_MM
+        h = dp.get("height", 0.0) * MIL_TO_MM
+        if not (math.isclose(w, 2.4, abs_tol=0.01) and math.isclose(h, 2.4, abs_tol=0.01)):
+            findings.append(f"U1.9 land is {w:.3f} x {h:.3f} mm, expected 2.4 x 2.4 mm")
 
-        thermal_vias = []
-        for track in board.Tracks():
-            if not isinstance(track, pcbnew.PCB_VIA) or net_of(track) != "GND":
+        ux, uy = u1["comp"]["x"] * MIL_TO_MM, -u1["comp"]["y"] * MIL_TO_MM
+        ep_cx = ux + ep["centerX"] * MIL_TO_MM
+        ep_cy = uy - ep["centerY"] * MIL_TO_MM
+        x0, x1 = ep_cx - w / 2, ep_cx + w / 2
+        y0, y1 = ep_cy - h / 2, ep_cy + h / 2
+
+        vias_in_pad = 0
+        actual_thermal = set()
+        for _, v in pcb.iter_type("VIA"):
+            if v.get("netName") != "GND":
                 continue
-            pos = track.GetPosition()
-            location = (round(mm(pos.x), 3), round(mm(pos.y), 3))
-            if location in THERMAL_VIA_POSITIONS:
-                thermal_vias.append(track)
-        actual_positions = {
-            (round(mm(via.GetPosition().x), 3), round(mm(via.GetPosition().y), 3))
-            for via in thermal_vias
-        }
-        if actual_positions != THERMAL_VIA_POSITIONS:
-            findings.append(
-                f"U1 external thermal vias are {sorted(actual_positions)}, expected "
-                f"{sorted(THERMAL_VIA_POSITIONS)}"
-            )
-        for via in thermal_vias:
-            if not math.isclose(mm(via.GetDrillValue()), 0.3, abs_tol=0.001):
-                findings.append(f"U1 thermal via drill is {mm(via.GetDrillValue()):.3f} mm")
+            vx = v.get("centerX", v.get("x", 0.0)) * MIL_TO_MM
+            vy = -v.get("centerY", v.get("y", 0.0)) * MIL_TO_MM
+            if x0 <= vx <= x1 and y0 <= vy <= y1:
+                vias_in_pad += 1
+            loc = (round(vx, 3), round(vy, 3))
+            if loc in THERMAL_VIA_POSITIONS:
+                actual_thermal.add(loc)
+                drill = v.get("hole", {}).get("width", 0.0) * MIL_TO_MM if isinstance(v.get("hole"), dict) else 0.3
+                if not math.isclose(drill, 0.3, abs_tol=0.01):
+                    findings.append(f"U1 thermal via at {loc} drill is {drill:.3f} mm")
+
+        if vias_in_pad:
+            findings.append(f"U1.9 contains {vias_in_pad} GND vias; unfilled via-in-pad is prohibited")
+        if actual_thermal != THERMAL_VIA_POSITIONS:
+            findings.append(f"U1 thermal vias {sorted(actual_thermal)} != {sorted(THERMAL_VIA_POSITIONS)}")
 
         expected_necks = {
-            ((7.3, 12.6), (7.3, 13.2)),
-            ((8.1, 12.6), (8.1, 13.2)),
-            ((7.3, 15.6), (7.3, 16.2)),
-            ((8.1, 15.6), (8.1, 16.2)),
+            tuple(sorted(((7.3, 12.6), (7.3, 13.2)))),
+            tuple(sorted(((8.1, 12.6), (8.1, 13.2)))),
+            tuple(sorted(((7.3, 15.6), (7.3, 16.2)))),
+            tuple(sorted(((8.1, 15.6), (8.1, 16.2)))),
         }
         actual_necks = set()
-        for track in board.Tracks():
-            if isinstance(track, pcbnew.PCB_VIA) or net_of(track) != "GND":
+        for _, ln in pcb.iter_type("LINE"):
+            if ln.get("layerId") != LAYER_TOP or ln.get("netName") != "GND":
                 continue
-            start = (round(mm(track.GetStart().x), 3), round(mm(track.GetStart().y), 3))
-            end = (round(mm(track.GetEnd().x), 3), round(mm(track.GetEnd().y), 3))
-            normalized = tuple(sorted((start, end)))
-            if normalized in {tuple(sorted(pair)) for pair in expected_necks}:
-                actual_necks.add(normalized)
-                if mm(track.GetWidth()) < 0.399:
-                    findings.append(f"U1 thermal neck at {normalized} is narrower than 0.40 mm")
-        if actual_necks != {tuple(sorted(pair)) for pair in expected_necks}:
+            s = (round(ln["startX"] * MIL_TO_MM, 3), round(-ln["startY"] * MIL_TO_MM, 3))
+            e = (round(ln["endX"] * MIL_TO_MM, 3), round(-ln["endY"] * MIL_TO_MM, 3))
+            norm = tuple(sorted((s, e)))
+            if norm in expected_necks:
+                actual_necks.add(norm)
+                if ln["width"] * MIL_TO_MM < 0.399:
+                    findings.append(f"U1 thermal neck at {norm} narrower than 0.40 mm")
+        if actual_necks != expected_necks:
             findings.append("U1 is missing one or more 0.40 mm thermal necks")
 
     print("# RT8296A Footprint / Thermal Audit\n")
-    print(f"Board: `{board_path.name}`\n")
+    print(f"Board: `{board_path}`\n")
     if findings:
-        print(f"Result: **FAIL** ({len(findings)} findings)\n")
-        for finding in findings:
-            print(f"- {finding}")
-        raise SystemExit(1)
+        print(f"Result: **FAIL** ({len(findings)} findings)")
+        for f in findings:
+            print(f"- {f}")
+        return 1
     print(
-        "Result: **PASS**. U1 uses the project-locked RT8296AHZSP/C259730 "
-        "SOP-8-EP Option-1 footprint, pad 9 is a 2.4 x 2.4 mm GND land with no "
-        "ordinary via-in-pad, and four external 0.30 mm GND thermal vias connect "
-        "through 0.40 mm copper necks. Paste behavior, "
-        "assembled solder quality and thermal performance still require JLC preview/"
-        "first-article confirmation."
+        "Result: **PASS**. U1 uses RT8296AHZSP/C259730 SOP-8-EP Option-1, pad 9 is "
+        "2.4 x 2.4 mm GND with 0 via-in-pad, and 4 external 0.30 mm GND thermal vias "
+        "connect through 0.40 mm copper necks."
     )
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

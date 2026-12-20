@@ -1,10 +1,9 @@
 # Production & Manufacturing Policy (`PCIe_to_M2`)
 
-## 1. Readiness Status & Native KiCad 10 Baseline
+## 1. Readiness Status & EasyEDA Pro (`.eprj3`) SSoT
 - **Package Status**: `PREVIEW_ONLY_NOT_RELEASED` (until Route A 5-item gate or Route B backup closes).
-- **Native KiCad `10.0.6` Baseline** (verified via GitHub Actions `kicad-review` & `repo-gates-kicad10`):
-  - `ERC`: `0` errors / `0` warnings.
-  - `DRC`: `0` errors / `0` unconnected pads / `4` expected courtyard warnings from `H6`/`H7` J2 locating holes (baseline accepted).
+- **EasyEDA Pro SSoT (`PCIe_to_M2/PCIe_to_M2.eprj3`)** (migrated from verified KiCad `10.0.6` baseline `archive/kicad-10-baseline`):
+  - `SCH_Drc` & `PCB_Drc`: verified locally via `lceda-pro` (`tools/lceda_verify.py`).
   - Schematic-PCB parity, BOM coverage, high-speed skew drift, and Route A panel outline verification: **PASS**.
 - **Online JLCPCB DFM Baseline (`DFMP2611090679`, `2026-11-09`)**: `0` PCB DFM hazards, `0` SMT DFM hazards/warnings, `21/21` BOM/CPL matched on `99.3 × 70.0 mm` panel (`SHA-256: 1e40f10802b66329e2c5d5bd2c594435227034f59d1e13a6fc8fb27385fb34bf`). Zero hazards does not imply zero PCB warnings or final order release.
 

@@ -1,6 +1,6 @@
 # JLCPCB Order Parameter Checklist & First-Article Bring-Up Criteria
 
-Align every JLCPCB order-page field with the formal PCB (`PCIe_to_M2.kicad_pcb`) before submission. **Do not include this file inside any CAM/DFM upload ZIP.** Page defaults, coupons, price, or lead time must never override electrical or mechanical constraints.
+Align every JLCPCB order-page field with the formal PCB (`PCIe_to_M2/pcb/PCIe_to_M2.epcb2`) before submission. **Do not include this file inside any CAM/DFM upload ZIP.** Page defaults, coupons, price, or lead time must never override electrical or mechanical constraints.
 
 ## 1. Current Domestic-Site Draft Baseline (`2026-12-12`, No Active Order)
 

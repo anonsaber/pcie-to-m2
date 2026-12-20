@@ -52,6 +52,15 @@ jobs:
           python3 tools/verify_2280_adapter_sync.py
           python3 tools/audit_body_envelope.py
           python3 tools/audit_j1_dummy_no_copper.py
+          python3 tools/audit_high_speed_lengths.py
+          python3 tools/audit_document_drift.py
+          python3 tools/audit_external_pinmap.py
+          python3 tools/audit_reference_continuity.py
+          python3 tools/audit_jlc_dfm_constraints.py
+          python3 tools/audit_j2_orientation.py
+          python3 tools/audit_buck_footprint_thermal.py
+          python3 tools/audit_bom_cpl_drift.py
+          python3 tools/audit_documented_bom.py
 
       - name: Build & verify Route A top-edge panel (.eprj3)
         run: |

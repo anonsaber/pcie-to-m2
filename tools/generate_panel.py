@@ -17,6 +17,7 @@ board top at Y=+0.250 mm, process strip Y in (+0.250, +32.250] mm):
 
 from __future__ import annotations
 
+import argparse
 import json
 import shutil
 import sys
@@ -60,13 +61,29 @@ def rec(h: dict, b: dict) -> str:
 
 
 def verify_panel_copper_clean(pcb_path: Path) -> None:
-    """Fail closed if any non-fiducial copper/via/pad exists in Y > +0.250 mm."""
+    """Fail closed if any non-fiducial copper/via/pad/pour/fill/arc exists in Y > +0.250 mm."""
     doc = get_main_doc(pcb_path, "PCB")
     fid_set = {(round(x, 2), round(y, 2)) for x, y in FIDUCIALS_MM}
     for _, b in doc.iter_type("LINE"):
         if b.get("layerId") in (1, 2, 15, 16):
             if b["startY"] * MIL_TO_MM > 0.251 or b["endY"] * MIL_TO_MM > 0.251:
                 raise RuntimeError(f"Copper LINE in process strip: {b}")
+    for _, b in doc.iter_type("ARC"):
+        if b.get("layerId") in (1, 2, 15, 16):
+            if b["startY"] * MIL_TO_MM > 0.251 or b["endY"] * MIL_TO_MM > 0.251:
+                raise RuntimeError(f"Copper ARC in process strip: {b}")
+    for rtype in ("FILL", "POLY", "POUR"):
+        for _, b in doc.iter_type(rtype):
+            if b.get("layerId") in (1, 2, 15, 16):
+                for _, py in path_points_mm(b.get("path", [])):
+                    if py > 0.251:
+                        raise RuntimeError(f"Copper {rtype} in process strip at Y={py:.3f} mm")
+    for _, b in doc.iter_type("POURED"):
+        if b.get("layerId") in (1, 2, 15, 16):
+            for fill in b.get("pourFills", []):
+                for _, py in path_points_mm(fill.get("path", {}).get("complexPolygon", [])):
+                    if py > 0.251:
+                        raise RuntimeError(f"Copper POURED in process strip at Y={py:.3f} mm")
     for _, b in doc.iter_type("VIA"):
         cy = b.get("centerY", b.get("y", 0)) * MIL_TO_MM
         if cy > 0.251:
@@ -295,4 +312,6 @@ def build_panel() -> Path:
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.parse_args()
     build_panel()

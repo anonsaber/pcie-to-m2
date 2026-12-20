@@ -10,6 +10,7 @@ Checks:
 
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 
@@ -65,15 +66,24 @@ def main() -> int:
         else:
             jx = j1_comp["x"] * MIL_TO_MM
             jy = j1_comp["y"] * MIL_TO_MM
+            j_rot = math.radians(float(j1_comp.get("angle") or 0.0))
+            c_r, s_r = math.cos(j_rot), math.sin(j_rot)
             pads = [b for _, b in j1_fp.iter_type("PAD")]
             expected = {f"{side}{num}" for side in "AB" for num in range(1, 33)}
             actual = {str(p.get("num", "")) for p in pads}
             if actual != expected or len(pads) != 64:
                 findings.append(f"J1 pad set mismatch: count={len(pads)}")
             for p in pads:
-                px = jx + p.get("centerX", 0) * MIL_TO_MM
-                py = -(jy + p.get("centerY", 0) * MIL_TO_MM)
-                if _overlaps(px - 0.1, py - 0.1, px + 0.1, py + 0.1, DUMMY_X_MIN_MM, DUMMY_Y_MIN_MM, DUMMY_X_MAX_MM, DUMMY_Y_MAX_MM):
+                lx, ly = p.get("centerX", 0) * MIL_TO_MM, p.get("centerY", 0) * MIL_TO_MM
+                px = jx + lx * c_r - ly * s_r
+                py = -(jy + lx * s_r + ly * c_r)
+                dp = p.get("defaultPad", {})
+                pw = dp.get("width", 0.0) * MIL_TO_MM
+                ph = dp.get("height", 0.0) * MIL_TO_MM
+                pa = math.radians(float(p.get("padAngle") or 0.0)) + j_rot
+                hx = (abs(pw * math.cos(pa)) + abs(ph * math.sin(pa))) / 2.0
+                hy = (abs(pw * math.sin(pa)) + abs(ph * math.cos(pa))) / 2.0
+                if _overlaps(px - hx, py - hy, px + hx, py + hy, DUMMY_X_MIN_MM, DUMMY_Y_MIN_MM, DUMMY_X_MAX_MM, DUMMY_Y_MAX_MM):
                     findings.append(f"J1 pad {p.get('num')} overlaps x8 dummy area at ({px:.2f}, {py:.2f})")
 
     # Check 4-layer dummy keepout REGIONs & 2-layer inner bevel keepout REGIONs
@@ -99,7 +109,7 @@ def main() -> int:
     if not {LAYER_IN1, LAYER_IN2}.issubset(bevel_layers):
         findings.append(f"J1 bevel inner keepout missing In1/In2: got {sorted(bevel_layers)}")
 
-    # Check no copper LINE or VIA in J1 dummy area
+    # Check no copper LINE, ARC, VIA, FILL, POLY, or POURED in J1 dummy area
     for _, b in pcb.iter_type("LINE"):
         if b.get("layerId") not in COPPER_LAYERS:
             continue
@@ -109,6 +119,37 @@ def main() -> int:
         y1 = max(-b["startY"], -b["endY"]) * MIL_TO_MM
         if _overlaps(x0, y0, x1, y1, DUMMY_X_MIN_MM, DUMMY_Y_MIN_MM, DUMMY_X_MAX_MM, DUMMY_Y_MAX_MM):
             findings.append(f"Copper LINE in J1 dummy area on layer {b.get('layerId')}")
+
+    for _, b in pcb.iter_type("ARC"):
+        if b.get("layerId") not in COPPER_LAYERS:
+            continue
+        x0 = min(b["startX"], b["endX"]) * MIL_TO_MM
+        x1 = max(b["startX"], b["endX"]) * MIL_TO_MM
+        y0 = min(-b["startY"], -b["endY"]) * MIL_TO_MM
+        y1 = max(-b["startY"], -b["endY"]) * MIL_TO_MM
+        if _overlaps(x0, y0, x1, y1, DUMMY_X_MIN_MM, DUMMY_Y_MIN_MM, DUMMY_X_MAX_MM, DUMMY_Y_MAX_MM):
+            findings.append(f"Copper ARC in J1 dummy area on layer {b.get('layerId')}")
+
+    for rtype in ("FILL", "POLY"):
+        for _, b in pcb.iter_type(rtype):
+            if b.get("layerId") not in COPPER_LAYERS:
+                continue
+            pts = path_points_mm(b.get("path", []))
+            if not pts:
+                continue
+            xs, ys = [p[0] for p in pts], [-p[1] for p in pts]
+            if _overlaps(min(xs), min(ys), max(xs), max(ys), DUMMY_X_MIN_MM, DUMMY_Y_MIN_MM, DUMMY_X_MAX_MM, DUMMY_Y_MAX_MM):
+                findings.append(f"Copper {rtype} in J1 dummy area on layer {b.get('layerId')}")
+
+    for _, b in pcb.iter_type("POURED"):
+        if b.get("layerId") not in COPPER_LAYERS:
+            continue
+        for fill in b.get("pourFills", []):
+            pts = path_points_mm(fill.get("path", {}).get("complexPolygon", []))
+            if pts:
+                xs, ys = [p[0] for p in pts], [-p[1] for p in pts]
+                if _overlaps(min(xs), min(ys), max(xs), max(ys), DUMMY_X_MIN_MM, DUMMY_Y_MIN_MM, DUMMY_X_MAX_MM, DUMMY_Y_MAX_MM):
+                    findings.append(f"Poured copper in J1 dummy area on layer {b.get('layerId')}")
 
     for _, b in pcb.iter_type("VIA"):
         vx = b.get("centerX", b.get("x", 0)) * MIL_TO_MM

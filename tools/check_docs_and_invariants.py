@@ -30,9 +30,6 @@ ROOT = Path(__file__).resolve().parents[1]
 AGENTS_MAX_BYTES = 4096
 MIN_CLEARANCE_MM = 0.102
 
-VALID_KICAD_REVIEW_KEYS = {"erc", "drc", "parity", "bom", "interfaces", "release"}
-VALID_KICAD_REVIEW_VALUES = {"required", "informational", "off"}
-
 FORBIDDEN_PATHS = (
     "docs/archive",
     "cn-mirror",
@@ -144,7 +141,7 @@ def check_markdown_hygiene(findings: list[str]) -> int:
     return checks
 
 
-def check_epcb2_clearances(findings: list[str]) -> int:
+def check_epcb2_rule_table_floor(findings: list[str]) -> int:
     sys.path.insert(0, str(ROOT / "tools"))
     from eprj3_parser import MIL_TO_MM, get_main_doc
 
@@ -292,7 +289,7 @@ def main() -> int:
     checks += check_agents_budget(findings)
     checks += check_forbidden_dirs(findings)
     checks += check_markdown_hygiene(findings)
-    checks += check_epcb2_clearances(findings)
+    checks += check_epcb2_rule_table_floor(findings)
     checks += check_panel_invariants(findings)
     checks += check_eprj3_structure(findings)
     checks += check_ci_workflow_invariants(findings)

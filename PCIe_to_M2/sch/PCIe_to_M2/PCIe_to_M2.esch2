@@ -3,7 +3,7 @@
 {"type":"CANVAS","ticket":1,"id":"CANVAS"}||{"originX":0,"originY":0,"yAxisDirection":"up"}|
 {"type":"PART","ticket":1,"id":"1"}||{"title":"1"}|
 {"type":"ATTR","ticket":2,"id":"mh_pn"}||{"partId":"1","groupId":"","locked":false,"zIndex":1,"parentId":"mh_p1","key":"Pin Name","value":"~","keyVisible":false,"valueVisible":false,"x":0,"y":0,"rotation":0,"yAxisDirection":"up"}|
-{"type":"ATTR","ticket":3,"id":"mh_pnum"}||{"partId":"1","groupId":"","locked":false,"zIndex":2,"parentId":"mh_p1","key":"Pin Number","value":"","keyVisible":false,"valueVisible":false,"x":null,"y":null,"rotation":0,"yAxisDirection":"up"}|
+{"type":"ATTR","ticket":3,"id":"mh_pnum"}||{"partId":"1","groupId":"","locked":false,"zIndex":2,"parentId":"mh_p1","key":"Pin Number","value":"1","keyVisible":false,"valueVisible":false,"x":null,"y":null,"rotation":0,"yAxisDirection":"up"}|
 {"type":"ATTR","ticket":4,"id":"mh_ptype"}||{"partId":"1","groupId":"","locked":false,"zIndex":3,"parentId":"mh_p1","key":"Pin Type","value":"Passive","keyVisible":false,"valueVisible":false,"x":null,"y":null,"rotation":0,"yAxisDirection":"up"}|
 {"type":"PIN","ticket":5,"id":"mh_p1"}||{"partId":"1","groupId":"","locked":false,"zIndex":0,"display":true,"x":0,"y":0,"length":5,"rotation":0,"color":null,"pinShape":"NONE","yAxisDirection":"up"}|
 {"type":"ATTR","ticket":6,"id":"mh_des"}||{"partId":"1","groupId":"","locked":false,"zIndex":4,"parentId":"1","key":"Designator","value":"H?","keyVisible":false,"valueVisible":true,"x":5,"y":-5,"rotation":0,"yAxisDirection":"up"}|

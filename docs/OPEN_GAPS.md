@@ -14,13 +14,13 @@ Single active checklist distinguishing **First-Article Order Blockers** from **P
 | Route B Assembly (Backup) | Bare PCB + manual assembly (`docs/production/HAND_ASSEMBLY_MANUAL.md`) | **BLOCKED (Backup)** | Only required if Route A conflicts with public JLCPCB rules; requires local stencil/reflow/inspection lock. |
 | First-Article Package Release | Final CAM production-proof confirmation + order submission | **PREVIEW_ONLY_NOT_RELEASED** | Lock `JLC04161H-3313`, 1 oz outer / 0.5 oz inner, free `+/-20%` impedance tier, ENIG `1 µin`, no thickness bevel, L1–L4 mapping, and manual CAM production-proof confirmation. |
 
-## 2. Pre-Order KiCad 10 Micro-Tweaks (Resolved `2026-12-14`)
+## 2. Pre-Order Layout Micro-Tweaks (Resolved `2026-12-14`, Archived in `archive/kicad-10-baseline`)
 
-Native KiCad `10.0.6` verification is **PASS** (`ERC 0/0`, `DRC 0 err / 4 baseline H6/H7 warn`, `Parity 0/0`, `BOM 0/0`, `Release 0 err / 1 warn`). All five items from the `2026-12-13` `kicad-tools` + `kicad-happy` sweep are resolved (including KiCad 10 zone refill):
+Historical KiCad `10.0.6` baseline (`archive/kicad-10-baseline`) passed `ERC 0/0`, `DRC 0 err / 4 baseline H6/H7 warn`, `Parity 0/0`, `BOM 0/0`, and was migrated to EasyEDA Pro `.eprj3` (`PCIe_to_M2/PCIe_to_M2.eprj3`) with all 5 items preserved:
 
-1. **Top-edge MLCC flex-crack clearance (`C1–C4`) — RESOLVED**: Top board outline expanded `+0.25 mm` (`KiCad Y=-0.25 mm`, `99.300 × 38.250 mm`, synced in `SPEC-PCIE-to-M.2.dxf`, `In1/In2` GND fill pulled back to `Y=+0.25 mm`, Route A finished height remains `38.50 mm`); `C1–C4` rotated parallel to top edge (`Y=3.20 mm`, pad top `>= 2.725 mm` from board edge / `>= 2.975 mm` from Route A saw line) with relocated `Y=4.60 mm` GND vias.
+1. **Top-edge MLCC flex-crack clearance (`C1–C4`) — RESOLVED**: Top board outline expanded `+0.25 mm` (`99.300 × 38.250 mm`, synced in `SPEC-PCIE-to-M.2.dxf`, `In1/In2` GND fill pulled back `0.50 mm` from top edge, Route A finished height remains `38.50 mm`); `C1–C4` rotated parallel to top edge (`Y=3.20 mm`, pad top `>= 2.725 mm` from board edge / `>= 2.975 mm` from Route A saw line) with relocated `Y=4.60 mm` GND vias.
 2. **`/REFCLK_P` & `/REFCLK_N` via spacing + return-path vias — RESOLVED**: T3 vias staggered to `(62.65, 30.35)` and `(63.20, 31.15)` (`0.971 mm` center-to-center / `0.671 mm` hole-to-hole `>= 0.500 mm`), maintaining `In1.Cu` reference-plane continuity, paired GND return vias added across all 3 layer transitions, and intra-pair copper skew re-matched (`<= 0.000010 mm`).
-3. **Layout polish (`2026-12-14`)**: Non-HS acute copper slivers cleaned (`COUT1`/`COUT2` GND, `/EN`), KiCad 10 native curved teardrops enabled on non-HS vias and passive/buck pads, low-speed `PCB_ARC` corner fillets added, `5.0 mm` grid GND stitching via array added, and `F.Silkscreen` reference designators (`>= 0.80 mm` height, `0.15 mm` stroke, `0` DRC warnings) enabled for all 21 assembled components.
+3. **Layout polish (`2026-12-14`)**: Non-HS acute copper slivers cleaned (`COUT1`/`COUT2` GND, `/EN`), curved teardrops enabled on non-HS vias and passive/buck pads, low-speed arc corner fillets added, `5.0 mm` grid GND stitching via array added, and Top Silkscreen reference designators (`>= 0.80 mm` height, `0.15 mm` stroke) enabled for all 21 assembled components.
 
 ## 3. Post-First-Article Production Release Gates (Do Not Block First-Article Order)
 

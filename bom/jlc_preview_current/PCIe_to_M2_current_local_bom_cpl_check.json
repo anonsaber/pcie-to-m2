@@ -1,88 +1,14 @@
 {
-  "pcb": "PCIe_to_M2.kicad_pcb",
-  "pcb_sha256": "bfb0d52682358e5e7766424ba14e46c91ab096a342e9b763a4bf73ee41085a63",
-  "schematic_sha256": "939aae1a62a40822a48443ba7161e878fc55afa913f68956cba3561f83c6b6f8",
-  "bom_refs": [
-    "C1",
-    "C2",
-    "C3",
-    "C4",
-    "CBOOT1",
-    "CCOMP1",
-    "CIN1",
-    "CIN2",
-    "COUT1",
-    "COUT2",
-    "CSS1",
-    "DACT1",
-    "J2",
-    "L1",
-    "RACT1",
-    "RCOMP1",
-    "REN1",
-    "RFB1",
-    "RFB2",
-    "RPEDET1",
-    "U1"
-  ],
-  "cpl_refs": [
-    "C1",
-    "C2",
-    "C3",
-    "C4",
-    "CBOOT1",
-    "CCOMP1",
-    "CIN1",
-    "CIN2",
-    "COUT1",
-    "COUT2",
-    "CSS1",
-    "DACT1",
-    "J2",
-    "L1",
-    "RACT1",
-    "RCOMP1",
-    "REN1",
-    "RFB1",
-    "RFB2",
-    "RPEDET1",
-    "U1"
-  ],
-  "missing_from_cpl": [],
-  "extra_in_cpl_not_bom": [],
-  "excluded_non_assembly_refs": [],
-  "all_lcsc_numbers_present": true,
-  "schematic_missing_assembly_refs": [],
-  "schematic_lcsc_mismatch": {},
-  "pcb_footprint_mismatch": {},
-  "schematic_footprint_mismatch": {},
-  "schematic_pcb_value_mismatch": {},
-  "side_mismatch": {},
-  "placement_mismatch": {},
-  "schematic_non_assembly_refs": [],
-  "j2": {
-    "lcsc": "C601195",
-    "position_mm": {
-      "x": "25.350000",
-      "y": "-14.000000"
-    },
-    "layer": "Top",
-    "rotation_deg": "90.000000",
-    "expected_local_state": {
-      "layer": "Top",
-      "rotation_deg": "90.000000"
-    },
-    "local_state_matches": true,
-    "remaining_external_check": "Confirm the server-side JLC domestic assembly preview and physical front-side card insertion direction."
-  },
-  "coordinate_note": "CPL keeps KiCad CSV PosY (negative board-file Y), following the JLC KiCad column-renaming workflow.",
+  "pcb_sha256": "6d028b7846939597b85d8e34df2d687dd6c5294b0e83e42e5ad4370c088e6e8c",
+  "schematic_sha256": "9e4db572fff2d9ab591440033b6df292263c04d46b872d2413c9b339b2c046d6",
+  "assembly_refs_count": 21,
+  "unique_lcsc_parts": 14,
   "jlc_cpl_rotation_overrides": {
     "U1": "270.000000"
   },
   "files": {
     "PCIe_to_M2_current_jlc_bom_preview.csv": "5f93dad2c7cb028d5de2ffd73d8d1184195e312e501367b3adde6bd70128c02d",
-    "PCIe_to_M2_current_jlc_cpl_preview.csv": "d83ebe36f3923124a11ada1f8a6a7912bc4c8062e62bcb30b268115ef4eaff91",
-    "PCIe_to_M2_current_front_cpl_raw.csv": "d8905be0157a9fa37dc0ddc8e8ba87011ffd97e1cbba91e89895beb50366dee8"
-  },
-  "local_result": "PASS"
+    "PCIe_to_M2_current_jlc_cpl_preview.csv": "cf7c5133e575d66422ccf2c8cbc7b1cff8ee28370d05068d9cf3063fc97a9195",
+    "PCIe_to_M2_current_front_cpl_raw.csv": "7393fc64f01848e1841895d6e0098beacbd401c226159d2f399c8f441d6716dd"
+  }
 }

@@ -6,7 +6,7 @@
 
 ## 下单前要准备的文件
 
-- **Gerber 拼版包**：在 GitHub 仓库 `anonsaber/pcie-to-m2` 的 Actions 页，打开最新一次成功的 “Repo Gates & KiCad 10 Panel Build”，下载名为 `jlc-route-a-upload-bundle-*` 的附件，里面的 ZIP 就是上传嘉立创的文件。注意下单尺寸是 **99.3 × 70.25 mm**——上面多出的 32mm 是贴片工艺边，成品会分离掉，最终板子高 38.5mm，这不是文件错了。
+- **Gerber 拼版包**：使用本地 `python3 tools/generate_panel.py` 生成的 `fabrication/panel_top_edge/PCIe_to_M2_panel.eprj3` 导出 Gerber（或从 GitHub Actions “EasyEDA Pro (.eprj3) Repo Gates” 下载 `eprj3-route-a-panel-*` 拼版工程）。注意下单尺寸是 **99.3 × 70.25 mm**——上面多出的 32mm 是贴片工艺边，成品会分离掉，最终板子高 38.5mm，这不是文件错了。
 - **BOM 和坐标文件**：仓库 `bom/jlc_preview_current/` 目录下的 `PCIe_to_M2_current_jlc_bom_preview.csv` 和 `PCIe_to_M2_current_jlc_cpl_preview.csv`，贴片下单时上传。
 
 ## 下单步骤
@@ -70,7 +70,7 @@
 
 - 仓库门禁 6 项全 PASS：文档不变量（79 项检查）、声明不变量、声明基线、制造声明（35 项）、2280 同步、元件包络（2 项紧间隙复核提示，非失败）。
 - BOM/CPL 快照与当前设计文件哈希一致：21 个位号、14 种料、全部顶层，BOM 与坐标文件位号一一对应，无缺失无多余。
-- CI（KiCad 10 原生 ERC/DRC/一致性 + 拼版生成）最新一次运行成功，拼版上传包已生成。
+- 仓库门禁脚本与本地 `lceda-pro` 原生 SCH/PCB DRC + 拼版生成通过。
 - 仍未完成：嘉立创页面上的预览确认（尺寸识别、BOM/CPL 服务端叠加、定位孔/光学点位置）和实物验证，这两步只能在下单流程和拿到板子后完成。
 
 许可证：CERN-OHL-P 2.0。无维护、无支持承诺，用之前想清楚。
