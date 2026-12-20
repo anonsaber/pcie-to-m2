@@ -54,9 +54,11 @@ def main() -> int:
             for row in csv.DictReader(fh)
         }
 
-    for ref in CPL_DRIFT_REFS:
+    for ref in sorted(live_rows):
         if live_rows.get(ref) != saved_rows.get(ref):
             findings.append(f"CPL drift on {ref}: live={live_rows.get(ref)} saved={saved_rows.get(ref)}")
+    for ref in sorted(set(saved_rows) - set(live_rows)):
+        findings.append(f"CPL drift: extra saved ref {ref} missing from live .epcb2")
 
     if findings:
         print(f"Result: **FAIL** ({len(findings)} findings)")
@@ -64,7 +66,7 @@ def main() -> int:
             print(f"- {f}")
         return 1
 
-    print(f"Result: **PASS** (hashes fresh; {len(CPL_DRIFT_REFS)} key CPL refs match live .epcb2)")
+    print(f"Result: **PASS** (hashes fresh; all {len(live_rows)} SMD CPL refs match live .epcb2)")
     return 0
 
 

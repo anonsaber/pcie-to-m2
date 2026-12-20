@@ -150,9 +150,9 @@ def main() -> int:
                     findings.append(f"Poured copper in J1 dummy area on layer {b.get('layerId')}")
 
     for _, b in pcb.iter_type("VIA"):
-        vx = b.get("centerX", b.get("x", 0)) * MIL_TO_MM
-        vy = -b.get("centerY", b.get("y", 0)) * MIL_TO_MM
-        r = b.get("viaDiameter", 23.62) * MIL_TO_MM / 2.0
+        vx = float(b["centerX"]) * MIL_TO_MM
+        vy = -float(b["centerY"]) * MIL_TO_MM
+        r = float(b["viaDiameter"]) * MIL_TO_MM / 2.0
         if _overlaps(vx - r, vy - r, vx + r, vy + r, DUMMY_X_MIN_MM, DUMMY_Y_MIN_MM, DUMMY_X_MAX_MM, DUMMY_Y_MAX_MM):
             findings.append(f"VIA in J1 dummy area at ({vx:.2f}, {vy:.2f})")
 

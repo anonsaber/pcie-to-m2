@@ -3,6 +3,10 @@
 # and JLCPCB DFM/SMT verification runs via JLCPCB browser preview.
 name: Repo Gates & EasyEDA Pro (.eprj3)
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   pull_request:
     paths:

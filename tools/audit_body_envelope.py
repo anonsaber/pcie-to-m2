@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from eprj3_parser import LAYER_TOP_ASSY, MIL_TO_MM, parse_log_documents, path_points_mm, pcb_components
+from eprj3_parser import LAYER_TOP_ASSY, MIL_TO_MM, arc_bbox_mm, parse_log_documents, path_points_mm, pcb_components
 
 ROOT = Path(__file__).resolve().parents[1]
 PCB = ROOT / "PCIe_to_M2" / "pcb" / "PCIe_to_M2.epcb2"
@@ -37,6 +37,11 @@ def fp_layer_bbox(fp_doc, layer_id: int) -> tuple[float, float, float, float] | 
         if b.get("layerId") == layer_id:
             xs.extend([b["startX"] * MIL_TO_MM, b["endX"] * MIL_TO_MM])
             ys.extend([-b["startY"] * MIL_TO_MM, -b["endY"] * MIL_TO_MM])
+    for _, b in fp_doc.iter_type("ARC"):
+        if b.get("layerId") == layer_id:
+            ax0, ay0_eda, ax1, ay1_eda = arc_bbox_mm(b)
+            xs.extend([ax0, ax1])
+            ys.extend([-ay1_eda, -ay0_eda])
     for _, b in fp_doc.iter_type("POLY"):
         if b.get("layerId") == layer_id:
             for x, y in path_points_mm(b.get("path", [])):

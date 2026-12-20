@@ -45,31 +45,36 @@ def main() -> int:
         if pad_nets.get((u1["id"], "9")) != "GND":
             findings.append(f"U1.9 net is {pad_nets.get((u1['id'], '9'))}, expected GND")
         dp = ep.get("defaultPad", {})
-        w = dp.get("width", 0.0) * MIL_TO_MM
-        h = dp.get("height", 0.0) * MIL_TO_MM
-        if not (math.isclose(w, 2.4, abs_tol=0.01) and math.isclose(h, 2.4, abs_tol=0.01)):
+        w = float(dp["width"]) * MIL_TO_MM
+        h = float(dp["height"]) * MIL_TO_MM
+        if not (math.isclose(w, 2.4, abs_tol=0.001) and math.isclose(h, 2.4, abs_tol=0.001)):
             findings.append(f"U1.9 land is {w:.3f} x {h:.3f} mm, expected 2.4 x 2.4 mm")
 
-        ux, uy = u1["comp"]["x"] * MIL_TO_MM, -u1["comp"]["y"] * MIL_TO_MM
-        ep_cx = ux + ep["centerX"] * MIL_TO_MM
-        ep_cy = uy - ep["centerY"] * MIL_TO_MM
-        x0, x1 = ep_cx - w / 2, ep_cx + w / 2
-        y0, y1 = ep_cy - h / 2, ep_cy + h / 2
+        ux, uy = float(u1["comp"]["x"]) * MIL_TO_MM, -float(u1["comp"]["y"]) * MIL_TO_MM
+        rot_rad = math.radians(float(u1["comp"].get("angle") or 0.0))
+        dx_local = float(ep["centerX"]) * MIL_TO_MM
+        dy_local = -float(ep["centerY"]) * MIL_TO_MM
+        ep_cx = ux + dx_local * math.cos(rot_rad) - dy_local * math.sin(rot_rad)
+        ep_cy = uy + dx_local * math.sin(rot_rad) + dy_local * math.cos(rot_rad)
+        half_x = (abs(w * math.cos(rot_rad)) + abs(h * math.sin(rot_rad))) / 2.0
+        half_y = (abs(w * math.sin(rot_rad)) + abs(h * math.cos(rot_rad))) / 2.0
+        x0, x1 = ep_cx - half_x, ep_cx + half_x
+        y0, y1 = ep_cy - half_y, ep_cy + half_y
 
         vias_in_pad = 0
         actual_thermal = set()
         for _, v in pcb.iter_type("VIA"):
             if v.get("netName") != "GND":
                 continue
-            vx = v.get("centerX", v.get("x", 0.0)) * MIL_TO_MM
-            vy = -v.get("centerY", v.get("y", 0.0)) * MIL_TO_MM
+            vx = float(v["centerX"]) * MIL_TO_MM
+            vy = -float(v["centerY"]) * MIL_TO_MM
             if x0 <= vx <= x1 and y0 <= vy <= y1:
                 vias_in_pad += 1
             loc = (round(vx, 3), round(vy, 3))
             if loc in THERMAL_VIA_POSITIONS:
                 actual_thermal.add(loc)
-                drill = v.get("hole", {}).get("width", 0.0) * MIL_TO_MM if isinstance(v.get("hole"), dict) else 0.3
-                if not math.isclose(drill, 0.3, abs_tol=0.01):
+                drill = float(v["holeDiameter"]) * MIL_TO_MM
+                if not math.isclose(drill, 0.3, abs_tol=0.001):
                     findings.append(f"U1 thermal via at {loc} drill is {drill:.3f} mm")
 
         if vias_in_pad:

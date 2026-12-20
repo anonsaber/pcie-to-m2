@@ -124,8 +124,8 @@ def main() -> int:
             vnet = v.get("netName", "")
             if vnet in HIGH_SPEED_NETS or vnet in ("GND", ""):
                 continue
-            position = (v.get("centerX", v.get("x", 0.0)) * MIL_TO_MM, -v.get("centerY", v.get("y", 0.0)) * MIL_TO_MM)
-            via_radius = v.get("viaDiameter", 23.622) * MIL_TO_MM / 2.0
+            position = (float(v["centerX"]) * MIL_TO_MM, -float(v["centerY"]) * MIL_TO_MM)
+            via_radius = float(v["viaDiameter"]) * MIL_TO_MM / 2.0
             for outer_start, outer_end, outer_width, outer_net in high_speed:
                 actual = point_segment_distance(position, outer_start, outer_end)
                 required = PLANE_CLEARANCE_MM + via_radius + outer_width / 2

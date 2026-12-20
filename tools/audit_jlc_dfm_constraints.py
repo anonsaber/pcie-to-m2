@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lock project DFM geometry in PCIe_to_M2.epcb2."""
+"""Lock project geometry adopted after the 2026-08-25 JLC online DFM run."""
 
 from __future__ import annotations
 
@@ -14,18 +14,23 @@ from eprj3_parser import (
     LAYER_TOP,
     MIL_TO_MM,
     parse_log_documents,
+    path_points_mm,
     pcb_components,
     pcb_pad_nets,
 )
 
 BOARD = Path("PCIe_to_M2/pcb/PCIe_to_M2.epcb2")
+LAYER_TOP_PASTE = 7
 HIGH_SPEED_NETS = {
     "PER0_P", "PER0_N", "PER1_P", "PER1_N", "PER2_P", "PER2_N",
     "PER3_P", "PER3_N", "PET0_P", "PET0_N", "PET1_P", "PET1_N",
     "PET2_P", "PET2_N", "PET3_P", "PET3_N", "REFCLK_P", "REFCLK_N",
 }
 MIN_ESCAPE_WIDTH_MM = 0.105
+# JLC04161H-3313: 85 ohm @ 6 mil pair gap on the JLC impedance calculator.
 CONTROLLED_WIDTH_MM = 0.1575
+J2_MASK_MARGIN_MM = 0.020
+COMP_MASK_MARGIN_MM = 0.020
 U1_EXTERNAL_THERMAL_VIAS = {
     (7.3, 12.6), (8.1, 12.6), (7.3, 16.2), (8.1, 16.2),
 }
@@ -39,6 +44,33 @@ PROHIBITED_SHARP_VERTICES = {
     ("PET1_P", LAYER_BOTTOM, (41.0, 16.455)),
     ("PET2_P", LAYER_BOTTOM, (45.0, 19.455)),
 }
+
+
+def _seg_endpoints_mm(b: dict) -> frozenset[tuple[float, float]]:
+    return frozenset((
+        (round(float(b["startX"]) * MIL_TO_MM, 4), round(-float(b["startY"]) * MIL_TO_MM, 4)),
+        (round(float(b["endX"]) * MIL_TO_MM, 4), round(-float(b["endY"]) * MIL_TO_MM, 4)),
+    ))
+
+
+def _via_xy_mm(v: dict) -> tuple[float, float]:
+    return (float(v["centerX"]) * MIL_TO_MM, -float(v["centerY"]) * MIL_TO_MM)
+
+
+def _pad_world_bbox_mm(comp: dict, pad: dict) -> tuple[float, float, float, float]:
+    cx_m = float(comp["comp"]["x"]) * MIL_TO_MM
+    cy_m = -float(comp["comp"]["y"]) * MIL_TO_MM
+    rot = math.radians(float(comp["comp"].get("angle") or 0.0))
+    px = float(pad["centerX"]) * MIL_TO_MM
+    py = -float(pad["centerY"]) * MIL_TO_MM
+    wx = cx_m + px * math.cos(rot) - py * math.sin(rot)
+    wy = cy_m + px * math.sin(rot) + py * math.cos(rot)
+    dp = pad["defaultPad"]
+    pw = float(dp["width"]) * MIL_TO_MM
+    ph = float(dp["height"]) * MIL_TO_MM
+    hx = (abs(pw * math.cos(rot)) + abs(ph * math.sin(rot))) / 2.0
+    hy = (abs(pw * math.sin(rot)) + abs(ph * math.cos(rot))) / 2.0
+    return (wx - hx, wy - hy, wx + hx, wy + hy)
 
 
 def main() -> int:
@@ -58,59 +90,121 @@ def main() -> int:
     gaps = []
     for _, b in all_lines:
         if b.get("layerId") == LAYER_IN1 and b.get("netName") == "+3V3":
-            a = (b["startX"] * MIL_TO_MM, -b["startY"] * MIL_TO_MM)
-            z = (b["endX"] * MIL_TO_MM, -b["endY"] * MIL_TO_MM)
+            a = (float(b["startX"]) * MIL_TO_MM, -float(b["startY"]) * MIL_TO_MM)
+            z = (float(b["endX"]) * MIL_TO_MM, -float(b["endY"]) * MIL_TO_MM)
             dx, dy = z[0] - a[0], z[1] - a[1]
             l2 = dx * dx + dy * dy
             t = max(0.0, min(1.0, ((hole[0] - a[0]) * dx + (hole[1] - a[1]) * dy) / l2)) if l2 else 0.0
-            gaps.append(math.dist(hole, (a[0] + t * dx, a[1] + t * dy)) - 0.8 - (b["width"] * MIL_TO_MM) / 2.0)
+            gaps.append(math.dist(hole, (a[0] + t * dx, a[1] + t * dy)) - 0.8 - (float(b["width"]) * MIL_TO_MM) / 2.0)
     if not gaps or min(gaps) < 0.23 - 0.001:
         findings.append("H7 drill to In1.Cu +3V3 clearance below 0.23 mm or trunk missing")
 
-    # 2. J2 +3V3 bridge/fanout overlap
-    def seg_ends(b):
-        return frozenset((
-            (round(b["startX"] * MIL_TO_MM, 4), round(-b["startY"] * MIL_TO_MM, 4)),
-            (round(b["endX"] * MIL_TO_MM, 4), round(-b["endY"] * MIL_TO_MM, 4)),
-        ))
-
-    bridge = [b for _, b in all_lines if b.get("layerId") == LAYER_TOP and b.get("netName") == "+3V3" and seg_ends(b) == frozenset(((25.3, 22.9), (31.5, 22.9))) and abs(b["width"] * MIL_TO_MM - 0.6) <= 0.005]
-    fanout = [b for _, b in all_lines if b.get("layerId") == LAYER_TOP and b.get("netName") == "+3V3" and seg_ends(b) == frozenset(((29.1249, 22.5), (31.5, 22.5))) and abs(b["width"] * MIL_TO_MM - 0.3) <= 0.005]
+    # 2. J2 +3V3 bridge/fanout overlap (tight 0.001 mm width tolerance)
+    bridge = [
+        b for _, b in all_lines
+        if b.get("layerId") == LAYER_TOP and b.get("netName") == "+3V3"
+        and _seg_endpoints_mm(b) == frozenset(((25.3, 22.9), (31.5, 22.9)))
+        and abs(float(b["width"]) * MIL_TO_MM - 0.6) <= 0.001
+    ]
+    fanout = [
+        b for _, b in all_lines
+        if b.get("layerId") == LAYER_TOP and b.get("netName") == "+3V3"
+        and _seg_endpoints_mm(b) == frozenset(((29.1249, 22.5), (31.5, 22.5)))
+        and abs(float(b["width"]) * MIL_TO_MM - 0.3) <= 0.001
+    ]
     if len(bridge) != 1 or len(fanout) != 1:
         findings.append("J2 +3V3 bridge/fanout overlap geometry missing")
 
-    # 3. High-speed width & sharp vertices
+    # 3. High-speed width & sharp vertices (tight 0.0005 mm controlled-impedance tolerance)
     hs_lines = [b for _, b in all_lines if b.get("netName") in HIGH_SPEED_NETS and b.get("layerId") in (LAYER_TOP, LAYER_BOTTOM)]
-    too_narrow = [b for b in hs_lines if b["width"] * MIL_TO_MM < MIN_ESCAPE_WIDTH_MM - 0.0005]
+    too_narrow = [b for b in hs_lines if float(b["width"]) * MIL_TO_MM < MIN_ESCAPE_WIDTH_MM - 0.0005]
     if too_narrow:
-        findings.append(f"{len(too_narrow)} high-speed segments below {MIN_ESCAPE_WIDTH_MM:.3f} mm")
-    controlled = [b for b in hs_lines if math.isclose(b["width"] * MIL_TO_MM, CONTROLLED_WIDTH_MM, abs_tol=0.001)]
+        findings.append(f"{len(too_narrow)} high-speed segments are below {MIN_ESCAPE_WIDTH_MM:.3f} mm")
+    controlled = [b for b in hs_lines if math.isclose(float(b["width"]) * MIL_TO_MM, CONTROLLED_WIDTH_MM, abs_tol=0.0005)]
     if not controlled:
-        findings.append(f"No {CONTROLLED_WIDTH_MM:.4f} mm controlled-impedance segments remain")
+        findings.append(f"No {CONTROLLED_WIDTH_MM:.4f} mm controlled-impedance high-speed segments remain")
+    remaining_sharp = set()
     for b in hs_lines:
-        for ep in seg_ends(b):
+        for ep in _seg_endpoints_mm(b):
             for net, layer, vertex in PROHIBITED_SHARP_VERTICES:
                 if b.get("netName") == net and b.get("layerId") == layer and math.dist(ep, vertex) <= 0.002:
-                    findings.append(f"Pre-round5 acute vertex remains: {(net, vertex)}")
+                    remaining_sharp.add((net, vertex))
+    if remaining_sharp:
+        findings.append(f"Pre-round5 acute vertices remain: {sorted(remaining_sharp)}")
 
-    # 4. J2 SMD pad count & anchors
+    # 4. J2 pads, end unions (1, 75), paste graphics, mask margin, and logical GND anchors (3, 73)
     if "J2" not in comps:
         findings.append("J2 is missing")
     else:
         j2 = comps["J2"]
         j2_fp = fps[j2["attrs"]["Footprint"]]
         j2_pads = [b for _, b in j2_fp.iter_type("PAD")]
-        if len(j2_pads) < 67:
-            findings.append(f"J2 pad count {len(j2_pads)} < 67")
-        for num in ("3", "73"):
-            if pad_nets.get((j2["id"], num)) != "GND":
-                findings.append(f"J2 logical GND anchor {num} net != GND")
+        custom = [p for p in j2_pads if p.get("defaultPad", {}).get("padType") == "POLYGON"]
+        if len(j2_pads) != 67 or {str(p.get("num")) for p in custom} != {"1", "75"}:
+            findings.append("J2 must contain 67 pads with the reviewed end unions (1, 75)")
+        unnumbered = [p for p in j2_pads if not p.get("num")]
+        if unnumbered:
+            findings.append(f"J2 contains {len(unnumbered)} unnumbered pads")
 
-    # 5. Via patterns & U1 thermal vias
-    all_via_xy = {
-        (round(b.get("centerX", b.get("x", 0.0)) * MIL_TO_MM, 4), round(-b.get("centerY", b.get("y", 0.0)) * MIL_TO_MM, 4))
-        for _, b in all_vias
-    }
+        paste_sizes = []
+        for _, fill in j2_fp.iter_type("FILL"):
+            if fill.get("layerId") == LAYER_TOP_PASTE:
+                for poly in fill.get("path", []):
+                    pts = path_points_mm(poly)
+                    if pts:
+                        xs = [p[0] for p in pts]
+                        ys = [p[1] for p in pts]
+                        dims = sorted((max(xs) - min(xs), max(ys) - min(ys)))
+                        paste_sizes.append((round(dims[0], 3), round(dims[1], 3)))
+        paste_sizes.sort()
+        if paste_sizes != [(0.3, 1.55), (0.3, 1.55), (0.3, 1.55), (0.3, 1.55), (1.2, 2.75), (1.2, 2.75)]:
+            findings.append(f"J2 end paste graphics differ from vendor geometry: {paste_sizes}")
+
+        for pad in custom:
+            if pad.get("layerId") != LAYER_TOP:
+                findings.append(f"J2 union pad {pad.get('num')} must be on Top layer")
+            margin = float(pad.get("topSolderExpansion") or 0.0) * MIL_TO_MM
+            if not math.isclose(margin, J2_MASK_MARGIN_MM, abs_tol=0.0005):
+                findings.append(f"J2 union pad {pad.get('num')} mask margin is {margin:.3f} mm")
+
+        anchors = {str(p.get("num")): p for p in j2_pads if str(p.get("num")) in {"3", "73"}}
+        if set(anchors) != {"3", "73"}:
+            findings.append("J2 logical GND anchors 3/73 are missing")
+        for num, pad in anchors.items():
+            dp = pad.get("defaultPad", {})
+            w = round(float(dp.get("width", 0.0)) * MIL_TO_MM, 3)
+            h = round(float(dp.get("height", 0.0)) * MIL_TO_MM, 3)
+            if pad.get("layerId") != LAYER_TOP or (w, h) != (0.1, 0.1) or pad_nets.get((j2["id"], num)) != "GND":
+                findings.append(f"J2 logical anchor {num} differs from the reviewed 0.1x0.1 mm Top GND anchor")
+
+    # 5. CCOMP1 & RCOMP1 0.020 mm solder mask margin
+    for ref in ("CCOMP1", "RCOMP1"):
+        if ref not in comps:
+            findings.append(f"{ref} is missing")
+            continue
+        fp = fps[comps[ref]["attrs"]["Footprint"]]
+        for _, pad in fp.iter_type("PAD"):
+            margin = float(pad.get("topSolderExpansion") or 0.0) * MIL_TO_MM
+            if not math.isclose(margin, COMP_MASK_MARGIN_MM, abs_tol=0.0005):
+                findings.append(f"{ref} pad {pad.get('num')} mask margin is {margin:.3f} mm")
+
+    # 6. 5x J2 +3V3 merge segments
+    power_y = {5.0, 5.5, 6.0, 22.5, 23.0}
+    merged_power = []
+    for _, b in all_lines:
+        if b.get("netName") != "+3V3":
+            continue
+        ends = list(_seg_endpoints_mm(b))
+        if len(ends) == 2 and {ends[0][0], ends[1][0]} == {29.1249, 31.5} and ends[0][1] == ends[1][1] in power_y:
+            merged_power.append(b)
+    if len(merged_power) != 5:
+        findings.append(f"Found {len(merged_power)} J2 +3V3 merge segments, expected 5")
+    for b in merged_power:
+        if not math.isclose(float(b["width"]) * MIL_TO_MM, 0.30, abs_tol=0.001):
+            findings.append("A J2 +3V3 fanout is not 0.30 mm")
+
+    # 7. Via patterns
+    all_via_xy = {(round(x, 4), round(y, 4)) for _, v in all_vias for x, y in (_via_xy_mm(v),)}
     prohibited_vias = {(2.4, 4.0), (5.9, 17.3), (23.0, 24.0), (4.4, 15.4), (11.0, 13.765), (11.3, 13.765), (23.6, 24.0)}
     required_vias = {(2.2, 4.0), (6.15, 17.15), (24.2, 24.0), (3.93, 15.035), (11.5, 13.765)}
     if all_via_xy & prohibited_vias:
@@ -118,9 +212,38 @@ def main() -> int:
     if not required_vias <= all_via_xy:
         findings.append(f"Moved via pattern incomplete: {sorted(required_vias - all_via_xy)}")
 
+    # 8. L1.2, CIN1.1, CIN2.1 relocated via drill-to-pad gap >= 0.15 mm
+    for ref, num, via_xy, net in (
+        ("L1", "2", (14.2, 5.4), "+3V3"),
+        ("CIN1", "1", (1.95, 19.2), "+12V"),
+        ("CIN2", "1", (1.95, 19.2), "+12V"),
+    ):
+        comp = comps.get(ref)
+        pad = None
+        if comp:
+            fp = fps[comp["attrs"]["Footprint"]]
+            pad = next((p for _, p in fp.iter_type("PAD") if str(p.get("num")) == num), None)
+        vias = [
+            v for _, v in all_vias
+            if (round(_via_xy_mm(v)[0], 4), round(_via_xy_mm(v)[1], 4)) == via_xy
+            and v.get("netName") == net
+        ]
+        if comp is None or pad is None or len(vias) != 1:
+            findings.append(f"{ref}.{num}: expected relocated {net} via {via_xy} or pad missing")
+            continue
+        x0, y0, x1, y1 = _pad_world_bbox_mm(comp, pad)
+        vx, vy = via_xy
+        dx = max(x0 - vx, 0.0, vx - x1)
+        dy = max(y0 - vy, 0.0, vy - y1)
+        drill = float(vias[0]["holeDiameter"]) * MIL_TO_MM
+        gap = math.hypot(dx, dy) - drill / 2.0
+        if gap < 0.15 - 0.001:
+            findings.append(f"{ref}.{num}: via drill-to-pad gap {gap:.4f} mm below 0.15 mm")
+
+    # 9. U1 thermal vias
     gnd_via_xy = {
-        (round(b.get("centerX", b.get("x", 0.0)) * MIL_TO_MM, 3), round(-b.get("centerY", b.get("y", 0.0)) * MIL_TO_MM, 3))
-        for _, b in all_vias if b.get("netName") == "GND"
+        (round(_via_xy_mm(v)[0], 3), round(_via_xy_mm(v)[1], 3))
+        for _, v in all_vias if v.get("netName") == "GND"
     }
     if not U1_EXTERNAL_THERMAL_VIAS <= gnd_via_xy:
         findings.append("U1 external thermal-via pattern differs from DFM-reviewed pattern")
@@ -134,7 +257,8 @@ def main() -> int:
         return 1
     print(
         f"Result: **PASS**. Controlled-impedance {CONTROLLED_WIDTH_MM:.4f} mm runs, "
-        "H7 clearance, J2 +3V3 bridge, via relocations, and U1 thermal vias verified."
+        "J2 end unions/paste/anchors, CCOMP1/RCOMP1 solder mask, H7 & L1/CIN1/CIN2 "
+        "clearances, J2 +3V3 bridge/fanouts, via relocations, and U1 thermal vias verified."
     )
     return 0
 

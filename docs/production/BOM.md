@@ -29,6 +29,6 @@ Authoritative assembly BOM: **21 Top-side SMD designators**, **14 unique LCSC C-
 | `DACT1` | Green LED 0603 | `Production:PCIE_M2_DACT1@20260916` | `C84267` | NationStar | `NCD0603G1` | Extended |
 
 ## 2. Orientation & Sourcing Rules
-- **CPL Overrides**: `J2 = 90°`, `DACT1 = 180°` (cathode aligned to `DAS_DSS#`), `U1 = 270°` in JLC CPL (`0°` in KiCad; verified via online pin-1 overlay).
+- **CPL Overrides**: `J2 = 90°`, `DACT1 = 180°` (cathode aligned to `DAS_DSS#`), `U1 = 270°` in JLC CPL (`0°` in `PCIe_to_M2.epcb2`; verified via online pin-1 overlay).
 - **No Unapproved Substitutions**: Temporary stockouts (`C3002649`, `C76637`, `C601195`) do not trigger part swaps (owner directive `2026-12-12`).
 - **Catalog Verification**: See `docs/production/JLC_CN_EVIDENCE.md` (audited by `tools/audit_documented_bom.py`).

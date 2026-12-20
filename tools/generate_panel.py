@@ -32,7 +32,9 @@ from eprj3_parser import (
     MM_TO_MIL,
     arc_bbox_mm,
     get_main_doc,
+    parse_log_documents,
     path_points_mm,
+    pcb_components,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -96,6 +98,18 @@ def verify_panel_copper_clean(pcb_path: Path) -> None:
         if cy > 0.251 and b.get("plated", True):
             if (round(cx, 2), round(cy, 2)) not in fid_set:
                 raise RuntimeError(f"Unexpected plated PAD in process strip at ({cx:.2f}, {cy:.2f})")
+    all_docs = parse_log_documents(pcb_path)
+    fps = {d.uuid: d for d in all_docs if d.doc_type == "FOOTPRINT"}
+    for des, comp in pcb_components(doc).items():
+        fp = fps.get(comp["attrs"].get("Footprint", ""))
+        if not fp:
+            continue
+        cx_m = float(comp["comp"]["x"]) * MIL_TO_MM
+        cy_m = float(comp["comp"]["y"]) * MIL_TO_MM
+        for _, p in fp.iter_type("PAD"):
+            py = cy_m + float(p.get("centerY", 0)) * MIL_TO_MM
+            if py > 0.251 and p.get("plated", True):
+                raise RuntimeError(f"Unexpected footprint {des} plated PAD in process strip at Y={py:.2f}")
 
 
 def build_panel() -> Path:

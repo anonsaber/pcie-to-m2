@@ -99,6 +99,42 @@ def get_main_doc(path: Path, doc_type: str) -> EdaDocument:
     raise RuntimeError(f"Document type '{doc_type}' not found in {path}")
 
 
+def _arc_points_mm(sx: float, sy: float, ex: float, ey: float, angle_deg: float) -> list[tuple[float, float]]:
+    """Sample points (including cardinal extrema) along an arc from (sx, sy) to (ex, ey)."""
+    pts = [(sx, sy), (ex, ey)]
+    ang = float(angle_deg)
+    if abs(ang) < 1e-6 or abs(ang) >= 360.0 - 1e-6:
+        return pts
+    dx, dy = ex - sx, ey - sy
+    d = math.hypot(dx, dy)
+    if d < 1e-9:
+        return pts
+    theta = math.radians(ang)
+    sin_half = math.sin(theta / 2.0)
+    if abs(sin_half) < 1e-9:
+        return pts
+    r = abs(d / (2.0 * sin_half))
+    h_c = d / (2.0 * math.tan(theta / 2.0))
+    mx, my = (sx + ex) / 2.0, (sy + ey) / 2.0
+    cx = mx - h_c * (dy / d)
+    cy = my + h_c * (dx / d)
+    a0 = math.atan2(sy - cy, sx - cx)
+    steps = max(4, int(math.ceil(abs(ang) / 15.0)))
+    for k in range(1, steps):
+        a = a0 + theta * (k / steps)
+        pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    # Include exact 0/90/180/270 deg cardinal extrema inside the sweep
+    for card in (0.0, math.pi / 2.0, math.pi, -math.pi / 2.0):
+        delta = (card - a0) % (2.0 * math.pi)
+        if theta > 0 and 0.0 < delta < theta:
+            pts.append((cx + r * math.cos(card), cy + r * math.sin(card)))
+        elif theta < 0:
+            neg_delta = delta - 2.0 * math.pi
+            if theta < neg_delta < 0.0:
+                pts.append((cx + r * math.cos(card), cy + r * math.sin(card)))
+    return pts
+
+
 def path_points_mm(path_arr: list[Any]) -> list[tuple[float, float]]:
     """Extract (x_mm, y_mm) vertices from an EasyEDA Pro path array."""
     pts: list[tuple[float, float]] = []
@@ -123,8 +159,21 @@ def path_points_mm(path_arr: list[Any]) -> list[tuple[float, float]]:
         elif tok == "ARC":
             i += 1
             while i + 2 < len(path_arr) and isinstance(path_arr[i], (int, float)):
-                pts.append((path_arr[i + 1] * MIL_TO_MM, path_arr[i + 2] * MIL_TO_MM))
+                ang = float(path_arr[i])
+                ex, ey = float(path_arr[i + 1]) * MIL_TO_MM, float(path_arr[i + 2]) * MIL_TO_MM
+                if pts:
+                    pts.extend(_arc_points_mm(pts[-1][0], pts[-1][1], ex, ey, ang)[1:])
+                else:
+                    pts.append((ex, ey))
                 i += 3
+        elif tok == "CIRCLE" and i + 3 < len(path_arr):
+            cx, cy, r = (
+                float(path_arr[i + 1]) * MIL_TO_MM,
+                float(path_arr[i + 2]) * MIL_TO_MM,
+                abs(float(path_arr[i + 3])) * MIL_TO_MM,
+            )
+            pts.extend([(cx - r, cy), (cx + r, cy), (cx, cy - r), (cx, cy + r)])
+            i += 4
         elif tok == "R" and i + 4 < len(path_arr):
             x, y, w, h = path_arr[i + 1 : i + 5]
             pts.extend(
@@ -171,24 +220,20 @@ def pcb_pad_nets(doc: EdaDocument) -> dict[tuple[str, str], str]:
 
 
 def arc_bbox_mm(body: dict[str, Any]) -> tuple[float, float, float, float]:
-    """Return conservative (min_x, min_y, max_x, max_y) in EasyEDA mm for an ARC record."""
+    """Return exact (min_x, min_y, max_x, max_y) in EasyEDA mm for an ARC record, including half-width."""
     sx = float(body["startX"]) * MIL_TO_MM
     sy = float(body["startY"]) * MIL_TO_MM
     ex = float(body["endX"]) * MIL_TO_MM
     ey = float(body["endY"]) * MIL_TO_MM
-    ang = abs(float(body.get("angle") or 0.0))
-    sagitta = 0.0
-    if 1e-6 < ang < 360.0:
-        chord = math.hypot(ex - sx, ey - sy)
-        half = math.radians(ang) / 2.0
-        sin_h = math.sin(half)
-        if sin_h > 1e-9:
-            r = chord / (2.0 * sin_h)
-            sagitta = r * (1.0 - math.cos(half)) if ang <= 180.0 else 2.0 * r
-    return (
-        min(sx, ex) - sagitta,
-        min(sy, ey) - sagitta,
-        max(sx, ex) + sagitta,
-        max(sy, ey) + sagitta,
-    )
+    ang = float(body.get("angle") or 0.0)
+    half_w = float(body.get("width") or 0.0) * MIL_TO_MM / 2.0
+    if abs(ang) >= 360.0 - 1e-6 and "centerX" in body and "centerY" in body:
+        cx = float(body["centerX"]) * MIL_TO_MM
+        cy = float(body["centerY"]) * MIL_TO_MM
+        r = math.hypot(sx - cx, sy - cy) + half_w
+        return (cx - r, cy - r, cx + r, cy + r)
+    pts = _arc_points_mm(sx, sy, ex, ey, ang)
+    xs = [p[0] for p in pts]
+    ys = [p[1] for p in pts]
+    return (min(xs) - half_w, min(ys) - half_w, max(xs) + half_w, max(ys) + half_w)
 

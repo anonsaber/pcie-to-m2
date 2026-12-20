@@ -106,11 +106,14 @@ def main() -> int:
         if pad.get("layerId") != expected_layer:
             findings.append(f"J1.{number} layerId is {pad.get('layerId')}, expected {expected_layer}")
         dp = pad.get("defaultPad", {})
-        w = dp.get("width", 0.0) * MIL_TO_MM
-        h = dp.get("height", 0.0) * MIL_TO_MM
+        w = float(dp["width"]) * MIL_TO_MM
+        h = float(dp["height"]) * MIL_TO_MM
         expected_height = 3.2 if number in {"A1", "B31"} else 4.3
-        if not math.isclose(w, 0.7, abs_tol=0.01) or not math.isclose(h, expected_height, abs_tol=0.01):
+        if not math.isclose(w, 0.7, abs_tol=0.001) or not math.isclose(h, expected_height, abs_tol=0.001):
             findings.append(f"J1.{number} size is {w:.3f} x {h:.3f} mm, expected 0.700 x {expected_height:.3f} mm")
+        mask_key = "bottomSolderExpansion" if expected_layer == LAYER_BOTTOM else "topSolderExpansion"
+        if pad.get(mask_key) == -1000:
+            findings.append(f"J1.{number} solder mask opening is suppressed ({mask_key}=-1000)")
 
     design_text = DESIGN.read_text(encoding="utf-8")
     for row in DOCUMENTED_ROWS:
