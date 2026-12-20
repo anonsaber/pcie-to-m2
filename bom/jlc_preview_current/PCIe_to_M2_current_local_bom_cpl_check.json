@@ -1,6 +1,6 @@
 {
-  "pcb_sha256": "4f25ad146781798f27184cb4c143798ed61a9c738fc2e147d03966c203fe05a9",
-  "schematic_sha256": "9e4db572fff2d9ab591440033b6df292263c04d46b872d2413c9b339b2c046d6",
+  "pcb_sha256": "7dbebeb3c41318c6a999435c70c88628b848892f5028704f66a4f1c4d640f90f",
+  "schematic_sha256": "a5cf354698d616b1ac816c6ccc4d7725e8844a3861b93edec7fb6954fb1984ad",
   "assembly_refs_count": 21,
   "unique_lcsc_parts": 14,
   "jlc_cpl_rotation_overrides": {
