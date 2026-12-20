@@ -11,6 +11,7 @@ Coordinate conventions (from `lceda-pro doc format`):
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -167,4 +168,27 @@ def pcb_pad_nets(doc: EdaDocument) -> dict[tuple[str, str], str]:
             pad_num = str(parts[2])
             out[(comp_id, pad_num)] = str(body.get("padNet") or "")
     return out
+
+
+def arc_bbox_mm(body: dict[str, Any]) -> tuple[float, float, float, float]:
+    """Return conservative (min_x, min_y, max_x, max_y) in EasyEDA mm for an ARC record."""
+    sx = float(body["startX"]) * MIL_TO_MM
+    sy = float(body["startY"]) * MIL_TO_MM
+    ex = float(body["endX"]) * MIL_TO_MM
+    ey = float(body["endY"]) * MIL_TO_MM
+    ang = abs(float(body.get("angle") or 0.0))
+    sagitta = 0.0
+    if 1e-6 < ang < 360.0:
+        chord = math.hypot(ex - sx, ey - sy)
+        half = math.radians(ang) / 2.0
+        sin_h = math.sin(half)
+        if sin_h > 1e-9:
+            r = chord / (2.0 * sin_h)
+            sagitta = r * (1.0 - math.cos(half)) if ang <= 180.0 else 2.0 * r
+    return (
+        min(sx, ex) - sagitta,
+        min(sy, ey) - sagitta,
+        max(sx, ex) + sagitta,
+        max(sy, ey) + sagitta,
+    )
 

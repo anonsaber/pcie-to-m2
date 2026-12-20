@@ -7,8 +7,8 @@ Recommended first-article assembly path: add a **`W >= 32 mm` single top-edge pr
 - **Finished board height**: `38.5 mm` hard limit (`y=38.5 mm` = `KiCad Y=-0.5 mm`, eating `0.25 mm` of the empty strip).
 - **Built-in panel features** (verified by `tools/generate_panel.py` & `tools/check_docs_and_invariants.py` PASS; excluded from BOM/CPL):
   1. **Tooling holes (`TOOL1–TOOL4`)**: 4× Ø2.0 mm NPTH at `(5.0, -27.0)`, `(94.3, -27.0)`, `(5.0, -5.0)`, `(94.3, -5.0)`.
-  2. **Asymmetric optical fiducials (`FID1–FID3`)**: 3× Ø1.0 mm `F.Cu` + Ø2.0 mm `F.Mask` (no paste) at `(12.0, -27.0)`, `(87.3, -27.0)`, `(12.0, -5.0)` — the sole permitted intentional copper exception in the process strip (whitelisted in `tools/package_gerber_preview.py::verify_no_copper_in_process_strip`).
-  3. **Depaneling slots & mousebites (`MB1–MB3`)**: 4× `2.0 mm` `Edge.Cuts` routing slots at `Y ∈ [-2.5, -0.5]`, leaving 3× `6.0 mm` tabs (`X ∈ [12.0, 18.0]`, `[46.65, 52.65]`, `[81.3, 87.3]`), each with 5× Ø0.50 mm NPTH mousebites at `Y=-0.60` (hole top edge `Y=-0.35`, clearing `In1/In2` GND fill at `Y=+0.2500` by `0.6000 mm >= 0.50 mm`).
+  2. **Asymmetric optical fiducials (`FID1–FID3`)**: 3× Ø1.0 mm `F.Cu` + Ø2.0 mm `F.Mask` (no paste) at `(12.0, -27.0)`, `(87.3, -27.0)`, `(12.0, -5.0)` — the sole permitted intentional copper exception in the process strip (whitelisted in `tools/generate_panel.py::verify_panel_copper_clean`).
+  3. **Depaneling slots & mousebites (`MB1–MB3`)**: 4× `2.0 mm` `BOARD_OUTLINE` (layer `11`) routing slots at `0.50–2.50 mm` above the `38.25 mm` top edge (historical KiCad `Y ∈ [-2.5, -0.5]`), leaving 3× `6.0 mm` tabs (`X ∈ [12.0, 18.0]`, `[46.65, 52.65]`, `[81.3, 87.3]`), each with 5× Ø0.50 mm NPTH mousebites at `0.60 mm` above the top edge (`Y=+0.60` in `.epcb2`, hole inner edge `+0.35 mm`, clearing `In1/In2` GND fill at `-0.2500 mm` by `0.6000 mm >= 0.50 mm`).
 
 | Layer | Nearest Copper (KiCad Y) | Clearance to `Y=-0.5` Saw Line | Worst-Case After `±0.2 mm` Route Tol. | Nearest Feature |
 | --- | --- | --- | --- | --- |

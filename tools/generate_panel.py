@@ -30,6 +30,7 @@ from eprj3_parser import (
     LAYER_TOP_ASSY,
     MIL_TO_MM,
     MM_TO_MIL,
+    arc_bbox_mm,
     get_main_doc,
     path_points_mm,
 )
@@ -70,7 +71,8 @@ def verify_panel_copper_clean(pcb_path: Path) -> None:
                 raise RuntimeError(f"Copper LINE in process strip: {b}")
     for _, b in doc.iter_type("ARC"):
         if b.get("layerId") in (1, 2, 15, 16):
-            if b["startY"] * MIL_TO_MM > 0.251 or b["endY"] * MIL_TO_MM > 0.251:
+            _, _, _, ay1 = arc_bbox_mm(b)
+            if ay1 > 0.251:
                 raise RuntimeError(f"Copper ARC in process strip: {b}")
     for rtype in ("FILL", "POLY", "POUR"):
         for _, b in doc.iter_type(rtype):

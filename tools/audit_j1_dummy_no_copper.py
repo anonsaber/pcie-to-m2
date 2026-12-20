@@ -21,6 +21,7 @@ from eprj3_parser import (
     LAYER_IN2,
     LAYER_TOP,
     MIL_TO_MM,
+    arc_bbox_mm,
     get_main_doc,
     path_points_mm,
     pcb_components,
@@ -123,11 +124,8 @@ def main() -> int:
     for _, b in pcb.iter_type("ARC"):
         if b.get("layerId") not in COPPER_LAYERS:
             continue
-        x0 = min(b["startX"], b["endX"]) * MIL_TO_MM
-        x1 = max(b["startX"], b["endX"]) * MIL_TO_MM
-        y0 = min(-b["startY"], -b["endY"]) * MIL_TO_MM
-        y1 = max(-b["startY"], -b["endY"]) * MIL_TO_MM
-        if _overlaps(x0, y0, x1, y1, DUMMY_X_MIN_MM, DUMMY_Y_MIN_MM, DUMMY_X_MAX_MM, DUMMY_Y_MAX_MM):
+        ax0, ay0_eda, ax1, ay1_eda = arc_bbox_mm(b)
+        if _overlaps(ax0, -ay1_eda, ax1, -ay0_eda, DUMMY_X_MIN_MM, DUMMY_Y_MIN_MM, DUMMY_X_MAX_MM, DUMMY_Y_MAX_MM):
             findings.append(f"Copper ARC in J1 dummy area on layer {b.get('layerId')}")
 
     for rtype in ("FILL", "POLY"):
