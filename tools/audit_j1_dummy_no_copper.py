@@ -10,6 +10,7 @@ Checks:
 
 from __future__ import annotations
 
+import json
 import math
 import sys
 from pathlib import Path
@@ -139,15 +140,48 @@ def main() -> int:
             if _overlaps(min(xs), min(ys), max(xs), max(ys), DUMMY_X_MIN_MM, DUMMY_Y_MIN_MM, DUMMY_X_MAX_MM, DUMMY_Y_MAX_MM):
                 findings.append(f"Copper {rtype} in J1 dummy area on layer {b.get('layerId')}")
 
-    for _, b in pcb.iter_type("POURED"):
-        if b.get("layerId") not in COPPER_LAYERS:
+    def _pip(px: float, py: float, poly: list[tuple[float, float]]) -> bool:
+        inside = False
+        n = len(poly)
+        for i in range(n):
+            x1, y1 = poly[i]
+            x2, y2 = poly[(i + 1) % n]
+            if ((y1 > py) != (y2 > py)) and (px < (x2 - x1) * (py - y1) / (y2 - y1 + 1e-18) + x1):
+                inside = not inside
+        return inside
+
+    # @invariant: EasyEDA Pro POURED.pourFill uses 10-mil internal units (10 * MIL_TO_MM = 0.254 mm)
+    # and encodes [outer_poly, hole1, ...]; test outer minus holes against the J1 dummy box.
+    pour_layers = {pid: b.get("layerId") for pid, b in pcb.iter_type("POUR")}
+    for rid, b in pcb.iter_type("POURED"):
+        try:
+            pid = json.loads(rid)[1]
+        except Exception:
+            pid = ""
+        lid = pour_layers.get(pid)
+        if lid not in COPPER_LAYERS:
             continue
-        for fill in b.get("pourFills", []):
-            pts = path_points_mm(fill.get("path", {}).get("complexPolygon", []))
-            if pts:
-                xs, ys = [p[0] for p in pts], [-p[1] for p in pts]
-                if _overlaps(min(xs), min(ys), max(xs), max(ys), DUMMY_X_MIN_MM, DUMMY_Y_MIN_MM, DUMMY_X_MAX_MM, DUMMY_Y_MAX_MM):
-                    findings.append(f"Poured copper in J1 dummy area on layer {b.get('layerId')}")
+        for fill in b.get("pourFill", []):
+            paths = fill.get("path", [])
+            if not paths:
+                continue
+            outer = [(x * 10.0, -y * 10.0) for x, y in path_points_mm(paths[0])]
+            if not outer:
+                continue
+            ox, oy = [p[0] for p in outer], [p[1] for p in outer]
+            if not _overlaps(min(ox), min(oy), max(ox), max(oy), DUMMY_X_MIN_MM, DUMMY_Y_MIN_MM, DUMMY_X_MAX_MM, DUMMY_Y_MAX_MM):
+                continue
+            holes = [[(x * 10.0, -y * 10.0) for x, y in path_points_mm(h)] for h in paths[1:]]
+            in_dummy = any(
+                DUMMY_X_MIN_MM <= px <= DUMMY_X_MAX_MM and DUMMY_Y_MIN_MM <= py <= DUMMY_Y_MAX_MM
+                for px, py in outer
+            ) or any(
+                _pip(gx, gy, outer) and not any(_pip(gx, gy, h) for h in holes)
+                for gx in (84.2, 88.0, 92.0, 96.0, 99.2)
+                for gy in (30.7, 34.0, 37.8)
+            )
+            if in_dummy:
+                findings.append(f"Poured copper ({pid}) in J1 dummy area on layer {lid}")
 
     for _, b in pcb.iter_type("VIA"):
         vx = float(b["centerX"]) * MIL_TO_MM

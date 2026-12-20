@@ -82,12 +82,19 @@ def verify_panel_copper_clean(pcb_path: Path) -> None:
                 for _, py in path_points_mm(b.get("path", [])):
                     if py > 0.251:
                         raise RuntimeError(f"Copper {rtype} in process strip at Y={py:.3f} mm")
-    for _, b in doc.iter_type("POURED"):
-        if b.get("layerId") in (1, 2, 15, 16):
-            for fill in b.get("pourFills", []):
-                for _, py in path_points_mm(fill.get("path", {}).get("complexPolygon", [])):
-                    if py > 0.251:
-                        raise RuntimeError(f"Copper POURED in process strip at Y={py:.3f} mm")
+    # @invariant: EasyEDA Pro POURED.pourFill uses 10-mil internal units (10 * MIL_TO_MM = 0.254 mm)
+    # and references its owning POUR via id=["POURED", pour_id] for layerId resolution.
+    pour_layers = {pid: b.get("layerId") for pid, b in doc.iter_type("POUR")}
+    for rid, b in doc.iter_type("POURED"):
+        try:
+            pid = json.loads(rid)[1]
+        except Exception:
+            pid = ""
+        if pour_layers.get(pid) in (1, 2, 15, 16):
+            for fill in b.get("pourFill", []):
+                for _, py in path_points_mm(fill.get("path", [])):
+                    if py * 10.0 > 0.251:
+                        raise RuntimeError(f"Copper POURED ({pid}) in process strip at Y={py * 10.0:.3f} mm")
     for _, b in doc.iter_type("VIA"):
         cy = b.get("centerY", b.get("y", 0)) * MIL_TO_MM
         if cy > 0.251:
@@ -168,7 +175,11 @@ def build_panel() -> Path:
 
     # Append panel features to the end of the PCB document
     extra: list[str] = []
-    t = 50000
+    max_ticket = max(
+        (int(json.loads(line.split("||", 1)[0]).get("ticket", 0)) for line in out_lines if "||" in line),
+        default=0,
+    )
+    t = max_ticket + 1000
 
     # Saw line & board-top reference on Top Assembly layer
     for idx, y_ref in enumerate((0.250, SAW_Y_MM)):

@@ -12,6 +12,8 @@ on:
     paths:
       - 'AGENTS.md'
       - 'README.md'
+      - 'ORDERING.md'
+      - 'LICENSE'
       - 'PCIe_to_M2/**'
       - 'SPEC-PCIE-to-M.2.dxf'
       - 'tools/**'
@@ -24,6 +26,8 @@ on:
     paths:
       - 'AGENTS.md'
       - 'README.md'
+      - 'ORDERING.md'
+      - 'LICENSE'
       - 'PCIe_to_M2/**'
       - 'SPEC-PCIE-to-M.2.dxf'
       - 'tools/**'

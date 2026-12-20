@@ -29,5 +29,5 @@ High-density lookup of real hardware, DFM, KiCad, and CI failures already hit in
 | --- | --- | --- |
 | GitHub Actions `container: kicad/kicad:10.0.6-full` | Non-root container UID mismatches `/__w/_temp` host UID, causing `EACCES` in `actions/checkout` | Run job on `ubuntu-24.04` host and invoke KiCad via `docker run -u "$(id -u):$(id -g)"` |
 | Unconditional `wx.App(False)` in headless Linux scripts | Crashes with `Unable to access the X Display` inside Docker CI | Guard `wx.App` on `sys.platform == "darwin" or os.environ.get("DISPLAY")` |
-| Using post-`v1` keys (`fab_limits`, `check_limits`, `[downloads]`, `[design]`) with `kicad-review@v1` | `@v1` rejects unknown TOML keys and fails closed | Restrict `kicad-review.toml` strictly to `@v1` schema (enforced by `tools/check_docs_and_invariants.py`) |
+| Using post-`v1` keys (`fab_limits`, `check_limits`, `[downloads]`, `[design]`) with `kicad-review@v1` | `@v1` rejects unknown TOML keys and fails closed | Restrict `kicad-review.toml` strictly to `@v1` schema (for `archive/kicad-10-baseline` historical CI) |
 | Relying on `apt` KiCad in Debian 12 sandbox | Debian 12 ships KiCad 6.0.11 (cannot open KiCad 10 `20260206` files, no `kicad-cli`) | Run pure-Python audits locally; run native KiCad 10 gates in GitHub Actions |

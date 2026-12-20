@@ -172,8 +172,12 @@ def main() -> int:
     if res["schErrors"] > 0:
         print(f"FAIL: {res['schErrors']} schematic DRC errors")
         return 1
-    if res["pcbGroups"]:
-        print(f"FAIL: PCB DRC errors: {res['pcbGroups']}")
+    nonempty_groups = [
+        g for g in res.get("pcbGroups", [])
+        if any(s.get("count", 0) > 0 for s in g.get("subs", []))
+    ]
+    if nonempty_groups:
+        print(f"FAIL: PCB DRC errors: {nonempty_groups}")
         return 1
     print("lceda_verify: PASS (0 SCH errors, 0 PCB DRC errors)")
     return 0
