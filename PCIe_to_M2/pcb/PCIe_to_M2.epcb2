@@ -5498,4 +5498,3 @@
 {"type":"TEARDROP","ticket":9435,"id":"td_0039"}||{"partitionId":"","netName":"PRSNT#","layerId":1,"path":[3179.2913,-1106.4961,"L",3185.0394,-1121.2598,3192.9134,-1121.2598,3198.6614,-1106.4961,3179.2913,-1106.4961],"groupId":"0","refs":["ie428","ie424"],"locked":false}|
 {"type":"TEARDROP","ticket":9436,"id":"td_0040"}||{"partitionId":"","netName":"PRSNT#","layerId":2,"path":[1098.622,-718.3465,"L",1113.3858,-712.5984,1113.3858,-704.7244,1098.622,-698.9764,1098.622,-718.3465],"groupId":"0","refs":["ie429","ie433"],"locked":false}|
 {"type":"TEARDROP","ticket":9437,"id":"td_0041"}||{"partitionId":"","netName":"PRSNT#","layerId":2,"path":[1905.6693,-1086.811,"L",1911.4173,-1101.5748,1919.2913,-1101.5748,1925.0394,-1086.811,1905.6693,-1086.811],"groupId":"0","refs":["ie430","ie434"],"locked":false}|
-{"type":"TEARDROP","ticket":9438,"id":"td_0042"}||
