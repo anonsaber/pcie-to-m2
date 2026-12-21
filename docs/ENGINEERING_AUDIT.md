@@ -1,6 +1,6 @@
 # PCIe-to-M.2 Engineering Audit — In Progress
 
-Baseline: commit `919ebd88ba3a25cfeb643b0369284d80e69e1a91` on `audit/engineering-review`. This is an audit record, not a manufacturing release or PCI-SIG compliance certification. Formal applicable PCIe and M.2 specification text was not available for this review; public secondary sources do not replace it.
+Baseline: historical audit snapshot `919ebd88ba3a25cfeb643b0369284d80e69e1a91` (`audit/engineering-review`, merged into `feat/route-45deg-bus`). This is an audit record, not a manufacturing release or PCI-SIG compliance certification. Formal applicable PCIe and M.2 specification text was not available for this review; public secondary sources do not replace it.
 
 ## Findings requiring closure
 
@@ -46,7 +46,7 @@ J2 GND: 1/3/9/15/21/27/33/39/45/51/57/71/73/75, plus pin 52 as the deliberate CL
 - EasyEDA Pro 4.1.128 on an isolated copy: schematic 0 violations; PCB `checkDetailed` state `passed`, zero violations and zero failed rules. Results do not establish electrical function or signal integrity.
 - The formal high-speed length audit reports 73.17–86.43 mm planar copper and 1–3 vias per conductor. The reference-plane screen has an explicitly accepted DAS_DSS#/PET3_N proximity. Geometry and nominal 85 Ω stackup do not constitute a full channel, eye or impedance measurement.
 
-## Current panel online DFM screening & remediation (`fix/audit-dfm-silkscreen-and-review`)
+## Current panel online DFM screening & remediation (`feat/route-45deg-bus`)
 
 On 2026-12-21, the panel generated from the baseline was exported with EasyEDA Pro 4.1.128 without a panel copper refill and uploaded for preview to the domestic JLC DFM service reached from `https://www.jlc.com/`. The exact temporary upload ZIP SHA-256 was `76e5028d9b5b79e5e961251cb3cfc5099c95c490a49b5e6781a79d257c1509e2`. It is a preview export, not an approved manufacturing package. The service recognized four copper layers, displayed panel dimensions rounded to 9.93 × 7.02 cm and detected gold fingers. The displayed surface finish was its default leaded HASL, not the required ENIG; this preview does not verify the order settings.
 

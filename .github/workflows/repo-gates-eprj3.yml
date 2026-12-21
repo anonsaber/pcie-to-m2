@@ -70,6 +70,7 @@ jobs:
           python3 tools/audit_bom_cpl_drift.py
           python3 tools/audit_documented_bom.py
           python3 tools/audit_routing_style_45deg.py
+          python3 tools/audit_eprj3_hygiene.py
 
       - name: Build & verify Route A top-edge panel (.eprj3)
         run: |

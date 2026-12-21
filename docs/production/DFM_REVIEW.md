@@ -1,6 +1,6 @@
 # Route A regression review
 
-Use this procedure for a PCB, schematic, panel generator, BOM/CPL, footprint, export tool or manufacturing change. The reviewed design is `0e68818`. [Evidence and measurements](../ENGINEERING_AUDIT.md) include the original fault, intermediate warning and corrected artwork. [Order blockers](../OPEN_GAPS.md) still apply.
+Use this procedure for a PCB, schematic, panel generator, BOM/CPL, footprint, export tool or manufacturing change. The reviewed artwork baseline is `0e68818` (historical snapshot, merged into `feat/route-45deg-bus`). [Evidence and measurements](../ENGINEERING_AUDIT.md) include the original fault, intermediate warning and corrected artwork. [Order blockers](../OPEN_GAPS.md) still apply.
 
 ## 1. Prepare an independent build
 
