@@ -37,6 +37,8 @@
 
 **P/N Skew**: REFCLK `0.000000 mm`, PET0 `0.000000 mm`, PET1 `0.000000 mm`, PET2 `0.000000 mm`, PET3 `0.000001 mm`, PER0 `0.000000 mm`, PER1 `0.000000 mm`, PER2 `0.000000 mm`, PER3 `0.000000 mm`, Max `0.000001 mm`.
 
+- **45° Parallel-Bus Routing Discipline** (enforced by `tools/audit_routing_style_45deg.py`): All 9 high-speed differential pairs (`REFCLK`, `PET0–3`, `PER0–3`) and peripheral control lines (`PERST#`, `PEWAKE#`, `PRSNT#`) are routed strictly with `0° / 45° / 90°` segments (`0` arbitrary-angle diagonal segments), with 45°-chamfered skew-matching meanders and `41` `TEARDROP` primitives on non-high-speed `F.Cu`/`B.Cu` vias.
+
 ## 4. Power Budget & Buck Stage (`RT8296AHZSP`)
 - **Input**: `12 V` PCIe slot (`CIN1`, `CIN2`: 2× `10 µF 50V X7R 1206`).
 - **Output**: `3.3 V / 3 A` (`RFB1 = 75 kΩ 1%`, `RFB2 = 24 kΩ 1%` → `Vout ≈ 3.30 V`; `RCOMP1 = 13 kΩ`, `CCOMP1 = 3.3 nF`; `L1 = 6.8 µH`, `CKST0605-6.8uH/M`, `Isat = 7.0 A`, `ILpeak = 3.52 A`, `+9.4%` saturation margin; `COUT1/COUT2/C1/C2`: 4× `22 µF 16V X5R 0805`).

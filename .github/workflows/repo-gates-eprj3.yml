@@ -69,6 +69,7 @@ jobs:
           python3 tools/audit_buck_footprint_thermal.py
           python3 tools/audit_bom_cpl_drift.py
           python3 tools/audit_documented_bom.py
+          python3 tools/audit_routing_style_45deg.py
 
       - name: Build & verify Route A top-edge panel (.eprj3)
         run: |
