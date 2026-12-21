@@ -12,7 +12,7 @@ Single active checklist distinguishing **First-Article Order Blockers** from **P
 | --- | --- | --- | --- |
 | Route A Assembly (Recommended) | `docs/production/TOP_EDGE_PANEL_PLAN.md` §2 five-item gate (`JLC BOM/CPL (Route A only)`) | **BLOCKED (1/5 PASS)**: Item #5 PASS (`2026-12-12`, 14/14 C-numbers & 21/21 Top refs matched, temp stockouts do not trigger swaps); Items #1, #2, #3, #4 OPEN | Upload newly generated CI panel ZIP (with `TOOL1–TOOL4`, `FID1–FID3`, `y=38.5 mm` mousebites) to JLCPCB to verify Items #1, #2, #4; submit order when ready and upload CPL preview to verify Item #3. Unpaid test order `Y12` was cancelled (`2026-12-12`); no active order exists. |
 | Route B Assembly (Backup) | Bare PCB + manual assembly (`docs/production/HAND_ASSEMBLY_MANUAL.md`) | **BLOCKED (Backup)** | Only required if Route A conflicts with public JLCPCB rules; requires local stencil/reflow/inspection lock. |
-| First-Article Package Release | Final CAM production-proof confirmation + order submission | **PREVIEW_ONLY_NOT_RELEASED** | Lock `JLC04161H-3313`, 1 oz outer / 0.5 oz inner, free `+/-20%` impedance tier, ENIG `1 µin`, no thickness bevel, L1–L4 mapping, and manual CAM production-proof confirmation. |
+| First-Article Package Release | Final CAM production-proof confirmation + order submission | **PREVIEW_ONLY_NOT_RELEASED** | Lock `JLC04161H-3313`, 1 oz outer / 0.5 oz inner, free `+/-20%` impedance tier, `ENIG 1 µin`, no thickness bevel, L1–L4 mapping; confirm 92 NPTH annular-ring items (`23 × 4` layers), 7 `H6/H7` fixture-clearance items (`0.92–1.99 mm`), SMT `U1` (`270°`) Pin-1 orientation, and manual CAM production-proof confirmation. |
 
 ## 2. Pre-Order Layout Micro-Tweaks (Resolved `2026-12-14`, Archived in `archive/kicad-10-baseline`)
 
@@ -28,8 +28,14 @@ Historical KiCad `10.0.6` baseline (`archive/kicad-10-baseline`) passed `ERC 0/0
 | --- | --- | --- |
 | J2 M.2 Socket (`C601195`) | Physical fit & solderability | Verify soldering, insertion orientation, and 2280 standoff alignment (`H3`). |
 | J2 3.3 V Power Pin Sharing | Contact resistance `r_c` & thermal margin | Measure J2 contact resistance, per-pin current across 9× 3.3 V pins, and contact temp rise. Uncertainty band `18.32–27.87 mΩ`; if `r_c < 18.32 mΩ`, derate `<= 2.5 A` or respin. |
-| RT8296A Buck (`3.3 V / 3 A`) | Electrical & thermal bring-up (`docs/design/DESIGN.md`) | Measure startup, no-load through `3 A` load regulation, ripple, load-step transient, U1/L1 temp rise, and loop stability. |
+| RT8296A Buck (`3.3 V / 3 A`) | Electrical & thermal bring-up (`docs/design/DESIGN.md`) | Measure startup, no-load through `3 A` load regulation, output ripple, load-step transient, U1/L1 temp rise, loop stability, and current-limit margin with `L1 = 6.8 µH` (worst-case modeled peak `3.754 A` vs `3.8 A` `I_CL,min`). |
 | Edge Thickness Screening | Safe slot insertion | Measure active gold-finger thickness per board; only boards within `1.44–1.70 mm` may enter a PCIe slot. |
 | Target MT7916 Card | Functional & power validation | Confirm PCIe Gen3 x4 link stability, sustained Wi-Fi power draw, LED (`DACT1`), and no dependency on unrouted USB/BT sidebands. |
-| NVMe M-key 2280 SSD & Bracket | Mechanical, electrical & link validation (MT7916 does not cover NVMe) | Verify SSD single/double-sided clearance, 4.2 mm connector fit, external 2280 bracket (`NOT_AVAILABLE` in repo) mounting/grounding (`H3–H5`), chassis clearance, `+12 V/+3.3 V/REFCLK/PERST#` startup/brownout sequencing, `CLKREQ#` (`J2.52=GND`) host clock/wake behavior, Socket 3 host+SSD TX AC coupling, PCIe Gen3 x4 enumeration, and sustained NVMe load/thermal margin. |
+| NVMe M-key 2280 SSD & Bracket | Mechanical, electrical & link validation (MT7916 does not cover NVMe) | Verify SSD single/double-sided mechanical clearance (specifically `C1`/`C2` `0805` at `X=34.6–39.0 mm, Y=-3.20 mm` vs underside SSD components), 4.2 mm connector fit, external 2280 bracket (`NOT_AVAILABLE` in repo) mounting/grounding (`H3–H5`), chassis clearance, `+12 V/+3.3 V/REFCLK/PERST#` startup/brownout sequencing, `CLKREQ#` (`J2.52=GND`) host clock/wake behavior, Socket 3 host+SSD TX AC coupling, PCIe Gen3 x4 enumeration, and sustained NVMe load/thermal margin. |
 | Production Release | Sign-off | Mark package `RELEASED` only after all gates above pass and are recorded. |
+
+## 4. Rev 2 Backlog (Deferred — Not In This First-Article Run)
+
+1. **Inductor margin**: Evaluate upgrading `L1` to `10 µH` (with adequate `Isat` / `Irms` rating) to increase peak-current margin below `3.8 A` `I_CL,min`.
+2. **Debug test points**: Add dedicated test points for `+12V`, `+3V3`, `GND`, and `PERST#`.
+3. **`PERST#` power-good gating**: Decide whether to add a `PG`-qualified reset hold circuit based on first-article startup/brownout measurements.

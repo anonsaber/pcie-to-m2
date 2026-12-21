@@ -21,6 +21,7 @@ LOG_DOCS = [
 EOF_FILES = [
     *LOG_DOCS,
     ROOT / "PCIe_to_M2" / "PCIe_to_M2.eprj3",
+    ROOT / "PCIe_to_M2" / "sch" / "PCIe_to_M2" / "PCIe_to_M2.ecfg",
     ROOT / "docs" / "production" / "route_a_review.json",
     *sorted((ROOT / "bom" / "jlc_preview_current").glob("*.json")),
     *sorted((ROOT / "bom" / "jlc_preview_current").glob("*.csv")),
