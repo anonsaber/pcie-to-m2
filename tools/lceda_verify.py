@@ -54,11 +54,16 @@ class LcedaRunner:
         raise SystemExit(128 + signum)
 
     def __enter__(self) -> "LcedaRunner":
-        if shutil.which("lceda-pro") is None:
+        self.cli = shutil.which("lceda-pro")
+        if self.cli is None and sys.platform == "darwin":
+            app_cli = Path("/Applications/嘉立创EDA(专业版).app/Contents/MacOS/LCEDA-Pro")
+            if app_cli.is_file() and os.access(app_cli, os.X_OK):
+                self.cli = str(app_cli)
+        if self.cli is None:
             raise RuntimeError("NOT_AVAILABLE: lceda-pro not found in PATH")
         self._prev_sigterm = signal.signal(signal.SIGTERM, self._handle_signal)
         self._prev_sigint = signal.signal(signal.SIGINT, self._handle_signal)
-        if not os.environ.get("DISPLAY"):
+        if sys.platform != "darwin" and not os.environ.get("DISPLAY"):
             if shutil.which("Xvfb") is None:
                 raise RuntimeError("NOT_AVAILABLE: no DISPLAY and Xvfb not installed")
             self.xvfb_proc = subprocess.Popen(
@@ -78,13 +83,13 @@ class LcedaRunner:
 
     def _env(self) -> dict[str, str]:
         env = os.environ.copy()
-        if not env.get("DISPLAY"):
+        if sys.platform != "darwin" and not env.get("DISPLAY"):
             env["DISPLAY"] = self.display
         return env
 
     def _cli(self, *args: str, timeout: int = 120) -> dict:
         proc = subprocess.run(
-            ["lceda-pro", *args],
+            [self.cli, *args],
             env=self._env(),
             stdin=subprocess.DEVNULL,
             capture_output=True,
@@ -122,7 +127,17 @@ class LcedaRunner:
 
 
 VERIFY_JS = r"""
-await eda.dmt_Project.waitForReady();
+// The CLI session can exist before the project message bus is initialized.
+// waitForReady returns false immediately while that bus is unavailable.
+let state;
+for (let i = 0; i < 60; i++) {
+  state = await eda.dmt_Project.getReadyState();
+  if (state === 'ready') break;
+  if (state === 'failed') throw new Error('Project loading failed');
+  await new Promise(r => setTimeout(r, 1000));
+}
+if (state !== 'ready' || !(await eda.dmt_Project.waitForReady()))
+  throw new Error('Project did not become ready: ' + state);
 let schs, pcbs;
 for (let i = 0; i < 60; i++) {
   schs = await eda.dmt_Schematic.getAllSchematicsInfo();
@@ -132,25 +147,27 @@ for (let i = 0; i < 60; i++) {
 }
 if (!schs?.length || !pcbs?.length) throw new Error('Timed out waiting for schematic/PCB info');
 
-await eda.dmt_EditorControl.openDocument(schs[0].page[0].uuid);
-await eda.dmt_EditorControl.waitForDocumentReady(schs[0].page[0].uuid);
+const schTab = await eda.dmt_EditorControl.openDocument(schs[0].page[0].uuid);
+if (!schTab || !(await eda.dmt_EditorControl.waitForDocumentReady(schTab)))
+  throw new Error('Schematic document did not become ready');
 const consistent = await eda.sch_Document.waitForAllDocsConsistent();
-if (consistent && consistent.ok === false) throw new Error('SCH docs not consistent: ' + JSON.stringify(consistent));
+if (!consistent || consistent.ok !== true) throw new Error('SCH docs not consistent: ' + JSON.stringify(consistent));
 const schDrc = await eda.sch_Drc.check(true, false, true);
-const schErrors = (schDrc || []).filter(x => x.type !== 'warn' && x.type !== 'info');
-const schWarns = (schDrc || []).filter(x => x.type === 'warn');
+if (!Array.isArray(schDrc)) throw new Error('Invalid schematic DRC result');
+const schErrors = schDrc.filter(x => x.type !== 'warn' && x.type !== 'info');
+const schWarns = schDrc.filter(x => x.type === 'warn');
 
-await eda.dmt_EditorControl.openDocument(pcbs[0].uuid);
-await eda.dmt_EditorControl.waitForDocumentReady(pcbs[0].uuid);
-const pcbDrc = await eda.pcb_Drc.check(true, false, true);
-const pcbGroups = (pcbDrc || []).map(g => ({
-  group: g.name,
-  subs: (g.list || []).map(s => ({ name: s.name, count: (s.list || []).length }))
-}));
+const pcbTab = await eda.dmt_EditorControl.openDocument(pcbs[0].uuid);
+if (!pcbTab || !(await eda.dmt_EditorControl.waitForDocumentReady(pcbTab)))
+  throw new Error('PCB document did not become ready');
+const pcbDrc = await eda.pcb_Drc.checkDetailed({includeGroups: true});
+if (!pcbDrc || !Array.isArray(pcbDrc.violations) || typeof pcbDrc.failedItems !== 'number')
+  throw new Error('Invalid PCB DRC result');
 return {
   schErrors: schErrors.length,
   schWarns: schWarns.length,
-  pcbGroups
+  schViolations: schDrc,
+  pcbDrc
 };
 """
 
@@ -172,14 +189,14 @@ def main() -> int:
     if res["schErrors"] > 0:
         print(f"FAIL: {res['schErrors']} schematic DRC errors")
         return 1
-    nonempty_groups = [
-        g for g in res.get("pcbGroups", [])
-        if any(s.get("count", 0) > 0 for s in g.get("subs", []))
-    ]
-    if nonempty_groups:
-        print(f"FAIL: PCB DRC errors: {nonempty_groups}")
+    pcb = res["pcbDrc"]
+    if pcb.get("state") != "passed" or pcb.get("failedItems") != 0 or pcb.get("totalCount") != 0:
+        print(f"FAIL: PCB DRC did not pass completely: {pcb}")
         return 1
-    print("lceda_verify: PASS (0 SCH errors, 0 PCB DRC errors)")
+    if res["schWarns"]:
+        print(f"NOT_PASS: {res['schWarns']} schematic DRC warnings require review; PCB DRC complete with 0 violations")
+        return 1
+    print("lceda_verify: PASS (0 SCH violations, PCB DRC complete with 0 violations)")
     return 0
 
 
