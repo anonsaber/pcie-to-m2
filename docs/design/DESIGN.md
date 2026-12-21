@@ -35,7 +35,7 @@
 
 - **Locked Intra-Pair P/N Skew** (verified against `tools/audit_high_speed_lengths.py` by `tools/audit_document_drift.py`, tolerance `±0.0010 mm`):
 
-**P/N Skew**: REFCLK `0.000003 mm`, PET0 `0.000004 mm`, PET1 `0.000004 mm`, PET2 `0.000003 mm`, PET3 `0.000001 mm`, PER0 `0.000001 mm`, PER1 `0.000003 mm`, PER2 `0.000006 mm`, PER3 `0.000001 mm`, Max `0.000006 mm`.
+**P/N Skew**: REFCLK `0.000000 mm`, PET0 `0.000000 mm`, PET1 `0.000000 mm`, PET2 `0.000000 mm`, PET3 `0.000001 mm`, PER0 `0.000000 mm`, PER1 `0.000000 mm`, PER2 `0.000000 mm`, PER3 `0.000000 mm`, Max `0.000001 mm`.
 
 ## 4. Power Budget & Buck Stage (`RT8296AHZSP`)
 - **Input**: `12 V` PCIe slot (`CIN1`, `CIN2`: 2× `10 µF 50V X7R 1206`).
