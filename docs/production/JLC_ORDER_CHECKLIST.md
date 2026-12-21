@@ -31,7 +31,7 @@ Align every JLCPCB order-page field with the formal PCB (`PCIe_to_M2/pcb/PCIe_to
 | Stackup | **`JLC04161H-3313`** (only allowed) | Reject `1080` (no free proto), `7628` (`0.2896 mm` trace — full redesign), paid `3313A/7628A`, or "No requirement" |
 | Impedance Control | Nominal `85 Ω`, free `+/-20%` tier | Never revert to "No requirement"; do not claim `68–102 Ω` as vendor guarantee without order confirmation |
 | Mask / Silk / Finish | Green mask, white silk, ENIG `1 µin` | Low insertion count soft gold (not hard gold); via tenting follows Gerber |
-| Min Drill / Pad | `0.30 mm` drill / `0.40–0.45 mm` annular | Free tier |
+| Min Drill / Pad | `0.30 mm` drill / `0.60 mm` pad (`0.15 mm` annular ring) | Free tier; `92` `Ø0.30/0.60 mm` vias outside outer-layer pours trigger DFM annular-ring items — intentional for `85 Ω`, do not resize (`docs/NEGATIVE_RESULTS.md`) |
 | Gold-Finger Bevel | **None** (`No`) | Owner first-article decision (`2026-09-09`): top-view corner chamfers kept, no thickness bevel; screen edge thickness `1.44–1.70 mm`, inspect burrs, slow straight insertion; do not claim CEM compliance |
 | Outline Tolerance / Test | Standard routing `+/-0.2 mm`, AOI + flying probe | IPC Class 2; no on-board order number/barcode |
 | Production Proof / Confirmation | Manual order confirm + manual CAM production-proof confirm | Required for Route A panel |
