@@ -39,6 +39,7 @@ Load only the file matching your current task:
   - `python3 tools/verify_2280_adapter_sync.py`
   - `python3 tools/audit_body_envelope.py`
   - `python3 tools/audit_j1_dummy_no_copper.py`
+  - `python3 tools/audit_eprj3_hygiene.py` (run `--fix` after `lceda-pro` opens/saves, which strip trailing `\n`)
   - `python3 tools/generate_panel.py`
 - **Local `lceda-pro` headless + JLCPCB browser**:
   - `python3 tools/lceda_verify.py` (SCH/PCB DRC via `lceda-pro` + Xvfb)
