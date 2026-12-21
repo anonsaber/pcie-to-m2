@@ -60,3 +60,30 @@ Independent Gerber and `.epcb2` analysis of the `2026-12-21` panel preview estab
 - **BOM unmatched item**: Confirmed to be the CSV header row (`Comment,Designator,Footprint,...`) in `bom/jlc_preview_current/PCIe_to_M2_current_jlc_bom_preview.csv`; all 21 actual assembly references and 14 C-numbers matched.
 
 Independent preview of commit `0c32288` was performed on 2026-12-21 with generated ZIP SHA-256 `5f60cd190ea9c324015dc8970ee8c88d82aecb209d0e210e0f393fb94076a520`, BOM SHA-256 `5f93dad2c7cb028d5de2ffd73d8d1184195e312e501367b3adde6bd70128c02d`, and CPL SHA-256 `cf7c5133e575d66422ccf2c8cbc7b1cff8ee28370d05068d9cf3063fc97a9195`. The BOM/CPL matcher listed 21 matched actual references plus one unmatched CSV header; component-over-silkscreen warnings were zero. See [NPTH DFM](assets/dfm/review_0c_npth.png), [seven DFM items](assets/dfm/review_0c_seven.png), [exposed-track DFM](assets/dfm/review_0c_exposed.png), [SMT matching](assets/dfm/review_0c_bom_match.png) and [SMT DFM](assets/dfm/review_0c_smt.png). Matching does not establish every physical pin-1 overlay. The preview used the DFM site's default leaded HASL, not the required ENIG; order-side placement/orientation overlay and CAM production-proof confirmation remain **OPEN** (`docs/OPEN_GAPS.md` §1). No order was submitted.
+
+### Independent drill, copper and assembly cross-check of 0c32288
+
+These measurements supersede the tentative localizations above. To reproduce, extract the unchanged EasyEDA Pro 4.1.128 Route A export and run
+`uv run --no-project --with gerbonara==1.6.3 --with shapely==2.2.0 python tools/review_panel_geometry.py EXTRACTED_DIRECTORY`.
+The script reports selected geometry only. It does not infer nets or vendor acceptance.
+
+- **92 zero rings.** All four online detail tabs independently showed 23 zero rings each with the size distribution above. All 92 local circular flashes match NPTH coordinates and diameters exactly. The exported copper graphics therefore contain drill-sized disks at these points. There is no designed annulus. CAM must preserve non-plating and avoid residual copper slivers. All 142 plated holes have at least 0.150 mm nominal flash ring on every layer. The 141 entries of the separate via drill file are a subset of the PTH file. Count once, as the preview did (165 total including 23 NPTH). H3 at (85.1, −14) is the additional 3.2 mm plated drill.
+- **Seven fixture flags.** The domestic DFM rule tests clearance for a plug-in assembly fixture below 2.03 mm. H6 and H7 are locating pegs of the same SMT socket. There is no separate through-hole soldering operation at these points. UMAX [drawing C-91302-42 Rev C, sheet 2](../datasheets/umax/UMAX_91302-42-067RDM_official_drawing.pdf) specifies 20 mm hole pitch, Ø1.10/1.60 mm, 1.50 mm from the hole axis to the near contact edge, 0.50 mm pitch and 1.55 × 0.30 mm contacts. Moving these holes would break the recommended pattern. Retain the geometry and require CAM acknowledgement of the NPTH and fixture interpretation. For each center, take distance to the closest point of the pad rectangle and subtract hole radius. Gerber pad X is 29.1249 mm. H6/H7 X is 26.85 mm and Y is −24/−4 mm respectively.
+
+| DFM row | NPTH | J2 pin | Pad Y (mm) | Calculated (mm) | Online (mm) |
+| --- | --- | --- | --- | --- | --- |
+| 1 | H7 | 74 | −5.0000 | 0.924007 | 0.92 |
+| 2 | H6 | 2 | −23.0000 | 1.174007 | 1.17 |
+| 3 | H7 | 72 | −5.4999 | 1.217902 | 1.22 |
+| 4 | H6 | 4 | −22.4999 | 1.468036 | 1.47 |
+| 5 | H7 | 70 | −6.0000 | 1.581638 | 1.58 |
+| 6 | H6 | 6 | −22.0000 | 1.831638 | 1.83 |
+| 7 | H7 | 68 | −6.5001 | 1.987951 | 1.99 |
+
+- **Mask danger localized.** GTL surface `td_0025` joins `ie404` and `ie400` on DAS_DSS#. Its tip Y is −25.220 mm. The GTS D13 rounded opening at DACT1 cathode (8.3, −24.7) ends at −25.200 mm. This is the unique 0.020 mm positive D13-to-region gap. J2 contacts use D28. The gap is positive and same-net, so this warning alone does not prove exposed foreign copper.
+- **A12.** Subtracting the current bottom pour and 0.500 mm thermal spoke from the entire historical 0.250 mm round-ended stroke leaves 0 mm² uncovered. Reintroducing the primitive adds no nominal copper to this export. This checks local coverage only. Frequency-dependent return impedance remains unmeasured.
+- **Other PCB warnings.** The 30 missing-drill pairs match the 30 coincident 0.7 × 4.3 mm J1 contacts. The eight padless-hole rows explicitly name the NPTH file (two Ø1.1, two Ø1.6 and four Ø3.4 indications). Four pad-edge rows are full-length fingers at displayed 0.20 mm. Three mark notices identify 1 mm fiducials. Eight negative-window rows match tooling holes. Retain the clearance, composite-mask and silk warnings for CAM review. Displayed values near thresholds are rounded. No thresholds were changed.
+
+### Domestic SMT overlay of the same export
+
+Rechecked every matched reference against the BOM C-number. All 21 Top references and 14 distinct part codes matched. Only the CSV header was unmatched. The [overview](assets/dfm/review_0c_fit.png) and [upper row](assets/dfm/review_0c_upper.png) show placement and component labels. [U1](assets/dfm/review_0c_polar.png) at 270° has its dot at upper left, [J2](assets/dfm/review_0c_socket.png) at 90° has pin 1 at lower left with the key near the opposite end, and [DACT1](assets/dfm/review_0c_led.png) at 180° has the cathode on the right toward DAS_DSS#. The [collision result](assets/dfm/review_0c_collision.png) is a **good** U1/L1 scale factor of 0.14, not a distance. All [44 spacing results](assets/dfm/review_0c_spacing.png) are good, minimum 0.40 mm at CCOMP1/RCOMP1. These model-based results do not supersede tighter local worst-case body envelopes or verify hidden exposed-pad paste coverage, final order alignment or actual assembly.
