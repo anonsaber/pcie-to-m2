@@ -248,6 +248,27 @@ def main() -> int:
     if not U1_EXTERNAL_THERMAL_VIAS <= gnd_via_xy:
         findings.append("U1 external thermal-via pattern differs from DFM-reviewed pattern")
 
+    # 10. DACT1 cathode and the top-side DAS_DSS# taper. The actual
+    # mask opening must also be checked on the exported Route A panel.
+    led = comps.get("DACT1")
+    td = dict(pcb.iter_type("TEARDROP")).get("td_0025", {})
+    points = [(round(x, 5), round(y, 5)) for x, y in path_points_mm(td.get("path", []))]
+    if (not led or led["comp"].get("angle") != 180 or led["comp"]["layerId"] != LAYER_TOP
+            or pad_nets.get((led["id"], "1")) != "DAS_DSS#"):
+        findings.append("DACT1 cathode net, side or orientation changed")
+    else:
+        cathode = next((pad for _, pad in fps[led["attrs"]["Footprint"]].iter_type("PAD")
+                        if pad.get("num") == "1"), None)
+        if (not cathode or cathode.get("topSolderExpansion") is not None
+                or tuple(round(v, 5) for v in _pad_world_bbox_mm(led, cathode))
+                != (7.8, 24.25, 8.8, 25.15)):
+            findings.append("DACT1 cathode land or mask override changed")
+    if (td.get("netName") != "DAS_DSS#" or td.get("layerId") != LAYER_TOP
+            or set(td.get("refs", [])) != {"ie404", "ie400"}
+            or points != [(8.546, -25.595), (8.4, -25.36), (8.2, -25.36),
+                          (8.054, -25.595), (8.546, -25.595)]):
+        findings.append("DACT1 td_0025 differs from reviewed 0.160 mm clearance geometry")
+
     print("# JLC DFM Constraint Audit\n")
     print(f"Board: `{board_path}`\n")
     if findings:
@@ -258,7 +279,7 @@ def main() -> int:
     print(
         f"Result: **PASS**. Controlled-impedance {CONTROLLED_WIDTH_MM:.4f} mm runs, "
         "J2 end unions/paste/anchors, CCOMP1/RCOMP1 solder mask, H7 & L1/CIN1/CIN2 "
-        "clearances, J2 +3V3 bridge/fanouts, via relocations, and U1 thermal vias verified."
+        "clearances, J2 +3V3 bridge/fanouts, via relocations, U1 thermal vias and DACT1 taper verified."
     )
     return 0
 

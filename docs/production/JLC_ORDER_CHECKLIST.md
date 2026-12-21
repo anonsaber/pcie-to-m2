@@ -4,6 +4,7 @@ Align every JLCPCB order-page field with the formal PCB (`PCIe_to_M2/pcb/PCIe_to
 
 ## 1. Current Domestic-Site Draft Baseline (`2026-12-12`, No Active Order)
 
+- Run the [Route A regression review](DFM_REVIEW.md) on the exact preview ZIP before relying on earlier evidence.
 - **Current EasyEDA Route A preview (2026-12-21)**: DACT1 mask gap verified at 0.160 mm. Before release, confirm that CAM treats all 23 NPTH as non-plated and H6/H7 as SMT socket locating holes. The 92 ring and seven fixture flags remain visible. See [geometry and recheck evidence](../ENGINEERING_AUDIT.md).
 - **DFM Baseline**: `DFMP2611090679` (`2026-11-09`) on `99.3 × 70.0 mm` top-edge panel — `0` PCB DFM hazards (PCB warnings remain), `0` SMT DFM hazards/warnings, `21/21` BOM/CPL matched.
 - **Route A Live Verification (`2026-12-12`)**:

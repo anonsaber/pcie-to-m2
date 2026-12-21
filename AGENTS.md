@@ -24,6 +24,7 @@ Load only the file matching your current task:
 | Manufacturing policy, Route A vs B, stackup | `docs/production/PRODUCTION.md` |
 | BOM, LCSC C-numbers, Buck power parts | `docs/production/BOM.md` & `docs/production/JLC_CN_EVIDENCE.md` |
 | Route A top-edge panel geometry & 5-item gate | `docs/production/TOP_EDGE_PANEL_PLAN.md` |
+| Route A DFM regression checks, preview ZIP comparison and independent review | `docs/production/DFM_REVIEW.md` |
 | JLCPCB order settings & layer mapping | `docs/production/JLC_ORDER_CHECKLIST.md` |
 | Controlled impedance spec (`JLC04161H-3313`) | `docs/production/IMPEDANCE_REQUIREMENTS.md` |
 | Route B manual soldering instructions | `docs/production/HAND_ASSEMBLY_MANUAL.md` |
