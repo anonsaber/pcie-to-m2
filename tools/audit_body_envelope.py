@@ -29,6 +29,18 @@ BODY_MAX_MM = {
     "CSS1": (1.7, 0.9),
 }
 
+# Hard anti-regression clearance floors (mm):
+# - Every SMD pair must stay >= DEFAULT_MIN_CLEARANCE_MM unless explicitly waived.
+# - U1 <-> CIN1 is waived to >= 0.25 mm per RT8296A_DS8296A-08.pdf p.13
+#   ("Put the input capacitor as close as possible to the device pins (VIN and GND)").
+# - RPEDET1 <-> J2 and U1 <-> CBOOT1 lock in the manual rework clearance improvements.
+DEFAULT_MIN_CLEARANCE_MM = 0.30
+PAIR_MIN_CLEARANCE_MM = {
+    frozenset(("U1", "CIN1")): 0.25,
+    frozenset(("RPEDET1", "J2")): 0.50,
+    frozenset(("U1", "CBOOT1")): 0.30,
+}
+
 
 def fp_layer_bbox(fp_doc, layer_id: int) -> tuple[float, float, float, float] | None:
     xs: list[float] = []
@@ -142,23 +154,37 @@ def main() -> int:
 
     overlaps = [p for p in pairs if p[0] < 0]
     tight = [p for p in pairs if 0 <= p[0] < args.min_gap]
+    seen_pairs = {frozenset((a, b)): clear for clear, a, b, _, _ in pairs}
+    missing_guarded = sorted(
+        " <-> ".join(sorted(k)) for k in PAIR_MIN_CLEARANCE_MM if k not in seen_pairs
+    )
+    regressions = [
+        (clear, a, b, dx, dy, PAIR_MIN_CLEARANCE_MM.get(frozenset((a, b)), DEFAULT_MIN_CLEARANCE_MM))
+        for clear, a, b, dx, dy in pairs
+        if 0 <= clear < PAIR_MIN_CLEARANCE_MM.get(frozenset((a, b)), DEFAULT_MIN_CLEARANCE_MM)
+    ]
 
     print(f"audit_body_envelope: SMD footprints={len(envelopes)} verified + {len(unverifiable)} unverifiable  pairs={len(pairs)}")
     print(f"  body overlaps (clearance < 0 mm)      : {len(overlaps)}")
     print(f"  tight clearances (< {args.min_gap:.2f} mm)     : {len(tight)}")
+    print(f"  clearance floor regressions           : {len(regressions)}")
     for clear, a, b, dx, dy in overlaps:
         print(f"  OVERLAP  {a} <-> {b}: clearance {clear:+.4f} mm (dx={dx:+.3f}, dy={dy:+.3f})")
     for clear, a, b, dx, dy in tight:
         print(f"  TIGHT    {a} <-> {b}: clearance {clear:+.4f} mm (dx={dx:+.3f}, dy={dy:+.3f})")
+    for clear, a, b, dx, dy, floor in regressions:
+        print(f"  REGRESS  {a} <-> {b}: clearance {clear:+.4f} mm < floor {floor:.2f} mm (dx={dx:+.3f}, dy={dy:+.3f})")
+    for pair_name in missing_guarded:
+        print(f"  MISSING  guarded pair not found: {pair_name}")
 
     if args.list_all:
         for clear, a, b, dx, dy in pairs:
             print(f"  {a:8s} <-> {b:8s} {clear:+.4f} mm (dx={dx:+.3f}, dy={dy:+.3f})")
 
-    if overlaps or unverifiable:
+    if overlaps or unverifiable or regressions or missing_guarded:
         print("RESULT: FAIL")
         return 1
-    print(f"RESULT: PASS -- no body overlap; {len(tight)} tight clearance review item(s).")
+    print(f"RESULT: PASS -- no body overlap or floor regression; {len(tight)} tight clearance review item(s).")
     return 0
 
 
