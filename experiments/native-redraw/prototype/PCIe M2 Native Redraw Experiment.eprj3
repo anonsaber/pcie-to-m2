@@ -1,0 +1,98 @@
+{
+  "name": "PCIe M2 Native Redraw Experiment",
+  "owner_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "creator_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "created_at": "2026-12-22 21:01:06",
+  "updated_at": "2026-12-22 21:01:06",
+  "modifier_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "content": "Isolated native redraw prototype",
+  "archive": false,
+  "cbb_project": 0,
+  "thumb": "",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "block_symbol_attrs_groups": {},
+  "default_sheet": "f791d338cd4bf1b0",
+  "branch_uuid": "",
+  "pcb_count": 0,
+  "format": "folder",
+  "profile": {
+    "boards": {
+      "7a07c5e263219a76": {
+        "uuid": "7a07c5e263219a76",
+        "title": "Board1",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "6f4cad963e79e606": {
+        "uuid": "6f4cad963e79e606",
+        "name": "Schematic1",
+        "board": "7a07c5e263219a76",
+        "source": "",
+        "version": "1797944762686",
+        "updateTime": 1797944762686
+      },
+      "fe792c841e2cbffc": {
+        "uuid": "fe792c841e2cbffc",
+        "name": "Schematic2",
+        "board": "",
+        "source": "",
+        "version": "1797944570053",
+        "updateTime": 1797944570053
+      }
+    },
+    "sheets": {
+      "3e904638cc4569a8": {
+        "uuid": "3e904638cc4569a8",
+        "title": "P1",
+        "schematic_uuid": "6f4cad963e79e606",
+        "zIndex": 1,
+        "source": "",
+        "version": "1797944762686",
+        "updateTime": 1797944762686
+      },
+      "cfaa845d3c327397": {
+        "uuid": "cfaa845d3c327397",
+        "title": "P1",
+        "schematic_uuid": "fe792c841e2cbffc",
+        "zIndex": 1,
+        "source": "",
+        "version": "1797944490067",
+        "updateTime": 1797944490067
+      }
+    },
+    "pcbs": {
+      "f7f5e7d524607984": {
+        "uuid": "f7f5e7d524607984",
+        "title": "PCB1",
+        "board": "7a07c5e263219a76",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1797944488276",
+        "updateTime": 1797944488276
+      },
+      "d3cec9a04ecf8230": {
+        "uuid": "d3cec9a04ecf8230",
+        "title": "PCB1_1",
+        "board": "",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1797944572401",
+        "updateTime": 1797944572401
+      }
+    },
+    "panels": {},
+    "blockSymbols": {},
+    "owner": {
+      "uuid": "0819f05c4eef4c71ace90d822a990e87"
+    },
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {
+    "defaultSheet": "f791d338cd4bf1b0",
+    "settings": {}
+  }
+}
