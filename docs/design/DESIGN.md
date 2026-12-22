@@ -35,7 +35,7 @@
 
 - **Locked Intra-Pair P/N Skew** (verified against `tools/audit_high_speed_lengths.py` by `tools/audit_document_drift.py`, tolerance `±0.0010 mm`):
 
-**P/N Skew**: REFCLK `0.000000 mm`, PET0 `0.000000 mm`, PET1 `0.000000 mm`, PET2 `0.000000 mm`, PET3 `0.000001 mm`, PER0 `0.000000 mm`, PER1 `0.000000 mm`, PER2 `0.000000 mm`, PER3 `0.000000 mm`, Max `0.000001 mm`.
+**P/N Skew**: REFCLK `0.000000 mm`, PET0 `0.000000 mm`, PET1 `0.000000 mm`, PET2 `0.000000 mm`, PET3 `0.000000 mm`, PER0 `0.000000 mm`, PER1 `0.000000 mm`, PER2 `0.000000 mm`, PER3 `0.000000 mm`, Max `0.000000 mm` at six decimals (unrounded maximum below `0.0000003 mm`, see [staircase comparison](../STAIRCASE_REVIEW.md)).
 
 - **45° Parallel-Bus Routing Discipline** (enforced by `tools/audit_routing_style_45deg.py`): All 9 high-speed differential pairs (`REFCLK`, `PET0–3`, `PER0–3`) and peripheral control lines (`PERST#`, `PEWAKE#`, `PRSNT#`) are routed strictly with `0° / 45° / 90°` segments (`0` arbitrary-angle diagonal segments), with 45°-chamfered skew-matching meanders and `41` `TEARDROP` primitives on non-high-speed `F.Cu`/`B.Cu` vias.
 
