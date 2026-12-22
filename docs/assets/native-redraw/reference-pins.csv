@@ -1,0 +1,184 @@
+Designator,Pin,Pin name,Net,Value,Device
+C1,1,~,+3V3,22uF 16V,Production:PCIE_M2_C1@20260916
+C1,2,~,GND,22uF 16V,Production:PCIE_M2_C1@20260916
+C2,1,~,+3V3,22uF 16V,Production:PCIE_M2_C2@20260916
+C2,2,~,GND,22uF 16V,Production:PCIE_M2_C2@20260916
+C3,1,~,+3V3,100nF 50V,Production:PCIE_M2_C3@20260916
+C3,2,~,GND,100nF 50V,Production:PCIE_M2_C3@20260916
+C4,1,~,+3V3,100nF 50V,Production:PCIE_M2_C4@20260916
+C4,2,~,GND,100nF 50V,Production:PCIE_M2_C4@20260916
+CBOOT1,1,~,BS,100nF 50V,Production:PCIE_M2_CBOOT1@20260916
+CBOOT1,2,~,SW,100nF 50V,Production:PCIE_M2_CBOOT1@20260916
+CCOMP1,1,~,COMP_RC,3.3nF 50V,Production:PCIE_M2_CCOMP1@20260916
+CCOMP1,2,~,GND,3.3nF 50V,Production:PCIE_M2_CCOMP1@20260916
+CIN1,1,~,+12V,10uF 50V,Production:PCIE_M2_CIN1@20260916
+CIN1,2,~,GND,10uF 50V,Production:PCIE_M2_CIN1@20260916
+CIN2,1,~,+12V,10uF 50V,Production:PCIE_M2_CIN2@20260916
+CIN2,2,~,GND,10uF 50V,Production:PCIE_M2_CIN2@20260916
+COUT1,1,~,+3V3,22uF 16V,Production:PCIE_M2_COUT1@20260916
+COUT1,2,~,GND,22uF 16V,Production:PCIE_M2_COUT1@20260916
+COUT2,1,~,+3V3,22uF 16V,Production:PCIE_M2_COUT2@20260916
+COUT2,2,~,GND,22uF 16V,Production:PCIE_M2_COUT2@20260916
+CSS1,1,~,SS,100nF 50V,Production:PCIE_M2_CSS1@20260916
+CSS1,2,~,GND,100nF 50V,Production:PCIE_M2_CSS1@20260916
+DACT1,1,K,DAS_DSS#,GREEN,Production:PCIE_M2_DACT1@20260916
+DACT1,2,A,ACT_LED_A,GREEN,Production:PCIE_M2_DACT1@20260916
+H3,1,~,GND,,Custom:M2_2260_standoff_GND_H3
+H4,1,~,,,Custom:M3_NPTH_3.4mm
+H5,1,~,,,Custom:M3_NPTH_3.4mm
+H6,1,~,,,Custom:J2_Locating_Hole_1p10mm
+H7,1,~,,,Custom:J2_Locating_Hole_1p60mm
+J1,A1,Pin_A1,PRSNT#,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A10,Pin_A10,,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A11,Pin_A11,PERST#,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A12,Pin_A12,GND,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A13,Pin_A13,REFCLK_P,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A14,Pin_A14,REFCLK_N,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A15,Pin_A15,GND,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A16,Pin_A16,PER0_P,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A17,Pin_A17,PER0_N,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A18,Pin_A18,GND,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A19,Pin_A19,,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A2,Pin_A2,+12V,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A20,Pin_A20,GND,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A21,Pin_A21,PER1_P,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A22,Pin_A22,PER1_N,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A23,Pin_A23,GND,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A24,Pin_A24,GND,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A25,Pin_A25,PER2_P,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A26,Pin_A26,PER2_N,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A27,Pin_A27,GND,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A28,Pin_A28,GND,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A29,Pin_A29,PER3_P,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A3,Pin_A3,+12V,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A30,Pin_A30,PER3_N,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A31,Pin_A31,GND,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A32,Pin_A32,,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A4,Pin_A4,GND,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A5,Pin_A5,,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A6,Pin_A6,,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A7,Pin_A7,,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A8,Pin_A8,,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,A9,Pin_A9,,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B1,Pin_B1,+12V,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B10,Pin_B10,,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B11,Pin_B11,PEWAKE#,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B12,Pin_B12,,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B13,Pin_B13,GND,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B14,Pin_B14,PET0_P,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B15,Pin_B15,PET0_N,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B16,Pin_B16,GND,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B17,Pin_B17,,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B18,Pin_B18,GND,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B19,Pin_B19,PET1_P,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B2,Pin_B2,+12V,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B20,Pin_B20,PET1_N,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B21,Pin_B21,GND,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B22,Pin_B22,GND,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B23,Pin_B23,PET2_P,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B24,Pin_B24,PET2_N,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B25,Pin_B25,GND,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B26,Pin_B26,GND,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B27,Pin_B27,PET3_P,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B28,Pin_B28,PET3_N,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B29,Pin_B29,GND,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B3,Pin_B3,+12V,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B30,Pin_B30,,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B31,Pin_B31,PRSNT#,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B32,Pin_B32,GND,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B4,Pin_B4,GND,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B5,Pin_B5,,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B6,Pin_B6,,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B7,Pin_B7,GND,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B8,Pin_B8,,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J1,B9,Pin_B9,,PCIe_x8_mech_x4_active_edge,Production:PCIe_x8_mech_x4_active_edge_candidate
+J2,1,Pin_1,GND,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,10,Pin_10,DAS_DSS#,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,11,Pin_11,PET3_N,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,12,Pin_12,+3V3,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,13,Pin_13,PET3_P,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,14,Pin_14,+3V3,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,15,Pin_15,GND,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,16,Pin_16,+3V3,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,17,Pin_17,PER2_N,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,18,Pin_18,+3V3,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,19,Pin_19,PER2_P,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,2,Pin_2,+3V3,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,20,Pin_20,,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,21,Pin_21,GND,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,22,Pin_22,,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,23,Pin_23,PET2_N,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,24,Pin_24,,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,25,Pin_25,PET2_P,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,26,Pin_26,,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,27,Pin_27,GND,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,28,Pin_28,,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,29,Pin_29,PER1_N,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,3,Pin_3,GND,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,30,Pin_30,,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,31,Pin_31,PER1_P,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,32,Pin_32,,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,33,Pin_33,GND,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,34,Pin_34,,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,35,Pin_35,PET1_N,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,36,Pin_36,,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,37,Pin_37,PET1_P,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,38,Pin_38,,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,39,Pin_39,GND,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,4,Pin_4,+3V3,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,40,Pin_40,,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,41,Pin_41,PER0_N,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,42,Pin_42,,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,43,Pin_43,PER0_P,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,44,Pin_44,,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,45,Pin_45,GND,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,46,Pin_46,,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,47,Pin_47,PET0_N,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,48,Pin_48,,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,49,Pin_49,PET0_P,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,5,Pin_5,PER3_N,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,50,Pin_50,PERST#,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,51,Pin_51,GND,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,52,Pin_52,GND,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,53,Pin_53,REFCLK_N,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,54,Pin_54,PEWAKE#,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,55,Pin_55,REFCLK_P,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,56,Pin_56,,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,57,Pin_57,GND,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,58,Pin_58,,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,6,Pin_6,,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,67,Pin_67,,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,68,Pin_68,,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,69,Pin_69,PEDET,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,7,Pin_7,PER3_P,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,70,Pin_70,+3V3,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,71,Pin_71,GND,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,72,Pin_72,+3V3,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,73,Pin_73,GND,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,74,Pin_74,+3V3,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,75,Pin_75,GND,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,8,Pin_8,,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+J2,9,Pin_9,GND,M2_M_Key_C601195,Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195
+L1,1,~,SW,6.8uH 5.0A Irms / 7.0A Isat,Production:L_CKST0605_7p5x6p6_JLC_C3002649
+L1,2,~,+3V3,6.8uH 5.0A Irms / 7.0A Isat,Production:L_CKST0605_7p5x6p6_JLC_C3002649
+RACT1,1,~,+3V3,2.2k,Production:PCIE_M2_RACT1@20260916
+RACT1,2,~,ACT_LED_A,2.2k,Production:PCIE_M2_RACT1@20260916
+RCOMP1,1,~,COMP,13k,Production:PCIE_M2_RCOMP1@20260916
+RCOMP1,2,~,COMP_RC,13k,Production:PCIE_M2_RCOMP1@20260916
+REN1,1,~,+12V,100k,Production:PCIE_M2_REN1@20260916
+REN1,2,~,EN,100k,Production:PCIE_M2_REN1@20260916
+RFB1,1,~,+3V3,75k,Production:PCIE_M2_RFB1@20260916
+RFB1,2,~,FB,75k,Production:PCIE_M2_RFB1@20260916
+RFB2,1,~,FB,24k,Production:PCIE_M2_RFB2@20260916
+RFB2,2,~,GND,24k,Production:PCIE_M2_RFB2@20260916
+RPEDET1,1,~,+3V3,4.7k,Production:PCIE_M2_RPEDET1@20260916
+RPEDET1,2,~,PEDET,4.7k,Production:PCIE_M2_RPEDET1@20260916
+U1,1,BS,BS,RT8296AHZSP,Production:RT8296AHZSP_SOP8_EP_Option1_JLC_C259730
+U1,2,IN,+12V,RT8296AHZSP,Production:RT8296AHZSP_SOP8_EP_Option1_JLC_C259730
+U1,3,SW,SW,RT8296AHZSP,Production:RT8296AHZSP_SOP8_EP_Option1_JLC_C259730
+U1,4,GND,GND,RT8296AHZSP,Production:RT8296AHZSP_SOP8_EP_Option1_JLC_C259730
+U1,5,FB,FB,RT8296AHZSP,Production:RT8296AHZSP_SOP8_EP_Option1_JLC_C259730
+U1,6,COMP,COMP,RT8296AHZSP,Production:RT8296AHZSP_SOP8_EP_Option1_JLC_C259730
+U1,7,EN,EN,RT8296AHZSP,Production:RT8296AHZSP_SOP8_EP_Option1_JLC_C259730
+U1,8,SS,SS,RT8296AHZSP,Production:RT8296AHZSP_SOP8_EP_Option1_JLC_C259730
+U1,9,EP,GND,RT8296AHZSP,Production:RT8296AHZSP_SOP8_EP_Option1_JLC_C259730
