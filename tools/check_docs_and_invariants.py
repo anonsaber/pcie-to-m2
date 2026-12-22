@@ -7,12 +7,10 @@ Enforces Bucket-2 mechanical rules so they never drift into prose-only hopes:
   3. No broken relative Markdown links across all Markdown files.
   4. Single-source-of-truth hygiene (no docs/archive/, cn-mirror/, AGENTS_CN.md,
      or dangling references to deleted Bucket-1/historical docs).
-  5. PCIe_to_M2.kicad_pro netclass clearances >= 0.102 mm (JLCPCB 4-layer floor).
-  6. tools/generate_panel.py FIN_HARD_LIMIT <= 38.5 and SAW_Y < 0 (top-edge only).
-  7. kicad-review.toml [checks] keys strictly match Cameronrlewis/kicad-review@v1.
-  8. .github/workflows/repo-gates-kicad10.yml Docker UID/HOME guard, no xvfb-run
-     (absent in kicad/kicad:10.0.6-full), and no unconditional top-level wx.App(
-     in tools/verify_lib_footprint_equivalence.py.
+  5. PCIe_to_M2/pcb/PCIe_to_M2.epcb2 copper clearances >= 0.102 mm (4.0 mil JLCPCB floor).
+  6. tools/generate_panel.py PANEL_TOP_MM == 32.250 and SAW_Y_MM == 0.500 (38.5 mm finished height).
+  7. EasyEDA Pro (.eprj3) SSoT layout exists with zero residual .kicad_* files.
+  8. .github/workflows/repo-gates-eprj3.yml runs static Python audits (no KiCad Docker).
   9. docs/design/DESIGN.md P/N Skew block parses all 9 high-speed pairs cleanly
      and carries all 9 canonical pin-map rows from audit_external_pinmap.py.
  10. docs/production/HAND_ASSEMBLY_MANUAL.md 21 fitted refs & C-numbers match
@@ -31,9 +29,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 AGENTS_MAX_BYTES = 4096
 MIN_CLEARANCE_MM = 0.102
-
-VALID_KICAD_REVIEW_KEYS = {"erc", "drc", "parity", "bom", "interfaces", "release"}
-VALID_KICAD_REVIEW_VALUES = {"required", "informational", "off"}
 
 FORBIDDEN_PATHS = (
     "docs/archive",
@@ -56,7 +51,7 @@ DELETED_DOC_REFS = (
 
 # Match file:line references such as foo.py:42 or docs/a.md:10-20 (exclude URLs/ports)
 FILE_LINE_RE = re.compile(
-    r"(?<![A-Za-z0-9_/:])([A-Za-z0-9_./-]+\.(?:py|md|kicad_pcb|kicad_sch|kicad_pro|toml|yml|yaml|json|csv|dxf)):(\d+)(?!\d*:\d)"
+    r"(?<![A-Za-z0-9_/:])([A-Za-z0-9_./-]+\.(?:py|md|eprj3|epcb2|esch2|epan2|toml|yml|yaml|json|csv|dxf)):(\d+)(?!\d*:\d)"
 )
 MD_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
 
@@ -146,23 +141,33 @@ def check_markdown_hygiene(findings: list[str]) -> int:
     return checks
 
 
-def check_kicad_pro_clearances(findings: list[str]) -> int:
-    pro_path = ROOT / "PCIe_to_M2.kicad_pro"
-    data = json.loads(pro_path.read_text(encoding="utf-8"))
-    classes = data.get("net_settings", {}).get("classes", [])
-    if not classes:
-        findings.append("PCIe_to_M2.kicad_pro: net_settings.classes is empty")
+def check_epcb2_rule_table_floor(findings: list[str]) -> int:
+    sys.path.insert(0, str(ROOT / "tools"))
+    from eprj3_parser import MIL_TO_MM, get_main_doc
+
+    pcb_path = ROOT / "PCIe_to_M2" / "pcb" / "PCIe_to_M2.epcb2"
+    pcb = get_main_doc(pcb_path, "PCB")
+    safe_rule = None
+    for rid, body in pcb.iter_type("RULE"):
+        if '"SAFE"' in rid:
+            safe_rule = body
+            break
+    if not safe_rule:
+        findings.append("PCIe_to_M2.epcb2: missing RULE SAFE spacing matrix")
+        return 1
+    tables = safe_rule.get("ruleContext", {}).get("safeSpacing", [])
+    if not tables:
+        findings.append("PCIe_to_M2.epcb2: RULE SAFE safeSpacing is empty")
         return 1
     checks = 0
-    for cls in classes:
-        checks += 1
-        name = cls.get("name", "<unnamed>")
-        clearance = cls.get("clearance")
-        if clearance is None or float(clearance) < MIN_CLEARANCE_MM:
-            findings.append(
-                f"PCIe_to_M2.kicad_pro: netclass '{name}' clearance {clearance} mm < {MIN_CLEARANCE_MM} mm JLCPCB floor"
-            )
-    return checks
+    for row in tables[0].get("content", []):
+        for val_mil in row:
+            checks += 1
+            if float(val_mil) * MIL_TO_MM < MIN_CLEARANCE_MM - 1e-4:
+                findings.append(
+                    f"PCIe_to_M2.epcb2: SAFE spacing {val_mil * MIL_TO_MM:.4f} mm < {MIN_CLEARANCE_MM} mm JLCPCB floor"
+                )
+    return max(checks, 1)
 
 
 def check_panel_invariants(findings: list[str]) -> int:
@@ -172,56 +177,53 @@ def check_panel_invariants(findings: list[str]) -> int:
     for node in tree.body:
         if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
             name = node.targets[0].id
-            if name in ("FIN_HARD_LIMIT", "SAW_Y"):
+            if name in ("PANEL_TOP_MM", "SAW_Y_MM"):
                 try:
                     values[name] = float(ast.literal_eval(node.value))
                 except (ValueError, TypeError):
                     pass
     checks = 2
-    if "FIN_HARD_LIMIT" not in values or values["FIN_HARD_LIMIT"] > 38.5:
-        findings.append(
-            f"tools/generate_panel.py: FIN_HARD_LIMIT={values.get('FIN_HARD_LIMIT')} exceeds 38.5 mm hard limit"
-        )
-    if "SAW_Y" not in values or values["SAW_Y"] >= 0:
-        findings.append(
-            f"tools/generate_panel.py: SAW_Y={values.get('SAW_Y')} must be < 0 (top-edge process strip only)"
-        )
+    if values.get("PANEL_TOP_MM") != 32.250:
+        findings.append(f"tools/generate_panel.py: PANEL_TOP_MM={values.get('PANEL_TOP_MM')} != 32.250")
+    if values.get("SAW_Y_MM") is None or not (0.0 < values["SAW_Y_MM"] <= 0.500):
+        findings.append(f"tools/generate_panel.py: SAW_Y_MM={values.get('SAW_Y_MM')} must be in (0, 0.500] mm")
     return checks
 
 
-def check_kicad_review_toml(findings: list[str]) -> int:
-    toml_path = ROOT / "kicad-review.toml"
-    data = tomllib.loads(toml_path.read_text(encoding="utf-8"))
-    checks_tbl = data.get("checks", {})
+def check_eprj3_structure(findings: list[str]) -> int:
+    required = (
+        ROOT / "PCIe_to_M2" / "PCIe_to_M2.eprj3",
+        ROOT / "PCIe_to_M2" / "sch" / "PCIe_to_M2" / "PCIe_to_M2.esch2",
+        ROOT / "PCIe_to_M2" / "pcb" / "PCIe_to_M2.epcb2",
+    )
     checks = 0
-    for key, val in checks_tbl.items():
+    for p in required:
         checks += 1
-        if key not in VALID_KICAD_REVIEW_KEYS:
-            findings.append(
-                f"kicad-review.toml: invalid checks.{key} — allowed @v1 keys: {sorted(VALID_KICAD_REVIEW_KEYS)}"
-            )
-        if val not in VALID_KICAD_REVIEW_VALUES:
-            findings.append(
-                f"kicad-review.toml: invalid checks.{key}='{val}' — allowed: {sorted(VALID_KICAD_REVIEW_VALUES)}"
-            )
-    return max(checks, 1)
+        if not p.is_file():
+            findings.append(f"Missing EasyEDA Pro SSoT file: {p.relative_to(ROOT)}")
+    checks += 1
+    kicad_leftovers = [
+        p.relative_to(ROOT)
+        for p in ROOT.rglob("*.kicad_*")
+        if ".git" not in p.parts and "fabrication" not in p.parts
+    ]
+    if kicad_leftovers:
+        findings.append(f"Residual KiCad files present: {[str(x) for x in kicad_leftovers[:5]]}")
+    return checks
 
 
 def check_ci_workflow_invariants(findings: list[str]) -> int:
-    wf_path = ROOT / ".github" / "workflows" / "repo-gates-kicad10.yml"
+    wf_path = ROOT / ".github" / "workflows" / "repo-gates-eprj3.yml"
+    checks = 1
+    if not wf_path.is_file():
+        findings.append("Missing .github/workflows/repo-gates-eprj3.yml")
+        return checks
     text = wf_path.read_text(encoding="utf-8")
-    checks = 4
-    if '-u "$(id -u):$(id -g)"' not in text:
-        findings.append("repo-gates-kicad10.yml: docker run missing -u \"$(id -u):$(id -g)\"")
-    if "-e HOME=/tmp" not in text:
-        findings.append("repo-gates-kicad10.yml: docker run missing -e HOME=/tmp")
-    if "xvfb-run" in text:
-        findings.append("repo-gates-kicad10.yml: xvfb-run is absent in kicad/kicad:10.0.6-full; guard wx.App in Python instead")
-    vlib = ROOT / "tools" / "verify_lib_footprint_equivalence.py"
-    vlib_tree = ast.parse(vlib.read_text(encoding="utf-8"), filename=str(vlib))
-    for node in vlib_tree.body:
-        if isinstance(node, (ast.Assign, ast.Expr)) and "wx.App(" in ast.unparse(node):
-            findings.append("tools/verify_lib_footprint_equivalence.py: unconditional top-level wx.App() crashes headless Linux Docker")
+    checks += 2
+    if "kicad/kicad" in text:
+        findings.append("repo-gates-eprj3.yml: must not reference KiCad Docker image")
+    if "check_docs_and_invariants.py" not in text:
+        findings.append("repo-gates-eprj3.yml: must run tools/check_docs_and_invariants.py")
     return checks
 
 
@@ -287,9 +289,9 @@ def main() -> int:
     checks += check_agents_budget(findings)
     checks += check_forbidden_dirs(findings)
     checks += check_markdown_hygiene(findings)
-    checks += check_kicad_pro_clearances(findings)
+    checks += check_epcb2_rule_table_floor(findings)
     checks += check_panel_invariants(findings)
-    checks += check_kicad_review_toml(findings)
+    checks += check_eprj3_structure(findings)
     checks += check_ci_workflow_invariants(findings)
     checks += check_design_skew_and_pinmap(findings)
     checks += check_hand_assembly_table(findings)

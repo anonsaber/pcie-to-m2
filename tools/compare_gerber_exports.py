@@ -31,6 +31,7 @@ from pathlib import Path
 # 每次导出都会变化、与设计无关的时间戳行
 TS_PATTERNS = [
     re.compile(r"^G04 Created by KiCad \(.*\) date .*\*$"),
+    re.compile(r"^G04 EasyEDA Pro .*$"),
     re.compile(r"^G04 #@! TF\.CreationDate,.*\*$"),
     re.compile(r"^%TF\.CreationDate,.*\*%$"),
     re.compile(r"^; #@! TF\.CreationDate,.*$"),

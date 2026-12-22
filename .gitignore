@@ -29,3 +29,7 @@ outputs/
 review/
 artifacts/
 simulation/
+
+# Local agent skills (kept on disk, excluded from git)
+/skills/
+/.skill/

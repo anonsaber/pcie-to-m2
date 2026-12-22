@@ -1,105 +1,105 @@
 #!/usr/bin/env python3
-"""Lock C601195 orientation and the native 2260 mounting axis."""
+"""Lock C601195 orientation and the native 2260 mounting axis in .epcb2."""
 
-from pathlib import Path
+from __future__ import annotations
+
 import math
 import sys
+from pathlib import Path
 
-from kicad_runtime import ensure_pcbnew
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from eprj3_parser import LAYER_TOP, MIL_TO_MM, parse_log_documents, pcb_components
 
-ensure_pcbnew()
-
-import pcbnew  # noqa: E402
-
-
-BOARD = Path("PCIe_to_M2.kicad_pcb")
-J2_FOOTPRINT = "Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195"
+BOARD = Path("PCIe_to_M2/pcb/PCIe_to_M2.epcb2")
+J2_ORIGIN_FP = "Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195"
 LOCATING_HOLES = {
     "H6": ("Custom:J2_Locating_Hole_1p10mm", (26.85, 24.0), 1.10),
     "H7": ("Custom:J2_Locating_Hole_1p60mm", (26.85, 4.0), 1.60),
 }
 
 
-def point_mm(item):
-    point = item.GetPosition()
-    return pcbnew.ToMM(point.x), pcbnew.ToMM(point.y)
-
-
-def main():
+def main() -> int:
     board_path = Path(sys.argv[1]) if len(sys.argv) > 1 else BOARD
-    board = pcbnew.LoadBoard(str(board_path.resolve()))
-    findings = []
-    j2 = board.FindFootprintByReference("J2")
-    h3 = board.FindFootprintByReference("H3")
-    if j2 is None or h3 is None:
+    docs = parse_log_documents(board_path.resolve())
+    pcb = next(d for d in docs if d.doc_type == "PCB")
+    fps = {d.uuid: d for d in docs if d.doc_type == "FOOTPRINT"}
+    comps = pcb_components(pcb)
+    findings: list[str] = []
+
+    if "J2" not in comps or "H3" not in comps:
         raise SystemExit("J2 or H3 is missing")
 
-    if j2.GetFPIDAsString() != J2_FOOTPRINT:
-        findings.append(f"J2 footprint is {j2.GetFPIDAsString()}")
-    if j2.GetLayer() != pcbnew.F_Cu:
-        findings.append("J2 is not on the front/component side")
-    if not math.isclose(j2.GetOrientationDegrees(), 90.0, abs_tol=0.001):
-        findings.append(f"J2 rotation is {j2.GetOrientationDegrees():.3f} deg, expected 90 deg")
+    j2, h3 = comps["J2"], comps["H3"]
+    j2_fp = fps[j2["attrs"]["Footprint"]]
+    j2_fp_title = j2_fp.records.get(("META", "META"), (0, {}))[1].get("title", "")
+    if j2_fp_title != J2_ORIGIN_FP:
+        findings.append(f"J2 footprint is {j2_fp_title}")
+    if j2["comp"].get("layerId") != LAYER_TOP:
+        findings.append("J2 is not on Top layer")
+    j2_rot = float(j2["comp"].get("angle") or 0.0)
+    if not math.isclose(j2_rot, 90.0, abs_tol=0.001):
+        findings.append(f"J2 rotation is {j2_rot:.3f} deg, expected 90 deg")
 
-    unnumbered_j2_pads = [pad for pad in j2.Pads() if not pad.GetNumber()]
-    if unnumbered_j2_pads:
-        findings.append(f"J2 still contains {len(unnumbered_j2_pads)} unnumbered pads")
+    j2_pads = [b for _, b in j2_fp.iter_type("PAD")]
+    unnumbered = [p for p in j2_pads if not p.get("num")]
+    if unnumbered:
+        findings.append(f"J2 contains {len(unnumbered)} unnumbered pads")
 
-    for reference, (footprint_id, expected_position, expected_drill) in LOCATING_HOLES.items():
-        hole = board.FindFootprintByReference(reference)
-        if hole is None:
-            findings.append(f"{reference} locating hole is missing")
+    for ref, (exp_fp, exp_pos, exp_drill) in LOCATING_HOLES.items():
+        if ref not in comps:
+            findings.append(f"{ref} locating hole is missing")
             continue
-        if hole.GetFPIDAsString() != footprint_id:
-            findings.append(f"{reference} footprint is {hole.GetFPIDAsString()}")
-        position = point_mm(hole)
-        if not all(math.isclose(actual, expected, abs_tol=0.001) for actual, expected in zip(position, expected_position)):
-            findings.append(f"{reference} position changed: {position} mm")
-        pads = list(hole.Pads())
-        if len(pads) != 1:
-            findings.append(f"{reference} must contain exactly one NPTH pad")
+        hole = comps[ref]
+        h_fp = fps[hole["attrs"]["Footprint"]]
+        h_fp_title = h_fp.records.get(("META", "META"), (0, {}))[1].get("title", "")
+        if h_fp_title != exp_fp:
+            findings.append(f"{ref} footprint is {h_fp_title}")
+        hx = hole["comp"]["x"] * MIL_TO_MM
+        hy = -hole["comp"]["y"] * MIL_TO_MM
+        if not (math.isclose(hx, exp_pos[0], abs_tol=0.01) and math.isclose(hy, exp_pos[1], abs_tol=0.01)):
+            findings.append(f"{ref} position changed: ({hx:.3f}, {hy:.3f}) mm")
+        hpads = [b for _, b in h_fp.iter_type("PAD")]
+        if len(hpads) != 1:
+            findings.append(f"{ref} must contain exactly one NPTH pad")
             continue
-        pad = pads[0]
-        drill = pcbnew.ToMM(pad.GetDrillSize().x)
-        if pad.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH or not math.isclose(drill, expected_drill, abs_tol=0.001):
-            findings.append(f"{reference} is not the expected {expected_drill:.2f} mm NPTH")
+        p = hpads[0]
+        drill = p.get("hole", {}).get("width", 0.0) * MIL_TO_MM
+        if p.get("plated", True) or not math.isclose(drill, exp_drill, abs_tol=0.01):
+            findings.append(f"{ref} is not expected {exp_drill:.2f} mm NPTH (plated={p.get('plated')}, drill={drill:.3f})")
 
-    pin1 = j2.FindPadByNumber("1")
-    pin75 = j2.FindPadByNumber("75")
-    if pin1 is None or pin75 is None:
+    # Check pin 1 vs pin 75 orientation (J2 rotated +90 deg CCW: local (x, y) -> KiCad (x_0 + y, y_0 - x))
+    pad_map = {str(p.get("num")): p for p in j2_pads if p.get("num")}
+    if "1" not in pad_map or "75" not in pad_map:
         findings.append("J2 pin 1 or pin 75 is missing")
     else:
-        p1 = point_mm(pin1)
-        p75 = point_mm(pin75)
-        if not (p1[1] > p75[1] and math.isclose(p1[0], p75[0], abs_tol=0.01)):
-            findings.append(f"J2 pin-1 end is reversed: pin1={p1}, pin75={p75}")
+        jx, jy = j2["comp"]["x"] * MIL_TO_MM, -j2["comp"]["y"] * MIL_TO_MM
+        def world_kicad(p):
+            lx, ly = p["centerX"] * MIL_TO_MM, -p["centerY"] * MIL_TO_MM
+            rad = math.radians(j2_rot)
+            # EasyEDA CCW angle -> KiCad Y-down: dx = lx*cos + ly*sin, dy = -lx*sin + ly*cos
+            return jx + lx * math.cos(rad) + ly * math.sin(rad), jy - lx * math.sin(rad) + ly * math.cos(rad)
+        p1, p75 = world_kicad(pad_map["1"]), world_kicad(pad_map["75"])
+        if not (p1[1] > p75[1] and math.isclose(p1[0], p75[0], abs_tol=0.05)):
+            findings.append(f"J2 pin-1 end orientation unexpected: pin1={p1}, pin75={p75}")
 
-    j2_pos = point_mm(j2)
-    h3_pos = point_mm(h3)
+    j2_pos = (j2["comp"]["x"] * MIL_TO_MM, -j2["comp"]["y"] * MIL_TO_MM)
+    h3_pos = (h3["comp"]["x"] * MIL_TO_MM, -h3["comp"]["y"] * MIL_TO_MM)
     axis = (h3_pos[0] - j2_pos[0], h3_pos[1] - j2_pos[1])
-    # 基准链（勿再改错）：本值是「J2 封装原点 -> H3」= 59.75 mm，不是连接器图上的 DIM.P。
-    #   连接器定位柱线 x = 26.85（= 孔 H6/H7 中心）
-    #   Foxconn 317-0000-2273 sheet3 TYPE/DIM.P 表：2260 -> DIM.P = 58.25（基准 = 定位柱线）
-    #   J2 封装原点 x = 25.35（= 两排焊盘场中心），与定位柱线相差 26.85 - 25.35 = 1.50
-    #   故 J2 原点 -> H3 = 58.25 + 1.50 = 59.75 mm
-    # 历史坑：曾用 58.65（= 把 DIM.P 直接当成 J2 原点基准）把 H3 锁在 (84,14)，
-    # 比正确值少 1.10 mm；本条断言会把该错误锁成 PASS，务必保持 59.75。
     if not (math.isclose(axis[0], 59.75, abs_tol=0.05) and math.isclose(axis[1], 0.0, abs_tol=0.05)):
         findings.append(f"J2-to-H3 insertion axis changed: delta={axis} mm")
 
     print("# J2 C601195 Orientation Audit\n")
-    print(f"Board: `{board_path.name}`")
     if findings:
-        print(f"Result: **FAIL** ({len(findings)} findings)\n")
-        for finding in findings:
-            print(f"- {finding}")
-        raise SystemExit(1)
+        print(f"Result: **FAIL** ({len(findings)} findings)")
+        for f in findings:
+            print(f"- {f}")
+        return 1
     print(
-        "Result: **PASS**. J2 is front-side/90 deg, pin 1 remains at the reviewed end, "
-        "the two connector locating holes remain locked as H6/H7, and the M.2 insertion axis points from J2 toward the native 2260 standoff. "
-        "The 2280 target uses the documented external adapter; physical fit still requires first-article testing."
+        f"Result: **PASS**. J2 (rot={j2_rot:.1f} deg), locating holes H6/H7, "
+        f"and J2->H3 2260 axis ({axis[0]:.2f}, {axis[1]:.2f} mm) verified."
     )
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

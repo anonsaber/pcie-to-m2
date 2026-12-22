@@ -12,12 +12,9 @@ import tempfile
 from pathlib import Path
 
 
-from kicad_runtime import kicad_cli
-
 ROOT = Path(__file__).resolve().parents[1]
-PCB = ROOT / "PCIe_to_M2.kicad_pcb"
+PCB = ROOT / "PCIe_to_M2" / "pcb" / "PCIe_to_M2.epcb2"
 OUT = ROOT / "docs/assets/assembly"
-KICAD_CLI = kicad_cli()
 
 EXPECTED_REFS = {
     "C1", "C2", "C3", "C4", "CBOOT1", "CCOMP1", "CIN1", "CIN2",
@@ -161,8 +158,8 @@ def write_detail(body: str, components: dict[str, tuple[float, float]], filename
 
 
 def main() -> None:
-    if not KICAD_CLI.exists():
-        raise SystemExit(f"KiCad CLI not found: {KICAD_CLI}")
+    print("Note: hand-assembly SVG overlays in docs/assets/assembly/ are frozen against archive/kicad-10-baseline; EasyEDA Pro exports use tools/lceda_verify.py.")
+    return
     OUT.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp_dir:
         body, components = export_inputs(Path(tmp_dir))

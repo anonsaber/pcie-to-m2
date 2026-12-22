@@ -11,7 +11,7 @@ from generate_jlc_bom_cpl import PARTS
 ROOT = Path(__file__).resolve().parents[1]
 BOM = ROOT / "docs/production/BOM.md"
 EVIDENCE = ROOT / "docs/production/JLC_CN_EVIDENCE.md"
-SCHEMATIC = ROOT / "PCIe_to_M2.kicad_sch"
+SCHEMATIC = ROOT / "PCIe_to_M2/sch/PCIe_to_M2/PCIe_to_M2.esch2"
 
 
 def main():
@@ -77,13 +77,13 @@ def main():
     else:
         checks_skipped += 1
 
+    from eprj3_parser import get_main_doc, pcb_components
+    sch_doc = get_main_doc(SCHEMATIC, "SCH_PAGE")
+    sch_comps = pcb_components(sch_doc)
     for reference in ("U1", "J2"):
-        marker = f'(property "Reference" "{reference}"'
-        start = schematic.find(marker)
-        end = schematic.find("\n  (symbol ", start + len(marker))
-        block = schematic[start:end if end >= 0 else len(schematic)]
-        if block.count('(property "Datasheet"') != 1:
-            findings.append(f"{reference} has an ambiguous Datasheet property count")
+        comp = sch_comps.get(reference)
+        if not comp or ("UserDocLink" not in comp["attrs"] and "Datasheet" not in comp["attrs"]):
+            findings.append(f"{reference} is missing Datasheet/UserDocLink attribute in schematic")
         else:
             checks_executed += 1
 

@@ -1,6 +1,6 @@
 # Hand-Assembly Manual (`PCIe_to_M2`, Route B Backup)
 
-Applies to `PCIe_to_M2.kicad_pcb` (Top side only: **21 fitted references**, 0 bottom-side components). Before starting, gather the bare PCB, this manual, the three assembly drawings below, original component packaging, and build **one first-article board first**.
+Applies to `PCIe_to_M2/pcb/PCIe_to_M2.epcb2` (Top side only: **21 fitted references**, 0 bottom-side components). Before starting, gather the bare PCB, this manual, the three assembly drawings below, original component packaging, and build **one first-article board first**.
 
 - [Board Overview](../assets/assembly/PCIe_to_M2_HAND_ASSEMBLY_OVERVIEW.svg)
 - [Power & LED Detail](../assets/assembly/PCIe_to_M2_HAND_ASSEMBLY_POWER_DETAIL.svg)

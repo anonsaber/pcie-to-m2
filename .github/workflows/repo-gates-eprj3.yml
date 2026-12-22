@@ -1,0 +1,85 @@
+# EasyEDA Pro (.eprj3) repository quality gates & Route A top-edge panel build.
+# Note: Native `lceda-pro` headless DRC/export runs locally (`python3 tools/lceda_verify.py`)
+# and JLCPCB DFM/SMT verification runs via JLCPCB browser preview.
+name: Repo Gates & EasyEDA Pro (.eprj3)
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  pull_request:
+    paths:
+      - 'AGENTS.md'
+      - 'README.md'
+      - 'ORDERING.md'
+      - 'LICENSE'
+      - 'PCIe_to_M2/**'
+      - 'SPEC-PCIE-to-M.2.dxf'
+      - 'tools/**'
+      - 'docs/**'
+      - 'bom/**'
+      - 'announce/**'
+      - '.github/workflows/repo-gates-eprj3.yml'
+  push:
+    branches: ['main']
+    paths:
+      - 'AGENTS.md'
+      - 'README.md'
+      - 'ORDERING.md'
+      - 'LICENSE'
+      - 'PCIe_to_M2/**'
+      - 'SPEC-PCIE-to-M.2.dxf'
+      - 'tools/**'
+      - 'docs/**'
+      - 'bom/**'
+      - 'announce/**'
+      - '.github/workflows/repo-gates-eprj3.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  eprj3-repo-audits:
+    name: EasyEDA Pro (.eprj3) & Repo Invariant Audits
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Run EasyEDA Pro (.eprj3) & repository audits
+        run: |
+          python3 tools/check_docs_and_invariants.py
+          python3 tools/audit_announce_invariants.py
+          python3 tools/audit_announce_modification.py
+          python3 tools/audit_manufacturing_claims.py
+          python3 tools/verify_2280_adapter_sync.py
+          python3 tools/audit_body_envelope.py
+          python3 tools/audit_j1_dummy_no_copper.py
+          python3 tools/audit_high_speed_lengths.py
+          python3 tools/audit_document_drift.py
+          python3 tools/audit_external_pinmap.py
+          python3 tools/audit_reference_continuity.py
+          python3 tools/audit_jlc_dfm_constraints.py
+          python3 tools/audit_j2_orientation.py
+          python3 tools/audit_buck_footprint_thermal.py
+          python3 tools/audit_bom_cpl_drift.py
+          python3 tools/audit_documented_bom.py
+          python3 tools/audit_routing_style_45deg.py
+          python3 tools/audit_eprj3_hygiene.py
+
+      - name: Build & verify Route A top-edge panel (.eprj3)
+        run: |
+          python3 tools/generate_panel.py
+
+      - name: Upload Route A panel (.eprj3)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: panel-top-edge-eprj3-${{ github.sha }}
+          path: fabrication/panel_top_edge/
+          if-no-files-found: error
+          retention-days: 30

@@ -40,20 +40,20 @@ def forbid(path: str, needle: str) -> None:
 
 def main() -> None:
     # Schematic checks (9 checks, unchanged)
-    require("PCIe_to_M2.kicad_sch", "JLC04161H-3313")
-    require("PCIe_to_M2.kicad_sch", "W=0.1575mm, gap=0.1524mm")
-    require("PCIe_to_M2.kicad_sch", "Order option: +/-20% impedance control (free tier); verify exact delivery meaning on final order")
-    forbid("PCIe_to_M2.kicad_sch", "JLC04161H-1080")
-    forbid("PCIe_to_M2.kicad_sch", "W=0.123mm, gap=0.1524mm")
-    forbid("PCIe_to_M2.kicad_sch", "W=0.145mm, gap=0.127mm")
+    require("PCIe_to_M2/sch/PCIe_to_M2/PCIe_to_M2.esch2", "JLC04161H-3313")
+    require("PCIe_to_M2/sch/PCIe_to_M2/PCIe_to_M2.esch2", "W=0.1575mm, gap=0.1524mm")
+    require("PCIe_to_M2/sch/PCIe_to_M2/PCIe_to_M2.esch2", "Order option: +/-20% impedance control (free tier); verify exact delivery meaning on final order")
+    forbid("PCIe_to_M2/sch/PCIe_to_M2/PCIe_to_M2.esch2", "JLC04161H-1080")
+    forbid("PCIe_to_M2/sch/PCIe_to_M2/PCIe_to_M2.esch2", "W=0.123mm, gap=0.1524mm")
+    forbid("PCIe_to_M2/sch/PCIe_to_M2/PCIe_to_M2.esch2", "W=0.145mm, gap=0.127mm")
     # 2026-09-15: the project owner moved the order tolerance back to the free
     # +/-20% impedance-control tier, superseding the 2026-09-14 paid +/-10%
     # decision, so the stale +/-10% claim must be forbidden.
-    forbid("PCIe_to_M2.kicad_sch", "Order option: +/-10%")
+    forbid("PCIe_to_M2/sch/PCIe_to_M2/PCIe_to_M2.esch2", "Order option: +/-10%")
     # Keep the schematic note bounded to the selected order option. It must not
     # turn either page option into an unsupported finished-board guarantee.
-    forbid("PCIe_to_M2.kicad_sch", "Impedance control: +/-20%")
-    forbid("PCIe_to_M2.kicad_sch", "Impedance control: +/-10%")
+    forbid("PCIe_to_M2/sch/PCIe_to_M2/PCIe_to_M2.esch2", "Impedance control: +/-20%")
+    forbid("PCIe_to_M2/sch/PCIe_to_M2/PCIe_to_M2.esch2", "Impedance control: +/-10%")
 
     # Authoritative English documentation checks (26 equivalent checks)
     require("docs/production/PRODUCTION.md", "active x4 span only")

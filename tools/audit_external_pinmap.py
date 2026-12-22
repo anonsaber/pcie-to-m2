@@ -1,52 +1,25 @@
 #!/usr/bin/env python3
-"""Verify the production PCB against the reviewed PCIe/M.2 pin map."""
+"""Verify the EasyEDA Pro PCB against the reviewed PCIe/M.2 pin map."""
 
-from pathlib import Path
+from __future__ import annotations
+
 import math
-import os
-import re
 import sys
+from pathlib import Path
 
-from kicad_runtime import ensure_pcbnew
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from eprj3_parser import (
+    LAYER_BOTTOM,
+    LAYER_TOP,
+    MIL_TO_MM,
+    parse_log_documents,
+    pcb_components,
+    pcb_pad_nets,
+)
 
-
-def _find_symbol_dir():
-    """Resolve the KiCad symbol-library directory for this host.
-
-    The layout differs by OS and KiCad version, so probe for the actual
-    marker file rather than assuming a directory shape:
-      Debian/Ubuntu KiCad 7+ : /usr/share/kicad/symbols
-      Debian/Ubuntu older    : /usr/share/kicad
-      macOS bundle           : <Contents>/SharedSupport/symbols
-    """
-    explicit = os.environ.get("PCIE_M2_KICAD_SYMBOLS")
-    if explicit:
-        return Path(explicit)
-    marker = "Connector.kicad_sym"
-    for candidate in ("/usr/share/kicad/symbols", "/usr/share/kicad",
-                      "/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols"):
-        if (Path(candidate) / marker).exists():
-            return Path(candidate)
-    return Path("/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols")
-
-
-KICAD_SYMBOLS = _find_symbol_dir()
-ensure_pcbnew()
-
-import pcbnew  # noqa: E402
-from kicad_net_names import find_net, net_of
-
-
-BOARD = Path("PCIe_to_M2.kicad_pcb")
+BOARD = Path("PCIe_to_M2/pcb/PCIe_to_M2.epcb2")
 DESIGN = Path("docs/design/DESIGN.md")
-KICAD_CONNECTOR_SYMBOLS = KICAD_SYMBOLS / "Connector.kicad_sym"
 
-# Reviewed against the standard PCIe card-edge assignment and M.2 Socket 3
-# pinout cited in docs/REFERENCE_MATRIX.md. Signal names use
-# the host/platform perspective (matching CEM and the KiCad Bus_M.2_Socket_M
-# symbol): PET is the host transmitter (J1 B-side), PER is the host receiver
-# (J1 A-side). J1 A9/A10/B8/B10 are deliberately unconnected: the board is
-# 12V-powered and does not use the 3.3V / 3.3Vaux slot rails.
 J1_NETS = {
     "A1": "PRSNT#", "A2": "+12V", "A3": "+12V", "A4": "GND",
     "A11": "PERST#",
@@ -62,25 +35,6 @@ J1_NETS = {
     "B21": "GND", "B22": "GND", "B23": "PET2_P", "B24": "PET2_N",
     "B25": "GND", "B26": "GND", "B27": "PET3_P", "B28": "PET3_N",
     "B29": "GND", "B31": "PRSNT#", "B32": "GND",
-}
-
-KICAD_J1_NAMES = {
-    "A1": "~{PRSNT1}", "A2": "+12V", "A3": "+12V", "A4": "GND",
-    "A5": "JTAG2", "A6": "JTAG3", "A7": "JTAG4", "A8": "JTAG5",
-    "A9": "+3.3V", "A10": "+3.3V", "A11": "~{PERST}", "A12": "GND",
-    "A13": "REFCLK+", "A14": "REFCLK-", "A15": "GND", "A16": "PERp0",
-    "A17": "PERn0", "A18": "GND", "A19": "RSVD", "A20": "GND",
-    "A21": "PERp1", "A22": "PERn1", "A23": "GND", "A24": "GND",
-    "A25": "PERp2", "A26": "PERn2", "A27": "GND", "A28": "GND",
-    "A29": "PERp3", "A30": "PERn3", "A31": "GND", "A32": "RSVD",
-    "B1": "+12V", "B2": "+12V", "B3": "+12V", "B4": "GND",
-    "B5": "SMCLK", "B6": "SMDAT", "B7": "GND", "B8": "+3.3V",
-    "B9": "JTAG1", "B10": "3.3Vaux", "B11": "~{WAKE}", "B12": "RSVD",
-    "B13": "GND", "B14": "PETp0", "B15": "PETn0", "B16": "GND",
-    "B17": "~{PRSNT2}", "B18": "GND", "B19": "PETp1", "B20": "PETn1",
-    "B21": "GND", "B22": "GND", "B23": "PETp2", "B24": "PETn2",
-    "B25": "GND", "B26": "GND", "B27": "PETp3", "B28": "PETn3",
-    "B29": "GND", "B30": "RSVD", "B31": "~{PRSNT2}", "B32": "GND",
 }
 
 J2_NETS = {
@@ -110,67 +64,56 @@ DOCUMENTED_ROWS = (
 )
 
 
-def pad_map(footprint):
-    return {pad.GetNumber(): pad for pad in footprint.Pads() if pad.GetNumber()}
-
-
-def check_nets(reference, pads, expected, findings):
-    actual_connected = {number: net_of(pad) for number, pad in pads.items() if net_of(pad)}
-    if actual_connected != expected:
-        for number in sorted(set(actual_connected) | set(expected)):
-            if actual_connected.get(number) != expected.get(number):
+def check_nets(reference: str, comp_id: str, pad_nets: dict[tuple[str, str], str], valid_nums: set[str], expected: dict[str, str], findings: list[str]) -> None:
+    actual = {num: pad_nets[(comp_id, num)] for num in valid_nums if pad_nets.get((comp_id, num))}
+    if actual != expected:
+        for num in sorted(set(actual) | set(expected)):
+            if actual.get(num) != expected.get(num):
                 findings.append(
-                    f"{reference}.{number}: expected {expected.get(number, '<unconnected>')}, "
-                    f"found {actual_connected.get(number, '<unconnected>')}"
+                    f"{reference}.{num}: expected {expected.get(num, '<unconnected>')}, "
+                    f"found {actual.get(num, '<unconnected>')}"
                 )
 
 
-def main():
+def main() -> int:
     board_path = Path(sys.argv[1]) if len(sys.argv) > 1 else BOARD
-    board = pcbnew.LoadBoard(str(board_path.resolve()))
-    findings = []
-    j1 = board.FindFootprintByReference("J1")
-    j2 = board.FindFootprintByReference("J2")
-    if j1 is None or j2 is None:
+    docs = parse_log_documents(board_path.resolve())
+    pcb = next(d for d in docs if d.doc_type == "PCB")
+    fps = {d.uuid: d for d in docs if d.doc_type == "FOOTPRINT"}
+    comps = pcb_components(pcb)
+    pad_nets = pcb_pad_nets(pcb)
+    findings: list[str] = []
+
+    if "J1" not in comps or "J2" not in comps:
         raise SystemExit("J1 or J2 is missing")
 
-    j1_pads = pad_map(j1)
-    j2_pads = pad_map(j2)
-    check_nets("J1", j1_pads, J1_NETS, findings)
-    check_nets("J2", j2_pads, J2_NETS, findings)
+    j1, j2 = comps["J1"], comps["J2"]
+    j1_fp = fps[j1["attrs"]["Footprint"]]
+    j2_fp = fps[j2["attrs"]["Footprint"]]
 
-    symbols = KICAD_CONNECTOR_SYMBOLS.read_text(encoding="utf-8")
-    start = symbols.find('(symbol "Bus_PCI_Express_x4"')
-    end = symbols.find('\n\t(symbol "', start + 10)
-    symbol_block = symbols[start:end]
-    installed_names = {
-        number: name
-        for name, number in re.findall(
-            r'\(name "([^"]+)"[\s\S]{0,300}?\(number "([AB]\d+)"',
-            symbol_block,
-        )
-    }
-    if installed_names != KICAD_J1_NAMES:
-        findings.append("Installed KiCad Bus_PCI_Express_x4 pin names differ from the reviewed map")
+    j1_pads = {str(b.get("num", "")): b for _, b in j1_fp.iter_type("PAD") if b.get("num")}
+    j2_pads = {str(b.get("num", "")): b for _, b in j2_fp.iter_type("PAD") if b.get("num")}
 
-    if not math.isclose(j1.GetOrientationDegrees(), 0.0, abs_tol=0.001):
-        findings.append(f"J1 rotation is {j1.GetOrientationDegrees():.3f} deg")
+    check_nets("J1", j1["id"], pad_nets, set(j1_pads), J1_NETS, findings)
+    check_nets("J2", j2["id"], pad_nets, set(j2_pads), J2_NETS, findings)
+
+    j1_rot = float(j1["comp"].get("angle") or 0.0)
+    if not math.isclose(j1_rot, 0.0, abs_tol=0.001):
+        findings.append(f"J1 rotation is {j1_rot:.3f} deg")
+
     for number, pad in j1_pads.items():
-        expected_layer = pcbnew.B_Cu if number.startswith("A") else pcbnew.F_Cu
-        expected_mask = pcbnew.B_Mask if number.startswith("A") else pcbnew.F_Mask
-        layers = set(pad.GetLayerSet().Seq())
-        if layers != {expected_layer, expected_mask}:
-            findings.append(
-                f"J1.{number} layers differ from KiCad PCIe convention: "
-                f"{sorted(board.GetLayerName(layer) for layer in layers)}"
-            )
-        width = pcbnew.ToMM(pad.GetSize().x)
-        height = pcbnew.ToMM(pad.GetSize().y)
+        expected_layer = LAYER_BOTTOM if number.startswith("A") else LAYER_TOP
+        if pad.get("layerId") != expected_layer:
+            findings.append(f"J1.{number} layerId is {pad.get('layerId')}, expected {expected_layer}")
+        dp = pad.get("defaultPad", {})
+        w = float(dp["width"]) * MIL_TO_MM
+        h = float(dp["height"]) * MIL_TO_MM
         expected_height = 3.2 if number in {"A1", "B31"} else 4.3
-        if not math.isclose(width, 0.7, abs_tol=0.001) or not math.isclose(
-            height, expected_height, abs_tol=0.001
-        ):
-            findings.append(f"J1.{number} size is {width:.3f} x {height:.3f} mm")
+        if not math.isclose(w, 0.7, abs_tol=0.001) or not math.isclose(h, expected_height, abs_tol=0.001):
+            findings.append(f"J1.{number} size is {w:.3f} x {h:.3f} mm, expected 0.700 x {expected_height:.3f} mm")
+        mask_key = "bottomSolderExpansion" if expected_layer == LAYER_BOTTOM else "topSolderExpansion"
+        if pad.get(mask_key) == -1000:
+            findings.append(f"J1.{number} solder mask opening is suppressed ({mask_key}=-1000)")
 
     design_text = DESIGN.read_text(encoding="utf-8")
     for row in DOCUMENTED_ROWS:
@@ -178,20 +121,20 @@ def main():
             findings.append(f"DESIGN.md is missing canonical pin-map row: {row}")
 
     print("# External PCIe/M.2 Pin-Map Audit\n")
-    print(f"Board: `{board_path.name}`")
+    print(f"Board: `{board_path}`")
     print(f"Design map: `{DESIGN}`\n")
     if findings:
         print(f"Result: **FAIL** ({len(findings)} findings)\n")
-        for finding in findings:
-            print(f"- {finding}")
-        raise SystemExit(1)
+        for f in findings:
+            print(f"- {f}")
+        return 1
     print(
         "Result: **PASS**. J1/J2 connected pad assignments match the reviewed external "
-        "pin map and the installed KiCad Bus_PCI_Express_x4 symbol; J1 A-side pads are "
-        "on B.Cu, B-side pads are on F.Cu, active finger sizes match the KiCad PCIe "
-        "template convention, and DESIGN.md carries the same nine high-speed mappings."
+        "pin map; J1 A-side pads are on Bottom, B-side pads are on Top, active finger "
+        "sizes match, and DESIGN.md carries all nine high-speed mappings."
     )
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

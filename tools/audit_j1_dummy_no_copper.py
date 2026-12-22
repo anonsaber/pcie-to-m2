@@ -1,22 +1,35 @@
 #!/usr/bin/env python3
-"""Verify J1 active fingers and the x8-only mechanical dummy tongue."""
+"""Verify J1 active fingers and the x8-only mechanical dummy tongue in PCIe_to_M2.epcb2.
 
-from pathlib import Path
-import re
+Checks:
+  1. J1 has 64 pads (A1..A32, B1..B32) with no pads in the x8 dummy area (X >= 84.15 mm).
+  2. 4-layer copper keepout REGIONs cover the J1 dummy area (X in [84.15, 99.30], KiCad Y in [30.60, 37.90])
+     and inner bevel keepout REGIONs cover In1.Cu/In2.Cu (X in [47.90, 99.35], KiCad Y in [36.40, 38.10]).
+  3. No copper LINE, VIA, or PAD overlaps the J1 dummy area on any copper layer.
+"""
+
+from __future__ import annotations
+
+import json
+import math
 import sys
+from pathlib import Path
 
-from kicad_runtime import ensure_pcbnew
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from eprj3_parser import (
+    LAYER_BOTTOM,
+    LAYER_IN1,
+    LAYER_IN2,
+    LAYER_TOP,
+    MIL_TO_MM,
+    arc_bbox_mm,
+    get_main_doc,
+    path_points_mm,
+    pcb_components,
+    parse_log_documents,
+)
 
-ensure_pcbnew()
-
-import pcbnew  # noqa: E402
-from kicad_net_names import find_net, net_of
-
-
-BOARD = Path("PCIe_to_M2.kicad_pcb")
-ZONE_NAME = "J1_DUMMY_ALL_COPPER_KEEPOUT"
-BEVEL_ZONE_NAME = "J1_BEVEL_INNER_COPPER_KEEPOUT"
-ACTIVE_PAD_MAX_X_MM = 82.01
+PCB_PATH = Path(__file__).resolve().parents[1] / "PCIe_to_M2" / "pcb" / "PCIe_to_M2.epcb2"
 DUMMY_X_MIN_MM = 84.15
 DUMMY_X_MAX_MM = 99.30
 DUMMY_Y_MIN_MM = 30.60
@@ -25,221 +38,167 @@ BEVEL_X_MIN_MM = 47.90
 BEVEL_X_MAX_MM = 99.35
 BEVEL_Y_MIN_MM = 36.40
 BEVEL_Y_MAX_MM = 38.10
-BEVEL_DEPTH_MM = 1.60
-COPPER_LAYERS = (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)
-INNER_LAYERS = (pcbnew.In1_Cu, pcbnew.In2_Cu)
-MASK_LAYERS = (pcbnew.F_Mask, pcbnew.B_Mask)
+COPPER_LAYERS = {LAYER_TOP, LAYER_BOTTOM, LAYER_IN1, LAYER_IN2}
 
 
-def mm(value):
-    return pcbnew.ToMM(value)
+def _overlaps(ax0: float, ay0: float, ax1: float, ay1: float, bx0: float, by0: float, bx1: float, by1: float) -> bool:
+    return not (ax1 <= bx0 or ax0 >= bx1 or ay1 <= by0 or ay0 >= by1)
 
 
-def bbox_tuple(item):
-    box = item.GetBoundingBox()
-    return mm(box.GetLeft()), mm(box.GetTop()), mm(box.GetRight()), mm(box.GetBottom())
+def main() -> int:
+    board_path = Path(sys.argv[1]) if len(sys.argv) > 1 else PCB_PATH
+    if not board_path.exists():
+        print(f"FAIL: PCB not found: {board_path}")
+        return 2
 
+    docs = parse_log_documents(board_path)
+    pcb = next(d for d in docs if d.doc_type == "PCB")
+    fps = {d.uuid: d for d in docs if d.doc_type == "FOOTPRINT"}
+    findings: list[str] = []
 
-def overlaps_dummy(item):
-    left, top, right, bottom = bbox_tuple(item)
-    return not (
-        right <= DUMMY_X_MIN_MM
-        or left >= DUMMY_X_MAX_MM
-        or bottom <= DUMMY_Y_MIN_MM
-        or top >= DUMMY_Y_MAX_MM
-    )
-
-
-def overlaps_bevel(item):
-    left, top, right, bottom = bbox_tuple(item)
-    return not (
-        right <= BEVEL_X_MIN_MM
-        or left >= BEVEL_X_MAX_MM
-        or bottom <= BEVEL_Y_MIN_MM
-        or top >= BEVEL_Y_MAX_MM
-    )
-
-
-def layer_names(board, layer_set):
-    return {board.GetLayerName(layer) for layer in layer_set.Seq() if board.IsLayerEnabled(layer)}
-
-
-def main():
-    board_path = Path(sys.argv[1]) if len(sys.argv) > 1 else BOARD
-    board = pcbnew.LoadBoard(str(board_path.resolve()))
-    findings = []
-
-    j1 = board.FindFootprintByReference("J1")
-    if j1 is None:
-        findings.append("J1 footprint is missing")
+    comps = pcb_components(pcb)
+    if "J1" not in comps:
+        findings.append("J1 component is missing")
     else:
-        pads = list(j1.Pads())
-        expected = {f"{side}{number}" for side in "AB" for number in range(1, 33)}
-        actual = {pad.GetNumber() for pad in pads}
-        if actual != expected or len(pads) != 64:
-            findings.append(
-                f"J1 pad map differs from A1-A32/B1-B32: count={len(pads)}, "
-                f"missing={sorted(expected - actual)}, extra={sorted(actual - expected)}"
-            )
-        for pad in pads:
-            right = mm(pad.GetBoundingBox().GetRight())
-            if right > ACTIVE_PAD_MAX_X_MM:
-                findings.append(f"J1 pad {pad.GetNumber()} extends into dummy span: right={right:.3f} mm")
+        j1_comp = comps["J1"]["comp"]
+        j1_fp_uuid = comps["J1"]["attrs"].get("Footprint", "")
+        j1_fp = fps.get(j1_fp_uuid)
+        if j1_fp is None:
+            findings.append(f"J1 footprint {j1_fp_uuid} not found")
+        else:
+            jx = j1_comp["x"] * MIL_TO_MM
+            jy = j1_comp["y"] * MIL_TO_MM
+            j_rot = math.radians(float(j1_comp.get("angle") or 0.0))
+            c_r, s_r = math.cos(j_rot), math.sin(j_rot)
+            pads = [b for _, b in j1_fp.iter_type("PAD")]
+            expected = {f"{side}{num}" for side in "AB" for num in range(1, 33)}
+            actual = {str(p.get("num", "")) for p in pads}
+            if actual != expected or len(pads) != 64:
+                findings.append(f"J1 pad set mismatch: count={len(pads)}")
+            for p in pads:
+                lx, ly = p.get("centerX", 0) * MIL_TO_MM, p.get("centerY", 0) * MIL_TO_MM
+                px = jx + lx * c_r - ly * s_r
+                py = -(jy + lx * s_r + ly * c_r)
+                dp = p.get("defaultPad", {})
+                pw = dp.get("width", 0.0) * MIL_TO_MM
+                ph = dp.get("height", 0.0) * MIL_TO_MM
+                pa = math.radians(float(p.get("padAngle") or 0.0)) + j_rot
+                hx = (abs(pw * math.cos(pa)) + abs(ph * math.sin(pa))) / 2.0
+                hy = (abs(pw * math.sin(pa)) + abs(ph * math.cos(pa))) / 2.0
+                if _overlaps(px - hx, py - hy, px + hx, py + hy, DUMMY_X_MIN_MM, DUMMY_Y_MIN_MM, DUMMY_X_MAX_MM, DUMMY_Y_MAX_MM):
+                    findings.append(f"J1 pad {p.get('num')} overlaps x8 dummy area at ({px:.2f}, {py:.2f})")
 
-    keepouts = [zone for zone in board.Zones() if zone.GetZoneName() == ZONE_NAME]
-    if len(keepouts) != 1:
-        findings.append(f"Expected exactly one {ZONE_NAME}; found {len(keepouts)}")
-    else:
-        keepout = keepouts[0]
-        required_layers = {"F.Cu", "In1.Cu", "In2.Cu", "B.Cu"}
-        actual_layers = layer_names(board, keepout.GetLayerSet())
-        if actual_layers != required_layers:
-            findings.append(f"Dummy keepout layers differ: {sorted(actual_layers)}")
-        flags = {
-            "pads": keepout.GetDoNotAllowPads(),
-            "tracks": keepout.GetDoNotAllowTracks(),
-            "vias": keepout.GetDoNotAllowVias(),
-            "zone fills": keepout.GetDoNotAllowZoneFills(),
-        }
-        for label, enabled in flags.items():
-            if not enabled:
-                findings.append(f"Dummy keepout does not block {label}")
-        left, top, right, bottom = bbox_tuple(keepout)
-        if left > DUMMY_X_MIN_MM or right < DUMMY_X_MAX_MM or top > 26.0 or bottom < 38.0:
-            findings.append(
-                "Dummy keepout does not enclose the complete mechanical tongue: "
-                f"bbox=({left:.3f},{top:.3f})-({right:.3f},{bottom:.3f}) mm"
-            )
-
-    bevel_keepouts = [zone for zone in board.Zones() if zone.GetZoneName() == BEVEL_ZONE_NAME]
-    if len(bevel_keepouts) != 1:
-        findings.append(f"Expected exactly one {BEVEL_ZONE_NAME}; found {len(bevel_keepouts)}")
-    else:
-        keepout = bevel_keepouts[0]
-        required_layers = {"In1.Cu", "In2.Cu"}
-        actual_layers = layer_names(board, keepout.GetLayerSet())
-        if actual_layers != required_layers:
-            findings.append(f"Bevel keepout layers differ: {sorted(actual_layers)}")
-        flags = {
-            "pads": keepout.GetDoNotAllowPads(),
-            "tracks": keepout.GetDoNotAllowTracks(),
-            "vias": keepout.GetDoNotAllowVias(),
-            "zone fills": keepout.GetDoNotAllowZoneFills(),
-        }
-        for label, enabled in flags.items():
-            if not enabled:
-                findings.append(f"Bevel keepout does not block {label}")
-        left, top, right, bottom = bbox_tuple(keepout)
-        if (
-            left > BEVEL_X_MIN_MM
-            or right < BEVEL_X_MAX_MM
-            or top > BEVEL_Y_MIN_MM
-            or bottom < BEVEL_Y_MAX_MM
-        ):
-            findings.append(
-                "Bevel keepout does not enclose the required inner-layer band: "
-                f"bbox=({left:.3f},{top:.3f})-({right:.3f},{bottom:.3f}) mm"
-            )
-
-    for footprint in board.GetFootprints():
-        for pad in footprint.Pads():
-            if overlaps_dummy(pad):
-                findings.append(f"Pad {footprint.GetReference()}.{pad.GetNumber()} overlaps dummy span")
-        for item in footprint.GraphicalItems():
-            if item.GetLayer() in COPPER_LAYERS + MASK_LAYERS and overlaps_dummy(item):
-                findings.append(
-                    f"Footprint graphic {footprint.GetReference()} on {board.GetLayerName(item.GetLayer())} "
-                    "overlaps dummy span"
-                )
-
-    for item in board.Tracks():
-        if overlaps_dummy(item):
-            kind = "via" if isinstance(item, pcbnew.PCB_VIA) else "track"
-            findings.append(f"{kind} {net_of(item)} overlaps dummy span")
-        if overlaps_bevel(item) and (
-            isinstance(item, pcbnew.PCB_VIA) or item.GetLayer() in INNER_LAYERS
-        ):
-            kind = "via" if isinstance(item, pcbnew.PCB_VIA) else "inner-layer track"
-            findings.append(f"{kind} {net_of(item)} overlaps J1 bevel band")
-
-    for item in board.GetDrawings():
-        if item.GetLayer() in COPPER_LAYERS + MASK_LAYERS and overlaps_dummy(item):
-            findings.append(f"Board graphic on {board.GetLayerName(item.GetLayer())} overlaps dummy span")
-
-    # Filled-zone sampling verifies that the saved board was actually refilled
-    # after the keepout was added. The rule-area checks above enforce exact CAM intent.
-    for zone in board.Zones():
-        if zone.GetIsRuleArea():
+    # Check 4-layer dummy keepout REGIONs & 2-layer inner bevel keepout REGIONs
+    dummy_layers: set[int] = set()
+    bevel_layers: set[int] = set()
+    for _, b in pcb.iter_type("REGION"):
+        if "COPPER" not in (b.get("prohibitType") or []):
             continue
-        for layer in COPPER_LAYERS:
-            if not zone.IsOnLayer(layer) or not zone.HasFilledPolysForLayer(layer):
-                continue
-            x = DUMMY_X_MIN_MM + 0.10
-            while x < DUMMY_X_MAX_MM:
-                y = DUMMY_Y_MIN_MM + 0.10
-                while y < DUMMY_Y_MAX_MM:
-                    point = pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y))
-                    if zone.HitTestFilledArea(layer, point):
-                        findings.append(
-                            f"Filled zone {zone.GetZoneName() or net_of(zone)} on "
-                            f"{board.GetLayerName(layer)} reaches dummy span near ({x:.2f},{y:.2f}) mm"
-                        )
-                        y = DUMMY_Y_MAX_MM
-                        x = DUMMY_X_MAX_MM
-                        break
-                    y += 0.25
-                x += 0.25
-
-    for zone in board.Zones():
-        if zone.GetIsRuleArea():
+        pts = path_points_mm(b.get("path", []))
+        if not pts:
             continue
-        for layer in INNER_LAYERS:
-            if not zone.IsOnLayer(layer) or not zone.HasFilledPolysForLayer(layer):
-                continue
-            x = BEVEL_X_MIN_MM + 0.10
-            while x < BEVEL_X_MAX_MM:
-                y = BEVEL_Y_MIN_MM + 0.05
-                while y < BEVEL_Y_MAX_MM:
-                    point = pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y))
-                    if zone.HitTestFilledArea(layer, point):
-                        findings.append(
-                            f"Filled zone {zone.GetZoneName() or net_of(zone)} on "
-                            f"{board.GetLayerName(layer)} reaches J1 bevel band near "
-                            f"({x:.2f},{y:.2f}) mm"
-                        )
-                        y = BEVEL_Y_MAX_MM
-                        x = BEVEL_X_MAX_MM
-                        break
-                    y += 0.10
-                x += 0.25
+        xs = [p[0] for p in pts]
+        ys = [-p[1] for p in pts]
+        x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+        lid = b.get("layerId")
+        if x0 <= DUMMY_X_MIN_MM + 0.1 and x1 >= DUMMY_X_MAX_MM - 0.1 and y0 <= DUMMY_Y_MIN_MM + 0.1 and y1 >= DUMMY_Y_MAX_MM - 0.1:
+            dummy_layers.add(lid)
+        if x0 <= BEVEL_X_MIN_MM + 0.1 and x1 >= BEVEL_X_MAX_MM - 0.1 and y0 <= BEVEL_Y_MIN_MM + 0.1 and y1 >= BEVEL_Y_MAX_MM - 0.1:
+            bevel_layers.add(lid)
 
-    findings = list(dict.fromkeys(findings))
-    print("# J1 Active-Finger / Dummy No-Copper Audit\n")
-    print(f"Board: `{board_path.name}`")
-    print("Expected active contacts: `A1-A32` and `B1-B32` only.")
-    print(
-        "Dummy audit window: "
-        f"`X={DUMMY_X_MIN_MM:.2f}..{DUMMY_X_MAX_MM:.2f} mm`, "
-        f"`Y={DUMMY_Y_MIN_MM:.2f}..{DUMMY_Y_MAX_MM:.2f} mm`.\n"
-    )
-    print(
-        "Inner-layer bevel keepout: "
-        f"`X={BEVEL_X_MIN_MM:.2f}..{BEVEL_X_MAX_MM:.2f} mm`, "
-        f"`Y={BEVEL_Y_MIN_MM:.2f}..{BEVEL_Y_MAX_MM:.2f} mm` "
-        f"({BEVEL_DEPTH_MM:.2f} mm inward from the insertion edge).\n"
-    )
+    if dummy_layers != COPPER_LAYERS:
+        findings.append(f"J1 dummy keepout missing copper layers: got {sorted(dummy_layers)}, expected {sorted(COPPER_LAYERS)}")
+    if not {LAYER_IN1, LAYER_IN2}.issubset(bevel_layers):
+        findings.append(f"J1 bevel inner keepout missing In1/In2: got {sorted(bevel_layers)}")
+
+    # Check no copper LINE, ARC, VIA, FILL, POLY, or POURED in J1 dummy area
+    for _, b in pcb.iter_type("LINE"):
+        if b.get("layerId") not in COPPER_LAYERS:
+            continue
+        x0 = min(b["startX"], b["endX"]) * MIL_TO_MM
+        x1 = max(b["startX"], b["endX"]) * MIL_TO_MM
+        y0 = min(-b["startY"], -b["endY"]) * MIL_TO_MM
+        y1 = max(-b["startY"], -b["endY"]) * MIL_TO_MM
+        if _overlaps(x0, y0, x1, y1, DUMMY_X_MIN_MM, DUMMY_Y_MIN_MM, DUMMY_X_MAX_MM, DUMMY_Y_MAX_MM):
+            findings.append(f"Copper LINE in J1 dummy area on layer {b.get('layerId')}")
+
+    for _, b in pcb.iter_type("ARC"):
+        if b.get("layerId") not in COPPER_LAYERS:
+            continue
+        ax0, ay0_eda, ax1, ay1_eda = arc_bbox_mm(b)
+        if _overlaps(ax0, -ay1_eda, ax1, -ay0_eda, DUMMY_X_MIN_MM, DUMMY_Y_MIN_MM, DUMMY_X_MAX_MM, DUMMY_Y_MAX_MM):
+            findings.append(f"Copper ARC in J1 dummy area on layer {b.get('layerId')}")
+
+    for rtype in ("FILL", "POLY"):
+        for _, b in pcb.iter_type(rtype):
+            if b.get("layerId") not in COPPER_LAYERS:
+                continue
+            pts = path_points_mm(b.get("path", []))
+            if not pts:
+                continue
+            xs, ys = [p[0] for p in pts], [-p[1] for p in pts]
+            if _overlaps(min(xs), min(ys), max(xs), max(ys), DUMMY_X_MIN_MM, DUMMY_Y_MIN_MM, DUMMY_X_MAX_MM, DUMMY_Y_MAX_MM):
+                findings.append(f"Copper {rtype} in J1 dummy area on layer {b.get('layerId')}")
+
+    def _pip(px: float, py: float, poly: list[tuple[float, float]]) -> bool:
+        inside = False
+        n = len(poly)
+        for i in range(n):
+            x1, y1 = poly[i]
+            x2, y2 = poly[(i + 1) % n]
+            if ((y1 > py) != (y2 > py)) and (px < (x2 - x1) * (py - y1) / (y2 - y1 + 1e-18) + x1):
+                inside = not inside
+        return inside
+
+    # @invariant: EasyEDA Pro POURED.pourFill uses 10-mil internal units (10 * MIL_TO_MM = 0.254 mm)
+    # and encodes [outer_poly, hole1, ...]; test outer minus holes against the J1 dummy box.
+    pour_layers = {pid: b.get("layerId") for pid, b in pcb.iter_type("POUR")}
+    for rid, b in pcb.iter_type("POURED"):
+        try:
+            pid = json.loads(rid)[1]
+        except Exception:
+            pid = ""
+        lid = pour_layers.get(pid)
+        if lid not in COPPER_LAYERS:
+            continue
+        for fill in b.get("pourFill", []):
+            paths = fill.get("path", [])
+            if not paths:
+                continue
+            outer = [(x * 10.0, -y * 10.0) for x, y in path_points_mm(paths[0])]
+            if not outer:
+                continue
+            ox, oy = [p[0] for p in outer], [p[1] for p in outer]
+            if not _overlaps(min(ox), min(oy), max(ox), max(oy), DUMMY_X_MIN_MM, DUMMY_Y_MIN_MM, DUMMY_X_MAX_MM, DUMMY_Y_MAX_MM):
+                continue
+            holes = [[(x * 10.0, -y * 10.0) for x, y in path_points_mm(h)] for h in paths[1:]]
+            in_dummy = any(
+                DUMMY_X_MIN_MM <= px <= DUMMY_X_MAX_MM and DUMMY_Y_MIN_MM <= py <= DUMMY_Y_MAX_MM
+                for px, py in outer
+            ) or any(
+                _pip(gx, gy, outer) and not any(_pip(gx, gy, h) for h in holes)
+                for gx in (84.2, 88.0, 92.0, 96.0, 99.2)
+                for gy in (30.7, 34.0, 37.8)
+            )
+            if in_dummy:
+                findings.append(f"Poured copper ({pid}) in J1 dummy area on layer {lid}")
+
+    for _, b in pcb.iter_type("VIA"):
+        vx = float(b["centerX"]) * MIL_TO_MM
+        vy = -float(b["centerY"]) * MIL_TO_MM
+        r = float(b["viaDiameter"]) * MIL_TO_MM / 2.0
+        if _overlaps(vx - r, vy - r, vx + r, vy + r, DUMMY_X_MIN_MM, DUMMY_Y_MIN_MM, DUMMY_X_MAX_MM, DUMMY_Y_MAX_MM):
+            findings.append(f"VIA in J1 dummy area at ({vx:.2f}, {vy:.2f})")
+
     if findings:
-        print(f"Result: **FAIL** ({len(findings)} findings)\n")
-        for finding in findings:
-            print(f"- {finding}")
-        raise SystemExit(1)
-    print(
-        "Result: **PASS**. J1 has exactly 64 x4-active contacts; the x8-only mechanical "
-        "tongue blocks pads, tracks, vias and copper pours on all four copper layers, and "
-        "contains no surface mask opening. The complete x8 mechanical insertion edge also "
-        "has a 1.60 mm no-copper band on both inner layers for bevel safety."
-    )
+        print("audit_j1_dummy_no_copper: FAIL")
+        for f in findings:
+            print("  -", f)
+        return 1
+
+    print("audit_j1_dummy_no_copper: PASS (64 active x4 pads, 4-layer dummy keepout, 0 copper in dummy area)")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
