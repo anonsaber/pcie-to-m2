@@ -4,10 +4,10 @@
 Checks performed on an isolated copy (or the target .eprj3 directly when --in-place is passed):
 1. Pure single-board .eprj3 structure: exactly 1 board, 1 schematic (Schematic1), 1 page (P1), 1 PCB (PCB1).
 2. Fresh headless reopen via LcedaRunner (waitForReady + waitForAllDocsConsistent).
-3. Component count == 27 (19 BOM parts + official 69-pad J2 + native L1, J1, H3-H7).
-4. Pin-to-net parity == 184/184 (reference-pins.csv + J2:76 -> GND) with 0 mismatches.
+3. Component count == 25 (19 BOM parts + official 69-pad J2 + native L1, J1, H3-H5; duplicate H6/H7 removed in favor of official J2 built-in locating slots).
+4. Pin-to-net parity == 182/182 (reference-pins.csv excluding H6/H7 + J2:76 -> GND) with 0 mismatches.
 5. Key BOM invariants: L1=C3002649, J2=C601195 (CONN-SMD_91302-32-067RDM), REN1 Name='={Value}',
-   non-BOM mechanical/edge items (J1, H3-H7) marked Add into BOM='no'.
+   non-BOM mechanical/edge items (J1, H3-H5) marked Add into BOM='no'.
 6. Native EasyEDA Pro schematic DRC == 0 errors and 0 warnings.
 """
 
@@ -68,6 +68,9 @@ def load_reference(ref_csv: Path) -> dict[str, dict[str, str]]:
     ref: dict[str, dict[str, str]] = {}
     with ref_csv.open("r", encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
+            # Owner decision (follow JLC official): duplicate standalone H6/H7 removed in favor of J2 (C601195) built-in locating slots.
+            if row["Designator"] in ("H6", "H7"):
+                continue
             ref.setdefault(row["Designator"], {})[row["Pin"]] = row["Net"]
     # Owner-approved official 69-pad J2 (C601195) adds symmetric GND hold-down tabs numbered 76.
     ref.setdefault("J2", {})["76"] = "GND"
@@ -99,7 +102,7 @@ def check_bom_invariants(net_obj: dict) -> list[str]:
     expect("J2", "Add into BOM", "yes")
     expect("REN1", "Name", "={Value}")
     expect("REN1", "Supplier Part", "C25803")
-    for non_bom in ("J1", "H3", "H4", "H5", "H6", "H7"):
+    for non_bom in ("J1", "H3", "H4", "H5"):
         expect(non_bom, "Add into BOM", "no")
     return errors
 
@@ -171,7 +174,7 @@ def main() -> int:
 
     all_ok = (
         not struct_errors
-        and comp_count == 27
+        and comp_count == 25
         and matched == total_ref
         and not mismatches
         and not bom_errors
@@ -183,7 +186,7 @@ def main() -> int:
         "project": str(eprj3),
         "structure_errors": struct_errors,
         "components": comp_count,
-        "expected_components": 27,
+        "expected_components": 25,
         "pin_matched": matched,
         "pin_total": total_ref,
         "mismatches": mismatches[:20],
@@ -196,7 +199,7 @@ def main() -> int:
         args.json_out.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
 
     print(f"Structure errors: {len(struct_errors)} {struct_errors if struct_errors else ''}".strip())
-    print(f"Components in netlist: {comp_count}/27")
+    print(f"Components in netlist: {comp_count}/25")
     print(f"Pin-to-net parity: matched={matched}/{total_ref}, mismatches={len(mismatches)}")
     if mismatches:
         print("  Sample mismatches:", mismatches[:10])
