@@ -12,3 +12,9 @@ The already-generated Route A panel was exported as EPRO2, imported separately a
 | EPRO ZIP | `77f2600dcc44950f4a1cc0c40f62e02b6d28afb5ec4b7b297157befbc985c0c0` | Upload succeeded, order parser failed |
 
 Before relying on this conversion, obtain JLC guidance on the supported EasyEDA Pro upload workflow, parser failure, and coupon eligibility for a migrated design. Reproduce the panel from the approved source, compare native-exported Gerbers, verify schematic connectivity, complete online preview and maintain the existing manufacturing gates. The EDA coupon does not authorize changing file provenance. The prior order Y13 was cancelled without payment.
+
+## Direct ZIP retry and published eligibility
+
+An additional attempt renamed the native `.epro` archive itself to `native-panel-direct.zip` without nesting it inside another ZIP. Its SHA-256 is `414d9a21ae72457c0fddfdea16adc7f4f53ac722d025bcc232588984d81cf98a`. Upload succeeded, but the JLC China order page again reported `文件解析失败，请重新上传文件`. The earlier nested ZIP attempts do not establish whether their failures were due to the wrapper. The direct retry rules out that wrapper as the sole cause for this export. No order or coupon was submitted.
+
+JLC's [free PCB rules](https://www.jlc.com/portal/server_guide_65083.html), updated 2026-11-17, state that EDA-only coupon designs must have the schematic and PCB drawn throughout in JLC EDA. Imported third-party library parts may be used when drawing from scratch, while importing another EDA PCB and modifying it is excluded. The same page lists single-board shipment and no impedance among the free manufacturing conditions. This project's imported KiCad design and its reviewed panel and impedance requirements therefore do not satisfy those published conditions as written. The coupon landing page and general guide may differ in detail. Confirm any exception with JLC rather than changing provenance or selecting incompatible manufacturing settings.
