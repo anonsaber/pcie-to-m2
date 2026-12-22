@@ -1,6 +1,6 @@
 # Route A regression review
 
-Use this procedure for a PCB, schematic, panel generator, BOM/CPL, footprint, export tool or manufacturing change. The reviewed artwork baseline is `0e68818` (historical snapshot, merged into `feat/route-45deg-bus`). [Evidence and measurements](../ENGINEERING_AUDIT.md) include the original fault, intermediate warning and corrected artwork. [Order blockers](../OPEN_GAPS.md) still apply.
+Use this procedure for a PCB, schematic, panel generator, BOM/CPL, footprint, export tool or manufacturing change. The reviewed artwork baseline is GitHub main `d1e590ed063aa303d9c8834e22cf1e2c8f5c72be`. The owner confirmed review on 2026-12-22. The prior artwork baseline was `0e68818`. The refreshed native ZIP SHA-256 is `e7855de6180cece34b6360828d7eb40b4935fa6105a386acb46476a67a79b89e`. Its normalized fingerprints match the previously uploaded and reviewed ZIP recorded in [the routing review](../STAIRCASE_REVIEW.md). [Evidence and measurements](../ENGINEERING_AUDIT.md) include the original fault, intermediate warning and corrected artwork. [Order blockers](../OPEN_GAPS.md) still apply.
 
 ## 1. Prepare an independent build
 

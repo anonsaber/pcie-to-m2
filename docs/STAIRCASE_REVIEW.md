@@ -47,7 +47,7 @@ EasyEDA Pro 4.1.128 after reopening the isolated candidate reported zero schemat
 | [Main](assets/routing/main-dfm.png) | `c43814aac4c75aab132e40d0743723bdc6676e0047e79c5c5ce309486572fde6` |
 | [Experiment](assets/routing/staircase-dfm.png) | `83f6db7eadb6269ab6ffd6aaad5ddadb93e196bcb08474e527ace1b4d074c8c1` |
 
-**Stored fingerprint check requires review.** The existing manifest already differs from freshly exported main on GTL, GTP, GTS and CustomLayer6. The experiment also differs on GBL and the PCB source hash. Comparing the two fresh exports directly, only GTL and GBL artwork changed. All three drill programs match. Do not refresh the stored production baseline from this experiment.
+**Historical fingerprint comparison.** The existing manifest already differs from freshly exported main on GTL, GTP, GTS and CustomLayer6. The experiment also differs on GBL and the PCB source hash. Comparing the two fresh exports directly, only GTL and GBL artwork changed. All three drill programs match. The owner reviewed this experiment and approved refreshing the production baseline after its merge. See the current [review procedure](production/DFM_REVIEW.md).
 
 The domestic preview showed 36 [trace-spacing warnings](assets/routing/staircase-spacing.png), up from 28 on main and 26 on e97de35. All 19 top and 17 bottom warnings displayed 0.15 mm between two r6.20079 strokes. The viewer labels 0.15 mm as the good threshold but does not show enough precision to resolve the discrepancy. Keep these warnings open for CAM. Good trace-to-pour results rose from 119 to 123 and good PTH-to-line results from 27 to 29 versus main. Other displayed category counts were unchanged.
 
@@ -71,7 +71,7 @@ For each selected warning with automatic view fitting, read the cursor at the ca
 
 The historical control ZIP (SHA-256 `c3b35398696f45960cd9fda08391f03aef0df8551bbbde7bfd9ef77afa87be1d`) passed the reviewed control and five mutation checks against e4ce052. Its 19 artwork and drill fingerprints match the current manifest. Comparing its rendered primitives with the fresh cb59dd5 export explains the four inherited differences. Commit 79a5952 moved RPEDET1 by (−0.75, 0) mm and CBOOT1 by (−0.20, +0.20) mm in Gerber coordinates. Each translation accounts for 18 primitives on each of GTP, GTS and GTL and four on CustomLayer6. The only residual changes were four old and seven new GTL track segments at those two components. The manifest already records the newer PCB and CPL hashes alongside the older artwork.
 
-Against fresh cb59dd5, the experiment changes only GTL and GBL artwork and the PCB source. The current manifest comparison still exits 1. The historical mutation result cannot qualify this candidate. Keep the production baseline unchanged pending independent review, then rerun both preview checks against any approved baseline. The [five-item Route A gate](production/TOP_EDGE_PANEL_PLAN.md) and [order blockers](OPEN_GAPS.md) remain open.
+Against fresh cb59dd5, the experiment changes only GTL and GBL artwork and the PCB source. At the time of this comparison the manifest check exited 1. After the owner confirmed review, a fresh export from merged main matched the reviewed candidate fingerprints and the manifest was refreshed. The current preview and mutation checks must be rerun against the refreshed baseline. The [five-item Route A gate](production/TOP_EDGE_PANEL_PLAN.md) and [order blockers](OPEN_GAPS.md) remain open.
 
 ### CAM review request
 
