@@ -1,6 +1,6 @@
 # Bill of Materials (`PCIe_to_M2`)
 
-Authoritative assembly BOM: **21 Top-side SMD designators**, **14 unique LCSC C-numbers** (7 Basic + 7 Extended), **0 Bottom-side parts**. `J1` (PCIe edge fingers) and `H3–H7` (mechanical holes) are non-assembly PCB features (`standard structure PASS`). Generated snapshots live in `bom/jlc_preview_current/` via `tools/generate_jlc_bom_cpl.py`.
+Authoritative assembly BOM: **21 Top-side SMD designators**, **14 unique LCSC C-numbers** (7 Basic + 7 Extended), **0 Bottom-side parts**. `J1` (PCIe edge fingers) and `H3–H7` (mechanical holes) are non-assembly PCB features (`standard structure PASS`). Generated snapshots live in `bom/jlc_preview_native/` via `tools/generate_jlc_bom_cpl.py`.
 
 ## 1. Complete Assembly BOM (21 Designators)
 

@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from eprj3_parser import (
     LAYER_BOTTOM,
     LAYER_IN1,
+    LAYER_IN2,
     LAYER_TOP,
     MIL_TO_MM,
     parse_log_documents,
@@ -62,7 +63,8 @@ def _via_xy_mm(v: dict) -> tuple[float, float]:
 def _pad_world_bbox_mm(comp: dict, pad: dict) -> tuple[float, float, float, float]:
     cx_m = float(comp["comp"]["x"]) * MIL_TO_MM
     cy_m = -float(comp["comp"]["y"]) * MIL_TO_MM
-    rot = math.radians(float(comp["comp"].get("angle") or 0.0))
+    # EasyEDA Pro rotation is CCW in Y-up, which is CW (-angle) in KiCad Y-down
+    rot = -math.radians(float(comp["comp"].get("angle") or 0.0))
     px = float(pad["centerX"]) * MIL_TO_MM
     py = -float(pad["centerY"]) * MIL_TO_MM
     wx = cx_m + px * math.cos(rot) - py * math.sin(rot)
@@ -88,6 +90,12 @@ def main(argv: list[str] | None = None) -> int:
         "--allow-official-soldermask-rules",
         action="store_true",
         help="Explicitly authorize official-library solder-mask rules on CCOMP1/RCOMP1/DACT1",
+    )
+    ap.add_argument(
+        "--silk-min-pad-gap",
+        type=float,
+        default=0.40,
+        help="Minimum clearance (mm) from visible Designator silkscreen to same-side pad solder-mask openings (native only; default 0.40 mm)",
     )
     parsed = ap.parse_args(argv)
     native = not parsed.legacy
@@ -258,7 +266,11 @@ def main(argv: list[str] | None = None) -> int:
     # 7. Via patterns
     all_via_xy = {(round(x, 4), round(y, 4)) for _, v in all_vias for x, y in (_via_xy_mm(v),)}
     prohibited_vias = {(2.4, 4.0), (5.9, 17.3), (23.0, 24.0), (4.4, 15.4), (11.0, 13.765), (11.3, 13.765), (23.6, 24.0)}
-    required_vias = {(2.2, 4.0), (6.15, 17.15), (24.2, 24.0), (3.93, 15.035), (11.5, 13.765)}
+    if native:
+        prohibited_vias |= {(3.93, 15.035), (11.5, 13.765)}
+        required_vias = {(2.2, 4.0), (6.15, 17.15), (24.2, 24.0), (3.55, 15.035), (11.78, 13.62)}
+    else:
+        required_vias = {(2.2, 4.0), (6.15, 17.15), (24.2, 24.0), (3.93, 15.035), (11.5, 13.765)}
     if all_via_xy & prohibited_vias:
         findings.append(f"Pad-overlapping vias remain at {sorted(all_via_xy & prohibited_vias)}")
     if not required_vias <= all_via_xy:
@@ -326,6 +338,91 @@ def main(argv: list[str] | None = None) -> int:
                 or points != [(8.546, -25.595), (8.4, -25.36), (8.2, -25.36),
                               (8.054, -25.595), (8.546, -25.595)]):
             findings.append("DACT1 td_0025 differs from reviewed 0.160 mm clearance geometry")
+
+    # 11. Full-board assembly SMD via-in-pad guard (native: drill_gap >= 0.15 mm)
+    NON_ASSEMBLY_REFS = {"J1", "H3", "H4", "H5", "H6", "H7"}
+    if native:
+        for ref, comp in sorted(comps.items()):
+            if ref in NON_ASSEMBLY_REFS:
+                continue
+            fp = fps[comp["attrs"]["Footprint"]]
+            for _, pad in fp.iter_type("PAD"):
+                if float(pad.get("holeDiameter") or 0.0) > 0.0:
+                    continue
+                x0, y0, x1, y1 = _pad_world_bbox_mm(comp, pad)
+                for vid, v in all_vias:
+                    vx, vy = _via_xy_mm(v)
+                    drill = float(v["holeDiameter"]) * MIL_TO_MM
+                    dx = max(x0 - vx, 0.0, vx - x1)
+                    dy = max(y0 - vy, 0.0, vy - y1)
+                    gap = math.hypot(dx, dy) - drill / 2.0
+                    if gap < 0.15 - 0.001:
+                        findings.append(
+                            f"SMD via-in-pad violation: {ref}.{pad.get('num')} to via {vid} "
+                            f"({v.get('netName')}) drill gap {gap:.4f} mm < 0.15 mm"
+                        )
+
+        # 12. Parameterized visible Designator silkscreen safety guard
+        all_pad_boxes = []
+        for ref, comp in comps.items():
+            fp = fps[comp["attrs"]["Footprint"]]
+            for _, pad in fp.iter_type("PAD"):
+                px0, py0, px1, py1 = _pad_world_bbox_mm(comp, pad)
+                pexp = 0.0508 if pad.get("topSolderExpansion") is None else float(pad["topSolderExpansion"]) * MIL_TO_MM
+                all_pad_boxes.append((ref, str(pad.get("num")), pad.get("layerId"), px0, py0, px1, py1, pexp))
+
+        attrs_by_parent = {
+            a.get("parentId"): a for _, a in pcb.iter_type("ATTR") if a.get("key") == "Designator"
+        }
+        visible_silk_boxes: list[tuple[str, tuple[float, float, float, float]]] = []
+        for ref, comp in sorted(comps.items()):
+            a = attrs_by_parent.get(comp["id"])
+            if not a or not a.get("valueVisible"):
+                continue
+            if ref in NON_ASSEMBLY_REFS:
+                findings.append(f"Non-assembly Designator '{ref}' must be hidden (valueVisible=false)")
+                continue
+            ox = float(a.get("x", 0.0)) * MIL_TO_MM
+            oy = float(a.get("y", 0.0)) * MIL_TO_MM
+            ang = math.radians(float(a.get("angle", 0.0) or 0.0))
+            fsize = float(a.get("fontSize", 45.0) or 45.0) * MIL_TO_MM
+            sw = float(a.get("strokeWidth", 6.0) or 6.0) * MIL_TO_MM
+            tw = max(len(str(a.get("value", ref))), 1) * fsize * 0.72 + sw
+            th = fsize + sw
+            corners = [
+                (ox + lx * math.cos(ang) - ly * math.sin(ang), -(oy + lx * math.sin(ang) + ly * math.cos(ang)))
+                for lx, ly in ((0.0, 0.0), (tw, 0.0), (tw, th), (0.0, th))
+            ]
+            x0 = min(c[0] for c in corners)
+            y0 = min(c[1] for c in corners)
+            x1 = max(c[0] for c in corners)
+            y1 = max(c[1] for c in corners)
+            visible_silk_boxes.append((ref, (x0, y0, x1, y1)))
+            lay = a.get("layerId")
+            min_pg = 999.0
+            nearest_pad = ""
+            for pref, pnum, play, px0, py0, px1, py1, pexp in all_pad_boxes:
+                if lay == 3 and play not in (1, 12):
+                    continue
+                if lay == 4 and play not in (2, 12):
+                    continue
+                dx = max(x0 - (px1 + pexp), 0.0, (px0 - pexp) - x1)
+                dy = max(y0 - (py1 + pexp), 0.0, (py0 - pexp) - y1)
+                g = math.hypot(dx, dy)
+                if g < min_pg:
+                    min_pg = g
+                    nearest_pad = f"{pref}.{pnum}"
+            if min_pg < parsed.silk_min_pad_gap - 0.001:
+                findings.append(
+                    f"Visible Designator '{ref}' pad-mask gap {min_pg:.3f} mm (to {nearest_pad}) "
+                    f"below --silk-min-pad-gap {parsed.silk_min_pad_gap:.2f} mm; hide it"
+                )
+        for i in range(len(visible_silk_boxes)):
+            r1, (ax0, ay0, ax1, ay1) = visible_silk_boxes[i]
+            for j in range(i + 1, len(visible_silk_boxes)):
+                r2, (bx0, by0, bx1, by1) = visible_silk_boxes[j]
+                if min(ax1, bx1) > max(ax0, bx0) and min(ay1, by1) > max(ay0, by0):
+                    findings.append(f"Visible Designators '{r1}' and '{r2}' overlap")
 
     print("# JLC DFM Constraint Audit\n")
     print(f"Board: `{board_path}`\n")
