@@ -21,6 +21,7 @@ from eprj3_parser import LAYER_TOP_ASSY, MIL_TO_MM, arc_bbox_mm, parse_log_docum
 
 ROOT = Path(__file__).resolve().parents[1]
 PCB = ROOT / "PCIe_to_M2_readonly_baseline" / "pcb" / "PCIe_to_M2.epcb2"
+LAYER_COMPONENT_SHAPE = 48
 LAYER_COURTYARD = 76
 EXCLUDED_REFS = {"J1", "H3", "H4", "H5", "H6", "H7"}
 
@@ -92,15 +93,17 @@ def clearance(a: tuple[float, float, float, float], b: tuple[float, float, float
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--board", type=Path, default=PCB, help="target .epcb2 path")
     parser.add_argument("--min-gap", type=float, default=0.30, help="informational tight-clearance threshold, mm")
     parser.add_argument("--list-all", action="store_true", help="print every pair, not just the tight ones")
     args = parser.parse_args()
 
-    if not PCB.exists():
-        print(f"audit_body_envelope: board not found: {PCB}", file=sys.stderr)
+    board_path = args.board.resolve()
+    if not board_path.exists():
+        print(f"audit_body_envelope: board not found: {board_path}", file=sys.stderr)
         return 2
 
-    docs = parse_log_documents(PCB)
+    docs = parse_log_documents(board_path)
     pcb = next(d for d in docs if d.doc_type == "PCB")
     fps = {d.uuid: d for d in docs if d.doc_type == "FOOTPRINT"}
     comps = pcb_components(pcb)
@@ -124,17 +127,23 @@ def main() -> int:
         box = fp_layer_bbox(fp_doc, LAYER_TOP_ASSY)
         source = f"Top Assembly ({info['attrs'].get('Origin Footprint', fp_uuid)})"
         if box is None:
+            box = fp_layer_bbox(fp_doc, LAYER_COMPONENT_SHAPE)
+            source = f"Component Shape L48 ({info['attrs'].get('Origin Footprint', fp_uuid)})"
+        if box is None:
             box = fp_layer_bbox(fp_doc, LAYER_COURTYARD)
             source = f"courtyard proxy ({info['attrs'].get('Origin Footprint', fp_uuid)})"
-        if box is None:
+        if box is None and ref not in BODY_MAX_MM:
             unverifiable.append(ref)
             continue
 
         if ref in BODY_MAX_MM:
             longest, widest = BODY_MAX_MM[ref]
-            fx0, fy0, fx1, fy1 = box
-            half_x = max(longest / 2, abs(fx1 - fx0) / 2)
-            half_y = max(widest / 2, abs(fy1 - fy0) / 2)
+            if box is not None:
+                fx0, fy0, fx1, fy1 = box
+                half_x = max(longest / 2, abs(fx1 - fx0) / 2)
+                half_y = max(widest / 2, abs(fy1 - fy0) / 2)
+            else:
+                half_x, half_y = longest / 2, widest / 2
             box = (-half_x, -half_y, half_x, half_y)
             source = f"manufacturer max body {longest}x{widest} mm"
 
