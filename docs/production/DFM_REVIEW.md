@@ -7,13 +7,8 @@ Use this procedure for a PCB, schematic, panel generator, BOM/CPL, footprint, ex
 Record the remote branch, full commit, clean status, tool versions and reviewer. Use a separate worktree and close any editor syncing the same project before file edits. Run all checks in [AGENTS.md](../../AGENTS.md) and the existing [CI audit list](../../.github/workflows/repo-gates-eprj3.yml). CI runs the source taper check in `audit_jlc_dfm_constraints.py`. The ZIP and online checks below run locally.
 
 1. In an isolated copy, use EasyEDA Pro 4.1.128 or a separately reviewed later version. Rebuild single-board copper after changes affecting pours. Check persisted geometry after save. Run `python3 tools/lceda_verify.py` on the single board. Require zero schematic errors and warnings and completed PCB state passed with zero violations and failed items. Preserve logs and destroy headless sessions even on failure.
-2. Run `python3 tools/generate_panel.py` and `python3 tools/generate_jlc_bom_cpl.py`. Review generated diffs and run `python3 tools/audit_bom_cpl_drift.py`. Export a new native Gerber ZIP from a copy of `fabrication/panel_top_edge/PCIe_to_M2_panel.eprj3`. **Never refill panel copper.** Keep the raw export unchanged. Use the BOM and CPL preview CSVs from `bom/jlc_preview_current/`.
-3. Run the following from the repository root with Python 3.12. Replace `preview.zip` with the actual path. An isolated Python environment with the same pinned packages also works.
-
-```sh
-uv run --no-project --with gerbonara==1.6.3 --with shapely==2.2.0 python tools/check_route_a_preview.py preview.zip
-uv run --no-project --with gerbonara==1.6.3 --with shapely==2.2.0 python tools/test_route_a_preview.py preview.zip
-```
+2. Run `python3 tools/generate_jlc_bom_cpl.py` and `python3 tools/audit_bom_cpl_drift.py` (native BOM/CPL snapshots live in `bom/jlc_preview_native/`; the legacy panel generator is archived under `unsupport-legacy/tools/generate_panel.py`). Export a fresh native Gerber ZIP without refilling panel copper and keep the raw export unchanged.
+3. Legacy Route A fingerprint verification scripts are archived under `unsupport-legacy/tools/` (`check_route_a_preview.py` / `test_route_a_preview.py`). For native single-board drill verification, run `python3 tools/lceda_verify.py --check-drills` or `python3 tools/audit_gerber_drills.py <gerber.zip>`.
 
 The first command compares [reviewed fingerprints](route_a_review.json) for two sources, two placement inputs, 16 rendered Gerber layers and three drill programs. It also measures the features below. The ZIP SHA-256 identifies one upload. Repeat exports can change timestamps, unused apertures and D-codes. The comparison uses ordered metric drawing primitives rounded to six decimals, and drill text without the client timestamp. It excludes the flying-probe JSON and order note. It cannot prove export provenance, net connectivity, impedance or factory acceptance. Always regenerate from the recorded revision.
 
