@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from lceda_verify import LcedaRunner, VERIFY_JS  # noqa: E402
 
 DEFAULT_EPRJ3 = (
-    ROOT / "experiments/native-redraw/prototype/PCIe M2 Native Redraw Experiment.eprj3"
+    ROOT / "PCIe_to_M2_native/PCIe M2 Native Redraw Experiment.eprj3"
 )
 DEFAULT_REF_CSV = ROOT / "docs/assets/native-redraw/reference-pins.csv"
 
