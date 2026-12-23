@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Ensure the readable BOM and JLC evidence cover the generated assembly BOM."""
 
+import argparse
 import sys
 from pathlib import Path
 import re
@@ -11,14 +12,18 @@ from generate_jlc_bom_cpl import PARTS
 ROOT = Path(__file__).resolve().parents[1]
 BOM = ROOT / "docs/production/BOM.md"
 EVIDENCE = ROOT / "docs/production/JLC_CN_EVIDENCE.md"
-SCHEMATIC = ROOT / "PCIe_to_M2_readonly_baseline/sch/PCIe_to_M2/PCIe_to_M2.esch2"
+SCHEMATIC = ROOT / "PCIe_to_M2_native/sch/Schematic1/P1.esch2"
+LEGACY_SCHEMATIC = ROOT / "unsupport-legacy/PCIe_to_M2_readonly_baseline/sch/PCIe_to_M2/PCIe_to_M2.esch2"
 
 
-def main():
+def main(argv: list[str] | None = None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--legacy", action="store_true", help="Check unmaintained legacy schematic (unsupport-legacy/)")
+    args = ap.parse_args(argv)
+    sch_path = LEGACY_SCHEMATIC if args.legacy else SCHEMATIC
     bom = BOM.read_text(encoding="utf-8")
     evidence_exists = EVIDENCE.exists()
     evidence = EVIDENCE.read_text(encoding="utf-8") if evidence_exists else ""
-    schematic = SCHEMATIC.read_text(encoding="utf-8")
     findings = []
     expected_refs = set()
     checks_executed = 0
@@ -78,7 +83,7 @@ def main():
         checks_skipped += 1
 
     from eprj3_parser import get_main_doc, pcb_components
-    sch_doc = get_main_doc(SCHEMATIC, "SCH_PAGE")
+    sch_doc = get_main_doc(sch_path, "SCH_PAGE")
     sch_comps = pcb_components(sch_doc)
     for reference in ("U1", "J2"):
         comp = sch_comps.get(reference)

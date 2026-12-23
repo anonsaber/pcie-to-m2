@@ -23,8 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from audit_gerber_drills import audit_gerber_zip_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
-BASELINE_EPRJ3 = ROOT / "PCIe_to_M2_readonly_baseline" / "PCIe_to_M2.eprj3"
 NATIVE_EPRJ3 = ROOT / "PCIe_to_M2_native" / "PCIe M2 Native Redraw Experiment.eprj3"
+LEGACY_EPRJ3 = ROOT / "unsupport-legacy" / "PCIe_to_M2_readonly_baseline" / "PCIe_to_M2.eprj3"
 
 
 class LcedaRunner:
@@ -204,9 +204,9 @@ return {
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
-        "--native",
+        "--legacy",
         action="store_true",
-        help="Verify PCIe_to_M2_native/ instead of PCIe_to_M2_readonly_baseline/",
+        help="Verify unmaintained legacy baseline (unsupport-legacy/) instead of default PCIe_to_M2_native/",
     )
     parser.add_argument(
         "--check-drills",
@@ -220,7 +220,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    proj_eprj3 = NATIVE_EPRJ3 if args.native else BASELINE_EPRJ3
+    proj_eprj3 = LEGACY_EPRJ3 if args.legacy else NATIVE_EPRJ3
     if not proj_eprj3.exists():
         print(f"FAIL: missing {proj_eprj3}", file=sys.stderr)
         return 2

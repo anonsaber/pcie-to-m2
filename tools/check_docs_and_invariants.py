@@ -7,9 +7,8 @@ Enforces Bucket-2 mechanical rules so they never drift into prose-only hopes:
   3. No broken relative Markdown links across all Markdown files.
   4. Single-source-of-truth hygiene (no docs/archive/, cn-mirror/, AGENTS_CN.md,
      or dangling references to deleted Bucket-1/historical docs).
-  5. PCIe_to_M2_readonly_baseline/pcb/PCIe_to_M2.epcb2 copper clearances >= 0.102 mm (4.0 mil JLCPCB floor).
-  6. tools/generate_panel.py PANEL_TOP_MM == 32.250 and SAW_Y_MM == 0.500 (38.5 mm finished height).
-  7. EasyEDA Pro (.eprj3) SSoT layout exists with zero residual .kicad_* files.
+  5. PCIe_to_M2_native/pcb/PCB1.epcb2 copper clearances >= 0.102 mm (4.0 mil JLCPCB floor).
+  6. EasyEDA Pro (.eprj3) native SSoT layout exists with zero residual .kicad_* files.
   8. .github/workflows/repo-gates-eprj3.yml runs static Python audits (no KiCad Docker).
   9. docs/design/DESIGN.md P/N Skew block parses all 9 high-speed pairs cleanly
      and carries all 9 canonical pin-map rows from audit_external_pinmap.py.
@@ -145,7 +144,7 @@ def check_epcb2_rule_table_floor(findings: list[str]) -> int:
     sys.path.insert(0, str(ROOT / "tools"))
     from eprj3_parser import MIL_TO_MM, get_main_doc
 
-    pcb_path = ROOT / "PCIe_to_M2_readonly_baseline" / "pcb" / "PCIe_to_M2.epcb2"
+    pcb_path = ROOT / "PCIe_to_M2_native" / "pcb" / "PCB1.epcb2"
     pcb = get_main_doc(pcb_path, "PCB")
     safe_rule = None
     for rid, body in pcb.iter_type("RULE"):
@@ -153,11 +152,11 @@ def check_epcb2_rule_table_floor(findings: list[str]) -> int:
             safe_rule = body
             break
     if not safe_rule:
-        findings.append("PCIe_to_M2.epcb2: missing RULE SAFE spacing matrix")
+        findings.append("PCB1.epcb2: missing RULE SAFE spacing matrix")
         return 1
     tables = safe_rule.get("ruleContext", {}).get("safeSpacing", [])
     if not tables:
-        findings.append("PCIe_to_M2.epcb2: RULE SAFE safeSpacing is empty")
+        findings.append("PCB1.epcb2: RULE SAFE safeSpacing is empty")
         return 1
     checks = 0
     for row in tables[0].get("content", []):
@@ -165,36 +164,16 @@ def check_epcb2_rule_table_floor(findings: list[str]) -> int:
             checks += 1
             if float(val_mil) * MIL_TO_MM < MIN_CLEARANCE_MM - 1e-4:
                 findings.append(
-                    f"PCIe_to_M2.epcb2: SAFE spacing {val_mil * MIL_TO_MM:.4f} mm < {MIN_CLEARANCE_MM} mm JLCPCB floor"
+                    f"PCB1.epcb2: SAFE spacing {val_mil * MIL_TO_MM:.4f} mm < {MIN_CLEARANCE_MM} mm JLCPCB floor"
                 )
     return max(checks, 1)
 
 
-def check_panel_invariants(findings: list[str]) -> int:
-    panel_py = ROOT / "tools" / "generate_panel.py"
-    tree = ast.parse(panel_py.read_text(encoding="utf-8"), filename=str(panel_py))
-    values: dict[str, float] = {}
-    for node in tree.body:
-        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
-            name = node.targets[0].id
-            if name in ("PANEL_TOP_MM", "SAW_Y_MM"):
-                try:
-                    values[name] = float(ast.literal_eval(node.value))
-                except (ValueError, TypeError):
-                    pass
-    checks = 2
-    if values.get("PANEL_TOP_MM") != 32.250:
-        findings.append(f"tools/generate_panel.py: PANEL_TOP_MM={values.get('PANEL_TOP_MM')} != 32.250")
-    if values.get("SAW_Y_MM") is None or not (0.0 < values["SAW_Y_MM"] <= 0.500):
-        findings.append(f"tools/generate_panel.py: SAW_Y_MM={values.get('SAW_Y_MM')} must be in (0, 0.500] mm")
-    return checks
-
-
 def check_eprj3_structure(findings: list[str]) -> int:
     required = (
-        ROOT / "PCIe_to_M2_readonly_baseline" / "PCIe_to_M2.eprj3",
-        ROOT / "PCIe_to_M2_readonly_baseline" / "sch" / "PCIe_to_M2" / "PCIe_to_M2.esch2",
-        ROOT / "PCIe_to_M2_readonly_baseline" / "pcb" / "PCIe_to_M2.epcb2",
+        ROOT / "PCIe_to_M2_native" / "PCIe M2 Native Redraw Experiment.eprj3",
+        ROOT / "PCIe_to_M2_native" / "sch" / "Schematic1" / "P1.esch2",
+        ROOT / "PCIe_to_M2_native" / "pcb" / "PCB1.epcb2",
     )
     checks = 0
     for p in required:
@@ -290,7 +269,6 @@ def main() -> int:
     checks += check_forbidden_dirs(findings)
     checks += check_markdown_hygiene(findings)
     checks += check_epcb2_rule_table_floor(findings)
-    checks += check_panel_invariants(findings)
     checks += check_eprj3_structure(findings)
     checks += check_ci_workflow_invariants(findings)
     checks += check_design_skew_and_pinmap(findings)

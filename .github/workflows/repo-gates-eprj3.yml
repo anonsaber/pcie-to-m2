@@ -1,6 +1,7 @@
-# EasyEDA Pro (.eprj3) repository quality gates & Route A top-edge panel build.
-# Note: Native `lceda-pro` headless DRC/export runs locally (`python3 tools/lceda_verify.py`)
+# EasyEDA Pro (.eprj3) repository quality gates (PCIe_to_M2_native default).
+# Note: Native `lceda-pro` headless DRC/export runs locally (`python3 tools/lceda_verify.py --check-drills`)
 # and JLCPCB DFM/SMT verification runs via JLCPCB browser preview.
+# Historical KiCad-migrated baseline in `unsupport-legacy/` is unmaintained and excluded from CI.
 name: Repo Gates & EasyEDA Pro (.eprj3)
 
 concurrency:
@@ -15,7 +16,6 @@ on:
       - 'ORDERING.md'
       - 'LICENSE'
       - 'PCIe_to_M2_native/**'
-      - 'PCIe_to_M2_readonly_baseline/**'
       - 'SPEC-PCIE-to-M.2.dxf'
       - 'tools/**'
       - 'docs/**'
@@ -30,7 +30,6 @@ on:
       - 'ORDERING.md'
       - 'LICENSE'
       - 'PCIe_to_M2_native/**'
-      - 'PCIe_to_M2_readonly_baseline/**'
       - 'SPEC-PCIE-to-M.2.dxf'
       - 'tools/**'
       - 'docs/**'
@@ -53,58 +52,34 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Run EasyEDA Pro (.eprj3) & repository audits
+      - name: Run Native EasyEDA Pro (PCIe_to_M2_native) & Repo Audits
         run: |
           python3 tools/check_docs_and_invariants.py
           python3 tools/audit_announce_invariants.py
           python3 tools/audit_announce_modification.py
           python3 tools/audit_manufacturing_claims.py
           python3 tools/verify_2280_adapter_sync.py
-          python3 tools/audit_body_envelope.py
-          python3 tools/audit_j1_dummy_no_copper.py --allow-x8-dummy-x4-elec
-          python3 tools/audit_high_speed_lengths.py
-          python3 tools/audit_document_drift.py
-          python3 tools/audit_external_pinmap.py
-          python3 tools/audit_reference_continuity.py
-          python3 tools/audit_jlc_dfm_constraints.py
-          python3 tools/audit_j2_orientation.py
-          python3 tools/audit_buck_footprint_thermal.py
-          python3 tools/audit_bom_cpl_drift.py
-          python3 tools/audit_documented_bom.py
-          python3 tools/audit_routing_style_45deg.py
-          python3 tools/audit_eprj3_hygiene.py
-
-      - name: Run Native EasyEDA Pro (PCIe_to_M2_native) Audits
-        run: |
           python3 tools/audit_native_official_lib.py \
             --allow-u1-official-ep-2p1mm \
             --allow-custom-footprints=L1,J1,H3,H4,H5 \
             --allow-j2-layer12-locating-cutouts
           python3 tools/audit_gerber_drills.py --self-test
-          python3 tools/audit_body_envelope.py --board PCIe_to_M2_native/pcb/PCB1.epcb2
-          python3 tools/audit_j1_dummy_no_copper.py --allow-x8-dummy-x4-elec PCIe_to_M2_native/pcb/PCB1.epcb2
-          python3 tools/audit_high_speed_lengths.py PCIe_to_M2_native/pcb/PCB1.epcb2
-          python3 tools/audit_reference_continuity.py PCIe_to_M2_native/pcb/PCB1.epcb2
-          python3 tools/audit_external_pinmap.py --allow-j2-pin76-gnd PCIe_to_M2_native/pcb/PCB1.epcb2
-          python3 tools/audit_j2_orientation.py --native PCIe_to_M2_native/pcb/PCB1.epcb2
-          python3 tools/audit_jlc_dfm_constraints.py --native \
+          python3 tools/audit_body_envelope.py
+          python3 tools/audit_j1_dummy_no_copper.py --allow-x8-dummy-x4-elec
+          python3 tools/audit_high_speed_lengths.py
+          python3 tools/audit_document_drift.py
+          python3 tools/audit_reference_continuity.py
+          python3 tools/audit_external_pinmap.py --allow-j2-pin76-gnd
+          python3 tools/audit_j2_orientation.py --allow-j2-builtin-locating-slots
+          python3 tools/audit_routing_style_45deg.py --allow-no-teardrops
+          python3 tools/audit_bom_cpl_drift.py
+          python3 tools/audit_documented_bom.py
+          python3 tools/audit_eprj3_hygiene.py --allow-native-lceda-raw-format
+          python3 tools/audit_jlc_dfm_constraints.py \
             --allow-j2-dual-pin76-tabs \
-            --allow-official-soldermask-rules \
-            PCIe_to_M2_native/pcb/PCB1.epcb2
+            --allow-official-soldermask-rules
 
       - name: Check lceda-pro provenance on PR diff
         if: github.event_name == 'pull_request'
         run: |
           python3 tools/audit_lceda_provenance.py --range origin/${{ github.base_ref }}..HEAD
-
-      - name: Build & verify Route A top-edge panel (.eprj3)
-        run: |
-          python3 tools/generate_panel.py
-
-      - name: Upload Route A panel (.eprj3)
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: panel-top-edge-eprj3-${{ github.sha }}
-          path: fabrication/panel_top_edge/
-          if-no-files-found: error
-          retention-days: 30

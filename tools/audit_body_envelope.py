@@ -20,7 +20,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from eprj3_parser import LAYER_TOP_ASSY, MIL_TO_MM, arc_bbox_mm, parse_log_documents, path_points_mm, pcb_components
 
 ROOT = Path(__file__).resolve().parents[1]
-PCB = ROOT / "PCIe_to_M2_readonly_baseline" / "pcb" / "PCIe_to_M2.epcb2"
+PCB = ROOT / "PCIe_to_M2_native" / "pcb" / "PCB1.epcb2"
+LEGACY_PCB = ROOT / "unsupport-legacy" / "PCIe_to_M2_readonly_baseline" / "pcb" / "PCIe_to_M2.epcb2"
 LAYER_COMPONENT_SHAPE = 48
 LAYER_COURTYARD = 76
 EXCLUDED_REFS = {"J1", "H3", "H4", "H5", "H6", "H7"}
@@ -93,12 +94,13 @@ def clearance(a: tuple[float, float, float, float], b: tuple[float, float, float
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--board", type=Path, default=PCB, help="target .epcb2 path")
+    parser.add_argument("--board", type=Path, default=None, help="target .epcb2 path (default: native PCB1.epcb2)")
+    parser.add_argument("--legacy", action="store_true", help="Audit unmaintained legacy baseline (unsupport-legacy/)")
     parser.add_argument("--min-gap", type=float, default=0.30, help="informational tight-clearance threshold, mm")
     parser.add_argument("--list-all", action="store_true", help="print every pair, not just the tight ones")
     args = parser.parse_args()
 
-    board_path = args.board.resolve()
+    board_path = (args.board if args.board is not None else (LEGACY_PCB if args.legacy else PCB)).resolve()
     if not board_path.exists():
         print(f"audit_body_envelope: board not found: {board_path}", file=sys.stderr)
         return 2

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import json
@@ -10,45 +11,61 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from generate_jlc_bom_cpl import JLC_CPL_ROTATION_OVERRIDES, extract_top_smd_rows
-
-ROOT = Path(__file__).resolve().parent.parent
-PCB = ROOT / "PCIe_to_M2_readonly_baseline" / "pcb" / "PCIe_to_M2.epcb2"
-SCH = ROOT / "PCIe_to_M2_readonly_baseline" / "sch" / "PCIe_to_M2" / "PCIe_to_M2.esch2"
-SAVED_CPL = ROOT / "bom" / "jlc_preview_current" / "PCIe_to_M2_current_jlc_cpl_preview.csv"
-SNAPSHOT_JSON = ROOT / "bom" / "jlc_preview_current" / "PCIe_to_M2_current_local_bom_cpl_check.json"
-CPL_DRIFT_REFS = ("CSS1", "U1", "L1", "J2", "CIN1", "CBOOT1", "CCOMP1", "RCOMP1")
-SNAPSHOT_FILE_MAP = {
-    "PCIe_to_M2_current_jlc_bom_preview.csv": ROOT / "bom" / "jlc_preview_current" / "PCIe_to_M2_current_jlc_bom_preview.csv",
-    "PCIe_to_M2_current_jlc_cpl_preview.csv": ROOT / "bom" / "jlc_preview_current" / "PCIe_to_M2_current_jlc_cpl_preview.csv",
-    "PCIe_to_M2_current_front_cpl_raw.csv": ROOT / "bom" / "jlc_preview_current" / "PCIe_to_M2_current_front_cpl_raw.csv",
-}
+from generate_jlc_bom_cpl import (
+    JLC_CPL_ROTATION_OVERRIDES,
+    JLC_CPL_ROTATION_OVERRIDES_NATIVE,
+    LEGACY_OUT,
+    LEGACY_PCB,
+    LEGACY_SCH,
+    NATIVE_OUT,
+    NATIVE_PCB,
+    NATIVE_SCH,
+    extract_top_smd_rows,
+)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--legacy", action="store_true", help="Audit unmaintained unsupport-legacy/ BOM/CPL snapshot")
+    args = ap.parse_args(argv)
+
+    pcb_path = LEGACY_PCB if args.legacy else NATIVE_PCB
+    sch_path = LEGACY_SCH if args.legacy else NATIVE_SCH
+    out_dir = LEGACY_OUT if args.legacy else NATIVE_OUT
+    prefix = "PCIe_to_M2_current" if args.legacy else "PCIe_to_M2_native"
+    rot_overrides = JLC_CPL_ROTATION_OVERRIDES if args.legacy else JLC_CPL_ROTATION_OVERRIDES_NATIVE
+
+    saved_cpl = out_dir / f"{prefix}_jlc_cpl_preview.csv"
+    snapshot_json = out_dir / f"{prefix}_local_bom_cpl_check.json"
+    snapshot_file_map = {
+        f"{prefix}_jlc_bom_preview.csv": out_dir / f"{prefix}_jlc_bom_preview.csv",
+        f"{prefix}_jlc_cpl_preview.csv": saved_cpl,
+        f"{prefix}_front_cpl_raw.csv": out_dir / f"{prefix}_front_cpl_raw.csv",
+    }
+
     findings: list[str] = []
-    if not SNAPSHOT_JSON.exists() or not SAVED_CPL.exists():
-        print("FAIL: missing tracked BOM/CPL preview snapshot")
+    if not snapshot_json.exists() or not saved_cpl.exists():
+        print(f"FAIL: missing tracked BOM/CPL preview snapshot in {out_dir}")
         return 1
 
-    snap = json.loads(SNAPSHOT_JSON.read_text(encoding="utf-8"))
-    for field, fpath in (("pcb_sha256", PCB), ("schematic_sha256", SCH)):
+    snap = json.loads(snapshot_json.read_text(encoding="utf-8"))
+    for field, fpath in (("pcb_sha256", pcb_path), ("schematic_sha256", sch_path)):
         expected = snap.get(field)
         actual = hashlib.sha256(fpath.read_bytes()).hexdigest()
         if expected != actual:
             findings.append(f"{fpath.name}: snapshot {str(expected)[:12]} != actual {actual[:12]}")
 
-    for name, fpath in SNAPSHOT_FILE_MAP.items():
+    for name, fpath in snapshot_file_map.items():
         expected = snap.get("files", {}).get(name)
         actual = hashlib.sha256(fpath.read_bytes()).hexdigest()
         if expected != actual:
             findings.append(f"{name}: snapshot {str(expected)[:12]} != actual {actual[:12]}")
 
     live_rows = {
-        r[0]: (r[1], r[2], r[3], JLC_CPL_ROTATION_OVERRIDES.get(r[0], r[4]))
-        for r in extract_top_smd_rows(PCB)
+        r[0]: (r[1], r[2], r[3], rot_overrides.get(r[0], r[4]))
+        for r in extract_top_smd_rows(pcb_path)
     }
-    with SAVED_CPL.open(encoding="utf-8") as fh:
+    with saved_cpl.open(encoding="utf-8") as fh:
         saved_rows = {
             row["Designator"]: (row["Mid X"], row["Mid Y"], row["Layer"], row["Rotation"])
             for row in csv.DictReader(fh)
@@ -66,7 +83,8 @@ def main() -> int:
             print(f"- {f}")
         return 1
 
-    print(f"Result: **PASS** (hashes fresh; all {len(live_rows)} SMD CPL refs match live .epcb2)")
+    label = "legacy" if args.legacy else "native"
+    print(f"Result: **PASS** ({label}: hashes fresh; all {len(live_rows)} SMD CPL refs match live .epcb2)")
     return 0
 
 

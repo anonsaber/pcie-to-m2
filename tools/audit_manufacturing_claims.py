@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Reject stale or unsupported manufacturing claims in authoritative files."""
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -38,22 +39,22 @@ def forbid(path: str, needle: str) -> None:
         _findings.append(f"FAIL: {path} contains stale/unsupported manufacturing claim: {needle}")
 
 
-def main() -> None:
-    # Schematic checks (9 checks, unchanged)
-    require("PCIe_to_M2_readonly_baseline/sch/PCIe_to_M2/PCIe_to_M2.esch2", "JLC04161H-3313")
-    require("PCIe_to_M2_readonly_baseline/sch/PCIe_to_M2/PCIe_to_M2.esch2", "W=0.1575mm, gap=0.1524mm")
-    require("PCIe_to_M2_readonly_baseline/sch/PCIe_to_M2/PCIe_to_M2.esch2", "Order option: +/-20% impedance control (free tier); verify exact delivery meaning on final order")
-    forbid("PCIe_to_M2_readonly_baseline/sch/PCIe_to_M2/PCIe_to_M2.esch2", "JLC04161H-1080")
-    forbid("PCIe_to_M2_readonly_baseline/sch/PCIe_to_M2/PCIe_to_M2.esch2", "W=0.123mm, gap=0.1524mm")
-    forbid("PCIe_to_M2_readonly_baseline/sch/PCIe_to_M2/PCIe_to_M2.esch2", "W=0.145mm, gap=0.127mm")
-    # 2026-09-15: the project owner moved the order tolerance back to the free
-    # +/-20% impedance-control tier, superseding the 2026-09-14 paid +/-10%
-    # decision, so the stale +/-10% claim must be forbidden.
-    forbid("PCIe_to_M2_readonly_baseline/sch/PCIe_to_M2/PCIe_to_M2.esch2", "Order option: +/-10%")
-    # Keep the schematic note bounded to the selected order option. It must not
-    # turn either page option into an unsupported finished-board guarantee.
-    forbid("PCIe_to_M2_readonly_baseline/sch/PCIe_to_M2/PCIe_to_M2.esch2", "Impedance control: +/-20%")
-    forbid("PCIe_to_M2_readonly_baseline/sch/PCIe_to_M2/PCIe_to_M2.esch2", "Impedance control: +/-10%")
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--legacy", action="store_true", help="Also audit legacy KiCad-migrated schematic notes in unsupport-legacy/")
+    args = ap.parse_args(argv)
+
+    if args.legacy:
+        legacy_sch = "unsupport-legacy/PCIe_to_M2_readonly_baseline/sch/PCIe_to_M2/PCIe_to_M2.esch2"
+        require(legacy_sch, "JLC04161H-3313")
+        require(legacy_sch, "W=0.1575mm, gap=0.1524mm")
+        require(legacy_sch, "Order option: +/-20% impedance control (free tier); verify exact delivery meaning on final order")
+        forbid(legacy_sch, "JLC04161H-1080")
+        forbid(legacy_sch, "W=0.123mm, gap=0.1524mm")
+        forbid(legacy_sch, "W=0.145mm, gap=0.127mm")
+        forbid(legacy_sch, "Order option: +/-10%")
+        forbid(legacy_sch, "Impedance control: +/-20%")
+        forbid(legacy_sch, "Impedance control: +/-10%")
 
     # Authoritative English documentation checks (26 equivalent checks)
     require("docs/production/PRODUCTION.md", "active x4 span only")
