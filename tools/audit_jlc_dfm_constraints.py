@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import math
 import sys
 from pathlib import Path
@@ -73,10 +74,23 @@ def _pad_world_bbox_mm(comp: dict, pad: dict) -> tuple[float, float, float, floa
     return (wx - hx, wy - hy, wx + hx, wy + hy)
 
 
-def main() -> int:
-    args = [a for a in sys.argv[1:] if a != "--native"]
-    native = "--native" in sys.argv[1:]
-    board_path = Path(args[0]) if args else BOARD
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("board", nargs="?", type=Path, default=BOARD, help="Path to .epcb2 board file")
+    ap.add_argument("--native", action="store_true", help="Select PCIe_to_M2_native board geometry profile")
+    ap.add_argument(
+        "--allow-j2-dual-pin76-tabs",
+        action="store_true",
+        help="Explicitly authorize official J2 69-pad footprint with dual pin-76 GND hold-down tabs",
+    )
+    ap.add_argument(
+        "--allow-official-soldermask-rules",
+        action="store_true",
+        help="Explicitly authorize official-library solder-mask rules on CCOMP1/RCOMP1/DACT1",
+    )
+    parsed = ap.parse_args(argv)
+    native = parsed.native
+    board_path = parsed.board
     docs = parse_log_documents(board_path.resolve())
     pcb = next(d for d in docs if d.doc_type == "PCB")
     fps = {d.uuid: d for d in docs if d.doc_type == "FOOTPRINT"}
@@ -146,6 +160,11 @@ def main() -> int:
         if unnumbered:
             findings.append(f"J2 contains {len(unnumbered)} unnumbered pads")
         if native:
+            if not parsed.allow_j2_dual_pin76_tabs:
+                findings.append(
+                    "Official J2 69-pad footprint with dual pin-76 GND tabs is not implicitly allowed; "
+                    "pass --allow-j2-dual-pin76-tabs to explicitly authorize"
+                )
             if len(j2_pads) != 69:
                 findings.append(f"Native official J2 must contain 69 pads, found {len(j2_pads)}")
             tabs = [p for p in j2_pads if str(p.get("num")) == "76"]
@@ -189,6 +208,11 @@ def main() -> int:
 
     # 5. CCOMP1 & RCOMP1 solder mask margin (baseline explicit 0.020 mm; native dam >= 0.10 mm)
     if native:
+        if not parsed.allow_official_soldermask_rules:
+            findings.append(
+                "Official-library solder-mask rules (CCOMP1/RCOMP1/DACT1) are not implicitly allowed; "
+                "pass --allow-official-soldermask-rules to explicitly authorize"
+            )
         if "CCOMP1" not in comps or "RCOMP1" not in comps:
             findings.append("CCOMP1 or RCOMP1 is missing")
         else:
@@ -309,6 +333,12 @@ def main() -> int:
         for f in findings:
             print(f"- {f}")
         return 1
+    active = []
+    if parsed.allow_j2_dual_pin76_tabs:
+        active.append("--allow-j2-dual-pin76-tabs")
+    if parsed.allow_official_soldermask_rules:
+        active.append("--allow-official-soldermask-rules")
+    print(f"Active design exceptions: {active or 'none'}")
     print(
         f"Result: **PASS**. Controlled-impedance {CONTROLLED_WIDTH_MM:.4f} mm runs, "
         "J2 end unions/paste/anchors, CCOMP1/RCOMP1 solder mask, H7 & L1/CIN1/CIN2 "
