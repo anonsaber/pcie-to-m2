@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import math
 import sys
 from pathlib import Path
@@ -75,10 +76,16 @@ def check_nets(reference: str, comp_id: str, pad_nets: dict[tuple[str, str], str
                 )
 
 
-def main() -> int:
-    args = [a for a in sys.argv[1:] if a != "--native"]
-    native = "--native" in sys.argv[1:]
-    board_path = Path(args[0]) if args else BOARD
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("board", nargs="?", type=Path, default=BOARD, help="Path to .epcb2 board file")
+    ap.add_argument(
+        "--allow-j2-pin76-gnd",
+        action="store_true",
+        help="Explicitly authorize official J2 footprint dual pin-76 GND hold-down tabs",
+    )
+    args = ap.parse_args(argv)
+    board_path = args.board
     docs = parse_log_documents(board_path.resolve())
     pcb = next(d for d in docs if d.doc_type == "PCB")
     fps = {d.uuid: d for d in docs if d.doc_type == "FOOTPRINT"}
@@ -97,7 +104,7 @@ def main() -> int:
     j2_pads = {str(b.get("num", "")): b for _, b in j2_fp.iter_type("PAD") if b.get("num")}
 
     expected_j2 = dict(J2_NETS)
-    if native:
+    if args.allow_j2_pin76_gnd:
         expected_j2["76"] = "GND"
 
     check_nets("J1", j1["id"], pad_nets, set(j1_pads), J1_NETS, findings)
@@ -134,6 +141,8 @@ def main() -> int:
         for f in findings:
             print(f"- {f}")
         return 1
+    active = ["--allow-j2-pin76-gnd"] if args.allow_j2_pin76_gnd else []
+    print(f"Active design exceptions: {active or 'none'}")
     print(
         "Result: **PASS**. J1/J2 connected pad assignments match the reviewed external "
         "pin map; J1 A-side pads are on Bottom, B-side pads are on Top, active finger "

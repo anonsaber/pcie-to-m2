@@ -10,6 +10,7 @@ Checks:
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import sys
@@ -45,8 +46,16 @@ def _overlaps(ax0: float, ay0: float, ax1: float, ay1: float, bx0: float, by0: f
     return not (ax1 <= bx0 or ax0 >= bx1 or ay1 <= by0 or ay0 >= by1)
 
 
-def main() -> int:
-    board_path = Path(sys.argv[1]) if len(sys.argv) > 1 else PCB_PATH
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("board", nargs="?", type=Path, default=PCB_PATH, help="Path to .epcb2 board file")
+    ap.add_argument(
+        "--allow-x8-dummy-x4-elec",
+        action="store_true",
+        help="Explicitly authorize the x8-mechanical / x4-electrical 64-pad dummy-tongue design exception",
+    )
+    args = ap.parse_args(argv)
+    board_path = args.board
     if not board_path.exists():
         print(f"FAIL: PCB not found: {board_path}")
         return 2
@@ -55,6 +64,12 @@ def main() -> int:
     pcb = next(d for d in docs if d.doc_type == "PCB")
     fps = {d.uuid: d for d in docs if d.doc_type == "FOOTPRINT"}
     findings: list[str] = []
+
+    if not args.allow_x8_dummy_x4_elec:
+        findings.append(
+            "x8-mechanical / x4-electrical dummy-tongue design is not implicitly allowed; "
+            "pass --allow-x8-dummy-x4-elec to explicitly authorize and verify this exception"
+        )
 
     comps = pcb_components(pcb)
     if "J1" not in comps:
@@ -196,6 +211,7 @@ def main() -> int:
             print("  -", f)
         return 1
 
+    print("Active design exceptions: [--allow-x8-dummy-x4-elec]")
     print("audit_j1_dummy_no_copper: PASS (64 active x4 pads, 4-layer dummy keepout, 0 copper in dummy area)")
     return 0
 

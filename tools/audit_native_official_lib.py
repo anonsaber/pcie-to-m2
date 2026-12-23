@@ -15,6 +15,7 @@ Verifies without modifying any design files:
 
 from __future__ import annotations
 
+import argparse
 import math
 import sys
 from pathlib import Path
@@ -82,14 +83,37 @@ def _world_xy_mm(comp: dict, lx_mil: float, ly_mil: float) -> tuple[float, float
     )
 
 
-def main() -> int:
-    board_path = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else NATIVE_PCB
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("board", nargs="?", type=Path, default=NATIVE_PCB, help="Path to native .epcb2 board file")
+    ap.add_argument(
+        "--allow-u1-official-ep-2p1mm",
+        action="store_true",
+        help="Explicitly authorize U1.9 official 2.100 x 2.100 mm thermal pad (vs 2.400 x 2.400 mm)",
+    )
+    ap.add_argument(
+        "--allow-custom-footprints",
+        default="",
+        help="Comma-separated refdes list explicitly authorized to use custom .elibz2 footprints (e.g. L1,J1,H3,H4,H5)",
+    )
+    ap.add_argument(
+        "--allow-j2-layer12-locating-cutouts",
+        action="store_true",
+        help="Explicitly authorize J2 official built-in Layer-12 (MULTI) locating cutouts instead of HOLE pads",
+    )
+    args = ap.parse_args(argv)
+    board_path = args.board.resolve()
     docs = parse_log_documents(board_path)
     pcb = next(d for d in docs if d.doc_type == "PCB")
     fps = {d.uuid: d for d in docs if d.doc_type == "FOOTPRINT"}
     comps = pcb_components(pcb)
     pad_nets = pcb_pad_nets(pcb)
     findings: list[str] = []
+
+    allowed_custom = {r.strip() for r in args.allow_custom_footprints.split(",") if r.strip()}
+    unknown_custom = sorted(allowed_custom - set(CUSTOM_FOOTPRINTS))
+    if unknown_custom:
+        findings.append(f"Unknown refdes in --allow-custom-footprints: {unknown_custom}")
 
     expected_refs = set(OFFICIAL_FOOTPRINTS) | set(CUSTOM_FOOTPRINTS)
     actual_refs = set(comps)
@@ -110,10 +134,15 @@ def main() -> int:
         if len(pads) != exp_pads:
             findings.append(f"{ref}: pad count is {len(pads)}, expected {exp_pads}")
 
-    # 2. Verify all 5 custom native footprints & mechanical drills
+    # 2. Verify all 5 custom native footprints & mechanical drills (require explicit authorization)
     for ref, (exp_fp, exp_pads, exp_plated, exp_drill) in sorted(CUSTOM_FOOTPRINTS.items()):
         if ref not in comps:
             continue
+        if ref not in allowed_custom:
+            findings.append(
+                f"{ref}: custom footprint {exp_fp!r} is not implicitly allowed; "
+                f"pass --allow-custom-footprints including {ref}"
+            )
         fp = fps[comps[ref]["attrs"]["Footprint"]]
         title = fp.records.get(("META", "META"), (0, {}))[1].get("title", "")
         pads = [b for _, b in fp.iter_type("PAD")]
@@ -130,8 +159,13 @@ def main() -> int:
                     f"(expected plated={exp_plated}, {exp_drill:.2f} mm)"
                 )
 
-    # 3. Verify J2 official Layer-12 built-in locating cutouts (positions & diameters)
+    # 3. Verify J2 official Layer-12 built-in locating cutouts (require explicit authorization)
     if "J2" in comps:
+        if not args.allow_j2_layer12_locating_cutouts:
+            findings.append(
+                "J2 built-in Layer-12 (MULTI) locating cutouts are not implicitly allowed; "
+                "pass --allow-j2-layer12-locating-cutouts to explicitly authorize"
+            )
         j2 = comps["J2"]
         j2_fp = fps[j2["attrs"]["Footprint"]]
         found_slots: list[tuple[tuple[float, float], float]] = []
@@ -153,8 +187,13 @@ def main() -> int:
                     f"(found={found_slots})"
                 )
 
-    # 4. Verify U1 accepted official thermal pad (2.100 x 2.100 mm, 0 via-in-pad) + 4 GND vias
+    # 4. Verify U1 official thermal pad (2.100 x 2.100 mm, 0 via-in-pad) + 4 GND vias
     if "U1" in comps:
+        if not args.allow_u1_official_ep_2p1mm:
+            findings.append(
+                "U1.9 official 2.100 x 2.100 mm thermal pad (vs 2.400 x 2.400 mm) is not implicitly allowed; "
+                "pass --allow-u1-official-ep-2p1mm to explicitly authorize"
+            )
         u1 = comps["U1"]
         u1_fp = fps[u1["attrs"]["Footprint"]]
         p9 = next((b for _, b in u1_fp.iter_type("PAD") if str(b.get("num")) == "9"), None)
@@ -219,6 +258,12 @@ def main() -> int:
         for f in findings:
             print(f"- {f}")
         return 1
+    active = [
+        "--allow-u1-official-ep-2p1mm",
+        f"--allow-custom-footprints={','.join(sorted(allowed_custom))}",
+        "--allow-j2-layer12-locating-cutouts",
+    ]
+    print(f"Active design exceptions: {active}")
     print(
         "Result: **PASS**. 20/20 official JLCPCB/LCSC footprints locked (including U1, J2, "
         "DACT1, CCOMP1, RCOMP1), 5/5 custom native mechanical/L1 footprints verified, "
