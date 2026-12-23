@@ -77,6 +77,7 @@ jobs:
       - name: Run Native EasyEDA Pro (PCIe_to_M2_native) Audits
         run: |
           python3 tools/audit_native_official_lib.py
+          python3 tools/audit_gerber_drills.py --self-test
           python3 tools/audit_body_envelope.py --board PCIe_to_M2_native/pcb/PCB1.epcb2
           python3 tools/audit_j1_dummy_no_copper.py PCIe_to_M2_native/pcb/PCB1.epcb2
           python3 tools/audit_high_speed_lengths.py PCIe_to_M2_native/pcb/PCB1.epcb2

@@ -8,6 +8,7 @@ Xvfb display in a `finally` block so no renderer process leaks.
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
 import shutil
@@ -18,8 +19,12 @@ import tempfile
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from audit_gerber_drills import audit_gerber_zip_bytes
+
 ROOT = Path(__file__).resolve().parents[1]
-PROJ_EPRJ3 = ROOT / "PCIe_to_M2_readonly_baseline" / "PCIe_to_M2.eprj3"
+BASELINE_EPRJ3 = ROOT / "PCIe_to_M2_readonly_baseline" / "PCIe_to_M2.eprj3"
+NATIVE_EPRJ3 = ROOT / "PCIe_to_M2_native" / "PCIe M2 Native Redraw Experiment.eprj3"
 
 
 class LcedaRunner:
@@ -163,28 +168,80 @@ if (!pcbTab || !(await eda.dmt_EditorControl.waitForDocumentReady(pcbTab)))
 const pcbDrc = await eda.pcb_Drc.checkDetailed({includeGroups: true});
 if (!pcbDrc || !Array.isArray(pcbDrc.violations) || typeof pcbDrc.failedItems !== 'number')
   throw new Error('Invalid PCB DRC result');
+
+let gerberBase64 = null;
+let gerberFileName = null;
+const EXPORT_GERBER = __EXPORT_GERBER__;
+if (EXPORT_GERBER) {
+  const gerberFile = await eda.pcb_ManufactureData.getGerberFile(
+    'PCIe_to_M2_native_Gerber',
+    false,
+    'mm',
+    { integerNumber: 4, decimalNumber: 5 }
+  );
+  if (!gerberFile) throw new Error('eda.pcb_ManufactureData.getGerberFile returned empty');
+  const ab = await gerberFile.arrayBuffer();
+  const bytes = new Uint8Array(ab);
+  let binary = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  gerberBase64 = btoa(binary);
+  gerberFileName = gerberFile.name || 'PCIe_to_M2_native_Gerber.zip';
+}
 return {
   schErrors: schErrors.length,
   schWarns: schWarns.length,
   schViolations: schDrc,
-  pcbDrc
+  pcbDrc,
+  gerberFileName,
+  gerberBase64
 };
 """
 
 
-def main() -> int:
-    if not PROJ_EPRJ3.exists():
-        print(f"FAIL: missing {PROJ_EPRJ3}", file=sys.stderr)
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--native",
+        action="store_true",
+        help="Verify PCIe_to_M2_native/ instead of PCIe_to_M2_readonly_baseline/",
+    )
+    parser.add_argument(
+        "--check-drills",
+        action="store_true",
+        help="Export Gerber/Excellon ZIP via lceda-pro and audit J2 NPTH locating holes + H3/H4/H5",
+    )
+    parser.add_argument(
+        "--export-gerber",
+        type=Path,
+        help="Optional output path to save the exported Gerber ZIP",
+    )
+    args = parser.parse_args(argv)
+
+    proj_eprj3 = NATIVE_EPRJ3 if args.native else BASELINE_EPRJ3
+    if not proj_eprj3.exists():
+        print(f"FAIL: missing {proj_eprj3}", file=sys.stderr)
         return 2
+
+    need_gerber = bool(args.check_drills or args.export_gerber)
+    js_code = VERIFY_JS.replace("__EXPORT_GERBER__", "true" if need_gerber else "false")
     try:
         with LcedaRunner() as runner:
-            runner.open_headless(PROJ_EPRJ3)
-            res = runner.invoke(VERIFY_JS, timeout=180)
+            runner.open_headless(proj_eprj3)
+            res = runner.invoke(
+                js_code,
+                timeout=180,
+            )
     except RuntimeError as exc:
         print(f"SKIPPED / ERROR: {exc}", file=sys.stderr)
         return 2
 
+    gerber_b64 = res.pop("gerberBase64", None)
+    gerber_name = res.pop("gerberFileName", None)
     print(json.dumps(res, indent=2))
+
     # Fail on any SCH error or any PCB DRC error (including Netlist Error — never filter/suppress)
     if res["schErrors"] > 0:
         print(f"FAIL: {res['schErrors']} schematic DRC errors")
@@ -196,11 +253,32 @@ def main() -> int:
     if res["schWarns"]:
         print(f"NOT_PASS: {res['schWarns']} schematic DRC warnings require review; PCB DRC complete with 0 violations")
         return 1
-    print("lceda_verify: PASS (0 SCH violations, PCB DRC complete with 0 violations)")
+
+    if need_gerber:
+        if not gerber_b64:
+            print("FAIL: Gerber export requested but no Gerber data returned", file=sys.stderr)
+            return 1
+        gerber_bytes = base64.b64decode(gerber_b64)
+        if args.export_gerber is not None:
+            args.export_gerber.parent.mkdir(parents=True, exist_ok=True)
+            args.export_gerber.write_bytes(gerber_bytes)
+            print(f"Saved exported Gerber ZIP ({len(gerber_bytes)} bytes) to {args.export_gerber}")
+        if args.check_drills:
+            ok, drill_lines = audit_gerber_zip_bytes(
+                gerber_bytes,
+                label=str(args.export_gerber or gerber_name or "lceda-pro export"),
+            )
+            print("\n" + "\n".join(drill_lines))
+            if not ok:
+                return 1
+
+    print(
+        "lceda_verify: PASS (0 SCH violations, PCB DRC complete with 0 violations"
+        + (", Gerber/Excellon drills PASS" if args.check_drills else "")
+        + ")"
+    )
     return 0
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.parse_args()
     raise SystemExit(main())
