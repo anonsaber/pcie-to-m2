@@ -1,10 +1,28 @@
 # Native redraw experiment
 
-The owner authorized a from-scratch JLC EDA (EasyEDA Pro 4.1.128) redraw. Both **Schematic (`Schematic1/P1`)** and **4-layer PCB (`PCB1.epcb2`)** now pass **native EasyEDA Pro `4.1.128` DRC with `0` errors, `0` warnings, and `0` connection errors** on a fresh headless reopen (zero KiCad import). The existing production project under `PCIe_to_M2/` remains authoritative until repo-level fabrication/DFM audits and physical review are completed; this does **not** guarantee JLCPCB free-coupon eligibility (unpublished server-side checks apply, and published exclusions cover panelized boards and controlled impedance).
+The owner authorized a from-scratch JLC EDA (EasyEDA Pro 4.1.128) redraw. Both **Schematic (`Schematic1/P1`)** and **4-layer PCB (`PCB1.epcb2`)** passed **native EasyEDA Pro `4.1.128` DRC with `0` errors, `0` warnings, and `0` connection errors** on a fresh headless reopen (zero KiCad import). The existing production project under `PCIe_to_M2/` remains authoritative until the independent audit blockers below are resolved; this does **not** guarantee JLCPCB free-coupon eligibility (unpublished server-side checks apply, and published exclusions cover panelized boards and controlled impedance).
 
-## Verified 0-DRC milestone (`step15`, 2026-12-23)
+## Independent Audit Status (`5befa50`, 2026-12-23)
 
-- **Native Schematic DRC**: `0` items (fresh reopen).
+Static audit of `experiments/native-redraw/prototype/pcb/PCB1.epcb2` via `skills/kicad-jlc-pcb-review` and repository tools:
+
+- **PASS**:
+  - `tools/audit_high_speed_lengths.py`: `9/9` PCIe pairs matched, max intra-pair skew **`0.000062 mm` <= `0.001 mm`**.
+  - `tools/audit_reference_continuity.py`: **PASS** (`1` accepted deviation: `VIA DAS_DSS#` at `(30.400, 21.500)` near Bottom `PET3_N`, `0.545 mm` vs `0.579 mm`).
+  - All production-baseline (`PCIe_to_M2/`) static gates remain **PASS**.
+- **BLOCKERS / OPEN**:
+  1. **Missing `J1` 4-layer dummy & bevel keepouts (`audit_j1_dummy_no_copper.py`: FAIL)**: Native `PCB1.epcb2` has `0` `REGION` records (production baseline has `6`: `ie1061`–`ie1066`, `PROHIBIT ['TRACK', 'COPPER']`). Poured copper on layer `15` (`7274885b216674a4`) and layer `16` (`4baa1d189b3d206a`) intrudes into the `J1` dummy area.
+  2. **Official `U1` exposed thermal pad size (`audit_buck_footprint_thermal.py`: FAIL)**: Native uses official `SOP-8_L4.9-W3.9-P1.27-LS6.0-BL-EP2.1` with `U1.9` = **`2.100 × 2.100 mm`** (vs baseline **`2.4 × 2.4 mm`**). Needs thermal/paste sign-off or footprint adjustment.
+  3. **DFM & solder-mask deltas (`audit_jlc_dfm_constraints.py`: 14 findings)**: `7` legacy 67-pad `J2` rule checks, `CCOMP1` pad 1/2 mask margin **`0.000 mm`**, `RCOMP1` pad 1/2 **`0.051 mm`**, `DACT1` cathode land/mask change + missing `td_0025`, and `2` hardcoded `CIN1.1`/`CIN2.1` coordinate checks (`step16` moved via `13e64215ddd3e5d4` to `(88.000, -755.905) mil = (2.2352, 19.2000) mm`, `holeDiameter=0.4013 mm`; verify pad-to-drill margin in GUI/Gerber).
+  4. **Rule/doc sync**: `audit_external_pinmap.py` (`J2.76` `GND` vs `<unconnected>`) and `audit_j2_orientation.py` (official `J2` 69-pad + removed `H6`/`H7`) still encode the legacy 67-pad baseline.
+- **DEFERRED / NOT_AVAILABLE**:
+  - **Teardrops (`audit_routing_style_45deg.py`: FAIL, `0` vs `41`)**: Non-mandatory for first-article fabrication; no headless SDK API exists in EasyEDA Pro `4.1.128` (`工具 → 泪滴` in GUI if desired).
+  - **`audit_body_envelope.py` on `PCB1.epcb2`**: Reports `no SMD footprints found` (native `.elibz2` footprints lack `LAYER_TOP_ASSY` fabrication outlines).
+  - **Live JLCPCB DFM/SMT/CPL preview & `verify_native_schematic.py`**: Require interactive/local `lceda-pro` environment (not executed in the restricted audit shell).
+
+## Verified 0-DRC milestone (`step15` -> `step16`, 2026-12-23)
+
+- **Native Schematic DRC**: `0` items (fresh reopen; `verify_native_schematic.py` PASS at `5befa50`: `25/25` comps, `182/182` pin-to-net parity, `0` mismatches, `0` BOM errors).
 - **Native PCB DRC**: `0` categories / `0` items (`Clearance Error: 0`, `Connection Error: 0`, fresh reopen).
 - **Board summary**:
   - `4` copper layers (`setTheNumberOfCopperLayers(4)`).
@@ -13,7 +31,7 @@ The owner authorized a from-scratch JLC EDA (EasyEDA Pro 4.1.128) redraw. Both *
   - `4/4` GND copper pours created and rebuilt (`POUR1`–`POUR4`, `poured=4`).
 - **Project hygiene**: `python3 tools/audit_eprj3_hygiene.py --fix` passed with `0` tombstones and `0` drift.
 
-## Complete step progression (`step7` -> `step15`)
+## Complete step progression (`step7` -> `step16`)
 
 - **`step7`**: Built native `.elibz2` packages (`L1`, `J1`, `H3`–`H7`), placed via `addFromLibraryFile`, wired 51 nets, set NC pins -> `0` SCH DRC.
 - **`step8c`**: Matched official `J2` `PAD` schema (`hole: null` for SMD, `locked: false`, `zIndex`, `padLen: 0`) + native `LAYER`/`LAYER_PHYS`/`PREFERENCE` preamble -> `importChanges` imported all custom pads cleanly.
@@ -23,6 +41,8 @@ The owner authorized a from-scratch JLC EDA (EasyEDA Pro 4.1.128) redraw. Both *
 - **`step12`**: Fixed official footprint rotation offsets (`U1 -> 270°`, `C1 -> 0°`, `C2 -> 0°`) and rebuilt all 4 GND pours (`poured=4`) -> `Connection Error: 0` (down from 34 -> 9 -> 0).
 - **`step13`**: Narrowed `+3V3` segments `e189`/`e200`/`e234`/`e185`/`e240` slightly and shifted `GND` via `e46` `+5.0 mil` right -> resolved 6/8 remaining clearance items.
 - **`step14` / `step15`**: Rerouted the `COMP` segment cleanly across Layer 2 (vias at `(472.4, -567.0)` and `(472.4, -703.0)`, widening gap to `EN` via `e5` from `5.92 mil` to `8.23 mil`) and rebuilt all 4 GND pours -> **`SCH DRC: 0`, `PCB DRC: 0`**.
+- **`step16` (`b7dfde1`)**: Moved `+12V` via `13e64215ddd3e5d4` right from `(76.772, -755.905)` to `(88.0, -755.905)` mil (`(2.2352, 19.2000) mm`), added L1 stub `(53.15, -755.905) -> (88.0, -755.905)`, updated L16 line `ed589e3e1a389b61`, rebuilt all 4 GND pours -> **`SCH DRC: 0`, `PCB DRC: 0`**.
+- **`5befa50`**: Updated `tools/verify_native_schematic.py` to the 25-component / 182-pin baseline (excluding removed `H6`/`H7`).
 
 ## Key technical lessons learned (EasyEDA Pro 4.1.128 headless CLI)
 

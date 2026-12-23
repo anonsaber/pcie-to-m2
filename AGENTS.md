@@ -3,11 +3,12 @@
 Authoritative language: **English** for all repo docs/comments (except frozen `announce/*`). Cold archive baseline for KiCad 10: tag `archive/kicad-10-baseline` (`4f728a4`); historical logs: `b7e80c6`.
 
 ## 1. Intent Confirmation Rule (Chinese User Protocol)
-When the user (typically writing in Chinese) requests changes involving non-obvious architectural, hardware, DFM, or workflow trade-offs—or when requirements are ambiguous—restate the concrete plan concisely in **Chinese** and wait for confirmation before editing files.
+For non-obvious architectural, hardware, DFM, or workflow trade-offs—or ambiguous requests—restate the plan concisely in **Chinese** and wait for confirmation before editing.
 
 ## 2. Hard Guardrails
+- **100% `lceda-pro` CLI/GUI only**: All edits, pour rebuilds, DRC, and exports on `.eprj3`/`.esch2`/`.epcb2` MUST use `lceda-pro` CLI/GUI; never edit raw design files directly (Python audits are read-only; exception: `audit_eprj3_hygiene.py --fix` EOF `\n`).
 - **Never fake green**: Never relax thresholds, extend timeouts, add blind retries, or suppress checks to force a pass. Report missing prerequisites explicitly as `NOT_AVAILABLE` / `SKIPPED`.
-- **EasyEDA Pro SSoT (`.eprj3`)**: `PCIe_to_M2/PCIe_to_M2.eprj3` (`sch/`, `pcb/`, `panel/`) is the sole design SSoT. Native DRC/export requires `lceda-pro` (`>= 4.1.128`) + Xvfb locally; GitHub Actions runs static Python/invariant audits only.
+- **EasyEDA Pro SSoT**: `PCIe_to_M2/PCIe_to_M2.eprj3` (`sch/`, `pcb/`, `panel/`) is the sole SSoT. Native DRC/export needs local `lceda-pro >= 4.1.128` + Xvfb; CI runs static Python audits only.
 - **Headless session & persistence barriers**: Always close `lceda-pro open --headless true` via `session close --session <id> --destroy` (`try/finally` or `trap`). Wait for `DMT_Project.waitForReady` + `SCH_Document.waitForAllDocsConsistent` before netlist/DRC.
 - **No blind zone-crossing edits**: Never move signal vias/footprints across pre-filled `In1.Cu`/`In2.Cu` zones without rebuilding copper regions (`pcb_PrimitivePour.rebuildAllCopperRegions`); panel mode must NOT refill zones.
 - **No real orders/payments or unapproved BOM swaps**: Never submit/pay JLCPCB orders without explicit approval. Temporary stockouts never trigger part substitution; removed capacitor `CP` is permanently banned.
