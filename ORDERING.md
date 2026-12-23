@@ -6,8 +6,8 @@
 
 ## 下单前要准备的文件
 
-- **Gerber 拼版包**：使用本地 `python3 tools/generate_panel.py` 生成的 `fabrication/panel_top_edge/PCIe_to_M2_panel.eprj3` 导出 Gerber（或从 GitHub Actions “EasyEDA Pro (.eprj3) Repo Gates” 下载 `eprj3-route-a-panel-*` 拼版工程）。注意下单尺寸是 **99.3 × 70.25 mm**——上面多出的 32mm 是贴片工艺边，成品会分离掉，最终板子高 38.5mm，这不是文件错了。
-- **BOM 和坐标文件**：仓库 `bom/jlc_preview_current/` 目录下的 `PCIe_to_M2_current_jlc_bom_preview.csv` 和 `PCIe_to_M2_current_jlc_cpl_preview.csv`，贴片下单时上传。
+- **Gerber 拼版包**：原生工程位于 `PCIe_to_M2_native/`（旧版拼版脚本已归档至 `unsupport-legacy/tools/generate_panel.py`）。注意拼版下单尺寸是 **99.3 × 70.25 mm**——上面多出的 32mm 是贴片工艺边，成品会分离掉，最终板子高 38.5mm，这不是文件错了。
+- **BOM 和坐标文件**：仓库 `bom/jlc_preview_native/` 目录下的 `PCIe_to_M2_native_jlc_bom_preview.csv` 和 `PCIe_to_M2_native_jlc_cpl_preview.csv`，贴片下单时上传。
 
 ## 下单步骤
 

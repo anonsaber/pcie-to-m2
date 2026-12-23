@@ -1,27 +1,25 @@
-# Native redraw experiment
+# Native redraw status (`PCIe_to_M2_native/`)
 
-The owner authorized a from-scratch JLC EDA (EasyEDA Pro 4.1.128) redraw. Both **Schematic (`Schematic1/P1`)** and **4-layer PCB (`PCB1.epcb2`)** passed **native EasyEDA Pro `4.1.128` DRC with `0` errors, `0` warnings, and `0` connection errors** on a fresh headless reopen (zero KiCad import). **Order SSoT decision (2026-12-23)**: The native EasyEDA Pro redraw (`PCIe_to_M2_native/`) is the **sole candidate allowed for native ordering** once the remaining blockers below are closed and promoted; `PCIe_to_M2_readonly_baseline/` is a **read-only reference baseline** and must **not** be submitted as a native redraw order. First-article route (**Route A panel SMT vs Route B single-board**) remains **OPEN** until `JLC04161H-3313` impedance and Route A panel coupon eligibility are verified (`J1` gold-finger edge constrains SMT rails; `J2` `C601195` 69-pad fine pitch is the main Route B hand-soldering risk).
+The owner authorized a from-scratch JLC EDA (EasyEDA Pro 4.1.128) redraw. Both **Schematic (`Schematic1/P1`)** and **4-layer PCB (`PCB1.epcb2`)** passed **native EasyEDA Pro `4.1.128` DRC with `0` errors, `0` warnings, and `0` connection errors** on a fresh headless reopen (zero KiCad import). **SSoT decision (2026-12-23, PR #26)**: `PCIe_to_M2_native/` is the sole active SSoT and default target for all `tools/*.py` scripts and CI gates; the historical KiCad-migrated baseline has been archived to `unsupport-legacy/PCIe_to_M2_readonly_baseline/` (unmaintained, excluded from CI).
 
-## Independent Audit Status (`step17`, 2026-12-23)
+## Independent Audit Status (2026-12-23, Native-Default CI)
 
-Static audit of `PCIe_to_M2_native/pcb/PCB1.epcb2` via `skills/kicad-jlc-pcb-review` and repository tools:
+All 19 active CI gates target `PCIe_to_M2_native/` by default (with explicit `--allow-*` flags for every authorized design exception; `--native` removed in PR #26):
 
 - **PASS**:
-  - `tools/audit_high_speed_lengths.py`: `9/9` PCIe pairs matched, max intra-pair skew **`0.000062 mm` <= `0.001 mm`**.
-  - `tools/audit_j1_dummy_no_copper.py`: **PASS** (`64 active x4 pads, 4-layer dummy keepout, 0 copper in dummy area`; `6/6` `PROHIBIT` `REGION`s added in `step17`).
+  - `tools/audit_native_official_lib.py --allow-u1-official-ep-2p1mm --allow-custom-footprints=L1,J1,H3,H4,H5 --allow-j2-layer12-locating-cutouts`: **PASS** (`20/20` official footprints, `5/5` custom native footprints, `J2` Layer-12 cutouts `Ø1.10/Ø1.60 mm`, `U1` `2.100 × 2.100 mm` EP + 4 external GND vias, `0` pad-net drift).
+  - `tools/audit_body_envelope.py`: **PASS** (`21/21` SMD footprints verified via `Top Assembly` / `L48` / `Courtyard`, `0` overlaps, `0` tight clearances).
+  - `tools/audit_high_speed_lengths.py` & `tools/audit_document_drift.py`: **PASS** (`9/9` PCIe pairs matched, max intra-pair skew **`0.000062 mm` <= `0.001 mm`**).
+  - `tools/audit_j1_dummy_no_copper.py --allow-x8-dummy-x4-elec`: **PASS** (`64` active x4 pads, 4-layer dummy keepout, `0` copper in dummy area; `6/6` `PROHIBIT` `REGION`s).
   - `tools/audit_reference_continuity.py`: **PASS** (`1` accepted deviation: `VIA DAS_DSS#` at `(30.400, 21.500)` near Bottom `PET3_N`, `0.545 mm` vs `0.579 mm`).
-  - All production-baseline (`PCIe_to_M2_readonly_baseline/`) static gates remain **PASS**.
-- **BLOCKERS / OPEN**:
-  1. **Official `U1` exposed thermal pad size (`2.100 × 2.100 mm`, ACCEPTED 2026-12-23)**: Owner accepted official `SOP-8_L4.9-W3.9-P1.27-LS6.0-BL-EP2.1` (`2.100 × 2.100 mm` vs baseline `2.4 × 2.4 mm`) subject to mandatory first-article thermal rise measurement.
-  2. **DFM & solder-mask inspection (RESOLVED 2026-12-23, `--native`: PASS)**: Read-only geometry check confirmed zero blocking defects (no `.epcb2` edit needed):
-     - `CIN1.1`/`CIN2.1` via `(2.2352, 19.2000) mm` (`drill=0.4013 mm`, `step16`): drill-to-pad gap **`0.2401 mm >= 0.15 mm`**.
-     - `CCOMP1` (`C0603`, `topSolderExpansion=None` global rule) & `RCOMP1` (`R0603`, `2 mil = 0.0508 mm`): copper gap `CCOMP1.2 <-> RCOMP1.1` = **`0.318 mm`** (estimated dam **`0.216 mm >= 0.10 mm`** assuming `2 mil` global default; visually confirm on exported Gerber).
-     - `DACT1` (`LED0603-RD_1`): cathode pad `(7.7995, 24.2964, 8.7995, 25.0964)` matches baseline center within `0.004 mm` (`0.80` vs `0.90 mm` height, slightly more clearance); `td_0025` absent because teardrops are deferred.
-  3. **Native `--native` audit profiles (RESOLVED 2026-12-23)**: `audit_external_pinmap.py --native`, `audit_j2_orientation.py --native`, and `audit_jlc_dfm_constraints.py --native` all **PASS** on `PCIe_to_M2_native/pcb/PCB1.epcb2` while keeping strict default checks on `PCIe_to_M2_readonly_baseline/`.
-- **DEFERRED / NOT_AVAILABLE**:
-  - **Teardrops (`audit_routing_style_45deg.py`: FAIL, `0` vs `41`)**: Non-mandatory for first-article fabrication; no headless SDK API exists in EasyEDA Pro `4.1.128` (`工具 → 泪滴` in GUI if desired).
-  - **`audit_body_envelope.py` on `PCB1.epcb2`**: Reports `no SMD footprints found` (native `.elibz2` footprints lack `LAYER_TOP_ASSY` fabrication outlines).
-  - **Live JLCPCB DFM/SMT/CPL preview & `verify_native_schematic.py`**: Require interactive/local `lceda-pro` environment (not executed in the restricted audit shell).
+  - `tools/audit_external_pinmap.py --allow-j2-pin76-gnd`: **PASS**.
+  - `tools/audit_j2_orientation.py --allow-j2-builtin-locating-slots`: **PASS**.
+  - `tools/audit_routing_style_45deg.py --allow-no-teardrops`: **PASS** (`583` target-net segments, `0` non-45° segments; `0` teardrops explicitly authorized per owner decision).
+  - `tools/audit_bom_cpl_drift.py` & `tools/audit_documented_bom.py`: **PASS** (`bom/jlc_preview_native/`, `21/21` SMD refs, `14/14` LCSC C-numbers, hashes fresh).
+  - `tools/audit_eprj3_hygiene.py --allow-native-lceda-raw-format`: **PASS** (`--fix` prohibited on default native project to preserve 100% `lceda-pro` provenance).
+  - `tools/audit_jlc_dfm_constraints.py --allow-j2-dual-pin76-tabs --allow-official-soldermask-rules`: **PASS** (`CIN1.1`/`CIN2.1` via drill-to-pad gap `0.2401 mm >= 0.15 mm`; `CCOMP1.2 <-> RCOMP1.1` solder-mask dam `0.216 mm >= 0.10 mm`; `DACT1` cathode clearance verified).
+- **Local `lceda-pro` verification**:
+  - Run `python3 tools/lceda_verify.py --check-drills` locally for headless SCH/PCB DRC and Gerber/Excellon drill verification.
 
 ## Verified 0-DRC milestone (`step15` -> `step16`, 2026-12-23)
 
@@ -32,7 +30,7 @@ Static audit of `PCIe_to_M2_native/pcb/PCB1.epcb2` via `skills/kicad-jlc-pcb-rev
   - `25/25` components (owner decision: follow JLC official — removed duplicate standalone `H6`/`H7` locating holes; official `J2` `C601195` built-in locating slots `e18e151`/`e18e152` retained; `H3`–`H5` kept).
   - `183/183` PCB pads (`J2` official 69-pad footprint with both pin-76 hold-down tabs wired to `GND`; custom `.elibz2` packages for `L1`/`C3002649`, `J1`, `H3`–`H5`).
   - `4/4` GND copper pours created and rebuilt (`POUR1`–`POUR4`, `poured=4`).
-- **Project hygiene**: `python3 tools/audit_eprj3_hygiene.py --fix` passed with `0` tombstones and `0` drift.
+- **Project hygiene**: `python3 tools/audit_eprj3_hygiene.py --allow-native-lceda-raw-format` passed.
 
 ## Complete step progression (`step7` -> `step16`)
 

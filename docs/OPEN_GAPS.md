@@ -16,7 +16,7 @@ Single active checklist distinguishing **First-Article Order Blockers** from **P
 
 ## 2. Pre-Order Layout Micro-Tweaks (Resolved `2026-12-14`, Archived in `archive/kicad-10-baseline`)
 
-Historical KiCad `10.0.6` baseline (`archive/kicad-10-baseline`) passed `ERC 0/0`, `DRC 0 err / 4 baseline H6/H7 warn`, `Parity 0/0`, `BOM 0/0`, and was migrated to EasyEDA Pro `.eprj3` (`PCIe_to_M2_readonly_baseline/PCIe_to_M2.eprj3`) with all 5 items preserved:
+Historical KiCad `10.0.6` baseline (`archive/kicad-10-baseline`) passed `ERC 0/0`, `DRC 0 err / 4 baseline H6/H7 warn`, `Parity 0/0`, `BOM 0/0`, and was migrated to EasyEDA Pro `.eprj3` (archived in `unsupport-legacy/PCIe_to_M2_readonly_baseline/PCIe_to_M2.eprj3`) with all 5 items preserved:
 
 1. **Top-edge MLCC flex-crack clearance (`C1–C4`) — RESOLVED**: Top board outline expanded `+0.25 mm` (`99.300 × 38.250 mm`, synced in `SPEC-PCIE-to-M.2.dxf`, `In1/In2` GND fill pulled back `0.50 mm` from top edge, Route A finished height remains `38.50 mm`); `C1–C4` rotated parallel to top edge (`Y=3.20 mm`, pad top `>= 2.725 mm` from board edge / `>= 2.975 mm` from Route A saw line) with relocated `Y=4.60 mm` GND vias.
 2. **`/REFCLK_P` & `/REFCLK_N` via spacing + return-path vias — RESOLVED**: T3 vias staggered to `(62.65, 30.35)` and `(63.20, 31.15)` (`0.971 mm` center-to-center / `0.671 mm` hole-to-hole `>= 0.500 mm`), maintaining `In1.Cu` reference-plane continuity, paired GND return vias added across all 3 layer transitions, and intra-pair copper skew re-matched (`<= 0.000010 mm`).
