@@ -14,6 +14,7 @@ on:
       - 'README.md'
       - 'ORDERING.md'
       - 'LICENSE'
+      - 'PCIe_to_M2_native/**'
       - 'PCIe_to_M2_readonly_baseline/**'
       - 'SPEC-PCIE-to-M.2.dxf'
       - 'tools/**'
@@ -28,6 +29,7 @@ on:
       - 'README.md'
       - 'ORDERING.md'
       - 'LICENSE'
+      - 'PCIe_to_M2_native/**'
       - 'PCIe_to_M2_readonly_baseline/**'
       - 'SPEC-PCIE-to-M.2.dxf'
       - 'tools/**'
@@ -71,6 +73,23 @@ jobs:
           python3 tools/audit_documented_bom.py
           python3 tools/audit_routing_style_45deg.py
           python3 tools/audit_eprj3_hygiene.py
+
+      - name: Run Native EasyEDA Pro (PCIe_to_M2_native) Audits
+        run: |
+          python3 tools/audit_native_official_lib.py
+          python3 tools/audit_gerber_drills.py --self-test
+          python3 tools/audit_body_envelope.py --board PCIe_to_M2_native/pcb/PCB1.epcb2
+          python3 tools/audit_j1_dummy_no_copper.py PCIe_to_M2_native/pcb/PCB1.epcb2
+          python3 tools/audit_high_speed_lengths.py PCIe_to_M2_native/pcb/PCB1.epcb2
+          python3 tools/audit_reference_continuity.py PCIe_to_M2_native/pcb/PCB1.epcb2
+          python3 tools/audit_external_pinmap.py --native PCIe_to_M2_native/pcb/PCB1.epcb2
+          python3 tools/audit_j2_orientation.py --native PCIe_to_M2_native/pcb/PCB1.epcb2
+          python3 tools/audit_jlc_dfm_constraints.py --native PCIe_to_M2_native/pcb/PCB1.epcb2
+
+      - name: Check lceda-pro provenance on PR diff
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 tools/audit_lceda_provenance.py --range origin/${{ github.base_ref }}..HEAD
 
       - name: Build & verify Route A top-edge panel (.eprj3)
         run: |
