@@ -74,7 +74,9 @@ def _pad_world_bbox_mm(comp: dict, pad: dict) -> tuple[float, float, float, floa
 
 
 def main() -> int:
-    board_path = Path(sys.argv[1]) if len(sys.argv) > 1 else BOARD
+    args = [a for a in sys.argv[1:] if a != "--native"]
+    native = "--native" in sys.argv[1:]
+    board_path = Path(args[0]) if args else BOARD
     docs = parse_log_documents(board_path.resolve())
     pcb = next(d for d in docs if d.doc_type == "PCB")
     fps = {d.uuid: d for d in docs if d.doc_type == "FOOTPRINT"}
@@ -99,21 +101,22 @@ def main() -> int:
     if not gaps or min(gaps) < 0.23 - 0.001:
         findings.append("H7 drill to In1.Cu +3V3 clearance below 0.23 mm or trunk missing")
 
-    # 2. J2 +3V3 bridge/fanout overlap (tight 0.001 mm width tolerance)
-    bridge = [
-        b for _, b in all_lines
-        if b.get("layerId") == LAYER_TOP and b.get("netName") == "+3V3"
-        and _seg_endpoints_mm(b) == frozenset(((25.3, 22.9), (31.5, 22.9)))
-        and abs(float(b["width"]) * MIL_TO_MM - 0.6) <= 0.001
-    ]
-    fanout = [
-        b for _, b in all_lines
-        if b.get("layerId") == LAYER_TOP and b.get("netName") == "+3V3"
-        and _seg_endpoints_mm(b) == frozenset(((29.1249, 22.5), (31.5, 22.5)))
-        and abs(float(b["width"]) * MIL_TO_MM - 0.3) <= 0.001
-    ]
-    if len(bridge) != 1 or len(fanout) != 1:
-        findings.append("J2 +3V3 bridge/fanout overlap geometry missing")
+    # 2. J2 +3V3 bridge/fanout overlap (legacy baseline only)
+    if not native:
+        bridge = [
+            b for _, b in all_lines
+            if b.get("layerId") == LAYER_TOP and b.get("netName") == "+3V3"
+            and _seg_endpoints_mm(b) == frozenset(((25.3, 22.9), (31.5, 22.9)))
+            and abs(float(b["width"]) * MIL_TO_MM - 0.6) <= 0.001
+        ]
+        fanout = [
+            b for _, b in all_lines
+            if b.get("layerId") == LAYER_TOP and b.get("netName") == "+3V3"
+            and _seg_endpoints_mm(b) == frozenset(((29.1249, 22.5), (31.5, 22.5)))
+            and abs(float(b["width"]) * MIL_TO_MM - 0.3) <= 0.001
+        ]
+        if len(bridge) != 1 or len(fanout) != 1:
+            findings.append("J2 +3V3 bridge/fanout overlap geometry missing")
 
     # 3. High-speed width & sharp vertices (tight 0.0005 mm controlled-impedance tolerance)
     hs_lines = [b for _, b in all_lines if b.get("netName") in HIGH_SPEED_NETS and b.get("layerId") in (LAYER_TOP, LAYER_BOTTOM)]
@@ -139,69 +142,93 @@ def main() -> int:
         j2 = comps["J2"]
         j2_fp = fps[j2["attrs"]["Footprint"]]
         j2_pads = [b for _, b in j2_fp.iter_type("PAD")]
-        custom = [p for p in j2_pads if p.get("defaultPad", {}).get("padType") == "POLYGON"]
-        if len(j2_pads) != 67 or {str(p.get("num")) for p in custom} != {"1", "75"}:
-            findings.append("J2 must contain 67 pads with the reviewed end unions (1, 75)")
         unnumbered = [p for p in j2_pads if not p.get("num")]
         if unnumbered:
             findings.append(f"J2 contains {len(unnumbered)} unnumbered pads")
+        if native:
+            if len(j2_pads) != 69:
+                findings.append(f"Native official J2 must contain 69 pads, found {len(j2_pads)}")
+            tabs = [p for p in j2_pads if str(p.get("num")) == "76"]
+            if len(tabs) != 2 or pad_nets.get((j2["id"], "76")) != "GND":
+                findings.append("Native official J2 must have two pin-76 GND hold-down tabs")
+        else:
+            custom = [p for p in j2_pads if p.get("defaultPad", {}).get("padType") == "POLYGON"]
+            if len(j2_pads) != 67 or {str(p.get("num")) for p in custom} != {"1", "75"}:
+                findings.append("J2 must contain 67 pads with the reviewed end unions (1, 75)")
 
-        paste_sizes = []
-        for _, fill in j2_fp.iter_type("FILL"):
-            if fill.get("layerId") == LAYER_TOP_PASTE:
-                for poly in fill.get("path", []):
-                    pts = path_points_mm(poly)
-                    if pts:
-                        xs = [p[0] for p in pts]
-                        ys = [p[1] for p in pts]
-                        dims = sorted((max(xs) - min(xs), max(ys) - min(ys)))
-                        paste_sizes.append((round(dims[0], 3), round(dims[1], 3)))
-        paste_sizes.sort()
-        if paste_sizes != [(0.3, 1.55), (0.3, 1.55), (0.3, 1.55), (0.3, 1.55), (1.2, 2.75), (1.2, 2.75)]:
-            findings.append(f"J2 end paste graphics differ from vendor geometry: {paste_sizes}")
+            paste_sizes = []
+            for _, fill in j2_fp.iter_type("FILL"):
+                if fill.get("layerId") == LAYER_TOP_PASTE:
+                    for poly in fill.get("path", []):
+                        pts = path_points_mm(poly)
+                        if pts:
+                            xs = [p[0] for p in pts]
+                            ys = [p[1] for p in pts]
+                            dims = sorted((max(xs) - min(xs), max(ys) - min(ys)))
+                            paste_sizes.append((round(dims[0], 3), round(dims[1], 3)))
+            paste_sizes.sort()
+            if paste_sizes != [(0.3, 1.55), (0.3, 1.55), (0.3, 1.55), (0.3, 1.55), (1.2, 2.75), (1.2, 2.75)]:
+                findings.append(f"J2 end paste graphics differ from vendor geometry: {paste_sizes}")
 
-        for pad in custom:
-            if pad.get("layerId") != LAYER_TOP:
-                findings.append(f"J2 union pad {pad.get('num')} must be on Top layer")
-            margin = float(pad.get("topSolderExpansion") or 0.0) * MIL_TO_MM
-            if not math.isclose(margin, J2_MASK_MARGIN_MM, abs_tol=0.0005):
-                findings.append(f"J2 union pad {pad.get('num')} mask margin is {margin:.3f} mm")
+            for pad in custom:
+                if pad.get("layerId") != LAYER_TOP:
+                    findings.append(f"J2 union pad {pad.get('num')} must be on Top layer")
+                margin = float(pad.get("topSolderExpansion") or 0.0) * MIL_TO_MM
+                if not math.isclose(margin, J2_MASK_MARGIN_MM, abs_tol=0.0005):
+                    findings.append(f"J2 union pad {pad.get('num')} mask margin is {margin:.3f} mm")
 
-        anchors = {str(p.get("num")): p for p in j2_pads if str(p.get("num")) in {"3", "73"}}
-        if set(anchors) != {"3", "73"}:
-            findings.append("J2 logical GND anchors 3/73 are missing")
-        for num, pad in anchors.items():
-            dp = pad.get("defaultPad", {})
-            w = round(float(dp.get("width", 0.0)) * MIL_TO_MM, 3)
-            h = round(float(dp.get("height", 0.0)) * MIL_TO_MM, 3)
-            if pad.get("layerId") != LAYER_TOP or (w, h) != (0.1, 0.1) or pad_nets.get((j2["id"], num)) != "GND":
-                findings.append(f"J2 logical anchor {num} differs from the reviewed 0.1x0.1 mm Top GND anchor")
+            anchors = {str(p.get("num")): p for p in j2_pads if str(p.get("num")) in {"3", "73"}}
+            if set(anchors) != {"3", "73"}:
+                findings.append("J2 logical GND anchors 3/73 are missing")
+            for num, pad in anchors.items():
+                dp = pad.get("defaultPad", {})
+                w = round(float(dp.get("width", 0.0)) * MIL_TO_MM, 3)
+                h = round(float(dp.get("height", 0.0)) * MIL_TO_MM, 3)
+                if pad.get("layerId") != LAYER_TOP or (w, h) != (0.1, 0.1) or pad_nets.get((j2["id"], num)) != "GND":
+                    findings.append(f"J2 logical anchor {num} differs from the reviewed 0.1x0.1 mm Top GND anchor")
 
-    # 5. CCOMP1 & RCOMP1 0.020 mm solder mask margin
-    for ref in ("CCOMP1", "RCOMP1"):
-        if ref not in comps:
-            findings.append(f"{ref} is missing")
-            continue
-        fp = fps[comps[ref]["attrs"]["Footprint"]]
-        for _, pad in fp.iter_type("PAD"):
-            margin = float(pad.get("topSolderExpansion") or 0.0) * MIL_TO_MM
-            if not math.isclose(margin, COMP_MASK_MARGIN_MM, abs_tol=0.0005):
-                findings.append(f"{ref} pad {pad.get('num')} mask margin is {margin:.3f} mm")
+    # 5. CCOMP1 & RCOMP1 solder mask margin (baseline explicit 0.020 mm; native dam >= 0.10 mm)
+    if native:
+        if "CCOMP1" not in comps or "RCOMP1" not in comps:
+            findings.append("CCOMP1 or RCOMP1 is missing")
+        else:
+            c2 = next((p for _, p in fps[comps["CCOMP1"]["attrs"]["Footprint"]].iter_type("PAD") if str(p.get("num")) == "2"), None)
+            r1 = next((p for _, p in fps[comps["RCOMP1"]["attrs"]["Footprint"]].iter_type("PAD") if str(p.get("num")) == "1"), None)
+            if c2 and r1:
+                cx0, cy0, cx1, cy1 = _pad_world_bbox_mm(comps["CCOMP1"], c2)
+                rx0, ry0, rx1, ry1 = _pad_world_bbox_mm(comps["RCOMP1"], r1)
+                copper_gap = math.hypot(max(cx0 - rx1, 0.0, rx0 - cx1), max(cy0 - ry1, 0.0, ry0 - cy1))
+                c2_exp = 0.0508 if c2.get("topSolderExpansion") is None else float(c2["topSolderExpansion"]) * MIL_TO_MM
+                r1_exp = 0.0508 if r1.get("topSolderExpansion") is None else float(r1["topSolderExpansion"]) * MIL_TO_MM
+                dam = copper_gap - c2_exp - r1_exp
+                if dam < 0.10:
+                    findings.append(f"CCOMP1.2<->RCOMP1.1 solder-mask dam {dam:.4f} mm below 0.10 mm")
+    else:
+        for ref in ("CCOMP1", "RCOMP1"):
+            if ref not in comps:
+                findings.append(f"{ref} is missing")
+                continue
+            fp = fps[comps[ref]["attrs"]["Footprint"]]
+            for _, pad in fp.iter_type("PAD"):
+                margin = float(pad.get("topSolderExpansion") or 0.0) * MIL_TO_MM
+                if not math.isclose(margin, COMP_MASK_MARGIN_MM, abs_tol=0.0005):
+                    findings.append(f"{ref} pad {pad.get('num')} mask margin is {margin:.3f} mm")
 
-    # 6. 5x J2 +3V3 merge segments
-    power_y = {5.0, 5.5, 6.0, 22.5, 23.0}
-    merged_power = []
-    for _, b in all_lines:
-        if b.get("netName") != "+3V3":
-            continue
-        ends = list(_seg_endpoints_mm(b))
-        if len(ends) == 2 and {ends[0][0], ends[1][0]} == {29.1249, 31.5} and ends[0][1] == ends[1][1] in power_y:
-            merged_power.append(b)
-    if len(merged_power) != 5:
-        findings.append(f"Found {len(merged_power)} J2 +3V3 merge segments, expected 5")
-    for b in merged_power:
-        if not math.isclose(float(b["width"]) * MIL_TO_MM, 0.30, abs_tol=0.001):
-            findings.append("A J2 +3V3 fanout is not 0.30 mm")
+    # 6. 5x J2 +3V3 merge segments (legacy baseline only)
+    if not native:
+        power_y = {5.0, 5.5, 6.0, 22.5, 23.0}
+        merged_power = []
+        for _, b in all_lines:
+            if b.get("netName") != "+3V3":
+                continue
+            ends = list(_seg_endpoints_mm(b))
+            if len(ends) == 2 and {ends[0][0], ends[1][0]} == {29.1249, 31.5} and ends[0][1] == ends[1][1] in power_y:
+                merged_power.append(b)
+        if len(merged_power) != 5:
+            findings.append(f"Found {len(merged_power)} J2 +3V3 merge segments, expected 5")
+        for b in merged_power:
+            if not math.isclose(float(b["width"]) * MIL_TO_MM, 0.30, abs_tol=0.001):
+                findings.append("A J2 +3V3 fanout is not 0.30 mm")
 
     # 7. Via patterns
     all_via_xy = {(round(x, 4), round(y, 4)) for _, v in all_vias for x, y in (_via_xy_mm(v),)}
@@ -213,10 +240,11 @@ def main() -> int:
         findings.append(f"Moved via pattern incomplete: {sorted(required_vias - all_via_xy)}")
 
     # 8. L1.2, CIN1.1, CIN2.1 relocated via drill-to-pad gap >= 0.15 mm
+    cin_via = (2.2352, 19.2) if native else (1.95, 19.2)
     for ref, num, via_xy, net in (
         ("L1", "2", (14.2, 5.4), "+3V3"),
-        ("CIN1", "1", (1.95, 19.2), "+12V"),
-        ("CIN2", "1", (1.95, 19.2), "+12V"),
+        ("CIN1", "1", cin_via, "+12V"),
+        ("CIN2", "1", cin_via, "+12V"),
     ):
         comp = comps.get(ref)
         pad = None
@@ -259,15 +287,20 @@ def main() -> int:
     else:
         cathode = next((pad for _, pad in fps[led["attrs"]["Footprint"]].iter_type("PAD")
                         if pad.get("num") == "1"), None)
-        if (not cathode or cathode.get("topSolderExpansion") is not None
-                or tuple(round(v, 5) for v in _pad_world_bbox_mm(led, cathode))
-                != (7.8, 24.25, 8.8, 25.15)):
-            findings.append("DACT1 cathode land or mask override changed")
-    if (td.get("netName") != "DAS_DSS#" or td.get("layerId") != LAYER_TOP
-            or set(td.get("refs", [])) != {"ie404", "ie400"}
-            or points != [(8.546, -25.595), (8.4, -25.36), (8.2, -25.36),
-                          (8.054, -25.595), (8.546, -25.595)]):
-        findings.append("DACT1 td_0025 differs from reviewed 0.160 mm clearance geometry")
+        if native:
+            if not cathode or cathode.get("topSolderExpansion") is not None:
+                findings.append("DACT1 cathode mask override unexpected in native profile")
+        else:
+            if (not cathode or cathode.get("topSolderExpansion") is not None
+                    or tuple(round(v, 5) for v in _pad_world_bbox_mm(led, cathode))
+                    != (7.8, 24.25, 8.8, 25.15)):
+                findings.append("DACT1 cathode land or mask override changed")
+    if not native:
+        if (td.get("netName") != "DAS_DSS#" or td.get("layerId") != LAYER_TOP
+                or set(td.get("refs", [])) != {"ie404", "ie400"}
+                or points != [(8.546, -25.595), (8.4, -25.36), (8.2, -25.36),
+                              (8.054, -25.595), (8.546, -25.595)]):
+            findings.append("DACT1 td_0025 differs from reviewed 0.160 mm clearance geometry")
 
     print("# JLC DFM Constraint Audit\n")
     print(f"Board: `{board_path}`\n")

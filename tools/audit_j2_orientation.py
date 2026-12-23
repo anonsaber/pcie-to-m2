@@ -12,6 +12,7 @@ from eprj3_parser import LAYER_TOP, MIL_TO_MM, parse_log_documents, pcb_componen
 
 BOARD = Path("PCIe_to_M2_readonly_baseline/pcb/PCIe_to_M2.epcb2")
 J2_ORIGIN_FP = "Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195"
+J2_NATIVE_FP = "CONN-SMD_91302-32-067RDM"
 LOCATING_HOLES = {
     "H6": ("Custom:J2_Locating_Hole_1p10mm", (26.85, 24.0), 1.10),
     "H7": ("Custom:J2_Locating_Hole_1p60mm", (26.85, 4.0), 1.60),
@@ -19,7 +20,9 @@ LOCATING_HOLES = {
 
 
 def main() -> int:
-    board_path = Path(sys.argv[1]) if len(sys.argv) > 1 else BOARD
+    args = [a for a in sys.argv[1:] if a != "--native"]
+    native = "--native" in sys.argv[1:]
+    board_path = Path(args[0]) if args else BOARD
     docs = parse_log_documents(board_path.resolve())
     pcb = next(d for d in docs if d.doc_type == "PCB")
     fps = {d.uuid: d for d in docs if d.doc_type == "FOOTPRINT"}
@@ -32,8 +35,9 @@ def main() -> int:
     j2, h3 = comps["J2"], comps["H3"]
     j2_fp = fps[j2["attrs"]["Footprint"]]
     j2_fp_title = j2_fp.records.get(("META", "META"), (0, {}))[1].get("title", "")
-    if j2_fp_title != J2_ORIGIN_FP:
-        findings.append(f"J2 footprint is {j2_fp_title}")
+    expected_fp = J2_NATIVE_FP if native else J2_ORIGIN_FP
+    if j2_fp_title != expected_fp:
+        findings.append(f"J2 footprint is {j2_fp_title} (expected {expected_fp})")
     if j2["comp"].get("layerId") != LAYER_TOP:
         findings.append("J2 is not on Top layer")
     j2_rot = float(j2["comp"].get("angle") or 0.0)
@@ -45,27 +49,32 @@ def main() -> int:
     if unnumbered:
         findings.append(f"J2 contains {len(unnumbered)} unnumbered pads")
 
-    for ref, (exp_fp, exp_pos, exp_drill) in LOCATING_HOLES.items():
-        if ref not in comps:
-            findings.append(f"{ref} locating hole is missing")
-            continue
-        hole = comps[ref]
-        h_fp = fps[hole["attrs"]["Footprint"]]
-        h_fp_title = h_fp.records.get(("META", "META"), (0, {}))[1].get("title", "")
-        if h_fp_title != exp_fp:
-            findings.append(f"{ref} footprint is {h_fp_title}")
-        hx = hole["comp"]["x"] * MIL_TO_MM
-        hy = -hole["comp"]["y"] * MIL_TO_MM
-        if not (math.isclose(hx, exp_pos[0], abs_tol=0.01) and math.isclose(hy, exp_pos[1], abs_tol=0.01)):
-            findings.append(f"{ref} position changed: ({hx:.3f}, {hy:.3f}) mm")
-        hpads = [b for _, b in h_fp.iter_type("PAD")]
-        if len(hpads) != 1:
-            findings.append(f"{ref} must contain exactly one NPTH pad")
-            continue
-        p = hpads[0]
-        drill = p.get("hole", {}).get("width", 0.0) * MIL_TO_MM
-        if p.get("plated", True) or not math.isclose(drill, exp_drill, abs_tol=0.01):
-            findings.append(f"{ref} is not expected {exp_drill:.2f} mm NPTH (plated={p.get('plated')}, drill={drill:.3f})")
+    if native:
+        for ref in LOCATING_HOLES:
+            if ref in comps:
+                findings.append(f"{ref} standalone locating hole must be absent in native official J2 profile")
+    else:
+        for ref, (exp_fp, exp_pos, exp_drill) in LOCATING_HOLES.items():
+            if ref not in comps:
+                findings.append(f"{ref} locating hole is missing")
+                continue
+            hole = comps[ref]
+            h_fp = fps[hole["attrs"]["Footprint"]]
+            h_fp_title = h_fp.records.get(("META", "META"), (0, {}))[1].get("title", "")
+            if h_fp_title != exp_fp:
+                findings.append(f"{ref} footprint is {h_fp_title}")
+            hx = hole["comp"]["x"] * MIL_TO_MM
+            hy = -hole["comp"]["y"] * MIL_TO_MM
+            if not (math.isclose(hx, exp_pos[0], abs_tol=0.01) and math.isclose(hy, exp_pos[1], abs_tol=0.01)):
+                findings.append(f"{ref} position changed: ({hx:.3f}, {hy:.3f}) mm")
+            hpads = [b for _, b in h_fp.iter_type("PAD")]
+            if len(hpads) != 1:
+                findings.append(f"{ref} must contain exactly one NPTH pad")
+                continue
+            p = hpads[0]
+            drill = p.get("hole", {}).get("width", 0.0) * MIL_TO_MM
+            if p.get("plated", True) or not math.isclose(drill, exp_drill, abs_tol=0.01):
+                findings.append(f"{ref} is not expected {exp_drill:.2f} mm NPTH (plated={p.get('plated')}, drill={drill:.3f})")
 
     # Check pin 1 vs pin 75 orientation (J2 rotated +90 deg CCW: local (x, y) -> KiCad (x_0 + y, y_0 - x))
     pad_map = {str(p.get("num")): p for p in j2_pads if p.get("num")}
@@ -95,7 +104,7 @@ def main() -> int:
             print(f"- {f}")
         return 1
     print(
-        f"Result: **PASS**. J2 (rot={j2_rot:.1f} deg), locating holes H6/H7, "
+        f"Result: **PASS**. J2 (rot={j2_rot:.1f} deg), {'official J2 built-in locating slots (H6/H7 absent)' if native else 'locating holes H6/H7'}, "
         f"and J2->H3 2260 axis ({axis[0]:.2f}, {axis[1]:.2f} mm) verified."
     )
     return 0

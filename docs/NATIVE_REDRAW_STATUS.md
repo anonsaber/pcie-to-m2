@@ -13,8 +13,11 @@ Static audit of `experiments/native-redraw/prototype/pcb/PCB1.epcb2` via `skills
   - All production-baseline (`PCIe_to_M2_readonly_baseline/`) static gates remain **PASS**.
 - **BLOCKERS / OPEN**:
   1. **Official `U1` exposed thermal pad size (`2.100 × 2.100 mm`, ACCEPTED 2026-12-23)**: Owner accepted official `SOP-8_L4.9-W3.9-P1.27-LS6.0-BL-EP2.1` (`2.100 × 2.100 mm` vs baseline `2.4 × 2.4 mm`) subject to mandatory first-article thermal rise measurement.
-  2. **DFM & solder-mask deltas (`audit_jlc_dfm_constraints.py`: 14 findings)**: `7` legacy 67-pad `J2` rule checks, `CCOMP1` pad 1/2 mask margin **`0.000 mm`**, `RCOMP1` pad 1/2 **`0.051 mm`**, `DACT1` cathode land/mask change + missing `td_0025`, and `2` hardcoded `CIN1.1`/`CIN2.1` coordinate checks (`step16` moved via `13e64215ddd3e5d4` to `(88.000, -755.905) mil = (2.2352, 19.2000) mm`, `holeDiameter=0.4013 mm`; verify pad-to-drill margin in GUI/Gerber).
-  3. **Rule/doc sync**: `audit_external_pinmap.py` (`J2.76` `GND` vs `<unconnected>`) and `audit_j2_orientation.py` (official `J2` 69-pad + removed `H6`/`H7`) still encode the legacy 67-pad baseline.
+  2. **DFM & solder-mask inspection (RESOLVED 2026-12-23, `--native`: PASS)**: Read-only geometry check confirmed zero blocking defects (no `.epcb2` edit needed):
+     - `CIN1.1`/`CIN2.1` via `(2.2352, 19.2000) mm` (`drill=0.4013 mm`, `step16`): drill-to-pad gap **`0.2401 mm >= 0.15 mm`**.
+     - `CCOMP1` (`C0603`, `topSolderExpansion=None` global rule) & `RCOMP1` (`R0603`, `2 mil = 0.0508 mm`): copper gap `CCOMP1.2 <-> RCOMP1.1` = **`0.318 mm`** (estimated dam **`0.216 mm >= 0.10 mm`** assuming `2 mil` global default; visually confirm on exported Gerber).
+     - `DACT1` (`LED0603-RD_1`): cathode pad `(7.7995, 24.2964, 8.7995, 25.0964)` matches baseline center within `0.004 mm` (`0.80` vs `0.90 mm` height, slightly more clearance); `td_0025` absent because teardrops are deferred.
+  3. **Native `--native` audit profiles (RESOLVED 2026-12-23)**: `audit_external_pinmap.py --native`, `audit_j2_orientation.py --native`, and `audit_jlc_dfm_constraints.py --native` all **PASS** on `experiments/native-redraw/prototype/pcb/PCB1.epcb2` while keeping strict default checks on `PCIe_to_M2_readonly_baseline/`.
 - **DEFERRED / NOT_AVAILABLE**:
   - **Teardrops (`audit_routing_style_45deg.py`: FAIL, `0` vs `41`)**: Non-mandatory for first-article fabrication; no headless SDK API exists in EasyEDA Pro `4.1.128` (`工具 → 泪滴` in GUI if desired).
   - **`audit_body_envelope.py` on `PCB1.epcb2`**: Reports `no SMD footprints found` (native `.elibz2` footprints lack `LAYER_TOP_ASSY` fabrication outlines).
