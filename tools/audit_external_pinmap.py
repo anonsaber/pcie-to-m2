@@ -76,7 +76,9 @@ def check_nets(reference: str, comp_id: str, pad_nets: dict[tuple[str, str], str
 
 
 def main() -> int:
-    board_path = Path(sys.argv[1]) if len(sys.argv) > 1 else BOARD
+    args = [a for a in sys.argv[1:] if a != "--native"]
+    native = "--native" in sys.argv[1:]
+    board_path = Path(args[0]) if args else BOARD
     docs = parse_log_documents(board_path.resolve())
     pcb = next(d for d in docs if d.doc_type == "PCB")
     fps = {d.uuid: d for d in docs if d.doc_type == "FOOTPRINT"}
@@ -94,8 +96,12 @@ def main() -> int:
     j1_pads = {str(b.get("num", "")): b for _, b in j1_fp.iter_type("PAD") if b.get("num")}
     j2_pads = {str(b.get("num", "")): b for _, b in j2_fp.iter_type("PAD") if b.get("num")}
 
+    expected_j2 = dict(J2_NETS)
+    if native:
+        expected_j2["76"] = "GND"
+
     check_nets("J1", j1["id"], pad_nets, set(j1_pads), J1_NETS, findings)
-    check_nets("J2", j2["id"], pad_nets, set(j2_pads), J2_NETS, findings)
+    check_nets("J2", j2["id"], pad_nets, set(j2_pads), expected_j2, findings)
 
     j1_rot = float(j1["comp"].get("angle") or 0.0)
     if not math.isclose(j1_rot, 0.0, abs_tol=0.001):
