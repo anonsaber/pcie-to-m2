@@ -54,13 +54,19 @@ def net_metrics(pcb_doc, net_name: str) -> tuple[float, int]:
     return copper_length, via_count
 
 
+NATIVE_PCB = Path("PCIe_to_M2_native/pcb/PCB1.epcb2")
+LEGACY_PCB = Path("unsupport-legacy/PCIe_to_M2_readonly_baseline/pcb/PCIe_to_M2.epcb2")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("pcb", nargs="?", type=Path, default=Path("PCIe_to_M2_readonly_baseline/pcb/PCIe_to_M2.epcb2"))
+    parser.add_argument("pcb", nargs="?", type=Path, default=None, help="Path to .epcb2 (default: native PCB1.epcb2)")
+    parser.add_argument("--legacy", action="store_true", help="Audit unmaintained legacy baseline (unsupport-legacy/)")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
 
-    pcb_doc = get_main_doc(args.pcb.resolve(), "PCB")
+    pcb_path = args.pcb if args.pcb is not None else (LEGACY_PCB if args.legacy else NATIVE_PCB)
+    pcb_doc = get_main_doc(pcb_path.resolve(), "PCB")
     rows = []
     for pair in PAIRS:
         p_length, p_vias = net_metrics(pcb_doc, f"{pair}_P")
@@ -70,7 +76,7 @@ def main() -> int:
     lines = [
         "# Formal High-Speed Length Audit",
         "",
-        f"Board: `{args.pcb.name}`",
+        f"Board: `{pcb_path.name}`",
         "",
         "Copper length excludes vertical distance through vias; via count is reported separately.",
         "",

@@ -6,10 +6,10 @@ Authoritative language: **English** for all repo docs/comments (except frozen `a
 For non-obvious architectural, hardware, DFM, or workflow trade-offs—or ambiguous requests—restate the plan concisely in **Chinese** and wait for confirmation before editing.
 
 ## 2. Hard Guardrails
-- **100% `lceda-pro` CLI/GUI only**: All edits, pour rebuilds, DRC, and exports on `.eprj3`/`.esch2`/`.epcb2` MUST use `lceda-pro` CLI/GUI; never edit raw design files directly (Python audits are read-only; exception: `audit_eprj3_hygiene.py --fix` EOF `\n`).
+- **100% `lceda-pro` CLI/GUI only**: All edits, pour rebuilds, DRC, and exports on `.eprj3`/`.esch2`/`.epcb2` MUST use `lceda-pro` CLI/GUI; never edit raw design files directly (Python audits are read-only).
 - **Never fake green**: Never relax thresholds, extend timeouts, add blind retries, or suppress checks. Report missing prerequisites as `NOT_AVAILABLE`/`SKIPPED`.
 - **Explicit audit exception flags**: Every non-standard design choice or waiver in `tools/audit_*.py` MUST require an explicit `--allow-*` CLI flag (never implicitly accepted by default), echo active flags on PASS, and appear visibly in CI.
-- **Order SSoT**: `PCIe_to_M2_native/` is the sole native order candidate (after closing blockers); `PCIe_to_M2_readonly_baseline/` is read-only ref only.
+- **Order SSoT**: `PCIe_to_M2_native/` is the sole active SSoT and default target of all `tools/*.py` scripts; `unsupport-legacy/` is unmaintained archive only.
 - **Headless session & persistence barriers**: Always close `lceda-pro open --headless true` via `session close --session <id> --destroy` (`try/finally`/`trap`). Wait for `DMT_Project.waitForReady` + `SCH_Document.waitForAllDocsConsistent` before netlist/DRC.
 - **No blind zone-crossing edits**: Never move vias/footprints across pre-filled `In1.Cu`/`In2.Cu` zones without `pcb_PrimitivePour.rebuildAllCopperRegions`; panel mode must NOT refill zones.
 - **No real orders/payments or unapproved BOM swaps**: Never submit/pay JLCPCB orders without approval. Stockouts never trigger swaps; removed `CP` is banned.
@@ -33,7 +33,7 @@ Load only the file matching your current task:
 | External standards & datasheet matrix | `docs/REFERENCE_MATRIX.md` |
 
 ## 4. Mandatory Verification Commands
-- **Always (zero-EDA CI & local)**:
+- **Always (zero-EDA CI & local; native `PCIe_to_M2_native/` is default)**:
   - `python3 tools/check_docs_and_invariants.py`
   - `python3 tools/audit_announce_invariants.py`
   - `python3 tools/audit_announce_modification.py`
@@ -41,8 +41,7 @@ Load only the file matching your current task:
   - `python3 tools/verify_2280_adapter_sync.py`
   - `python3 tools/audit_body_envelope.py`
   - `python3 tools/audit_j1_dummy_no_copper.py --allow-x8-dummy-x4-elec`
-  - `python3 tools/audit_eprj3_hygiene.py` (`--fix` after `lceda-pro` saves)
-  - `python3 tools/generate_panel.py`
+  - `python3 tools/audit_eprj3_hygiene.py --allow-native-lceda-raw-format`
 - **Local `lceda-pro` headless + JLCPCB browser**:
-  - `python3 tools/lceda_verify.py` (SCH/PCB DRC; `--native --check-drills` for native + drill audit)
+  - `python3 tools/lceda_verify.py --check-drills` (native SCH/PCB DRC + drill audit)
   - JLCPCB online DFM/SMT preview via browser before order submission.

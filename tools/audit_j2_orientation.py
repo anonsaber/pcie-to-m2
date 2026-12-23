@@ -11,7 +11,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from eprj3_parser import LAYER_TOP, MIL_TO_MM, parse_log_documents, pcb_components
 
-BOARD = Path("PCIe_to_M2_readonly_baseline/pcb/PCIe_to_M2.epcb2")
+BOARD = Path("PCIe_to_M2_native/pcb/PCB1.epcb2")
+LEGACY_BOARD = Path("unsupport-legacy/PCIe_to_M2_readonly_baseline/pcb/PCIe_to_M2.epcb2")
 J2_ORIGIN_FP = "Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195"
 J2_NATIVE_FP = "CONN-SMD_91302-32-067RDM"
 LOCATING_HOLES = {
@@ -22,7 +23,8 @@ LOCATING_HOLES = {
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("board", nargs="?", type=Path, default=BOARD, help="Path to .epcb2 board file")
+    ap.add_argument("board", nargs="?", type=Path, default=None, help="Path to .epcb2 board file (default: native PCB1.epcb2)")
+    ap.add_argument("--legacy", action="store_true", help="Audit unmaintained legacy baseline (unsupport-legacy/)")
     ap.add_argument(
         "--allow-j2-builtin-locating-slots",
         action="store_true",
@@ -30,7 +32,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parsed = ap.parse_args(argv)
     builtin_slots = parsed.allow_j2_builtin_locating_slots
-    board_path = parsed.board
+    board_path = parsed.board if parsed.board is not None else (LEGACY_BOARD if parsed.legacy else BOARD)
     docs = parse_log_documents(board_path.resolve())
     pcb = next(d for d in docs if d.doc_type == "PCB")
     fps = {d.uuid: d for d in docs if d.doc_type == "FOOTPRINT"}

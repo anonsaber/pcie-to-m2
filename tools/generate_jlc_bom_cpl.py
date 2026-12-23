@@ -14,13 +14,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from eprj3_parser import LAYER_TOP, MIL_TO_MM, get_main_doc, pcb_components
 
 ROOT = Path(__file__).resolve().parents[1]
-PCB = ROOT / "PCIe_to_M2_readonly_baseline" / "pcb" / "PCIe_to_M2.epcb2"
-SCH = ROOT / "PCIe_to_M2_readonly_baseline" / "sch" / "PCIe_to_M2" / "PCIe_to_M2.esch2"
-OUT = ROOT / "bom" / "jlc_preview_current"
-
 NATIVE_PCB = ROOT / "PCIe_to_M2_native" / "pcb" / "PCB1.epcb2"
 NATIVE_SCH = ROOT / "PCIe_to_M2_native" / "sch" / "Schematic1" / "P1.esch2"
 NATIVE_OUT = ROOT / "bom" / "jlc_preview_native"
+
+LEGACY_PCB = ROOT / "unsupport-legacy" / "PCIe_to_M2_readonly_baseline" / "pcb" / "PCIe_to_M2.epcb2"
+LEGACY_SCH = ROOT / "unsupport-legacy" / "PCIe_to_M2_readonly_baseline" / "sch" / "PCIe_to_M2" / "PCIe_to_M2.esch2"
+LEGACY_OUT = ROOT / "unsupport-legacy" / "bom" / "jlc_preview_current"
 
 PARTS = [
     ("M.2 M-Key socket 4.2mm 67P right-angle", "J2", "Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195", "C601195", "UMAX", "91302-42-067RDM"),
@@ -115,13 +115,14 @@ def extract_top_smd_rows(pcb_path: Path) -> list[list[str]]:
     return rows
 
 
-def main(native: bool = False) -> None:
-    pcb_path = NATIVE_PCB if native else PCB
-    sch_path = NATIVE_SCH if native else SCH
-    out_dir = NATIVE_OUT if native else OUT
-    prefix = "PCIe_to_M2_native" if native else "PCIe_to_M2_current"
-    expected_placement = EXPECTED_PLACEMENT_NATIVE if native else EXPECTED_PLACEMENT
-    rot_overrides = JLC_CPL_ROTATION_OVERRIDES_NATIVE if native else JLC_CPL_ROTATION_OVERRIDES
+def main(legacy: bool = False) -> None:
+    native = not legacy
+    pcb_path = LEGACY_PCB if legacy else NATIVE_PCB
+    sch_path = LEGACY_SCH if legacy else NATIVE_SCH
+    out_dir = LEGACY_OUT if legacy else NATIVE_OUT
+    prefix = "PCIe_to_M2_current" if legacy else "PCIe_to_M2_native"
+    expected_placement = EXPECTED_PLACEMENT if legacy else EXPECTED_PLACEMENT_NATIVE
+    rot_overrides = JLC_CPL_ROTATION_OVERRIDES if legacy else JLC_CPL_ROTATION_OVERRIDES_NATIVE
 
     out_dir.mkdir(parents=True, exist_ok=True)
     raw_rows = extract_top_smd_rows(pcb_path)
@@ -164,12 +165,12 @@ def main(native: bool = False) -> None:
         },
     }
     check_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-    label = "native" if native else "baseline"
+    label = "legacy" if legacy else "native"
     print(f"Generated JLCPCB BOM/CPL preview ({label}): {len(PARTS)} refs, {summary['unique_lcsc_parts']} C-numbers")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--native", action="store_true", help="Generate BOM/CPL snapshot from PCIe_to_M2_native/")
+    parser.add_argument("--legacy", action="store_true", help="Generate BOM/CPL snapshot from unmaintained unsupport-legacy/")
     parsed = parser.parse_args()
-    main(native=parsed.native)
+    main(legacy=parsed.legacy)

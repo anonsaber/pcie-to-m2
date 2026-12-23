@@ -18,7 +18,8 @@ from eprj3_parser import (
     pcb_pad_nets,
 )
 
-BOARD = Path("PCIe_to_M2_readonly_baseline/pcb/PCIe_to_M2.epcb2")
+BOARD = Path("PCIe_to_M2_native/pcb/PCB1.epcb2")
+LEGACY_BOARD = Path("unsupport-legacy/PCIe_to_M2_readonly_baseline/pcb/PCIe_to_M2.epcb2")
 DESIGN = Path("docs/design/DESIGN.md")
 
 J1_NETS = {
@@ -78,14 +79,15 @@ def check_nets(reference: str, comp_id: str, pad_nets: dict[tuple[str, str], str
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("board", nargs="?", type=Path, default=BOARD, help="Path to .epcb2 board file")
+    ap.add_argument("board", nargs="?", type=Path, default=None, help="Path to .epcb2 board file (default: native PCB1.epcb2)")
+    ap.add_argument("--legacy", action="store_true", help="Audit unmaintained legacy baseline (unsupport-legacy/)")
     ap.add_argument(
         "--allow-j2-pin76-gnd",
         action="store_true",
         help="Explicitly authorize official J2 footprint dual pin-76 GND hold-down tabs",
     )
     args = ap.parse_args(argv)
-    board_path = args.board
+    board_path = args.board if args.board is not None else (LEGACY_BOARD if args.legacy else BOARD)
     docs = parse_log_documents(board_path.resolve())
     pcb = next(d for d in docs if d.doc_type == "PCB")
     fps = {d.uuid: d for d in docs if d.doc_type == "FOOTPRINT"}

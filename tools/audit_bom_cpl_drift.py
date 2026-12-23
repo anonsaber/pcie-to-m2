@@ -14,26 +14,26 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from generate_jlc_bom_cpl import (
     JLC_CPL_ROTATION_OVERRIDES,
     JLC_CPL_ROTATION_OVERRIDES_NATIVE,
+    LEGACY_OUT,
+    LEGACY_PCB,
+    LEGACY_SCH,
     NATIVE_OUT,
     NATIVE_PCB,
     NATIVE_SCH,
-    OUT,
-    PCB,
-    SCH,
     extract_top_smd_rows,
 )
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--native", action="store_true", help="Audit bom/jlc_preview_native/ against PCIe_to_M2_native/")
+    ap.add_argument("--legacy", action="store_true", help="Audit unmaintained unsupport-legacy/ BOM/CPL snapshot")
     args = ap.parse_args(argv)
 
-    pcb_path = NATIVE_PCB if args.native else PCB
-    sch_path = NATIVE_SCH if args.native else SCH
-    out_dir = NATIVE_OUT if args.native else OUT
-    prefix = "PCIe_to_M2_native" if args.native else "PCIe_to_M2_current"
-    rot_overrides = JLC_CPL_ROTATION_OVERRIDES_NATIVE if args.native else JLC_CPL_ROTATION_OVERRIDES
+    pcb_path = LEGACY_PCB if args.legacy else NATIVE_PCB
+    sch_path = LEGACY_SCH if args.legacy else NATIVE_SCH
+    out_dir = LEGACY_OUT if args.legacy else NATIVE_OUT
+    prefix = "PCIe_to_M2_current" if args.legacy else "PCIe_to_M2_native"
+    rot_overrides = JLC_CPL_ROTATION_OVERRIDES if args.legacy else JLC_CPL_ROTATION_OVERRIDES_NATIVE
 
     saved_cpl = out_dir / f"{prefix}_jlc_cpl_preview.csv"
     snapshot_json = out_dir / f"{prefix}_local_bom_cpl_check.json"
@@ -83,7 +83,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"- {f}")
         return 1
 
-    label = "native" if args.native else "baseline"
+    label = "legacy" if args.legacy else "native"
     print(f"Result: **PASS** ({label}: hashes fresh; all {len(live_rows)} SMD CPL refs match live .epcb2)")
     return 0
 

@@ -25,7 +25,7 @@ from eprj3_parser import MIL_TO_MM, parse_log_documents, pcb_components, pcb_pad
 
 ROOT = Path(__file__).resolve().parents[1]
 NATIVE_PCB = ROOT / "PCIe_to_M2_native" / "pcb" / "PCB1.epcb2"
-BASELINE_PCB = ROOT / "PCIe_to_M2_readonly_baseline" / "pcb" / "PCIe_to_M2.epcb2"
+BASELINE_PCB = ROOT / "unsupport-legacy" / "PCIe_to_M2_readonly_baseline" / "pcb" / "PCIe_to_M2.epcb2"
 
 OFFICIAL_FOOTPRINTS = {
     "U1": ("SOP-8_L4.9-W3.9-P1.27-LS6.0-BL-EP2.1", 9),

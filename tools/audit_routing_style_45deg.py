@@ -11,7 +11,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from eprj3_parser import LAYER_BOTTOM, LAYER_IN1, LAYER_IN2, LAYER_TOP, MIL_TO_MM, get_main_doc
 
-BOARD = Path("PCIe_to_M2_readonly_baseline/pcb/PCIe_to_M2.epcb2")
+BOARD = Path("PCIe_to_M2_native/pcb/PCB1.epcb2")
+LEGACY_BOARD = Path("unsupport-legacy/PCIe_to_M2_readonly_baseline/pcb/PCIe_to_M2.epcb2")
 COPPER_LAYERS = {LAYER_TOP, LAYER_BOTTOM, LAYER_IN1, LAYER_IN2}
 TARGET_NETS = {
     "REFCLK_P", "REFCLK_N",
@@ -24,7 +25,8 @@ ANGLE_TOL_DEG = 0.1
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("board", nargs="?", default=str(BOARD), help="Path to .epcb2 file")
+    parser.add_argument("board", nargs="?", default=None, help="Path to .epcb2 file (default: native PCB1.epcb2)")
+    parser.add_argument("--legacy", action="store_true", help="Audit unmaintained legacy baseline (unsupport-legacy/)")
     parser.add_argument(
         "--allow-no-teardrops",
         action="store_true",
@@ -32,7 +34,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    board_path = Path(args.board).resolve()
+    board_arg = args.board if args.board is not None else str(LEGACY_BOARD if args.legacy else BOARD)
+    board_path = Path(board_arg).resolve()
     pcb = get_main_doc(board_path, "PCB")
 
     checked = 0
@@ -60,7 +63,7 @@ def main(argv: list[str] | None = None) -> int:
     empty_td = [rid for rid, b in teardrops if not b or not b.get("path")]
 
     print("# 45-Degree Bus Routing & Teardrop Audit\n")
-    print(f"Board: `{args.board}`\n")
+    print(f"Board: `{board_arg}`\n")
     findings: list[str] = []
     if checked == 0:
         findings.append("No target-net copper LINE segments found")

@@ -15,7 +15,7 @@ import numpy as np
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PCB = ROOT / "PCIe_to_M2_readonly_baseline" / "pcb" / "PCIe_to_M2.epcb2"
+PCB = ROOT / "PCIe_to_M2_native" / "pcb" / "PCB1.epcb2"
 LENGTH_AUDIT = ROOT / "tools" / "audit_high_speed_lengths.py"
 OUT = ROOT / "simulation" / "pcie_gen3"
 ROW = re.compile(
@@ -107,7 +107,7 @@ def main():
     reflection_10pct = np.abs((impedance_10pct - 85.0) / (impedance_10pct + 85.0))
     summary = {
         "analysis": "bounded geometry and impedance sensitivity; not PCIe compliance simulation",
-        "source": "PCIe_to_M2_readonly_baseline/pcb/PCIe_to_M2.epcb2 via tools/audit_high_speed_lengths.py",
+        "source": "PCIe_to_M2_native/pcb/PCB1.epcb2 via tools/audit_high_speed_lengths.py",
         "pcie_gen3_UI_ps_at_8GTps": ui_ps,
         "assumed_effective_Dk": effective_dk,
         "estimated_delay_ps_per_mm": delay_ps_per_mm,

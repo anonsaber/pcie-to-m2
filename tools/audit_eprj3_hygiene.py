@@ -13,18 +13,18 @@ from eprj3_parser import parse_log_documents
 
 ROOT = Path(__file__).resolve().parents[1]
 
-LOG_DOCS = [
-    ROOT / "PCIe_to_M2_readonly_baseline" / "pcb" / "PCIe_to_M2.epcb2",
-    ROOT / "PCIe_to_M2_readonly_baseline" / "sch" / "PCIe_to_M2" / "PCIe_to_M2.esch2",
+LEGACY_LOG_DOCS = [
+    ROOT / "unsupport-legacy" / "PCIe_to_M2_readonly_baseline" / "pcb" / "PCIe_to_M2.epcb2",
+    ROOT / "unsupport-legacy" / "PCIe_to_M2_readonly_baseline" / "sch" / "PCIe_to_M2" / "PCIe_to_M2.esch2",
 ]
 
-EOF_FILES = [
-    *LOG_DOCS,
-    ROOT / "PCIe_to_M2_readonly_baseline" / "PCIe_to_M2.eprj3",
-    ROOT / "PCIe_to_M2_readonly_baseline" / "sch" / "PCIe_to_M2" / "PCIe_to_M2.ecfg",
+LEGACY_EOF_FILES = [
+    *LEGACY_LOG_DOCS,
+    ROOT / "unsupport-legacy" / "PCIe_to_M2_readonly_baseline" / "PCIe_to_M2.eprj3",
+    ROOT / "unsupport-legacy" / "PCIe_to_M2_readonly_baseline" / "sch" / "PCIe_to_M2" / "PCIe_to_M2.ecfg",
     ROOT / "docs" / "production" / "route_a_review.json",
-    *sorted((ROOT / "bom" / "jlc_preview_current").glob("*.json")),
-    *sorted((ROOT / "bom" / "jlc_preview_current").glob("*.csv")),
+    *sorted((ROOT / "unsupport-legacy" / "bom" / "jlc_preview_current").glob("*.json")),
+    *sorted((ROOT / "unsupport-legacy" / "bom" / "jlc_preview_current").glob("*.csv")),
 ]
 
 DOC_FILES = [
@@ -140,31 +140,32 @@ NATIVE_JSON_FILES = [
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--fix", action="store_true", help="Remove tombstones and add missing EOF newlines (baseline only)")
-    parser.add_argument("--native", action="store_true", help="Audit PCIe_to_M2_native/ and bom/jlc_preview_native/ hygiene")
+    parser.add_argument("--fix", action="store_true", help="Remove tombstones and add missing EOF newlines (--legacy only)")
+    parser.add_argument("--legacy", action="store_true", help="Audit unmaintained legacy baseline in unsupport-legacy/")
     parser.add_argument(
         "--allow-native-lceda-raw-format",
         action="store_true",
         help="Explicitly authorize untouched lceda-pro append-only tombstones and non-EOF saves in PCIe_to_M2_native/",
     )
     args = parser.parse_args(argv)
+    native = not args.legacy
 
-    if args.fix and args.native:
-        print("FAIL: --fix is prohibited with --native (PCIe_to_M2_native/ must stay 100% lceda-pro native)")
+    if args.fix and native:
+        print("FAIL: --fix is prohibited on default native project (PCIe_to_M2_native/ must stay 100% lceda-pro native)")
         return 1
 
     if args.fix:
-        for p in LOG_DOCS:
+        for p in LEGACY_LOG_DOCS:
             removed = _fix_log_doc(p)
             if removed:
                 print(f"FIXED {p.relative_to(ROOT)}: removed {removed} tombstone record(s)")
-        for p in EOF_FILES:
+        for p in LEGACY_EOF_FILES:
             if p.exists() and _fix_eof_newline(p):
                 print(f"FIXED {p.relative_to(ROOT)}: added trailing EOF newline")
 
     findings: list[str] = []
 
-    if args.native:
+    if native:
         native_bom_files = [
             *sorted((ROOT / "bom" / "jlc_preview_native").glob("*.json")),
             *sorted((ROOT / "bom" / "jlc_preview_native").glob("*.csv")),
@@ -201,11 +202,11 @@ def main(argv: list[str] | None = None) -> int:
             if not p.read_bytes().endswith(b"\n"):
                 findings.append(f"{p.relative_to(ROOT)}: missing trailing EOF newline")
     else:
-        for p in LOG_DOCS:
+        for p in LEGACY_LOG_DOCS:
             for line_no, _doc_uuid, rtype, rid in _find_tombstones(p):
                 findings.append(f"{p.relative_to(ROOT)}:{line_no}: tombstone record {rtype} id={rid!r}")
 
-        for p in EOF_FILES:
+        for p in LEGACY_EOF_FILES:
             if not p.exists():
                 findings.append(f"Missing required file: {p.relative_to(ROOT)}")
                 continue
@@ -231,7 +232,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  - {f}")
         return 1
 
-    if args.native:
+    if native:
         active = ["--allow-native-lceda-raw-format"] if args.allow_native_lceda_raw_format else []
         print(f"Active design exceptions: {active or 'none'}")
         print(
@@ -242,8 +243,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     print(
-        f"PASS: eprj3 hygiene verified ({len(LOG_DOCS)} log docs, "
-        f"{len(EOF_FILES)} EOF checks, {len(DOC_FILES)} doc branch-ref checks; 0 tombstones, 0 drift)."
+        f"PASS: legacy eprj3 hygiene verified ({len(LEGACY_LOG_DOCS)} log docs, "
+        f"{len(LEGACY_EOF_FILES)} EOF checks, {len(DOC_FILES)} doc branch-ref checks; 0 tombstones, 0 drift)."
     )
     return 0
 

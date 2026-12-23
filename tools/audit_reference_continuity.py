@@ -76,13 +76,19 @@ def segment_distance(first_start, first_end, second_start, second_end):
     )
 
 
+NATIVE_PCB = Path("PCIe_to_M2_native/pcb/PCB1.epcb2")
+LEGACY_PCB = Path("unsupport-legacy/PCIe_to_M2_readonly_baseline/pcb/PCIe_to_M2.epcb2")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("pcb", nargs="?", type=Path, default=Path("PCIe_to_M2_readonly_baseline/pcb/PCIe_to_M2.epcb2"))
+    parser.add_argument("pcb", nargs="?", type=Path, default=None, help="Path to .epcb2 (default: native PCB1.epcb2)")
+    parser.add_argument("--legacy", action="store_true", help="Audit unmaintained legacy baseline (unsupport-legacy/)")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
 
-    pcb = get_main_doc(args.pcb.resolve(), "PCB")
+    pcb_path = args.pcb if args.pcb is not None else (LEGACY_PCB if args.legacy else NATIVE_PCB)
+    pcb = get_main_doc(pcb_path.resolve(), "PCB")
     findings: list[str] = []
     accepted_notes: list[str] = []
 
@@ -144,7 +150,7 @@ def main() -> int:
     lines = [
         "# Reference-Plane Continuity Audit",
         "",
-        f"Board: `{args.pcb.name}`",
+        f"Board: `{pcb_path.name}`",
         f"Plane-clearance screening radius: `{PLANE_CLEARANCE_MM:.2f} mm` plus copper half-widths.",
         "",
     ]

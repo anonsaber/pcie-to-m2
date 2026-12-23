@@ -20,7 +20,8 @@ from eprj3_parser import (
     pcb_pad_nets,
 )
 
-BOARD = Path("PCIe_to_M2_readonly_baseline/pcb/PCIe_to_M2.epcb2")
+BOARD = Path("PCIe_to_M2_native/pcb/PCB1.epcb2")
+LEGACY_BOARD = Path("unsupport-legacy/PCIe_to_M2_readonly_baseline/pcb/PCIe_to_M2.epcb2")
 LAYER_TOP_PASTE = 7
 HIGH_SPEED_NETS = {
     "PER0_P", "PER0_N", "PER1_P", "PER1_N", "PER2_P", "PER2_N",
@@ -76,8 +77,8 @@ def _pad_world_bbox_mm(comp: dict, pad: dict) -> tuple[float, float, float, floa
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("board", nargs="?", type=Path, default=BOARD, help="Path to .epcb2 board file")
-    ap.add_argument("--native", action="store_true", help="Select PCIe_to_M2_native board geometry profile")
+    ap.add_argument("board", nargs="?", type=Path, default=None, help="Path to .epcb2 board file (default: native PCB1.epcb2)")
+    ap.add_argument("--legacy", action="store_true", help="Select unmaintained legacy baseline geometry profile (unsupport-legacy/)")
     ap.add_argument(
         "--allow-j2-dual-pin76-tabs",
         action="store_true",
@@ -89,8 +90,8 @@ def main(argv: list[str] | None = None) -> int:
         help="Explicitly authorize official-library solder-mask rules on CCOMP1/RCOMP1/DACT1",
     )
     parsed = ap.parse_args(argv)
-    native = parsed.native
-    board_path = parsed.board
+    native = not parsed.legacy
+    board_path = parsed.board if parsed.board is not None else (LEGACY_BOARD if parsed.legacy else BOARD)
     docs = parse_log_documents(board_path.resolve())
     pcb = next(d for d in docs if d.doc_type == "PCB")
     fps = {d.uuid: d for d in docs if d.doc_type == "FOOTPRINT"}

@@ -30,7 +30,8 @@ from eprj3_parser import (
     parse_log_documents,
 )
 
-PCB_PATH = Path(__file__).resolve().parents[1] / "PCIe_to_M2_readonly_baseline" / "pcb" / "PCIe_to_M2.epcb2"
+PCB_PATH = Path(__file__).resolve().parents[1] / "PCIe_to_M2_native" / "pcb" / "PCB1.epcb2"
+LEGACY_PCB_PATH = Path(__file__).resolve().parents[1] / "unsupport-legacy" / "PCIe_to_M2_readonly_baseline" / "pcb" / "PCIe_to_M2.epcb2"
 DUMMY_X_MIN_MM = 84.15
 DUMMY_X_MAX_MM = 99.30
 DUMMY_Y_MIN_MM = 30.60
@@ -48,14 +49,15 @@ def _overlaps(ax0: float, ay0: float, ax1: float, ay1: float, bx0: float, by0: f
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("board", nargs="?", type=Path, default=PCB_PATH, help="Path to .epcb2 board file")
+    ap.add_argument("board", nargs="?", type=Path, default=None, help="Path to .epcb2 board file (default: native PCB1.epcb2)")
+    ap.add_argument("--legacy", action="store_true", help="Audit unmaintained legacy baseline (unsupport-legacy/)")
     ap.add_argument(
         "--allow-x8-dummy-x4-elec",
         action="store_true",
         help="Explicitly authorize the x8-mechanical / x4-electrical 64-pad dummy-tongue design exception",
     )
     args = ap.parse_args(argv)
-    board_path = args.board
+    board_path = args.board if args.board is not None else (LEGACY_PCB_PATH if args.legacy else PCB_PATH)
     if not board_path.exists():
         print(f"FAIL: PCB not found: {board_path}")
         return 2
