@@ -1,10 +1,10 @@
 # Native redraw experiment
 
-The owner authorized a from-scratch JLC EDA (EasyEDA Pro 4.1.128) redraw. Both **Schematic (`Schematic1/P1`)** and **4-layer PCB (`PCB1.epcb2`)** passed **native EasyEDA Pro `4.1.128` DRC with `0` errors, `0` warnings, and `0` connection errors** on a fresh headless reopen (zero KiCad import). **Order SSoT decision (2026-12-23)**: The native EasyEDA Pro redraw (`experiments/native-redraw/prototype/`) is the **sole candidate allowed for native ordering** once the remaining blockers below are closed and promoted; `PCIe_to_M2_readonly_baseline/` is a **read-only reference baseline** and must **not** be submitted as a native redraw order. First-article route (**Route A panel SMT vs Route B single-board**) remains **OPEN** until `JLC04161H-3313` impedance and Route A panel coupon eligibility are verified (`J1` gold-finger edge constrains SMT rails; `J2` `C601195` 69-pad fine pitch is the main Route B hand-soldering risk).
+The owner authorized a from-scratch JLC EDA (EasyEDA Pro 4.1.128) redraw. Both **Schematic (`Schematic1/P1`)** and **4-layer PCB (`PCB1.epcb2`)** passed **native EasyEDA Pro `4.1.128` DRC with `0` errors, `0` warnings, and `0` connection errors** on a fresh headless reopen (zero KiCad import). **Order SSoT decision (2026-12-23)**: The native EasyEDA Pro redraw (`PCIe_to_M2_native/`) is the **sole candidate allowed for native ordering** once the remaining blockers below are closed and promoted; `PCIe_to_M2_readonly_baseline/` is a **read-only reference baseline** and must **not** be submitted as a native redraw order. First-article route (**Route A panel SMT vs Route B single-board**) remains **OPEN** until `JLC04161H-3313` impedance and Route A panel coupon eligibility are verified (`J1` gold-finger edge constrains SMT rails; `J2` `C601195` 69-pad fine pitch is the main Route B hand-soldering risk).
 
 ## Independent Audit Status (`step17`, 2026-12-23)
 
-Static audit of `experiments/native-redraw/prototype/pcb/PCB1.epcb2` via `skills/kicad-jlc-pcb-review` and repository tools:
+Static audit of `PCIe_to_M2_native/pcb/PCB1.epcb2` via `skills/kicad-jlc-pcb-review` and repository tools:
 
 - **PASS**:
   - `tools/audit_high_speed_lengths.py`: `9/9` PCIe pairs matched, max intra-pair skew **`0.000062 mm` <= `0.001 mm`**.
@@ -17,7 +17,7 @@ Static audit of `experiments/native-redraw/prototype/pcb/PCB1.epcb2` via `skills
      - `CIN1.1`/`CIN2.1` via `(2.2352, 19.2000) mm` (`drill=0.4013 mm`, `step16`): drill-to-pad gap **`0.2401 mm >= 0.15 mm`**.
      - `CCOMP1` (`C0603`, `topSolderExpansion=None` global rule) & `RCOMP1` (`R0603`, `2 mil = 0.0508 mm`): copper gap `CCOMP1.2 <-> RCOMP1.1` = **`0.318 mm`** (estimated dam **`0.216 mm >= 0.10 mm`** assuming `2 mil` global default; visually confirm on exported Gerber).
      - `DACT1` (`LED0603-RD_1`): cathode pad `(7.7995, 24.2964, 8.7995, 25.0964)` matches baseline center within `0.004 mm` (`0.80` vs `0.90 mm` height, slightly more clearance); `td_0025` absent because teardrops are deferred.
-  3. **Native `--native` audit profiles (RESOLVED 2026-12-23)**: `audit_external_pinmap.py --native`, `audit_j2_orientation.py --native`, and `audit_jlc_dfm_constraints.py --native` all **PASS** on `experiments/native-redraw/prototype/pcb/PCB1.epcb2` while keeping strict default checks on `PCIe_to_M2_readonly_baseline/`.
+  3. **Native `--native` audit profiles (RESOLVED 2026-12-23)**: `audit_external_pinmap.py --native`, `audit_j2_orientation.py --native`, and `audit_jlc_dfm_constraints.py --native` all **PASS** on `PCIe_to_M2_native/pcb/PCB1.epcb2` while keeping strict default checks on `PCIe_to_M2_readonly_baseline/`.
 - **DEFERRED / NOT_AVAILABLE**:
   - **Teardrops (`audit_routing_style_45deg.py`: FAIL, `0` vs `41`)**: Non-mandatory for first-article fabrication; no headless SDK API exists in EasyEDA Pro `4.1.128` (`工具 → 泪滴` in GUI if desired).
   - **`audit_body_envelope.py` on `PCB1.epcb2`**: Reports `no SMD footprints found` (native `.elibz2` footprints lack `LAYER_TOP_ASSY` fabrication outlines).

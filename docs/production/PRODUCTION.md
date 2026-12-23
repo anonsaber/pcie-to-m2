@@ -2,7 +2,7 @@
 
 ## 1. Readiness Status & EasyEDA Pro (`.eprj3`) SSoT
 - **Package Status**: `PREVIEW_ONLY_NOT_RELEASED` (until Route A 5-item gate or Route B backup closes).
-- **Order SSoT (2026-12-23)**: Native redraw (`experiments/native-redraw/prototype/`) is the **sole candidate for native ordering** once remaining audit blockers close. `PCIe_to_M2_readonly_baseline/PCIe_to_M2.eprj3` (migrated from KiCad `10.0.6` `archive/kicad-10-baseline`) is **read-only reference only** and prohibited for native ordering. Route A vs Route B remains **OPEN** pending coupon verification on `JLC04161H-3313`/panel.
+- **Order SSoT (2026-12-23)**: Native redraw (`PCIe_to_M2_native/`) is the **sole candidate for native ordering** once remaining audit blockers close. `PCIe_to_M2_readonly_baseline/PCIe_to_M2.eprj3` (migrated from KiCad `10.0.6` `archive/kicad-10-baseline`) is **read-only reference only** and prohibited for native ordering. Route A vs Route B remains **OPEN** pending coupon verification on `JLC04161H-3313`/panel.
   - `SCH_Drc` & `PCB_Drc`: verified locally via `lceda-pro` (`tools/lceda_verify.py`).
   - Schematic-PCB parity, BOM coverage, high-speed skew drift, and Route A panel outline verification: **PASS**.
 - **Online JLCPCB DFM Baseline (`DFMP2611090679`, `2026-11-09`)**: `0` PCB DFM hazards, `0` SMT DFM hazards/warnings, `21/21` BOM/CPL matched on `99.3 × 70.0 mm` panel (`SHA-256: 1e40f10802b66329e2c5d5bd2c594435227034f59d1e13a6fc8fb27385fb34bf`). Zero hazards does not imply zero PCB warnings or final order release.
