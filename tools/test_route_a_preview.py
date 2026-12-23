@@ -40,7 +40,7 @@ def main(archive):
                     z.writestr(item, data)
             expect(check, changed, 1, marker)
 
-        pcb = ROOT / "PCIe_to_M2/pcb/PCIe_to_M2.epcb2"
+        pcb = ROOT / "PCIe_to_M2_readonly_baseline/pcb/PCIe_to_M2.epcb2"
         changed = Path(tmp) / pcb.name
         changed.write_bytes(pcb.read_bytes().replace(b"-998.4252", b"-992.9134"))
         expect("audit_jlc_dfm_constraints.py", changed, 1, "DACT1 td_0025 differs")

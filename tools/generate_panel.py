@@ -2,7 +2,7 @@
 """Deterministic Route A top-edge process-strip panel generator for EasyEDA Pro (.eprj3).
 
 Generates `fabrication/panel_top_edge/PCIe_to_M2_panel.eprj3` (gitignored) from
-`PCIe_to_M2/` without modifying the single-board SSoT or refilling inner GND zones.
+`PCIe_to_M2_readonly_baseline/` without modifying the single-board SSoT or refilling inner GND zones.
 
 Geometry (EasyEDA Pro coordinates: X in [0, 99.300] mm, Y up, J1 at Y=-38.000 mm,
 board top at Y=+0.250 mm, process strip Y in (+0.250, +32.250] mm):
@@ -38,7 +38,7 @@ from eprj3_parser import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC_PROJ = ROOT / "PCIe_to_M2"
+SRC_PROJ = ROOT / "PCIe_to_M2_readonly_baseline"
 OUT_DIR = ROOT / "fabrication" / "panel_top_edge"
 
 PANEL_TOP_MM = 32.250

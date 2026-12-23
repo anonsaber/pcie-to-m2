@@ -14,14 +14,14 @@ from eprj3_parser import parse_log_documents
 ROOT = Path(__file__).resolve().parents[1]
 
 LOG_DOCS = [
-    ROOT / "PCIe_to_M2" / "pcb" / "PCIe_to_M2.epcb2",
-    ROOT / "PCIe_to_M2" / "sch" / "PCIe_to_M2" / "PCIe_to_M2.esch2",
+    ROOT / "PCIe_to_M2_readonly_baseline" / "pcb" / "PCIe_to_M2.epcb2",
+    ROOT / "PCIe_to_M2_readonly_baseline" / "sch" / "PCIe_to_M2" / "PCIe_to_M2.esch2",
 ]
 
 EOF_FILES = [
     *LOG_DOCS,
-    ROOT / "PCIe_to_M2" / "PCIe_to_M2.eprj3",
-    ROOT / "PCIe_to_M2" / "sch" / "PCIe_to_M2" / "PCIe_to_M2.ecfg",
+    ROOT / "PCIe_to_M2_readonly_baseline" / "PCIe_to_M2.eprj3",
+    ROOT / "PCIe_to_M2_readonly_baseline" / "sch" / "PCIe_to_M2" / "PCIe_to_M2.ecfg",
     ROOT / "docs" / "production" / "route_a_review.json",
     *sorted((ROOT / "bom" / "jlc_preview_current").glob("*.json")),
     *sorted((ROOT / "bom" / "jlc_preview_current").glob("*.csv")),

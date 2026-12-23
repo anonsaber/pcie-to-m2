@@ -78,7 +78,7 @@ def segment_distance(first_start, first_end, second_start, second_end):
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("pcb", nargs="?", type=Path, default=Path("PCIe_to_M2/pcb/PCIe_to_M2.epcb2"))
+    parser.add_argument("pcb", nargs="?", type=Path, default=Path("PCIe_to_M2_readonly_baseline/pcb/PCIe_to_M2.epcb2"))
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
 

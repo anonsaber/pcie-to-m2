@@ -11,7 +11,7 @@ from generate_jlc_bom_cpl import PARTS
 ROOT = Path(__file__).resolve().parents[1]
 BOM = ROOT / "docs/production/BOM.md"
 EVIDENCE = ROOT / "docs/production/JLC_CN_EVIDENCE.md"
-SCHEMATIC = ROOT / "PCIe_to_M2/sch/PCIe_to_M2/PCIe_to_M2.esch2"
+SCHEMATIC = ROOT / "PCIe_to_M2_readonly_baseline/sch/PCIe_to_M2/PCIe_to_M2.esch2"
 
 
 def main():

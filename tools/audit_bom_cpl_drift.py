@@ -13,8 +13,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from generate_jlc_bom_cpl import JLC_CPL_ROTATION_OVERRIDES, extract_top_smd_rows
 
 ROOT = Path(__file__).resolve().parent.parent
-PCB = ROOT / "PCIe_to_M2" / "pcb" / "PCIe_to_M2.epcb2"
-SCH = ROOT / "PCIe_to_M2" / "sch" / "PCIe_to_M2" / "PCIe_to_M2.esch2"
+PCB = ROOT / "PCIe_to_M2_readonly_baseline" / "pcb" / "PCIe_to_M2.epcb2"
+SCH = ROOT / "PCIe_to_M2_readonly_baseline" / "sch" / "PCIe_to_M2" / "PCIe_to_M2.esch2"
 SAVED_CPL = ROOT / "bom" / "jlc_preview_current" / "PCIe_to_M2_current_jlc_cpl_preview.csv"
 SNAPSHOT_JSON = ROOT / "bom" / "jlc_preview_current" / "PCIe_to_M2_current_local_bom_cpl_check.json"
 CPL_DRIFT_REFS = ("CSS1", "U1", "L1", "J2", "CIN1", "CBOOT1", "CCOMP1", "RCOMP1")

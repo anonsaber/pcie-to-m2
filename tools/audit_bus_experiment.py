@@ -12,7 +12,7 @@ from audit_reference_continuity import point_segment_distance
 from eprj3_parser import MIL_TO_MM, get_main_doc
 
 NETS = {f"{pair}_{side}" for pair in PAIRS for side in "PN"}
-BOARD = Path("PCIe_to_M2/pcb/PCIe_to_M2.epcb2")
+BOARD = Path("PCIe_to_M2_readonly_baseline/pcb/PCIe_to_M2.epcb2")
 
 
 def segment_gap(a, b, c, d):

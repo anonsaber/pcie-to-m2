@@ -104,8 +104,18 @@ def check_commit_trailers(repo: Path, rev_range: str) -> list[str]:
     if not log:
         return findings
     for sha in log.splitlines():
-        files = run_git(repo, ["diff-tree", "--no-commit-id", "--name-only", "-r", sha]).splitlines()
-        touched = [f for f in files if f.endswith(DESIGN_EXTS)]
+        rows = run_git(repo, ["diff-tree", "--no-commit-id", "--name-status", "-r", "-M", sha]).splitlines()
+        touched: list[str] = []
+        for row in rows:
+            parts = row.split("\t")
+            if len(parts) < 2:
+                continue
+            status = parts[0]
+            if status == "R100":
+                continue
+            path = parts[2] if len(parts) >= 3 else parts[1]
+            if path.endswith(DESIGN_EXTS):
+                touched.append(path)
         if not touched:
             continue
         msg = run_git(repo, ["show", "-s", "--format=%B", sha])

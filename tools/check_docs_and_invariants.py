@@ -7,7 +7,7 @@ Enforces Bucket-2 mechanical rules so they never drift into prose-only hopes:
   3. No broken relative Markdown links across all Markdown files.
   4. Single-source-of-truth hygiene (no docs/archive/, cn-mirror/, AGENTS_CN.md,
      or dangling references to deleted Bucket-1/historical docs).
-  5. PCIe_to_M2/pcb/PCIe_to_M2.epcb2 copper clearances >= 0.102 mm (4.0 mil JLCPCB floor).
+  5. PCIe_to_M2_readonly_baseline/pcb/PCIe_to_M2.epcb2 copper clearances >= 0.102 mm (4.0 mil JLCPCB floor).
   6. tools/generate_panel.py PANEL_TOP_MM == 32.250 and SAW_Y_MM == 0.500 (38.5 mm finished height).
   7. EasyEDA Pro (.eprj3) SSoT layout exists with zero residual .kicad_* files.
   8. .github/workflows/repo-gates-eprj3.yml runs static Python audits (no KiCad Docker).
@@ -145,7 +145,7 @@ def check_epcb2_rule_table_floor(findings: list[str]) -> int:
     sys.path.insert(0, str(ROOT / "tools"))
     from eprj3_parser import MIL_TO_MM, get_main_doc
 
-    pcb_path = ROOT / "PCIe_to_M2" / "pcb" / "PCIe_to_M2.epcb2"
+    pcb_path = ROOT / "PCIe_to_M2_readonly_baseline" / "pcb" / "PCIe_to_M2.epcb2"
     pcb = get_main_doc(pcb_path, "PCB")
     safe_rule = None
     for rid, body in pcb.iter_type("RULE"):
@@ -192,9 +192,9 @@ def check_panel_invariants(findings: list[str]) -> int:
 
 def check_eprj3_structure(findings: list[str]) -> int:
     required = (
-        ROOT / "PCIe_to_M2" / "PCIe_to_M2.eprj3",
-        ROOT / "PCIe_to_M2" / "sch" / "PCIe_to_M2" / "PCIe_to_M2.esch2",
-        ROOT / "PCIe_to_M2" / "pcb" / "PCIe_to_M2.epcb2",
+        ROOT / "PCIe_to_M2_readonly_baseline" / "PCIe_to_M2.eprj3",
+        ROOT / "PCIe_to_M2_readonly_baseline" / "sch" / "PCIe_to_M2" / "PCIe_to_M2.esch2",
+        ROOT / "PCIe_to_M2_readonly_baseline" / "pcb" / "PCIe_to_M2.epcb2",
     )
     checks = 0
     for p in required:

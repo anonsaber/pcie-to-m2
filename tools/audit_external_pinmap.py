@@ -17,7 +17,7 @@ from eprj3_parser import (
     pcb_pad_nets,
 )
 
-BOARD = Path("PCIe_to_M2/pcb/PCIe_to_M2.epcb2")
+BOARD = Path("PCIe_to_M2_readonly_baseline/pcb/PCIe_to_M2.epcb2")
 DESIGN = Path("docs/design/DESIGN.md")
 
 J1_NETS = {

@@ -18,8 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "docs/production/route_a_review.json"
 BOM = "bom/jlc_preview_current/PCIe_to_M2_current_jlc_"
 SOURCES = (
-    "PCIe_to_M2/pcb/PCIe_to_M2.epcb2",
-    "PCIe_to_M2/sch/PCIe_to_M2/PCIe_to_M2.esch2",
+    "PCIe_to_M2_readonly_baseline/pcb/PCIe_to_M2.epcb2",
+    "PCIe_to_M2_readonly_baseline/sch/PCIe_to_M2/PCIe_to_M2.esch2",
     BOM + "bom_preview.csv",
     BOM + "cpl_preview.csv",
 )

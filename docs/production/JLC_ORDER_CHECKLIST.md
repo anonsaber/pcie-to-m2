@@ -1,6 +1,6 @@
 # JLCPCB Order Parameter Checklist & First-Article Bring-Up Criteria
 
-Align every JLCPCB order-page field with the formal PCB (`PCIe_to_M2/pcb/PCIe_to_M2.epcb2`) before submission. **Do not include this file inside any CAM/DFM upload ZIP.** Page defaults, coupons, price, or lead time must never override electrical or mechanical constraints.
+**Order SSoT (2026-12-23)**: Only the native EasyEDA Pro redraw (`experiments/native-redraw/prototype/`) may be promoted and ordered as a native build **after all open audit blockers close**. `PCIe_to_M2_readonly_baseline/` is a **read-only reference baseline** (migrated from KiCad 10) and is **prohibited for native ordering**. First-article assembly route (**Route A panel SMT vs Route B single-board**) remains **OPEN** until `JLC04161H-3313` impedance and Route A panel coupon eligibility are verified (`J1` edge limits SMT rails; `J2` `C601195` 69-pad fine pitch is the primary Route B hand-soldering risk). **Do not include this file inside any CAM/DFM upload ZIP.** Page defaults, coupons, price, or lead time must never override electrical or mechanical constraints.
 
 ## EasyEDA Pro order entry
 
