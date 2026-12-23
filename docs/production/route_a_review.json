@@ -18,8 +18,8 @@
   "Gerber_TopPasteMaskLayer.GTP": "93c2b12d0d601cbfc2c8db84139b6cdb8088b4bb9dfe503e5d47a41a1e300717",
   "Gerber_TopSilkscreenLayer.GTO": "3446c78ef9d3a79e39d6fab5ab29582839f791422be2f2e5d5ea139e568af419",
   "Gerber_TopSolderMaskLayer.GTS": "5a15a56b854609c9d4ee83ea8993fad9f811effbb89159d3d81742ce4089ceb0",
-  "PCIe_to_M2/pcb/PCIe_to_M2.epcb2": "7bd57f76f58fcac5aa6a95cc1f28f180c41cb2da06a9c12398aa48fba7cfe8a9",
-  "PCIe_to_M2/sch/PCIe_to_M2/PCIe_to_M2.esch2": "e14fc4fec3844863a2c1f89d22d92d5cdb95fc0b468b9192d8cef8bff3e59bcc",
+  "PCIe_to_M2_readonly_baseline/pcb/PCIe_to_M2.epcb2": "7bd57f76f58fcac5aa6a95cc1f28f180c41cb2da06a9c12398aa48fba7cfe8a9",
+  "PCIe_to_M2_readonly_baseline/sch/PCIe_to_M2/PCIe_to_M2.esch2": "e14fc4fec3844863a2c1f89d22d92d5cdb95fc0b468b9192d8cef8bff3e59bcc",
   "bom/jlc_preview_current/PCIe_to_M2_current_jlc_bom_preview.csv": "5f93dad2c7cb028d5de2ffd73d8d1184195e312e501367b3adde6bd70128c02d",
   "bom/jlc_preview_current/PCIe_to_M2_current_jlc_cpl_preview.csv": "b22e1a5beb6b2813da4796ff85509adf8b5a3ab4f7dd301c9bf4a2f6933dc337"
 }

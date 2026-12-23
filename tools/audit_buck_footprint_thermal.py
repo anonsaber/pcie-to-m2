@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from eprj3_parser import LAYER_TOP, MIL_TO_MM, parse_log_documents, pcb_components, pcb_pad_nets
 
-BOARD = Path("PCIe_to_M2/pcb/PCIe_to_M2.epcb2")
+BOARD = Path("PCIe_to_M2_readonly_baseline/pcb/PCIe_to_M2.epcb2")
 ORIGIN_FP = "Production:RT8296AHZSP_SOP8_EP_Option1_JLC_C259730"
 THERMAL_VIA_POSITIONS = {
     (7.3, 12.6),

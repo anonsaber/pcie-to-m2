@@ -33,7 +33,7 @@ P+N copper length in mm includes the original arcs and excludes via barrels. The
 Run the audits in AGENTS.md and the CI workflow. Include these checks from the repository root.
 
 ```sh
-git show cb59dd5:PCIe_to_M2/pcb/PCIe_to_M2.epcb2 > /tmp/cb59dd5.epcb2
+git show cb59dd5:PCIe_to_M2_readonly_baseline/pcb/PCIe_to_M2.epcb2 > /tmp/cb59dd5.epcb2
 python3 tools/audit_bus_experiment.py /tmp/cb59dd5.epcb2
 python3 tools/audit_body_envelope.py --list-all
 python3 tools/audit_routing_style_45deg.py

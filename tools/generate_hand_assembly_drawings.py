@@ -13,7 +13,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PCB = ROOT / "PCIe_to_M2" / "pcb" / "PCIe_to_M2.epcb2"
+PCB = ROOT / "PCIe_to_M2_readonly_baseline" / "pcb" / "PCIe_to_M2.epcb2"
 OUT = ROOT / "docs/assets/assembly"
 
 EXPECTED_REFS = {

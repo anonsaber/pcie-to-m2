@@ -8,7 +8,7 @@ For non-obvious architectural, hardware, DFM, or workflow trade-offs—or ambigu
 ## 2. Hard Guardrails
 - **100% `lceda-pro` CLI/GUI only**: All edits, pour rebuilds, DRC, and exports on `.eprj3`/`.esch2`/`.epcb2` MUST use `lceda-pro` CLI/GUI; never edit raw design files directly (Python audits are read-only; exception: `audit_eprj3_hygiene.py --fix` EOF `\n`).
 - **Never fake green**: Never relax thresholds, extend timeouts, add blind retries, or suppress checks to force a pass. Report missing prerequisites explicitly as `NOT_AVAILABLE` / `SKIPPED`.
-- **EasyEDA Pro SSoT**: `PCIe_to_M2/PCIe_to_M2.eprj3` (`sch/`, `pcb/`, `panel/`) is the sole SSoT. Native DRC/export needs local `lceda-pro >= 4.1.128` + Xvfb; CI runs static Python audits only.
+- **Order SSoT**: Native redraw (`experiments/native-redraw/prototype/`) is the sole order candidate (after closing blockers); `PCIe_to_M2_readonly_baseline/` is read-only ref only, banned for native orders.
 - **Headless session & persistence barriers**: Always close `lceda-pro open --headless true` via `session close --session <id> --destroy` (`try/finally` or `trap`). Wait for `DMT_Project.waitForReady` + `SCH_Document.waitForAllDocsConsistent` before netlist/DRC.
 - **No blind zone-crossing edits**: Never move signal vias/footprints across pre-filled `In1.Cu`/`In2.Cu` zones without rebuilding copper regions (`pcb_PrimitivePour.rebuildAllCopperRegions`); panel mode must NOT refill zones.
 - **No real orders/payments or unapproved BOM swaps**: Never submit/pay JLCPCB orders without explicit approval. Temporary stockouts never trigger part substitution; removed capacitor `CP` is permanently banned.

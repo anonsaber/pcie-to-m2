@@ -19,7 +19,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PROJ_EPRJ3 = ROOT / "PCIe_to_M2" / "PCIe_to_M2.eprj3"
+PROJ_EPRJ3 = ROOT / "PCIe_to_M2_readonly_baseline" / "PCIe_to_M2.eprj3"
 
 
 class LcedaRunner:

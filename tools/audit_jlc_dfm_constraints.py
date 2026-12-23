@@ -19,7 +19,7 @@ from eprj3_parser import (
     pcb_pad_nets,
 )
 
-BOARD = Path("PCIe_to_M2/pcb/PCIe_to_M2.epcb2")
+BOARD = Path("PCIe_to_M2_readonly_baseline/pcb/PCIe_to_M2.epcb2")
 LAYER_TOP_PASTE = 7
 HIGH_SPEED_NETS = {
     "PER0_P", "PER0_N", "PER1_P", "PER1_N", "PER2_P", "PER2_N",

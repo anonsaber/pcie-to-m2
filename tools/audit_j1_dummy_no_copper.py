@@ -29,7 +29,7 @@ from eprj3_parser import (
     parse_log_documents,
 )
 
-PCB_PATH = Path(__file__).resolve().parents[1] / "PCIe_to_M2" / "pcb" / "PCIe_to_M2.epcb2"
+PCB_PATH = Path(__file__).resolve().parents[1] / "PCIe_to_M2_readonly_baseline" / "pcb" / "PCIe_to_M2.epcb2"
 DUMMY_X_MIN_MM = 84.15
 DUMMY_X_MAX_MM = 99.30
 DUMMY_Y_MIN_MM = 30.60

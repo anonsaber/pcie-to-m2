@@ -1,6 +1,6 @@
 # Native redraw experiment
 
-The owner authorized a from-scratch JLC EDA (EasyEDA Pro 4.1.128) redraw. Both **Schematic (`Schematic1/P1`)** and **4-layer PCB (`PCB1.epcb2`)** passed **native EasyEDA Pro `4.1.128` DRC with `0` errors, `0` warnings, and `0` connection errors** on a fresh headless reopen (zero KiCad import). The existing production project under `PCIe_to_M2/` remains authoritative until the independent audit blockers below are resolved; this does **not** guarantee JLCPCB free-coupon eligibility (unpublished server-side checks apply, and published exclusions cover panelized boards and controlled impedance).
+The owner authorized a from-scratch JLC EDA (EasyEDA Pro 4.1.128) redraw. Both **Schematic (`Schematic1/P1`)** and **4-layer PCB (`PCB1.epcb2`)** passed **native EasyEDA Pro `4.1.128` DRC with `0` errors, `0` warnings, and `0` connection errors** on a fresh headless reopen (zero KiCad import). **Order SSoT decision (2026-12-23)**: The native EasyEDA Pro redraw (`experiments/native-redraw/prototype/`) is the **sole candidate allowed for native ordering** once the remaining blockers below are closed and promoted; `PCIe_to_M2_readonly_baseline/` is a **read-only reference baseline** and must **not** be submitted as a native redraw order. First-article route (**Route A panel SMT vs Route B single-board**) remains **OPEN** until `JLC04161H-3313` impedance and Route A panel coupon eligibility are verified (`J1` gold-finger edge constrains SMT rails; `J2` `C601195` 69-pad fine pitch is the main Route B hand-soldering risk).
 
 ## Independent Audit Status (`step17`, 2026-12-23)
 
@@ -10,9 +10,9 @@ Static audit of `experiments/native-redraw/prototype/pcb/PCB1.epcb2` via `skills
   - `tools/audit_high_speed_lengths.py`: `9/9` PCIe pairs matched, max intra-pair skew **`0.000062 mm` <= `0.001 mm`**.
   - `tools/audit_j1_dummy_no_copper.py`: **PASS** (`64 active x4 pads, 4-layer dummy keepout, 0 copper in dummy area`; `6/6` `PROHIBIT` `REGION`s added in `step17`).
   - `tools/audit_reference_continuity.py`: **PASS** (`1` accepted deviation: `VIA DAS_DSS#` at `(30.400, 21.500)` near Bottom `PET3_N`, `0.545 mm` vs `0.579 mm`).
-  - All production-baseline (`PCIe_to_M2/`) static gates remain **PASS**.
+  - All production-baseline (`PCIe_to_M2_readonly_baseline/`) static gates remain **PASS**.
 - **BLOCKERS / OPEN**:
-  1. **Official `U1` exposed thermal pad size (`audit_buck_footprint_thermal.py`: FAIL)**: Native uses official `SOP-8_L4.9-W3.9-P1.27-LS6.0-BL-EP2.1` with `U1.9` = **`2.100 × 2.100 mm`** (vs baseline **`2.4 × 2.4 mm`**). Needs thermal/paste sign-off or footprint adjustment.
+  1. **Official `U1` exposed thermal pad size (`2.100 × 2.100 mm`, ACCEPTED 2026-12-23)**: Owner accepted official `SOP-8_L4.9-W3.9-P1.27-LS6.0-BL-EP2.1` (`2.100 × 2.100 mm` vs baseline `2.4 × 2.4 mm`) subject to mandatory first-article thermal rise measurement.
   2. **DFM & solder-mask deltas (`audit_jlc_dfm_constraints.py`: 14 findings)**: `7` legacy 67-pad `J2` rule checks, `CCOMP1` pad 1/2 mask margin **`0.000 mm`**, `RCOMP1` pad 1/2 **`0.051 mm`**, `DACT1` cathode land/mask change + missing `td_0025`, and `2` hardcoded `CIN1.1`/`CIN2.1` coordinate checks (`step16` moved via `13e64215ddd3e5d4` to `(88.000, -755.905) mil = (2.2352, 19.2000) mm`, `holeDiameter=0.4013 mm`; verify pad-to-drill margin in GUI/Gerber).
   3. **Rule/doc sync**: `audit_external_pinmap.py` (`J2.76` `GND` vs `<unconnected>`) and `audit_j2_orientation.py` (official `J2` 69-pad + removed `H6`/`H7`) still encode the legacy 67-pad baseline.
 - **DEFERRED / NOT_AVAILABLE**:

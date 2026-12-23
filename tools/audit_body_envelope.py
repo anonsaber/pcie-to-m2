@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from eprj3_parser import LAYER_TOP_ASSY, MIL_TO_MM, arc_bbox_mm, parse_log_documents, path_points_mm, pcb_components
 
 ROOT = Path(__file__).resolve().parents[1]
-PCB = ROOT / "PCIe_to_M2" / "pcb" / "PCIe_to_M2.epcb2"
+PCB = ROOT / "PCIe_to_M2_readonly_baseline" / "pcb" / "PCIe_to_M2.epcb2"
 LAYER_COURTYARD = 76
 EXCLUDED_REFS = {"J1", "H3", "H4", "H5", "H6", "H7"}
 

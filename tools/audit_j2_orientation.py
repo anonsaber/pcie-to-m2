@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from eprj3_parser import LAYER_TOP, MIL_TO_MM, parse_log_documents, pcb_components
 
-BOARD = Path("PCIe_to_M2/pcb/PCIe_to_M2.epcb2")
+BOARD = Path("PCIe_to_M2_readonly_baseline/pcb/PCIe_to_M2.epcb2")
 J2_ORIGIN_FP = "Production:UMAX_91302-42-067RDM_M2_M-Key_4.2mm_JLC_C601195"
 LOCATING_HOLES = {
     "H6": ("Custom:J2_Locating_Hole_1p10mm", (26.85, 24.0), 1.10),
