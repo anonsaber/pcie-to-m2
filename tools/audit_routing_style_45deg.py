@@ -22,10 +22,15 @@ TARGET_NETS = {
 ANGLE_TOL_DEG = 0.1
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("board", nargs="?", default=str(BOARD), help="Path to .epcb2 file")
-    args = parser.parse_args()
+    parser.add_argument(
+        "--allow-no-teardrops",
+        action="store_true",
+        help="Explicitly authorize 0 TEARDROP primitives on native boards without teardrops",
+    )
+    args = parser.parse_args(argv)
 
     board_path = Path(args.board).resolve()
     pcb = get_main_doc(board_path, "PCB")
@@ -61,8 +66,10 @@ def main() -> int:
         findings.append("No target-net copper LINE segments found")
     if non45:
         findings.append(f"{len(non45)} non-0/45/90 deg segments found (first: {non45[0]})")
-    if len(teardrops) == 0:
-        findings.append("No TEARDROP primitives found")
+    if len(teardrops) == 0 and not args.allow_no_teardrops:
+        findings.append(
+            "No TEARDROP primitives found (pass --allow-no-teardrops to explicitly authorize 0 teardrops)"
+        )
     if empty_td:
         findings.append(f"{len(empty_td)} empty/malformed TEARDROP records: {empty_td}")
 
@@ -72,6 +79,8 @@ def main() -> int:
             print(f"- {f}")
         return 1
 
+    active = ["--allow-no-teardrops"] if (len(teardrops) == 0 and args.allow_no_teardrops) else []
+    print(f"Active design exceptions: {active or 'none'}")
     print(
         f"Result: **PASS** ({checked} target-net segments checked, 0 non-45 deg segments; "
         f"{len(teardrops)} valid TEARDROP primitives)."

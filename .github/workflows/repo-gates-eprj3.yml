@@ -86,7 +86,10 @@ jobs:
           python3 tools/audit_high_speed_lengths.py PCIe_to_M2_native/pcb/PCB1.epcb2
           python3 tools/audit_reference_continuity.py PCIe_to_M2_native/pcb/PCB1.epcb2
           python3 tools/audit_external_pinmap.py --allow-j2-pin76-gnd PCIe_to_M2_native/pcb/PCB1.epcb2
-          python3 tools/audit_j2_orientation.py --native PCIe_to_M2_native/pcb/PCB1.epcb2
+          python3 tools/audit_j2_orientation.py --allow-j2-builtin-locating-slots PCIe_to_M2_native/pcb/PCB1.epcb2
+          python3 tools/audit_routing_style_45deg.py --allow-no-teardrops PCIe_to_M2_native/pcb/PCB1.epcb2
+          python3 tools/audit_bom_cpl_drift.py --native
+          python3 tools/audit_eprj3_hygiene.py --native --allow-native-lceda-raw-format
           python3 tools/audit_jlc_dfm_constraints.py --native \
             --allow-j2-dual-pin76-tabs \
             --allow-official-soldermask-rules \

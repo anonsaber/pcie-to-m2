@@ -127,10 +127,31 @@ def _fix_eof_newline(path: Path) -> bool:
     return False
 
 
-def main() -> int:
+NATIVE_LOG_DOCS = [
+    ROOT / "PCIe_to_M2_native" / "pcb" / "PCB1.epcb2",
+    ROOT / "PCIe_to_M2_native" / "sch" / "Schematic1" / "P1.esch2",
+    ROOT / "PCIe_to_M2_native" / "sch" / "Schematic1" / "Schematic1.ecfg",
+]
+
+NATIVE_JSON_FILES = [
+    ROOT / "PCIe_to_M2_native" / "PCIe M2 Native Redraw Experiment.eprj3",
+]
+
+
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--fix", action="store_true", help="Remove tombstones and add missing EOF newlines")
-    args = parser.parse_args()
+    parser.add_argument("--fix", action="store_true", help="Remove tombstones and add missing EOF newlines (baseline only)")
+    parser.add_argument("--native", action="store_true", help="Audit PCIe_to_M2_native/ and bom/jlc_preview_native/ hygiene")
+    parser.add_argument(
+        "--allow-native-lceda-raw-format",
+        action="store_true",
+        help="Explicitly authorize untouched lceda-pro append-only tombstones and non-EOF saves in PCIe_to_M2_native/",
+    )
+    args = parser.parse_args(argv)
+
+    if args.fix and args.native:
+        print("FAIL: --fix is prohibited with --native (PCIe_to_M2_native/ must stay 100% lceda-pro native)")
+        return 1
 
     if args.fix:
         for p in LOG_DOCS:
@@ -143,16 +164,53 @@ def main() -> int:
 
     findings: list[str] = []
 
-    for p in LOG_DOCS:
-        for line_no, _doc_uuid, rtype, rid in _find_tombstones(p):
-            findings.append(f"{p.relative_to(ROOT)}:{line_no}: tombstone record {rtype} id={rid!r}")
+    if args.native:
+        native_bom_files = [
+            *sorted((ROOT / "bom" / "jlc_preview_native").glob("*.json")),
+            *sorted((ROOT / "bom" / "jlc_preview_native").glob("*.csv")),
+        ]
+        for p in NATIVE_LOG_DOCS:
+            if not p.exists():
+                findings.append(f"Missing required native log doc: {p.relative_to(ROOT)}")
+                continue
+            parse_log_documents(p)
+            tombstones = _find_tombstones(p)
+            if tombstones and not args.allow_native_lceda_raw_format:
+                findings.append(
+                    f"{p.relative_to(ROOT)}: {len(tombstones)} lceda-pro append-only tombstone(s) are not implicitly allowed; "
+                    "pass --allow-native-lceda-raw-format to explicitly authorize untouched lceda-pro saves"
+                )
+            if not p.read_bytes().endswith(b"\n") and not args.allow_native_lceda_raw_format:
+                findings.append(
+                    f"{p.relative_to(ROOT)}: missing trailing EOF newline is not implicitly allowed; "
+                    "pass --allow-native-lceda-raw-format to explicitly authorize untouched lceda-pro saves"
+                )
+        for p in NATIVE_JSON_FILES:
+            if not p.exists():
+                findings.append(f"Missing required native project file: {p.relative_to(ROOT)}")
+                continue
+            json.loads(p.read_text(encoding="utf-8"))
+            if not p.read_bytes().endswith(b"\n") and not args.allow_native_lceda_raw_format:
+                findings.append(
+                    f"{p.relative_to(ROOT)}: missing trailing EOF newline is not implicitly allowed; "
+                    "pass --allow-native-lceda-raw-format to explicitly authorize untouched lceda-pro saves"
+                )
+        if not native_bom_files:
+            findings.append("Missing native BOM/CPL files in bom/jlc_preview_native/")
+        for p in native_bom_files:
+            if not p.read_bytes().endswith(b"\n"):
+                findings.append(f"{p.relative_to(ROOT)}: missing trailing EOF newline")
+    else:
+        for p in LOG_DOCS:
+            for line_no, _doc_uuid, rtype, rid in _find_tombstones(p):
+                findings.append(f"{p.relative_to(ROOT)}:{line_no}: tombstone record {rtype} id={rid!r}")
 
-    for p in EOF_FILES:
-        if not p.exists():
-            findings.append(f"Missing required file: {p.relative_to(ROOT)}")
-            continue
-        if not p.read_bytes().endswith(b"\n"):
-            findings.append(f"{p.relative_to(ROOT)}: missing trailing EOF newline")
+        for p in EOF_FILES:
+            if not p.exists():
+                findings.append(f"Missing required file: {p.relative_to(ROOT)}")
+                continue
+            if not p.read_bytes().endswith(b"\n"):
+                findings.append(f"{p.relative_to(ROOT)}: missing trailing EOF newline")
 
     for p in DOC_FILES:
         if not p.exists():
@@ -172,6 +230,16 @@ def main() -> int:
         for f in findings:
             print(f"  - {f}")
         return 1
+
+    if args.native:
+        active = ["--allow-native-lceda-raw-format"] if args.allow_native_lceda_raw_format else []
+        print(f"Active design exceptions: {active or 'none'}")
+        print(
+            f"PASS: native eprj3 hygiene verified ({len(NATIVE_LOG_DOCS)} log docs, "
+            f"{len(NATIVE_JSON_FILES)} project JSONs, {len(native_bom_files)} native BOM/CPL EOF checks, "
+            f"{len(DOC_FILES)} doc branch-ref checks)."
+        )
+        return 0
 
     print(
         f"PASS: eprj3 hygiene verified ({len(LOG_DOCS)} log docs, "

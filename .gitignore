@@ -24,6 +24,12 @@ bom/jlc_preview_current/*
 !bom/jlc_preview_current/PCIe_to_M2_current_jlc_cpl_preview.csv
 !bom/jlc_preview_current/PCIe_to_M2_current_front_cpl_raw.csv
 !bom/jlc_preview_current/PCIe_to_M2_current_local_bom_cpl_check.json
+!bom/jlc_preview_native/
+bom/jlc_preview_native/*
+!bom/jlc_preview_native/PCIe_to_M2_native_jlc_bom_preview.csv
+!bom/jlc_preview_native/PCIe_to_M2_native_jlc_cpl_preview.csv
+!bom/jlc_preview_native/PCIe_to_M2_native_front_cpl_raw.csv
+!bom/jlc_preview_native/PCIe_to_M2_native_local_bom_cpl_check.json
 fabrication/
 outputs/
 review/
