@@ -230,75 +230,95 @@ def audit_pcb_doc_sync(layout_path: Path, pcb_path: Path) -> list[str]:
 # 5. Zero Implicit Waivers AST Audit across all tools/audit_*.py
 # ---------------------------------------------------------------------------
 
-def _expr_guarantees_allow(node: ast.AST) -> bool:
-    """Return True only if `node` being truthy strictly guarantees an `allow_*` flag is truthy.
+# Explicit mapping from waiver constant -> permitted allow_* flag identifier(s).
+# Prevents an unrelated `if args.allow_other:` guard from authorizing a mapped waiver.
+WAIVER_FLAG_MAP: dict[str, tuple[str, ...]] = {
+    "ACCEPTED_PROXIMITY": ("allow_das_dss_pet3n", "allow_das_dss_pet3n_proximity"),
+}
+
+
+def _expr_guaranteed_allows(node: ast.AST) -> frozenset[str]:
+    """Return the set of `allow_*` identifiers strictly guaranteed truthy when `node` is truthy.
 
     Accepts:
-      - `allow_x` or `args.allow_x`
-      - `A and B` where at least one conjunct strictly guarantees an `allow_*` flag
+      - `allow_x` or `args.allow_x` -> {'allow_x'}
+      - `A and B` -> union of guaranteed allows from A and B
     Rejects:
-      - `not allow_x` (negated)
-      - `allow_x or other` (disjunction — `other` may be truthy while `allow_x` is False)
+      - `not allow_x` -> empty set
+      - `allow_x or other` -> empty set
     """
     if isinstance(node, ast.Name) and node.id.startswith("allow_"):
-        return True
+        return frozenset((node.id,))
     if isinstance(node, ast.Attribute) and node.attr.startswith("allow_"):
-        return True
+        return frozenset((node.attr,))
     if isinstance(node, ast.BoolOp) and isinstance(node.op, ast.And):
-        return any(_expr_guarantees_allow(v) for v in node.values)
-    return False
+        acc: set[str] = set()
+        for v in node.values:
+            acc.update(_expr_guaranteed_allows(v))
+        return frozenset(acc)
+    return frozenset()
 
 
-def _is_early_exit_allow_guard(stmt: ast.stmt) -> bool:
-    """Detect `if not allow_*: return/continue/break/raise` early-exit guard."""
+def _early_exit_guaranteed_allows(stmt: ast.stmt) -> frozenset[str]:
+    """Detect `if not allow_*: return/continue/break/raise` and return the guaranteed allow_* names."""
     if not isinstance(stmt, ast.If) or stmt.orelse:
-        return False
+        return frozenset()
     if not (isinstance(stmt.test, ast.UnaryOp) and isinstance(stmt.test.op, ast.Not)):
-        return False
-    if not _expr_guarantees_allow(stmt.test.operand):
-        return False
-    return bool(stmt.body) and isinstance(stmt.body[-1], (ast.Return, ast.Continue, ast.Break, ast.Raise))
+        return frozenset()
+    if not (bool(stmt.body) and isinstance(stmt.body[-1], (ast.Return, ast.Continue, ast.Break, ast.Raise))):
+        return frozenset()
+    return _expr_guaranteed_allows(stmt.test.operand)
 
 
-def _find_unguarded_waiver_refs(func_node: ast.FunctionDef, waiver_set: set[str]) -> list[tuple[int, str]]:
-    """Return (lineno, const_name) for any read of a waiver constant not guarded by a positive allow_* condition."""
+def _find_unguarded_waiver_refs(
+    func_node: ast.FunctionDef,
+    waiver_set: set[str],
+    flag_map: dict[str, tuple[str, ...]] = WAIVER_FLAG_MAP,
+) -> list[tuple[int, str]]:
+    """Return (lineno, const_name) for any read of a waiver constant not guarded by its required allow_* flag."""
     unguarded: list[tuple[int, str]] = []
 
-    def _visit_block(stmts: list[ast.stmt], guarded: bool) -> None:
-        block_guarded = guarded
-        for s in stmts:
-            _visit(s, block_guarded)
-            if _is_early_exit_allow_guard(s):
-                block_guarded = True
+    def _is_authorized(const_name: str, active_allows: frozenset[str]) -> bool:
+        if not active_allows:
+            return False
+        required = flag_map.get(const_name)
+        if required is None:
+            return True
+        return bool(active_allows & set(required))
 
-    def _visit(node: ast.AST, guarded: bool) -> None:
+    def _visit_block(stmts: list[ast.stmt], active_allows: frozenset[str]) -> None:
+        block_allows = active_allows
+        for s in stmts:
+            _visit(s, block_allows)
+            block_allows = block_allows | _early_exit_guaranteed_allows(s)
+
+    def _visit(node: ast.AST, active_allows: frozenset[str]) -> None:
         if isinstance(node, ast.If):
-            test_guards = guarded or _expr_guarantees_allow(node.test)
-            _visit(node.test, guarded)
-            _visit_block(node.body, test_guards)
-            _visit_block(node.orelse, guarded)
+            branch_allows = active_allows | _expr_guaranteed_allows(node.test)
+            _visit(node.test, active_allows)
+            _visit_block(node.body, branch_allows)
+            _visit_block(node.orelse, active_allows)
             return
         if isinstance(node, ast.IfExp):
-            test_guards = guarded or _expr_guarantees_allow(node.test)
-            _visit(node.test, guarded)
-            _visit(node.body, test_guards)
-            _visit(node.orelse, guarded)
+            branch_allows = active_allows | _expr_guaranteed_allows(node.test)
+            _visit(node.test, active_allows)
+            _visit(node.body, branch_allows)
+            _visit(node.orelse, active_allows)
             return
         if isinstance(node, ast.BoolOp) and isinstance(node.op, ast.And):
-            running_guard = guarded
+            running_allows = active_allows
             for val in node.values:
-                _visit(val, running_guard)
-                if _expr_guarantees_allow(val):
-                    running_guard = True
+                _visit(val, running_allows)
+                running_allows = running_allows | _expr_guaranteed_allows(val)
             return
         if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and node.id in waiver_set:
-            if not guarded:
+            if not _is_authorized(node.id, active_allows):
                 unguarded.append((node.lineno, node.id))
             return
         for child in ast.iter_child_nodes(node):
-            _visit(child, guarded)
+            _visit(child, active_allows)
 
-    _visit_block(func_node.body, False)
+    _visit_block(func_node.body, frozenset())
     return unguarded
 
 
