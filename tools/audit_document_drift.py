@@ -283,7 +283,7 @@ def _find_unguarded_waiver_refs(
             return False
         required = flag_map.get(const_name)
         if required is None:
-            return True
+            return False  # default-deny: every waiver constant must be registered in WAIVER_FLAG_MAP
         return bool(active_allows & set(required))
 
     def _visit_block(stmts: list[ast.stmt], active_allows: frozenset[str]) -> None:
