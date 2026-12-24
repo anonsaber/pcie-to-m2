@@ -27,7 +27,9 @@ ACCEPTED_PROXIMITY = {
 }
 
 
-def acceptance_for(inner_net: str, outer_net: str, delta_mm: float):
+def acceptance_for(inner_net: str, outer_net: str, delta_mm: float, *, allow_das_dss_pet3n: bool):
+    if not allow_das_dss_pet3n:
+        return None
     record = ACCEPTED_PROXIMITY.get((inner_net, outer_net))
     if record is None or delta_mm > record[0]:
         return None
@@ -84,6 +86,12 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("pcb", nargs="?", type=Path, default=None, help="Path to .epcb2 (default: native PCB1.epcb2)")
     parser.add_argument("--legacy", action="store_true", help="Audit unmaintained legacy baseline (unsupport-legacy/)")
+    parser.add_argument(
+        "--allow-das-dss-pet3n-proximity",
+        action="store_true",
+        default=False,
+        help="Explicitly allow documented 0.034 mm proximity between DAS_DSS# via (30.4, 21.5) and B.Cu PET3_N (<= 0.040 mm).",
+    )
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
 
@@ -120,7 +128,9 @@ def main() -> int:
                         f"{outer_net}: centerline={actual:.3f} mm required={required:.3f} mm "
                         f"short by {delta:.4f} mm"
                     )
-                    accepted = acceptance_for(inner_net, outer_net, delta)
+                    accepted = acceptance_for(
+                        inner_net, outer_net, delta, allow_das_dss_pet3n=args.allow_das_dss_pet3n_proximity
+                    )
                     if accepted is None:
                         findings.append(detail)
                     else:
@@ -141,11 +151,17 @@ def main() -> int:
                         f"VIA {vnet} at ({position[0]:.3f}, {position[1]:.3f}) near {layer_names[outer_layer]} "
                         f"{outer_net}: centerline={actual:.3f} mm required={required:.3f} mm"
                     )
-                    accepted = acceptance_for(vnet, outer_net, delta)
+                    accepted = acceptance_for(
+                        vnet, outer_net, delta, allow_das_dss_pet3n=args.allow_das_dss_pet3n_proximity
+                    )
                     if accepted is None:
                         findings.append(detail)
                     else:
                         accepted_notes.append(f"{detail} | ACCEPTED {accepted[0]}: {accepted[1]}")
+
+    active_flags = []
+    if args.allow_das_dss_pet3n_proximity:
+        active_flags.append("--allow-das-dss-pet3n-proximity")
 
     lines = [
         "# Reference-Plane Continuity Audit",
@@ -158,7 +174,11 @@ def main() -> int:
         lines.extend([f"Result: **REVIEW REQUIRED** ({len(findings)} unaccepted proximity findings)", ""])
         lines.extend(f"- {f}" for f in findings)
     else:
-        lines.append("Result: **PASS**. No unaccepted inner signal corridor or non-GND via overlaps the screened adjacent-layer PCIe reference area.")
+        flag_note = f" [ACTIVE EXCEPTIONS: {', '.join(active_flags)}]" if active_flags else ""
+        lines.append(
+            "Result: **PASS**. No unaccepted inner signal corridor or non-GND via overlaps "
+            f"the screened adjacent-layer PCIe reference area.{flag_note}"
+        )
     if accepted_notes:
         lines.extend(["", f"Accepted deviations ({len(accepted_notes)}):", ""])
         lines.extend(f"- {n}" for n in accepted_notes)
