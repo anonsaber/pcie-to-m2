@@ -230,12 +230,22 @@ def audit_pcb_doc_sync(layout_path: Path, pcb_path: Path) -> list[str]:
 # 5. Zero Implicit Waivers AST Audit across all tools/audit_*.py
 # ---------------------------------------------------------------------------
 
-def _expr_references_allow(node: ast.AST) -> bool:
-    for sub in ast.walk(node):
-        if isinstance(sub, ast.Name) and sub.id.startswith("allow_"):
-            return True
-        if isinstance(sub, ast.Attribute) and sub.attr.startswith("allow_"):
-            return True
+def _expr_guarantees_allow(node: ast.AST) -> bool:
+    """Return True only if `node` being truthy strictly guarantees an `allow_*` flag is truthy.
+
+    Accepts:
+      - `allow_x` or `args.allow_x`
+      - `A and B` where at least one conjunct strictly guarantees an `allow_*` flag
+    Rejects:
+      - `not allow_x` (negated)
+      - `allow_x or other` (disjunction — `other` may be truthy while `allow_x` is False)
+    """
+    if isinstance(node, ast.Name) and node.id.startswith("allow_"):
+        return True
+    if isinstance(node, ast.Attribute) and node.attr.startswith("allow_"):
+        return True
+    if isinstance(node, ast.BoolOp) and isinstance(node.op, ast.And):
+        return any(_expr_guarantees_allow(v) for v in node.values)
     return False
 
 
@@ -245,13 +255,13 @@ def _is_early_exit_allow_guard(stmt: ast.stmt) -> bool:
         return False
     if not (isinstance(stmt.test, ast.UnaryOp) and isinstance(stmt.test.op, ast.Not)):
         return False
-    if not _expr_references_allow(stmt.test.operand):
+    if not _expr_guarantees_allow(stmt.test.operand):
         return False
     return bool(stmt.body) and isinstance(stmt.body[-1], (ast.Return, ast.Continue, ast.Break, ast.Raise))
 
 
 def _find_unguarded_waiver_refs(func_node: ast.FunctionDef, waiver_set: set[str]) -> list[tuple[int, str]]:
-    """Return (lineno, const_name) for any read of a waiver constant not guarded by an allow_* condition."""
+    """Return (lineno, const_name) for any read of a waiver constant not guarded by a positive allow_* condition."""
     unguarded: list[tuple[int, str]] = []
 
     def _visit_block(stmts: list[ast.stmt], guarded: bool) -> None:
@@ -263,13 +273,13 @@ def _find_unguarded_waiver_refs(func_node: ast.FunctionDef, waiver_set: set[str]
 
     def _visit(node: ast.AST, guarded: bool) -> None:
         if isinstance(node, ast.If):
-            test_guards = guarded or _expr_references_allow(node.test)
+            test_guards = guarded or _expr_guarantees_allow(node.test)
             _visit(node.test, guarded)
             _visit_block(node.body, test_guards)
             _visit_block(node.orelse, guarded)
             return
         if isinstance(node, ast.IfExp):
-            test_guards = guarded or _expr_references_allow(node.test)
+            test_guards = guarded or _expr_guarantees_allow(node.test)
             _visit(node.test, guarded)
             _visit(node.body, test_guards)
             _visit(node.orelse, guarded)
@@ -278,7 +288,7 @@ def _find_unguarded_waiver_refs(func_node: ast.FunctionDef, waiver_set: set[str]
             running_guard = guarded
             for val in node.values:
                 _visit(val, running_guard)
-                if _expr_references_allow(val):
+                if _expr_guarantees_allow(val):
                     running_guard = True
             return
         if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and node.id in waiver_set:

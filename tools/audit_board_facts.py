@@ -140,46 +140,91 @@ def extract_board_facts(pcb_path: Path) -> dict:
         for typ in ("COMPONENT", "LINE", "ARC", "VIA", "POUR", "POLY", "REGION", "TEARDROP")
     }
 
-    # 2. Pours (layer, net, bounding box, vertex count, and outline/fill geometry hash)
-    pours = []
-    for _, b in pcb.iter_type("POUR"):
-        raw_path = b.get("path") or b.get("outline") or []
-        xs, ys = [], []
-        flat_tokens = []
-        def _walk_coords(obj):
-            if isinstance(obj, list):
-                i = 0
-                while i < len(obj):
-                    tok = obj[i]
-                    if isinstance(tok, list):
-                        _walk_coords(tok)
-                        i += 1
-                    elif isinstance(tok, str):
-                        flat_tokens.append(tok)
-                        if tok.upper() == "ARC" and i + 1 < len(obj):
-                            flat_tokens.append(round(float(obj[i + 1]), 3) if isinstance(obj[i + 1], (int, float)) else obj[i + 1])
-                            i += 2
-                        else:
-                            i += 1
-                    elif i + 1 < len(obj) and isinstance(tok, (int, float)) and isinstance(obj[i + 1], (int, float)):
-                        x_mm = round(float(tok) * MIL_TO_MM, 3)
-                        y_mm = round(-float(obj[i + 1]) * MIL_TO_MM, 3)
-                        xs.append(x_mm)
-                        ys.append(y_mm)
-                        flat_tokens.extend((x_mm, y_mm))
+    # 2. Pours (outline definition + actual POURED fill geometry normalized hash)
+    def _walk_geom_tokens(obj, xs: list[float], ys: list[float], flat_tokens: list) -> None:
+        if isinstance(obj, list):
+            i = 0
+            while i < len(obj):
+                tok = obj[i]
+                if isinstance(tok, list):
+                    _walk_geom_tokens(tok, xs, ys, flat_tokens)
+                    i += 1
+                elif isinstance(tok, str):
+                    flat_tokens.append(tok)
+                    if tok.upper() == "ARC" and i + 1 < len(obj):
+                        val = obj[i + 1]
+                        flat_tokens.append(round(float(val), 3) if isinstance(val, (int, float)) else val)
                         i += 2
                     else:
-                        flat_tokens.append(tok)
                         i += 1
-        _walk_coords(raw_path)
-        geom_hash = hashlib.sha256(
-            json.dumps(flat_tokens, separators=(",", ":")).encode("utf-8")
+                elif i + 1 < len(obj) and isinstance(tok, (int, float)) and isinstance(obj[i + 1], (int, float)):
+                    x_mm = round(float(tok) * MIL_TO_MM, 3)
+                    y_mm = round(-float(obj[i + 1]) * MIL_TO_MM, 3)
+                    xs.append(x_mm)
+                    ys.append(y_mm)
+                    flat_tokens.extend((x_mm, y_mm))
+                    i += 2
+                else:
+                    flat_tokens.append(tok)
+                    i += 1
+
+    poured_by_pour_id: dict[str, list] = {}
+    for prid, pb in pcb.iter_type("POURED"):
+        try:
+            parsed_id = json.loads(prid)
+            target_id = parsed_id[1] if isinstance(parsed_id, list) and len(parsed_id) >= 2 else prid
+        except Exception:
+            target_id = prid
+        poured_by_pour_id[target_id] = pb.get("pourFill") or []
+
+    pours = []
+    for rid, b in pcb.iter_type("POUR"):
+        raw_path = b.get("path") or b.get("outline") or []
+        xs: list[float] = []
+        ys: list[float] = []
+        outline_tokens: list = []
+        _walk_geom_tokens(raw_path, xs, ys, outline_tokens)
+        outline_hash = hashlib.sha256(
+            json.dumps(outline_tokens, separators=(",", ":")).encode("utf-8")
         ).hexdigest()[:16]
+
+        # Canonicalize actual POURED fill rings independently of region/ring emission order
+        fill_regions = poured_by_pour_id.get(rid, [])
+        ring_hashes: list[str] = []
+        fill_ring_count = 0
+        fill_vertex_count = 0
+        for region in fill_regions:
+            r_paths = region.get("path") if isinstance(region, dict) else region
+            if not isinstance(r_paths, list):
+                continue
+            rings = r_paths if (r_paths and isinstance(r_paths[0], list)) else [r_paths]
+            for ring in rings:
+                rxs: list[float] = []
+                rys: list[float] = []
+                rtoks: list = []
+                _walk_geom_tokens(ring, rxs, rys, rtoks)
+                if not rtoks:
+                    continue
+                fill_ring_count += 1
+                fill_vertex_count += len(rxs)
+                rh = hashlib.sha256(
+                    json.dumps(rtoks, separators=(",", ":")).encode("utf-8")
+                ).hexdigest()
+                ring_hashes.append(rh)
+        ring_hashes.sort()
+        filled_hash = hashlib.sha256(
+            json.dumps(ring_hashes, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()[:16]
+
         pour_entry = {
             "layer": COPPER_LAYERS.get(b.get("layerId"), f"L{b.get('layerId')}"),
             "net": b.get("netName", ""),
             "vertex_count": len(xs),
-            "geometry_sha256": geom_hash,
+            "outline_geometry_sha256": outline_hash,
+            "filled_region_count": len(fill_regions),
+            "filled_ring_count": fill_ring_count,
+            "filled_vertex_count": fill_vertex_count,
+            "filled_geometry_sha256": filled_hash,
         }
         if xs:
             pour_entry.update({
@@ -189,7 +234,7 @@ def extract_board_facts(pcb_path: Path) -> dict:
                 "y_max_mm": max(ys),
             })
         pours.append(pour_entry)
-    pours.sort(key=lambda x: (x["layer"], x["net"], x["geometry_sha256"]))
+    pours.sort(key=lambda x: (x["layer"], x["net"], x["outline_geometry_sha256"]))
 
     # 3. Vias (summary + exact sorted coordinates)
     via_by_size = Counter()
@@ -303,7 +348,7 @@ def extract_board_facts(pcb_path: Path) -> dict:
         })
 
     return {
-        "schema_version": 2,
+        "schema_version": 3,
         "board": pcb_path.name,
         "primitive_counts": primitive_counts,
         "board_outline": _extract_outline(pcb),
