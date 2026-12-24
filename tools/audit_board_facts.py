@@ -188,16 +188,26 @@ def extract_board_facts(pcb_path: Path) -> dict:
             json.dumps(outline_tokens, separators=(",", ":")).encode("utf-8")
         ).hexdigest()[:16]
 
-        # Canonicalize actual POURED fill rings independently of region/ring emission order
+        # Canonicalize actual POURED fill regions (fill, strokeWidth, and normalized ring paths)
         fill_regions = poured_by_pour_id.get(rid, [])
-        ring_hashes: list[str] = []
+        region_hashes: list[str] = []
         fill_ring_count = 0
         fill_vertex_count = 0
+        fill_true_count = 0
+        stroke_only_count = 0
         for region in fill_regions:
-            r_paths = region.get("path") if isinstance(region, dict) else region
+            is_dict = isinstance(region, dict)
+            r_paths = region.get("path") if is_dict else region
+            r_fill = bool(region.get("fill", False)) if is_dict else True
+            r_stroke = round(float(region.get("strokeWidth", 0)), 3) if is_dict else 0.0
+            if r_fill:
+                fill_true_count += 1
+            else:
+                stroke_only_count += 1
             if not isinstance(r_paths, list):
                 continue
             rings = r_paths if (r_paths and isinstance(r_paths[0], list)) else [r_paths]
+            local_ring_hashes: list[str] = []
             for ring in rings:
                 rxs: list[float] = []
                 rys: list[float] = []
@@ -210,10 +220,21 @@ def extract_board_facts(pcb_path: Path) -> dict:
                 rh = hashlib.sha256(
                     json.dumps(rtoks, separators=(",", ":")).encode("utf-8")
                 ).hexdigest()
-                ring_hashes.append(rh)
-        ring_hashes.sort()
+                local_ring_hashes.append(rh)
+            local_ring_hashes.sort()
+            reg_sig = {
+                "fill": r_fill,
+                "strokeWidth": r_stroke,
+                "rings": local_ring_hashes,
+            }
+            region_hashes.append(
+                hashlib.sha256(
+                    json.dumps(reg_sig, sort_keys=True, separators=(",", ":")).encode("utf-8")
+                ).hexdigest()
+            )
+        region_hashes.sort()
         filled_hash = hashlib.sha256(
-            json.dumps(ring_hashes, separators=(",", ":")).encode("utf-8")
+            json.dumps(region_hashes, separators=(",", ":")).encode("utf-8")
         ).hexdigest()[:16]
 
         pour_entry = {
@@ -222,6 +243,8 @@ def extract_board_facts(pcb_path: Path) -> dict:
             "vertex_count": len(xs),
             "outline_geometry_sha256": outline_hash,
             "filled_region_count": len(fill_regions),
+            "filled_fill_true_count": fill_true_count,
+            "filled_stroke_only_count": stroke_only_count,
             "filled_ring_count": fill_ring_count,
             "filled_vertex_count": fill_vertex_count,
             "filled_geometry_sha256": filled_hash,
@@ -348,7 +371,7 @@ def extract_board_facts(pcb_path: Path) -> dict:
         })
 
     return {
-        "schema_version": 3,
+        "schema_version": 4,
         "board": pcb_path.name,
         "primitive_counts": primitive_counts,
         "board_outline": _extract_outline(pcb),

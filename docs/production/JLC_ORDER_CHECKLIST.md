@@ -83,10 +83,16 @@ The submitted order list shows `Y14` at `￥0.00`, shipping `包邮`, status `�
 
 None of the criteria below are verified until physical boards arrive. Keep `announce/04-power-budget.md` tightened until all four pass. **Release gate** is defined at the **`2.5 A` (`8.25 W`) continuous product target** (for 5 GHz-only Wi-Fi NICs such as MT7916 and low-power PCIe Gen3 client NVMe SSDs); **`3 A` continuous** is retained strictly as an optional **engineering stress test** for extra margin characterization, not a Rev A release blocker.
 
-### 3.1 J2 / SSD `3.3 V` Voltage & Ripple
-- **Condition**: `25 ± 5 °C` ambient, `+12 V` input, **`2.5 A` sustained release gate** (plus optional `3 A` engineering stress test) and load-step transient across J2 `3.3 V` rail.
-- **Pass (final veto)**: Terminal voltage `>= 3.135 V` (`-5%` NVMe floor) at `2.5 A` sustained **and** throughout load-step droop; AC-coupled ripple (`>= 10 MHz` BW) `< 50 mV pk-pk`. Terminal/transient minimum voltage `>= 3.135 V` holds **final veto** over standalone drop/ripple passes (at the worst-case `1%` static lower bound of `3.2017 V`, a `65 mV` drop leaves only `1.74 mV` margin).
-- **Fail Action**: Upgrade `RFB1/RFB2` from `1%` to `0.1%` (raises worst-case static lower bound from `3.20174 V` to `3.24558 V`, recovering **`43.84 mV`** static margin — from `66.74 mV` to `110.58 mV` above `3.135 V`) or revise decoupling/layout.
+### 3.1 J2 / SSD `3.3 V` Voltage Window, Bidirectional Load-Step & Ripple
+- **Condition**: `25 ± 5 °C` ambient, `+12 V` input, **`2.5 A` sustained release gate** (plus optional `3 A` engineering stress test), **bidirectional load-step transients** (`light load → 2.5 A` and `2.5 A → light load`), and cold startup across J2 `3.3 V` rail. Record load-step slew rate, step duration, and oscilloscope measurement bandwidth alongside waveforms for reproducibility.
+- **Pass (final veto)**:
+  - Steady-state terminal voltage: **`3.135–3.465 V`** (`3.3 V ± 5%` NVMe window; static `1%` worst-case bounds `3.20174 V` / `3.40076 V` leave `66.74 mV` lower and `64.24 mV` upper static headroom);
+  - Load-up (`light → 2.5 A`) minimum droop: **`>= 3.135 V`**;
+  - Load-dump (`2.5 A → light`) maximum overshoot: **`<= 3.465 V`**;
+  - Startup overshoot: **`<= 3.465 V`**;
+  - Steady-state AC-coupled ripple (`>= 10 MHz` BW): **`< 50 mV pk-pk`**.
+  - Terminal/transient voltage staying within **`3.135–3.465 V`** holds **final veto** over standalone drop/ripple passes (at the worst-case `1%` static lower bound of `3.2017 V`, a `65 mV` drop leaves only `1.74 mV` margin).
+- **Fail Action**: Upgrade `RFB1/RFB2` from `1%` to `0.1%` (tightens worst-case static bounds from `3.20174–3.40076 V` to `3.24558–3.35552 V`, recovering **`43.84 mV`** lower-bound margin — from `66.74 mV` to `110.58 mV` — and **`45.24 mV`** upper-bound margin — from `64.24 mV` to `109.48 mV`) or revise decoupling/layout.
 
 ### 3.2 `U1` / `L1` Thermal Steady-State
 - **Condition**: Current-limited bring-up (`0.1 A` initial) → no-load `5 min` → **`2.5 A` sustained release gate** (plus optional `3 A` stress test) until thermal steady state (`25 ± 5 °C` ambient).
