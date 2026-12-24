@@ -10,7 +10,7 @@
 | Stackup | 4-layer FR-4, `JLC04161H-3313` (1 oz outer / 0.5 oz inner) |
 | Impedance | Nominal `85 Ω` diff pairs (`0.1575 mm` width / `0.1524 mm` gap), JLCPCB free `+/-20%` tier |
 | Surface Finish | ENIG `1 µin` soft gold, no thickness bevel (first-article accepted deviation) |
-| Power | `12 V` PCIe input → `RT8296AHZSP` (`C259730`) synchronous buck → `3.3 V / 3 A` (`L1 = 6.8 µH`, `C3002649`) |
+| Power | `12 V` PCIe input → `RT8296AHZSP` (`C259730`, `3 A` IC rating) synchronous buck → `3.3 V` (`<= 2.5 A` / `<= 8.25 W` continuous product target; `3 A` stress test only; `L1 = 6.8 µH`, `C3002649`) |
 | Assembly BOM | 21 Top-side SMD designators, 14 unique LCSC C-numbers (7 Basic + 7 Extended) |
 | Scope Exclusions | No USB, Bluetooth sideband, SMBus, redriver/retimer, Gen4, or Gen5 |
 
