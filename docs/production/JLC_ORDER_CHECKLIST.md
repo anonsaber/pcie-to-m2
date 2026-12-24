@@ -85,8 +85,8 @@ None of the criteria below are verified until physical boards arrive. Keep `anno
 
 ### 3.1 J2 / SSD `3.3 V` Voltage & Ripple
 - **Condition**: `25 ± 5 °C` ambient, `+12 V` input, **`2.5 A` sustained release gate** (plus optional `3 A` engineering stress test) and load-step transient across J2 `3.3 V` rail.
-- **Pass**: Terminal voltage `>= 3.135 V` (`-5%` NVMe floor) at `2.5 A` sustained and under load-step droop; AC-coupled ripple (`>= 10 MHz` BW) `< 50 mV pk-pk`.
-- **Fail Action**: Upgrade `RFB1/RFB2` from `1%` to `0.1%` (recovers `~28 mV` static lower-bound margin) or revise decoupling/layout.
+- **Pass (final veto)**: Terminal voltage `>= 3.135 V` (`-5%` NVMe floor) at `2.5 A` sustained **and** throughout load-step droop; AC-coupled ripple (`>= 10 MHz` BW) `< 50 mV pk-pk`. Terminal/transient minimum voltage `>= 3.135 V` holds **final veto** over standalone drop/ripple passes (at the worst-case `1%` static lower bound of `3.2017 V`, a `65 mV` drop leaves only `1.74 mV` margin).
+- **Fail Action**: Upgrade `RFB1/RFB2` from `1%` to `0.1%` (raises worst-case static lower bound from `3.20174 V` to `3.24558 V`, recovering **`43.84 mV`** static margin — from `66.74 mV` to `110.58 mV` above `3.135 V`) or revise decoupling/layout.
 
 ### 3.2 `U1` / `L1` Thermal Steady-State
 - **Condition**: Current-limited bring-up (`0.1 A` initial) → no-load `5 min` → **`2.5 A` sustained release gate** (plus optional `3 A` stress test) until thermal steady state (`25 ± 5 °C` ambient).
@@ -100,7 +100,7 @@ None of the criteria below are verified until physical boards arrive. Keep `anno
   - Copper temp rise at both J2 feed points `<= 20 °C`;
   - J2 housing max surface temp `<= 70 °C` (`10 °C` margin below `80 °C` hard limit);
   - No isolated local hotspot (`> 10 °C` above adjacent housing);
-  - Source-to-far-pin `3.3 V` drop `<= 65 mV` at `2.5 A` (`<= 80 mV` at `3 A` stress test);
+  - Source-to-far-pin `3.3 V` drop `<= 65 mV` at `2.5 A` (`<= 80 mV` at `3 A` stress test), **subject to §3.1 terminal/transient `>= 3.135 V` final veto**;
   - For any future `3 A` promotion: verify `r_c >= 18.32 mΩ` (if `r_c < 18.32 mΩ`, keep continuous load locked at `<= 2.5 A`).
 - **Fail Action**: Measure per-pin current with a 9-channel shunt fixture to locate overloaded pins and respin.
 
