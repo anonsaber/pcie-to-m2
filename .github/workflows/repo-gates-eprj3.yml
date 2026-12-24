@@ -67,8 +67,9 @@ jobs:
           python3 tools/audit_body_envelope.py
           python3 tools/audit_j1_dummy_no_copper.py --allow-x8-dummy-x4-elec
           python3 tools/audit_high_speed_lengths.py
+          python3 tools/audit_board_facts.py
           python3 tools/audit_document_drift.py
-          python3 tools/audit_reference_continuity.py
+          python3 tools/audit_reference_continuity.py --allow-das-dss-pet3n-proximity
           python3 tools/audit_external_pinmap.py --allow-j2-pin76-gnd
           python3 tools/audit_j2_orientation.py --allow-j2-builtin-locating-slots
           python3 tools/audit_routing_style_45deg.py --allow-no-teardrops

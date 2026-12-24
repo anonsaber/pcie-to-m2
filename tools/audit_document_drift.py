@@ -1,42 +1,37 @@
 #!/usr/bin/env python3
-"""Document-drift gate (15th gate): DESIGN.md's locked P/N skew values must
-agree with the live measurement from tools/audit_high_speed_lengths.py.
+"""Document-drift & zero-implicit-waiver gate: verifies DESIGN.md claims against
+live PCIe_to_M2_native/pcb/PCB1.epcb2 measurements AND enforces AGENTS.md's ban
+on implicit/default-on waivers across all tools/audit_*.py scripts.
 
-What it guards against
-----------------------
-The external audit round-4 retrospective flagged one systemic process gap:
-DESIGN.md records specific per-pair P/N skew numbers ("locked" values) that can
-silently go stale after a re-route — the 38187e7 re-route changed them by four
-orders of magnitude and no document was updated. This gate closes that gap by
-re-measuring and diffing on every gate-suite run.
-
-Design notes
-------------
-- Pure stdlib: reads DESIGN.md, runs audit_high_speed_lengths.py as a
-  subprocess, parses its markdown table, and compares. No direct pcbnew import
-  here (pcbnew is pulled in transitively by the subprocess).
-- Tolerance: SKEW_TOL_MM = 0.001 mm. Skew values are printed to 6 decimal
-  places; 0.001 mm is one thousandth of a millimetre — far above any
-  legitimate re-measurement noise but small enough to catch a real re-route.
-- The subprocess inherits the caller's environment. The gate suite must run
-  with PCIE_M2_KICAD_PYTHON=1 and PCIE_M2_KICAD_CLI set (same as every other
-  KiCad-dependent gate). If those are absent the drift gate sets safe defaults
-  so a standalone run still works.
-- Exit codes: 0 = PASS, 1 = drift or un-parseable data, 2 = IO/usage error.
+Guards enforced
+---------------
+1. Exact 6-decimal P/N skew sync (DESIGN.md vs tools/audit_high_speed_lengths.py,
+   tolerance ±0.000005 mm, including the Max value).
+2. Live TEARDROP primitive count sync (DESIGN.md vs PCB1.epcb2).
+3. Mechanical hole sync (DESIGN.md must not claim standalone H6/H7 when PCB1.epcb2
+   only has standalone H3-H5 + J2 built-in locating holes).
+4. In1.Cu +3V3 trunk width range sync (DESIGN.md min-max width vs live PCB1.epcb2).
+5. Zero implicit waivers AST audit across all tools/audit_*.py:
+   - No `--allow-*` CLI flag may set `default=True`.
+   - Any script defining `ACCEPTED_*` / `WAIVED_*` / `EXEMPT_*` MUST declare at
+     least one `--allow-*` flag and gate usage behind an explicit `allow_*` flag.
 """
 
 from __future__ import annotations
 
+import ast
 import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 
-# |measured - documented| must be <= this for every pair.
-SKEW_TOL_MM = 0.001
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from eprj3_parser import LAYER_IN1, MIL_TO_MM, get_main_doc
 
-# The nine high-speed pairs, in DESIGN.md / audit_high_speed_lengths.py order.
+# Exact 6-decimal match tolerance (5 nm — catches any real drift like 0.000062 vs 0.000000).
+SKEW_TOL_MM = 0.000005
+
 PAIRS = (
     "REFCLK",
     "PET0",
@@ -50,28 +45,18 @@ PAIRS = (
 )
 
 ROOT = Path(__file__).resolve().parent.parent
+NATIVE_PCB = ROOT / "PCIe_to_M2_native" / "pcb" / "PCB1.epcb2"
+WAIVER_PREFIXES = ("ACCEPTED_", "WAIVED_", "EXEMPT_")
 
 
 # ---------------------------------------------------------------------------
-# Parse DESIGN.md
+# 1. P/N skew sync
 # ---------------------------------------------------------------------------
 
 def parse_layout_md_skews(layout_path: Path) -> dict[str, float] | None:
-    """Extract the locked P/N skew values from DESIGN.md.
-
-    Target pattern (docs/design/DESIGN.md):
-
-        **P/N Skew**: REFCLK `0.000008 mm`, PET0 `0.000004 mm`, PET1 `0.000004 mm`,
-        PET2 `0.000003 mm`, PET3 `0.000001 mm`, PER0 `0.000001 mm`,
-        PER1 `0.000003 mm`, PER2 `0.000006 mm`, PER3 `0.000001 mm`, Max `0.000008 mm`.
-
-    Returns {pair: skew_mm} or None if no value could be extracted.
-    """
     text = layout_path.read_text(encoding="utf-8")
-
-    # Accept English (**P/N Skew**: ... Max ...) and the legacy Chinese variant of the same line.
     rest_re = re.compile(
-        r"P/N\s*(?:Skew|\u504f\u5dee)[*\s]*[\uff1a:]\s*.*?(?=Max|\u6700\u5927\u503c|\n|$)",
+        r"P/N\s*(?:Skew|\u504f\u5dee)[*\s]*[\uff1a:]\s*.*?(?:\n|$)",
         re.S | re.I,
     )
     rest_m = rest_re.search(text)
@@ -81,10 +66,7 @@ def parse_layout_md_skews(layout_path: Path) -> dict[str, float] | None:
 
     result: dict[str, float] = {}
     for pair in PAIRS:
-        # E.g.  REFCLK `0.000008 mm`  ->  0.000008
-        pair_re = re.compile(
-            rf"{re.escape(pair)}\s+[`'\"]?(\d+\.\d+)\s*mm\b"
-        )
+        pair_re = re.compile(rf"{re.escape(pair)}\s+[`'\"]?(\d+\.\d+)\s*mm\b")
         pm = pair_re.search(candidate)
         if pm:
             result[pair] = float(pm.group(1))
@@ -92,21 +74,24 @@ def parse_layout_md_skews(layout_path: Path) -> dict[str, float] | None:
     return result if result else None
 
 
-# ---------------------------------------------------------------------------
-# Run audit_high_speed_lengths.py
-# ---------------------------------------------------------------------------
+def parse_layout_md_max_skew(layout_path: Path) -> float | None:
+    text = layout_path.read_text(encoding="utf-8")
+    rest_re = re.compile(
+        r"P/N\s*(?:Skew|\u504f\u5dee)[*\s]*[\uff1a:]\s*.*?(?:\n|$)",
+        re.S | re.I,
+    )
+    rest_m = rest_re.search(text)
+    if not rest_m:
+        return None
+    max_m = re.search(r"Max\s+[`'\"]?(\d+\.\d+)\s*mm\b", rest_m.group(0))
+    return float(max_m.group(1)) if max_m else None
+
 
 def run_length_audit() -> dict[str, float] | None:
-    """Run tools/audit_high_speed_lengths.py and parse its P/N skew column.
-
-    Returns {pair: skew_mm} or None on failure.
-    """
     audit_script = ROOT / "tools" / "audit_high_speed_lengths.py"
     if not audit_script.is_file():
         print(f"ERROR: {audit_script} not found", file=sys.stderr)
         return None
-
-    env = dict(os.environ)
 
     try:
         proc = subprocess.run(
@@ -114,7 +99,7 @@ def run_length_audit() -> dict[str, float] | None:
             capture_output=True,
             text=True,
             cwd=str(ROOT),
-            env=env,
+            env=dict(os.environ),
             timeout=300,
         )
     except subprocess.TimeoutExpired:
@@ -122,17 +107,11 @@ def run_length_audit() -> dict[str, float] | None:
         return None
 
     if proc.returncode != 0:
-        print(
-            f"ERROR: audit_high_speed_lengths.py exited {proc.returncode}",
-            file=sys.stderr,
-        )
+        print(f"ERROR: audit_high_speed_lengths.py exited {proc.returncode}", file=sys.stderr)
         if proc.stderr:
             print(proc.stderr, file=sys.stderr)
         return None
 
-    # Parse the markdown table rows:
-    # | REFCLK | 25.123456 | 25.123448 | 0.000008 | 3 / 3 |
-    # col 1 = pair, col 4 = P/N skew (mm)
     row_re = re.compile(
         r"^\|\s+(\w+)\s+\|\s+([\d.]+)\s+\|\s+([\d.]+)\s+\|\s+"
         r"([\d.]+)\s+\|\s+(\d+)\s*/\s*(\d+)\s*\|"
@@ -143,117 +122,195 @@ def run_length_audit() -> dict[str, float] | None:
         if m:
             skew_values[m.group(1)] = float(m.group(4))
 
-    if not skew_values:
-        print(
-            "ERROR: could not parse any pair rows from audit output",
-            file=sys.stderr,
-        )
-        print(f"--- raw audit output ---\n{proc.stdout}", file=sys.stderr)
-        return None
-
-    return skew_values
+    return skew_values if skew_values else None
 
 
-# ---------------------------------------------------------------------------
-# Compare
-# ---------------------------------------------------------------------------
-
-def compare(
+def compare_skews(
     documented: dict[str, float],
+    doc_max: float | None,
     measured: dict[str, float],
     tol_mm: float = SKEW_TOL_MM,
 ) -> list[str]:
-    """Return a list of drift findings (empty = all pairs within tolerance)."""
     findings: list[str] = []
     for pair in PAIRS:
         if pair not in documented:
-            findings.append(
-                f"{pair}: no documented skew value found in DESIGN.md"
-            )
+            findings.append(f"SKEW {pair}: missing from DESIGN.md")
             continue
         if pair not in measured:
-            findings.append(
-                f"{pair}: absent from live audit output "
-                f"(pairs measured: {sorted(measured)})"
-            )
+            findings.append(f"SKEW {pair}: absent from live audit output")
             continue
         diff = abs(measured[pair] - documented[pair])
         if diff > tol_mm:
             findings.append(
-                f"{pair}: DESIGN.md records {documented[pair]:.6f} mm but the "
-                f"live audit measures {measured[pair]:.6f} mm — drift "
-                f"{diff:.6f} mm exceeds the {tol_mm:.4f} mm tolerance."
+                f"SKEW {pair}: DESIGN.md={documented[pair]:.6f} mm vs live={measured[pair]:.6f} mm "
+                f"(drift {diff:.6f} mm > {tol_mm:.6f} mm)"
+            )
+    if measured and doc_max is not None:
+        live_max = max(measured.values())
+        if abs(live_max - doc_max) > tol_mm:
+            findings.append(
+                f"SKEW Max: DESIGN.md={doc_max:.6f} mm vs live={live_max:.6f} mm"
             )
     return findings
 
 
 # ---------------------------------------------------------------------------
-# main
+# 2-4. Live PCB1.epcb2 vs DESIGN.md structural sync
 # ---------------------------------------------------------------------------
+
+def audit_pcb_doc_sync(layout_path: Path, pcb_path: Path) -> list[str]:
+    findings: list[str] = []
+    if not pcb_path.is_file():
+        return [f"PCB file missing: {pcb_path}"]
+
+    text = layout_path.read_text(encoding="utf-8")
+    pcb = get_main_doc(pcb_path.resolve(), "PCB")
+
+    # Guard 2: TEARDROP count
+    live_teardrops = len(list(pcb.iter_type("TEARDROP")))
+    td_m = re.search(r"`(\d+)`\s+`TEARDROP`\s+primitives", text)
+    if not td_m:
+        findings.append("TEARDROP: DESIGN.md missing '`N` `TEARDROP` primitives' declaration")
+    elif int(td_m.group(1)) != live_teardrops:
+        findings.append(
+            f"TEARDROP: DESIGN.md claims {td_m.group(1)} teardrops but live PCB has {live_teardrops}"
+        )
+
+    # Guard 3: Mechanical holes (no stale standalone H3-H7 claim when H6/H7 are absent)
+    if re.search(r"mechanical holes\s*\(`H3[–-]H7`\)", text, re.I):
+        findings.append(
+            "HOLES: DESIGN.md still claims standalone 'H3–H7' (native board uses H3–H5 + J2 built-in locating holes)"
+        )
+
+    # Guard 4: In1.Cu +3V3 trunk width range
+    trunk_widths = [
+        round(float(b["width"]) * MIL_TO_MM, 3)
+        for _, b in pcb.iter_type("LINE")
+        if b.get("layerId") == LAYER_IN1
+        and b.get("netName") == "+3V3"
+        and float(b["width"]) * MIL_TO_MM > 0.8
+    ]
+    if trunk_widths:
+        w_min, w_max = min(trunk_widths), max(trunk_widths)
+        range_m = re.search(r"`In1\.Cu`\s+`(\d+\.\d+)[–-](\d+\.\d+)\s*mm`\s+trunk", text)
+        if not range_m:
+            findings.append(
+                f"TRUNK: DESIGN.md missing '`In1.Cu` `{w_min:.3f}–{w_max:.3f} mm` trunk' actual width range"
+            )
+        else:
+            d_min, d_max = float(range_m.group(1)), float(range_m.group(2))
+            if abs(d_min - w_min) > 0.005 or abs(d_max - w_max) > 0.005:
+                findings.append(
+                    f"TRUNK: DESIGN.md claims {d_min:.3f}–{d_max:.3f} mm vs live In1.Cu +3V3 {w_min:.3f}–{w_max:.3f} mm"
+                )
+
+    return findings
+
+
+# ---------------------------------------------------------------------------
+# 5. Zero Implicit Waivers AST Audit across all tools/audit_*.py
+# ---------------------------------------------------------------------------
+
+def audit_no_implicit_waivers(tools_dir: Path) -> list[str]:
+    findings: list[str] = []
+    for script in sorted(tools_dir.glob("audit_*.py")):
+        if script.name == Path(__file__).name:
+            continue
+        source = script.read_text(encoding="utf-8")
+        try:
+            tree = ast.parse(source, filename=str(script))
+        except SyntaxError as exc:
+            findings.append(f"WAIVER_AST {script.name}: syntax error ({exc})")
+            continue
+
+        allow_flags: list[str] = []
+        waiver_consts: list[str] = []
+
+        for node in ast.walk(tree):
+            # Check add_argument('--allow-...', default=True)
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "add_argument":
+                flag_names = [
+                    a.value for a in node.args
+                    if isinstance(a, ast.Constant) and isinstance(a.value, str) and a.value.startswith("--allow-")
+                ]
+                if flag_names:
+                    allow_flags.extend(flag_names)
+                    for kw in node.keywords:
+                        if kw.arg == "default" and isinstance(kw.value, ast.Constant) and kw.value.value is True:
+                            findings.append(
+                                f"WAIVER_AST {script.name}:{node.lineno}: {flag_names[0]} has default=True (implicit waiver banned)"
+                            )
+
+        for stmt in tree.body:
+            if isinstance(stmt, ast.Assign):
+                for target in stmt.targets:
+                    if isinstance(target, ast.Name) and target.id.startswith(WAIVER_PREFIXES):
+                        waiver_consts.append(target.id)
+            elif isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name):
+                if stmt.target.id.startswith(WAIVER_PREFIXES):
+                    waiver_consts.append(stmt.target.id)
+
+        if waiver_consts and not allow_flags:
+            findings.append(
+                f"WAIVER_AST {script.name}: defines {waiver_consts} without any explicit --allow-* CLI flag"
+            )
+
+        # Ensure every function referencing a waiver constant also requires an allow_* parameter or args.allow_*
+        if waiver_consts:
+            waiver_set = set(waiver_consts)
+            for node in tree.body:
+                if isinstance(node, ast.FunctionDef):
+                    names_used = {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
+                    if names_used & waiver_set:
+                        param_names = [a.arg for a in node.args.args + node.args.kwonlyargs]
+                        has_allow_param = any(p.startswith("allow_") for p in param_names)
+                        has_args_allow = any(
+                            isinstance(n, ast.Attribute) and n.attr.startswith("allow_")
+                            for n in ast.walk(node)
+                        )
+                        if not (has_allow_param or has_args_allow):
+                            findings.append(
+                                f"WAIVER_AST {script.name}:{node.lineno}: function `{node.name}` reads "
+                                f"{sorted(names_used & waiver_set)} without gating on an explicit allow_* flag"
+                            )
+
+    return findings
+
 
 def main() -> int:
     layout = ROOT / "docs" / "design" / "DESIGN.md"
     if not layout.is_file():
-        print(f"WARN: {layout} not found — skipping P/N skew drift check", file=sys.stderr)
-        print("Result: **PASS** (0 checks executed, 1 skipped)")
-        print("  Note: 1 check skipped due to missing source file")
-        return 0
+        print(f"ERROR: {layout} not found", file=sys.stderr)
+        return 2
 
-    checks_executed = 0
+    print("# Document-Drift & Zero-Implicit-Waiver Audit\n")
+    print(f"Skew tolerance: ±{SKEW_TOL_MM:.6f} mm per pair (exact 6-decimal sync)\n")
 
-    print("# Document-Drift Audit (DESIGN.md vs audit_high_speed_lengths.py)\n")
-    print(f"Tolerance: ±{SKEW_TOL_MM:.4f} mm per pair\n")
+    findings: list[str] = []
 
     documented = parse_layout_md_skews(layout)
     if documented is None:
-        print("FAIL: could not locate the P/N Skew block in DESIGN.md")
-        print(
-            "      Expected pattern: '**P/N Skew**: REFCLK `0.000008 mm`, "
-            "PET0 `0.000004 mm`, ...'"
-        )
-        return 1
+        findings.append("SKEW: could not locate '**P/N Skew**:' block in DESIGN.md")
+    else:
+        doc_max = parse_layout_md_max_skew(layout)
+        measured = run_length_audit()
+        if measured is None:
+            findings.append("SKEW: failed to measure live skews from audit_high_speed_lengths.py")
+        else:
+            findings.extend(compare_skews(documented, doc_max, measured))
 
-    print("DESIGN.md documented skew values:")
-    for pair in PAIRS:
-        val = documented.get(pair)
-        print(
-            f"  {pair:<8} {val:.6f} mm"
-            if val is not None
-            else f"  {pair:<8} (not found)"
-        )
-    print()
+    findings.extend(audit_pcb_doc_sync(layout, NATIVE_PCB))
+    findings.extend(audit_no_implicit_waivers(ROOT / "tools"))
 
-    measured = run_length_audit()
-    if measured is None:
-        print(
-            "FAIL: could not obtain measured skew values from "
-            "audit_high_speed_lengths.py"
-        )
-        return 1
-
-    print("Measured skew values (live audit):")
-    for pair in PAIRS:
-        val = measured.get(pair)
-        print(
-            f"  {pair:<8} {val:.6f} mm"
-            if val is not None
-            else f"  {pair:<8} (not found)"
-        )
-    print()
-
-    findings = compare(documented, measured)
     if findings:
-        checks_executed = len(documented)
-        print(f"Result: **FAIL** ({len(findings)} findings, {checks_executed} executed)\n")
+        print(f"Result: **FAIL** ({len(findings)} findings)\n")
         for f in findings:
             print(f"- {f}")
         return 1
 
-    checks_executed = 9
     print(
-        f"Result: **PASS** ({checks_executed} checks executed). "
-        "All nine pairs: documented and measured skew agree "
-        f"within ±{SKEW_TOL_MM:.4f} mm."
+        "Result: **PASS** (all 9 P/N skews + Max exact-matched, TEARDROP count synced, "
+        "mechanical holes synced, In1.Cu +3V3 trunk width synced, 0 implicit waivers across tools/audit_*.py)."
     )
     return 0
 

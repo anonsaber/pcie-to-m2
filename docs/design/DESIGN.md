@@ -10,10 +10,10 @@
 - **Finished-height hard limit (Route A panel only)**: `38.5 mm` (`38.25 mm` design + `0.25 mm` saw offset into empty top process strip).
 - **Coordinate convention**: Top-view `y=0` is the J1 gold-finger edge (`KiCad Y=38`, `Gerber Y=0`); top-view `y=38.25` is the M.2/J2 far edge (`KiCad Y=-0.25`, `Gerber Y=-38.25`).
 - **M.2 2260 / 2280 mounting datum**: `2280 mounting center` at `(105.10,14)` via external adapter anchored to `H4`/`H5` (`x=92.00`), `20.00 mm` beyond the on-board 2260 standoff `H3` at `(85.10,14)`.
-- **PCB-only mechanical holes (`H3–H7`)**:
+- **PCB mechanical holes (`H3–H5`) + `J2` built-in locating holes**:
   - `H3`: M.2 2260 grounded standoff at `(85.10,14)` (`Custom:M2_2260_standoff_GND_H3`, Ø3.20 mm PTH)
   - `H4`, `H5`: 2× Ø3.4 mm M3 NPTH tail mounting holes at `(92.00,20)` / `(92.00,8)` for 2280 bracket (`Custom:M3_NPTH_3.4mm`)
-  - `H6`, `H7`: J2 locating holes Ø1.10 mm / Ø1.60 mm (`Custom:J2_Locating_Hole_1p10mm`, `1p60mm`)
+  - `J2` built-in locating holes: Ø1.10 mm / Ø1.60 mm NPTH slots integrated in the native `J2` footprint (replaces historical standalone KiCad `H6`/`H7`)
 - **J1 Edge Connector**: x8 mechanical width, x4 active electrical span (`64` active contacts), `1.60 mm` inner-layer copper keepout along card edge, x8-only dummy region 4-layer copper-free and unplated.
 
 ## 3. Stackup & High-Speed Differential Pairs
@@ -33,16 +33,16 @@
 | PCIe Lane 3 Host RX | A29 / A30 | `PER3_P` / `PER3_N` | 7 / 5 |
 | Reference Clock | A13 / A14 | `REFCLK_P` / `REFCLK_N` | 55 / 53 |
 
-- **Locked Intra-Pair P/N Skew** (verified against `tools/audit_high_speed_lengths.py` by `tools/audit_document_drift.py`, tolerance `±0.0010 mm`):
+- **Locked Intra-Pair P/N Skew** (verified against `tools/audit_high_speed_lengths.py` by `tools/audit_document_drift.py`, exact 6-decimal tolerance `±0.000005 mm`):
 
-**P/N Skew**: REFCLK `0.000000 mm`, PET0 `0.000000 mm`, PET1 `0.000000 mm`, PET2 `0.000000 mm`, PET3 `0.000000 mm`, PER0 `0.000000 mm`, PER1 `0.000000 mm`, PER2 `0.000000 mm`, PER3 `0.000000 mm`, Max `0.000000 mm` at six decimals (unrounded maximum below `0.0000003 mm`, see [staircase comparison](../STAIRCASE_REVIEW.md)).
+**P/N Skew**: REFCLK `0.000062 mm`, PET0 `0.000007 mm`, PET1 `0.000014 mm`, PET2 `0.000013 mm`, PET3 `0.000000 mm`, PER0 `0.000002 mm`, PER1 `0.000011 mm`, PER2 `0.000020 mm`, PER3 `0.000003 mm`, Max `0.000062 mm` at six decimals (see [staircase comparison](../STAIRCASE_REVIEW.md)).
 
-- **45° Parallel-Bus Routing Discipline** (enforced by `tools/audit_routing_style_45deg.py`): All 9 high-speed differential pairs (`REFCLK`, `PET0–3`, `PER0–3`) and peripheral control lines (`PERST#`, `PEWAKE#`, `PRSNT#`) are routed strictly with `0° / 45° / 90°` segments (`0` arbitrary-angle diagonal segments), with 45°-chamfered skew-matching meanders and `41` `TEARDROP` primitives on non-high-speed `F.Cu`/`B.Cu` vias.
+- **45° Parallel-Bus Routing Discipline** (enforced by `tools/audit_routing_style_45deg.py`): All 9 high-speed differential pairs (`REFCLK`, `PET0–3`, `PER0–3`) and peripheral control lines (`PERST#`, `PEWAKE#`, `PRSNT#`) are routed strictly with `0° / 45° / 90°` segments (`0` arbitrary-angle diagonal segments), with 45°-chamfered skew-matching meanders and `0` `TEARDROP` primitives on the native EasyEDA Pro board (audited via `--allow-no-teardrops`; historical KiCad baseline had 41 teardrops).
 
 ## 4. Power Budget & Buck Stage (`RT8296AHZSP`)
 - **Input**: `12 V` PCIe slot (`CIN1`, `CIN2`: 2× `10 µF 50V X7R 1206`).
-- **Output**: `3.3 V / 3 A` (`RFB1 = 75 kΩ 1%`, `RFB2 = 24 kΩ 1%` → `Vout ≈ 3.30 V`; `RCOMP1 = 13 kΩ`, `CCOMP1 = 3.3 nF`; `L1 = 6.8 µH`, `CKST0605-6.8uH/M`, `Isat = 7.0 A`, `ILpeak = 3.52 A`, `+9.4%` saturation margin; `COUT1/COUT2/C1/C2`: 4× `22 µF 16V X5R 0805`).
-- **J2 Power Pin Sharing**: 9× `3.3 V` pins fed via `In1.Cu` `1.6 mm` trunk + `F.Cu` tie + 2 vias. Modeled peak per-pin current `~0.456 A` at `r_c = 30 mΩ` (assumed); uncertainty band `18.32–27.87 mΩ`; must be verified on first article (`docs/OPEN_GAPS.md`). The trunk geometry is locked at `x=25.10 mm`, `w=1.60 mm`, `y_top=22.950 mm` (historical corridor scan in `archive/kicad-10-baseline`; the rejected `x=26.2/w=2.0/y=24.0` variant produced 8 DRC errors against J2 locating holes `H6`/`H7` and is kept only in git history).
+- **Output**: `3.3 V / 3 A` IC rating — conservative continuous target **`<= 2.5 A`** for 5G-only Wi-Fi NICs (e.g. MT7916) and low-power NVMe SSDs until 3 A worst-case thermal/transient bring-up is measured (`RFB1 = 75 kΩ 1%`, `RFB2 = 24 kΩ 1%` → `Vout ≈ 3.30 V`; `RCOMP1 = 13 kΩ`, `CCOMP1 = 3.3 nF`; `L1 = 6.8 µH`, `CKST0605-6.8uH/M`, `Isat = 7.0 A`, nominal `ILpeak = 3.52 A` → `~2.0×` / `+98.9%` over nominal `ILpeak` and `+9.4%` over `6.4 A` max current limit; `COUT1/COUT2/C1/C2`: 4× `22 µF 16V X5R 0805`).
+- **J2 Power Pin Sharing**: 9× `3.3 V` pins fed via `In1.Cu` `1.524–1.600 mm` trunk (`1.600 mm` at `Y=1.50–2.70 mm`, `1.524 mm` at `Y=2.70–5.30 mm` with `X=25.10→24.98 mm` jog, `1.575 mm` at `Y=5.60–22.95 mm`) + `F.Cu` tie + 2 vias. Historical KiCad model predicted peak per-pin current `~0.456 A` at `3 A` (`r_c = 30 mΩ` assumed; uncertainty band `18.32–27.87 mΩ`); must be verified on first article if operating above `2.5 A` (`docs/OPEN_GAPS.md`).
 
 ## 5. First-Article Bring-Up Verification
 
