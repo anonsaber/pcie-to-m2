@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter, defaultdict
 import difflib
+import hashlib
 import json
 import math
 import sys
@@ -139,26 +140,77 @@ def extract_board_facts(pcb_path: Path) -> dict:
         for typ in ("COMPONENT", "LINE", "ARC", "VIA", "POUR", "POLY", "REGION", "TEARDROP")
     }
 
-    # 2. Pours
-    pours = sorted(
-        [
-            {
-                "layer": COPPER_LAYERS.get(b.get("layerId"), f"L{b.get('layerId')}"),
-                "net": b.get("netName", ""),
-            }
-            for _, b in pcb.iter_type("POUR")
-        ],
-        key=lambda x: (x["layer"], x["net"]),
-    )
+    # 2. Pours (layer, net, bounding box, vertex count, and outline/fill geometry hash)
+    pours = []
+    for _, b in pcb.iter_type("POUR"):
+        raw_path = b.get("path") or b.get("outline") or []
+        xs, ys = [], []
+        flat_tokens = []
+        def _walk_coords(obj):
+            if isinstance(obj, list):
+                i = 0
+                while i < len(obj):
+                    tok = obj[i]
+                    if isinstance(tok, list):
+                        _walk_coords(tok)
+                        i += 1
+                    elif isinstance(tok, str):
+                        flat_tokens.append(tok)
+                        if tok.upper() == "ARC" and i + 1 < len(obj):
+                            flat_tokens.append(round(float(obj[i + 1]), 3) if isinstance(obj[i + 1], (int, float)) else obj[i + 1])
+                            i += 2
+                        else:
+                            i += 1
+                    elif i + 1 < len(obj) and isinstance(tok, (int, float)) and isinstance(obj[i + 1], (int, float)):
+                        x_mm = round(float(tok) * MIL_TO_MM, 3)
+                        y_mm = round(-float(obj[i + 1]) * MIL_TO_MM, 3)
+                        xs.append(x_mm)
+                        ys.append(y_mm)
+                        flat_tokens.extend((x_mm, y_mm))
+                        i += 2
+                    else:
+                        flat_tokens.append(tok)
+                        i += 1
+        _walk_coords(raw_path)
+        geom_hash = hashlib.sha256(
+            json.dumps(flat_tokens, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()[:16]
+        pour_entry = {
+            "layer": COPPER_LAYERS.get(b.get("layerId"), f"L{b.get('layerId')}"),
+            "net": b.get("netName", ""),
+            "vertex_count": len(xs),
+            "geometry_sha256": geom_hash,
+        }
+        if xs:
+            pour_entry.update({
+                "x_min_mm": min(xs),
+                "x_max_mm": max(xs),
+                "y_min_mm": min(ys),
+                "y_max_mm": max(ys),
+            })
+        pours.append(pour_entry)
+    pours.sort(key=lambda x: (x["layer"], x["net"], x["geometry_sha256"]))
 
-    # 3. Vias
+    # 3. Vias (summary + exact sorted coordinates)
     via_by_size = Counter()
     via_by_net = Counter()
+    vias = []
     for _, b in pcb.iter_type("VIA"):
         hole_mm = round(float(b.get("holeDiameter", 0)) * MIL_TO_MM, 3)
         outer_mm = round(float(b.get("viaDiameter", 0)) * MIL_TO_MM, 3)
+        x_mm = round(float(b.get("centerX", 0)) * MIL_TO_MM, 3)
+        y_mm = round(-float(b.get("centerY", 0)) * MIL_TO_MM, 3)
+        net = b.get("netName") or "<unassigned>"
         via_by_size[f"{hole_mm:.3f}/{outer_mm:.3f}mm"] += 1
-        via_by_net[b.get("netName") or "<unassigned>"] += 1
+        via_by_net[net] += 1
+        vias.append({
+            "net": net,
+            "x_mm": x_mm,
+            "y_mm": y_mm,
+            "drill_mm": hole_mm,
+            "outer_mm": outer_mm,
+        })
+    vias.sort(key=lambda v: (v["net"], v["x_mm"], v["y_mm"], v["drill_mm"], v["outer_mm"]))
 
     # 4. Components
     components = []
@@ -251,7 +303,7 @@ def extract_board_facts(pcb_path: Path) -> dict:
         })
 
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "board": pcb_path.name,
         "primitive_counts": primitive_counts,
         "board_outline": _extract_outline(pcb),
@@ -261,6 +313,7 @@ def extract_board_facts(pcb_path: Path) -> dict:
             "by_size": dict(sorted(via_by_size.items())),
             "by_net": dict(sorted(via_by_net.items())),
         },
+        "vias": vias,
         "components": components,
         "net_copper_summary": {net: dict(sorted(layers.items())) for net, layers in sorted(net_layer_stats.items())},
         "diff_pairs": diff_pair_summary,

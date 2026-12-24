@@ -2,7 +2,7 @@
 
 ## 1. Architecture & Scope
 - **Function**: Passive-signal PCIe Gen3 x4 (x8 mechanical / x4 electrical gold-finger edge `J1`) to M.2 M-Key 2280 (`J2`, 67 contacts: `1–58, 67–75`, key notch `59–66` absent).
-- **Power**: Host `12 V` PCIe rail → synchronous buck `U1` (`RT8296AHZSP`, `C259730`) → `3.3 V / 3 A` M.2 rail. Host `3.3 V` / `3.3Vaux` pins (`A9`/`A10`/`B8`/`B10`) are **isolated / no-connect**: no `3.3Vaux` net exists in the schematic or PCB, and the `PEDET` sideband pull-up (`RPEDET1`) runs from the buck `+3V3` rail, not from the host rail.
+- **Power**: Host `12 V` PCIe rail → synchronous buck `U1` (`RT8296AHZSP`, `C259730`, `3 A` IC rating) → `3.3 V` M.2 rail (continuous product target **`<= 2.5 A` / `<= 8.25 W`**; `3 A` retained as engineering stress test only). Host `3.3 V` / `3.3Vaux` pins (`A9`/`A10`/`B8`/`B10`) are **isolated / no-connect**: no `3.3Vaux` net exists in the schematic or PCB, and the `PEDET` sideband pull-up (`RPEDET1`) runs from the buck `+3V3` rail, not from the host rail.
 - **Explicit Exclusions**: No USB, Bluetooth sideband, SMBus management, redriver/retimer, PCIe Gen4, or Gen5.
 
 ## 2. Mechanical Envelope & Holes
@@ -41,15 +41,18 @@
 
 ## 4. Power Budget & Buck Stage (`RT8296AHZSP`)
 - **Input**: `12 V` PCIe slot (`CIN1`, `CIN2`: 2× `10 µF 50V X7R 1206`).
-- **Output**: `3.3 V / 3 A` IC rating — conservative continuous target **`<= 2.5 A`** for 5G-only Wi-Fi NICs (e.g. MT7916) and low-power NVMe SSDs until 3 A worst-case thermal/transient bring-up is measured (`RFB1 = 75 kΩ 1%`, `RFB2 = 24 kΩ 1%` → `Vout ≈ 3.30 V`; `RCOMP1 = 13 kΩ`, `CCOMP1 = 3.3 nF`; `L1 = 6.8 µH`, `CKST0605-6.8uH/M`, `Isat = 7.0 A`, nominal `ILpeak = 3.52 A` → `~2.0×` / `+98.9%` over nominal `ILpeak` and `+9.4%` over `6.4 A` max current limit; `COUT1/COUT2/C1/C2`: 4× `22 µF 16V X5R 0805`).
-- **J2 Power Pin Sharing**: 9× `3.3 V` pins fed via `In1.Cu` `1.524–1.600 mm` trunk (`1.600 mm` at `Y=1.50–2.70 mm`, `1.524 mm` at `Y=2.70–5.30 mm` with `X=25.10→24.98 mm` jog, `1.575 mm` at `Y=5.60–22.95 mm`) + `F.Cu` tie + 2 vias. Historical KiCad model predicted peak per-pin current `~0.456 A` at `3 A` (`r_c = 30 mΩ` assumed; uncertainty band `18.32–27.87 mΩ`); must be verified on first article if operating above `2.5 A` (`docs/OPEN_GAPS.md`).
+- **Output & Product Target**: `3.3 V` rail using `RT8296AHZSP` (`3 A` IC rating, `3.8 A` minimum peak current limit).
+  - **Product continuous target (Rev A release gate)**: **`<= 2.5 A` / `<= 8.25 W`** (aligned with the PCI-SIG M.2 Socket 3 `2.5 A` budget; worst-case buck `ILpeak = 3.254 A` at `12.96 V / 5.44 µH / 300 kHz` retains `546 mA` / `14.4%` margin below `3.8 A` `Ilim_min`).
+  - **Target load boundary**: 5 GHz-only M.2 Wi-Fi NICs (e.g. MT7916, bench-verified on target card) and low-power PCIe Gen3 client NVMe SSDs within the `<= 2.5 A` (`<= 8.25 W`) continuous envelope. Reference manufacturer baseline: **SK hynix Gold P31** (PCIe Gen3 x4 M.2 2280, official Product Brief: `6.3 W` active under 128 KB QD32 sequential write ≈ `1.91 A` @ `3.3 V`, `< 50 mW` idle, `3.3 V ± 5%`). Note that client product briefs quoting BAPCo MobileMark average active power (e.g. **Intel SSD 670p** `80 mW`, **Intel SSD 760p** `50 mW`) do **not** represent sustained sequential-write or PS0 burst current. High-power/workstation NVMe drives and `3 A` continuous operation are **not promised** for Rev A; instantaneous transient peak capability and `3 A` margin are characterized on first-article hardware.
+  - **Feedback & passives**: `RFB1 = 75 kΩ 1%`, `RFB2 = 24 kΩ 1%` → `Vout ≈ 3.30 V` (`3.202 V` worst-case static lower bound leaves `66.7 mV` total drop budget above the `3.135 V` NVMe floor, independent of load — retain `1%` BOM for Rev A and decide on `0.1%` resistors after first-article `2.5 A` terminal-voltage / droop measurements); `RCOMP1 = 13 kΩ`, `CCOMP1 = 3.3 nF`; `L1 = 6.8 µH` (`CKST0605-6.8uH/M`, `Isat = 7.0 A`, `~2.0×` over nominal `3 A` `ILpeak = 3.52 A` and `+9.4%` over `6.4 A` max current limit); `COUT1/COUT2/C1/C2`: 4× `22 µF 16V X5R 0805`.
+- **J2 Power Pin Sharing**: 9× `3.3 V` pins fed via `In1.Cu` `1.524–1.600 mm` trunk (`1.600 mm` at `Y=1.50–2.70 mm`, `1.524 mm` at `Y=2.70–5.30 mm` with `X=25.10→24.98 mm` jog, `1.575 mm` at `Y=5.60–22.95 mm`) + `F.Cu` tie + `4` stitching vias (2 per feed end: upper `(25.10, 1.50)`/`(25.90, 1.90)`, lower `(25.10, 22.95)`/`(26.00, 23.00)`). Historical KiCad model predicted peak per-pin current `~0.456 A` at `3 A` (`~0.380 A` linearly scaled at `2.5 A`, `24%` below `0.5 A/pin`; `r_c = 30 mΩ` assumed, uncertainty band `18.32–27.87 mΩ`); verify terminal voltage drop and thermal rise on first article (`docs/OPEN_GAPS.md`).
 
 ## 5. First-Article Bring-Up Verification
 
 Electrical criteria are specified in `docs/production/JLC_ORDER_CHECKLIST.md` §3; remaining release gates are tracked in `docs/OPEN_GAPS.md` §3.
 
-Before marking the design `RELEASED` for production:
+Before marking the design `RELEASED` for the `<= 2.5 A` (`<= 8.25 W`) product target:
 1. Screen active gold-finger card-edge thickness (`1.44–1.70 mm` only) and inspect edge burrs before slot insertion.
-2. Verify `3.3 V` rail startup, no-load / `0.5 A` / `1 A` / `2 A` / `3 A` regulation, output ripple, load-step transient, `U1`/`L1` thermal rise, and loop stability.
-3. Measure J2 contact resistance `r_c`, per-pin current sharing across the 9× `3.3 V` pins, and contact temperature rise (if `r_c < 18.32 mΩ`, derate `<= 2.5 A` or respin).
-4. Verify target MT7916 M.2 2280 card fit, PCIe Gen3 x4 link training, sustained Wi-Fi load, and `DACT1` activity LED.
+2. Verify `3.3 V` rail startup, no-load / `0.5 A` / `1 A` / `2 A` / **`2.5 A` release-gate** regulation (`>= 3.135 V` at J2), output ripple, load-step transient droop, `U1`/`L1` thermal rise, and loop stability; optionally run **`3 A` engineering stress test** to characterize additional margin (not a Rev A release blocker).
+3. Verify J2 `3.3 V` terminal voltage drop and contact/housing temperature rise at `2.5 A` sustained (re-characterize `r_c` / per-pin sharing only if promoting above `2.5 A`).
+4. Verify target MT7916 M.2 2280 Wi-Fi card and target low-power PCIe Gen3 NVMe SSD fit, cold-boot / reboot / PCIe Gen3 x4 link training, sustained load, and `DACT1` activity LED.

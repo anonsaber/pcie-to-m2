@@ -204,12 +204,93 @@ def audit_pcb_doc_sync(layout_path: Path, pcb_path: Path) -> list[str]:
                     f"TRUNK: DESIGN.md claims {d_min:.3f}–{d_max:.3f} mm vs live In1.Cu +3V3 {w_min:.3f}–{w_max:.3f} mm"
                 )
 
+    # Guard 4b: J2 +3V3 feed-end stitching via count sync
+    j2_3v3_vias = [
+        (round(float(b.get("centerX", 0)) * MIL_TO_MM, 2), round(-float(b.get("centerY", 0)) * MIL_TO_MM, 2))
+        for _, b in pcb.iter_type("VIA")
+        if b.get("netName") == "+3V3"
+        and 24.5 <= float(b.get("centerX", 0)) * MIL_TO_MM <= 26.5
+        and 1.0 <= -float(b.get("centerY", 0)) * MIL_TO_MM <= 23.5
+    ]
+    if j2_3v3_vias:
+        sv_m = re.search(r"\+\s*`?(\d+)`?\s+stitching\s+vias", text, re.I)
+        if not sv_m:
+            findings.append(
+                f"J2_VIAS: DESIGN.md missing '+ `{len(j2_3v3_vias)}` stitching vias' declaration"
+            )
+        elif int(sv_m.group(1)) != len(j2_3v3_vias):
+            findings.append(
+                f"J2_VIAS: DESIGN.md claims {sv_m.group(1)} stitching vias vs live J2 +3V3 feed count {len(j2_3v3_vias)}"
+            )
+
     return findings
 
 
 # ---------------------------------------------------------------------------
 # 5. Zero Implicit Waivers AST Audit across all tools/audit_*.py
 # ---------------------------------------------------------------------------
+
+def _expr_references_allow(node: ast.AST) -> bool:
+    for sub in ast.walk(node):
+        if isinstance(sub, ast.Name) and sub.id.startswith("allow_"):
+            return True
+        if isinstance(sub, ast.Attribute) and sub.attr.startswith("allow_"):
+            return True
+    return False
+
+
+def _is_early_exit_allow_guard(stmt: ast.stmt) -> bool:
+    """Detect `if not allow_*: return/continue/break/raise` early-exit guard."""
+    if not isinstance(stmt, ast.If) or stmt.orelse:
+        return False
+    if not (isinstance(stmt.test, ast.UnaryOp) and isinstance(stmt.test.op, ast.Not)):
+        return False
+    if not _expr_references_allow(stmt.test.operand):
+        return False
+    return bool(stmt.body) and isinstance(stmt.body[-1], (ast.Return, ast.Continue, ast.Break, ast.Raise))
+
+
+def _find_unguarded_waiver_refs(func_node: ast.FunctionDef, waiver_set: set[str]) -> list[tuple[int, str]]:
+    """Return (lineno, const_name) for any read of a waiver constant not guarded by an allow_* condition."""
+    unguarded: list[tuple[int, str]] = []
+
+    def _visit_block(stmts: list[ast.stmt], guarded: bool) -> None:
+        block_guarded = guarded
+        for s in stmts:
+            _visit(s, block_guarded)
+            if _is_early_exit_allow_guard(s):
+                block_guarded = True
+
+    def _visit(node: ast.AST, guarded: bool) -> None:
+        if isinstance(node, ast.If):
+            test_guards = guarded or _expr_references_allow(node.test)
+            _visit(node.test, guarded)
+            _visit_block(node.body, test_guards)
+            _visit_block(node.orelse, guarded)
+            return
+        if isinstance(node, ast.IfExp):
+            test_guards = guarded or _expr_references_allow(node.test)
+            _visit(node.test, guarded)
+            _visit(node.body, test_guards)
+            _visit(node.orelse, guarded)
+            return
+        if isinstance(node, ast.BoolOp) and isinstance(node.op, ast.And):
+            running_guard = guarded
+            for val in node.values:
+                _visit(val, running_guard)
+                if _expr_references_allow(val):
+                    running_guard = True
+            return
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and node.id in waiver_set:
+            if not guarded:
+                unguarded.append((node.lineno, node.id))
+            return
+        for child in ast.iter_child_nodes(node):
+            _visit(child, guarded)
+
+    _visit_block(func_node.body, False)
+    return unguarded
+
 
 def audit_no_implicit_waivers(tools_dir: Path) -> list[str]:
     findings: list[str] = []
@@ -255,24 +336,16 @@ def audit_no_implicit_waivers(tools_dir: Path) -> list[str]:
                 f"WAIVER_AST {script.name}: defines {waiver_consts} without any explicit --allow-* CLI flag"
             )
 
-        # Ensure every function referencing a waiver constant also requires an allow_* parameter or args.allow_*
+        # Scope-aware check: every read of a waiver constant inside a function must be guarded by an allow_* branch
         if waiver_consts:
             waiver_set = set(waiver_consts)
             for node in tree.body:
                 if isinstance(node, ast.FunctionDef):
-                    names_used = {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
-                    if names_used & waiver_set:
-                        param_names = [a.arg for a in node.args.args + node.args.kwonlyargs]
-                        has_allow_param = any(p.startswith("allow_") for p in param_names)
-                        has_args_allow = any(
-                            isinstance(n, ast.Attribute) and n.attr.startswith("allow_")
-                            for n in ast.walk(node)
+                    for lineno, const_name in _find_unguarded_waiver_refs(node, waiver_set):
+                        findings.append(
+                            f"WAIVER_AST {script.name}:{lineno}: function `{node.name}` reads `{const_name}` "
+                            f"outside an explicit allow_* guard"
                         )
-                        if not (has_allow_param or has_args_allow):
-                            findings.append(
-                                f"WAIVER_AST {script.name}:{node.lineno}: function `{node.name}` reads "
-                                f"{sorted(names_used & waiver_set)} without gating on an explicit allow_* flag"
-                            )
 
     return findings
 

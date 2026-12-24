@@ -81,31 +81,31 @@ The submitted order list shows `Y14` at `￥0.00`, shipping `包邮`, status `�
 
 ## 3. First-Article Hardware Bring-Up Criteria (Mandatory Before Release)
 
-None of the criteria below are verified until physical boards arrive. Keep `announce/04-power-budget.md` tightened until all four pass.
+None of the criteria below are verified until physical boards arrive. Keep `announce/04-power-budget.md` tightened until all four pass. **Release gate** is defined at the **`2.5 A` (`8.25 W`) continuous product target** (for 5 GHz-only Wi-Fi NICs such as MT7916 and low-power PCIe Gen3 client NVMe SSDs); **`3 A` continuous** is retained strictly as an optional **engineering stress test** for extra margin characterization, not a Rev A release blocker.
 
 ### 3.1 J2 / SSD `3.3 V` Voltage & Ripple
-- **Condition**: `25 ± 5 °C` ambient, `+12 V` input, `3 A` sustained load across J2 `3.3 V` rail.
-- **Pass**: Terminal voltage `>= 3.135 V` (`-5%` NVMe floor); AC-coupled ripple (`>= 10 MHz` BW) `< 50 mV pk-pk`.
-- **Fail Action**: Evaluate `0.1%` `RFB1/RFB2` or layout/decoupling revision.
+- **Condition**: `25 ± 5 °C` ambient, `+12 V` input, **`2.5 A` sustained release gate** (plus optional `3 A` engineering stress test) and load-step transient across J2 `3.3 V` rail.
+- **Pass**: Terminal voltage `>= 3.135 V` (`-5%` NVMe floor) at `2.5 A` sustained and under load-step droop; AC-coupled ripple (`>= 10 MHz` BW) `< 50 mV pk-pk`.
+- **Fail Action**: Upgrade `RFB1/RFB2` from `1%` to `0.1%` (recovers `~28 mV` static lower-bound margin) or revise decoupling/layout.
 
 ### 3.2 `U1` / `L1` Thermal Steady-State
-- **Condition**: Current-limited bring-up (`0.1 A` initial) → no-load `5 min` → `3 A` sustained until thermal steady state (`25 ± 5 °C` ambient).
-- **Pass**: `U1` case `<= 60 °C` and `L1` case `<= 60 °C`.
+- **Condition**: Current-limited bring-up (`0.1 A` initial) → no-load `5 min` → **`2.5 A` sustained release gate** (plus optional `3 A` stress test) until thermal steady state (`25 ± 5 °C` ambient).
+- **Pass**: `U1` case `<= 60 °C` and `L1` case `<= 60 °C` at `2.5 A` sustained.
 - **Fail Action**: Add thermal vias, wider copper pour, or heatsink pad and re-verify.
 
 ### 3.3 J2 Per-Pin Current Sharing & Contact Temperature Rise
-- **Context**: UMAX `91302-42-067RDM` rates `0.5 A/pin` (`4.5 A` across 9 pins), operating temp `-40..80 °C`, with unpublished contact resistance `r_c`. Dual-feed `In1.Cu` `1.6 mm` trunk + `F.Cu` tie models peak `~0.456 A` at `r_c = 30 mΩ`, crossover `r_c = 18.32–18.36 mΩ`, and model uncertainty band `18.32–27.87 mΩ`. PCI-SIG M.2 Socket 3 spec budgets `2.5 A`; owner accepted `3.0 A` target subject to first-article verification.
-- **Condition**: Target M.2 card (or `3 A` constant-current load) to thermal steady state (`25 ± 5 °C` ambient).
+- **Context**: UMAX `91302-42-067RDM` rates `0.5 A/pin` (`4.5 A` across 9 pins), operating temp `-40..80 °C`, with unpublished contact resistance `r_c`. Dual-feed `In1.Cu` `1.524–1.600 mm` trunk + `F.Cu` tie + `4` stitching vias (2 per feed end) historically modeled peak `~0.456 A` at `3 A` (`~0.380 A` linearly scaled at `2.5 A`, `24%` below `0.5 A/pin`, `r_c = 30 mΩ` assumed; crossover `r_c = 18.32–18.36 mΩ`, uncertainty band `18.32–27.87 mΩ`). PCI-SIG M.2 Socket 3 spec budgets `2.5 A`, matching the Rev A continuous product target.
+- **Condition**: Target M.2 card (MT7916 / low-power NVMe) or **`2.5 A` constant-current load** to thermal steady state (`25 ± 5 °C` ambient); optional `3 A` stress test if characterizing higher-power expansion.
 - **Pass**:
   - Copper temp rise at both J2 feed points `<= 20 °C`;
   - J2 housing max surface temp `<= 70 °C` (`10 °C` margin below `80 °C` hard limit);
   - No isolated local hotspot (`> 10 °C` above adjacent housing);
-  - Source-to-far-pin `3.3 V` drop `<= 80 mV`;
-  - Inferred `r_c >= 18.32 mΩ` (if `r_c < 18.32 mΩ`, **hard-derate continuous load to `<= 2.5 A`** or respin).
+  - Source-to-far-pin `3.3 V` drop `<= 65 mV` at `2.5 A` (`<= 80 mV` at `3 A` stress test);
+  - For any future `3 A` promotion: verify `r_c >= 18.32 mΩ` (if `r_c < 18.32 mΩ`, keep continuous load locked at `<= 2.5 A`).
 - **Fail Action**: Measure per-pin current with a 9-channel shunt fixture to locate overloaded pins and respin.
 
 ### 3.4 `CIN` / `COUT` Case Temp & Capacitance Drift
-- **Context**: `L1 = 6.8 µH` (`CKST0605-6.8uH/M`, `Isat = 7.0 A`, `ILpeak = 3.52 A`) yields `1.04 A` inductor ripple (`0.149 A/cap` on `COUT1/COUT2`, `0.680 A/cap` on `CIN1/CIN2`). MLCC datasheets omit ripple-fatigue ratings, so bench verification is required.
-- **Condition**: `25 ± 5 °C` ambient, `+12 V` input, `3 A` load for `30 min`; measure `1 kHz` LCR capacitance before (`T0`) and after.
+- **Context**: `L1 = 6.8 µH` (`CKST0605-6.8uH/M`, `Isat = 7.0 A`, `ILpeak = 3.52 A` nominal at `3 A` / `3.254 A` worst-case at `2.5 A`) yields `~1.04 A` inductor ripple (`0.149 A/cap` on `COUT1/COUT2`, `0.680 A/cap` on `CIN1/CIN2`). MLCC datasheets omit ripple-fatigue ratings, so bench verification is required.
+- **Condition**: `25 ± 5 °C` ambient, `+12 V` input, **`2.5 A` release-gate load** (plus optional `3 A` stress test) for `30 min`; measure `1 kHz` LCR capacitance before (`T0`) and after.
 - **Pass**: Each of `CIN1/CIN2/COUT1/COUT2` case temp `<= 65 °C`; capacitance drift `<= 15%` from `T0`.
 - **Fail Action**: Derate via larger package, additional parallel caps, or spread layout.
