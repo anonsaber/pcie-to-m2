@@ -1,12 +1,12 @@
 {
-  "pcb_sha256": "a5d12e0120229221b94f2c31d7f0d3295b7e3314c44fc94952430f56aa95965f",
+  "pcb_sha256": "0f37593f45893461a96047e0223189bce521439193a0172a84054894d890163f",
   "schematic_sha256": "acdf10c3307a5c0c4895bec3ae05370b315840db3a3b739517db85328cef3238",
   "assembly_refs_count": 21,
   "unique_lcsc_parts": 14,
   "jlc_cpl_rotation_overrides": {},
   "files": {
     "PCIe_to_M2_native_jlc_bom_preview.csv": "0f5b71965e3ec472a5262ed0faeb9ec211a50b3ce0b2faa5f28ab8844f7163ed",
-    "PCIe_to_M2_native_jlc_cpl_preview.csv": "66906eb5d90ed0bb47293dce66d0e80c4159b40faf4045a5726128fc63970c8f",
-    "PCIe_to_M2_native_front_cpl_raw.csv": "66906eb5d90ed0bb47293dce66d0e80c4159b40faf4045a5726128fc63970c8f"
+    "PCIe_to_M2_native_jlc_cpl_preview.csv": "556fc08c7e15a208147b0b8115f374a787b43bd76656597ee3ed0333cfdadea8",
+    "PCIe_to_M2_native_front_cpl_raw.csv": "556fc08c7e15a208147b0b8115f374a787b43bd76656597ee3ed0333cfdadea8"
   }
 }
