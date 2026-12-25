@@ -177,7 +177,8 @@ if (EXPORT_GERBER) {
     'PCIe_to_M2_native_Gerber',
     false,
     'mm',
-    { integerNumber: 4, decimalNumber: 5 }
+    { integerNumber: 4, decimalNumber: 5 },
+    undefined, undefined, __GERBER_OBJECTS__
   );
   if (!gerberFile) throw new Error('eda.pcb_ManufactureData.getGerberFile returned empty');
   const ab = await gerberFile.arrayBuffer();
@@ -214,6 +215,11 @@ def main(argv: list[str] | None = None) -> int:
         help="Export Gerber/Excellon ZIP via lceda-pro and audit J2 NPTH locating holes + H3/H4/H5",
     )
     parser.add_argument(
+        "--minimal-silk",
+        action="store_true",
+        help="Export the native board marks without library silkscreen outlines (requires --export-gerber)",
+    )
+    parser.add_argument(
         "--export-gerber",
         type=Path,
         help="Optional output path to save the exported Gerber ZIP",
@@ -226,7 +232,17 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     need_gerber = bool(args.check_drills or args.export_gerber)
+    if args.minimal_silk and (args.legacy or not args.export_gerber):
+        parser.error("--minimal-silk requires a native --export-gerber path")
+    # Keep every EasyEDA Pro 4.1.128 object category except ComponentSilkscreen.
+    # Board-level POLY marks remain in the Line category.
+    objects = [
+        "Pad", "Via", "Track", "Text", "Image", "Dimension", "BoardOutline",
+        "BoardCutout", "CopperFilled", "SolidRegion", "FPCStiffener", "Line",
+        "PlaneZone", "ComponentProperty", "TearDrop",
+    ]
     js_code = VERIFY_JS.replace("__EXPORT_GERBER__", "true" if need_gerber else "false")
+    js_code = js_code.replace("__GERBER_OBJECTS__", json.dumps(objects) if args.minimal_silk else "undefined")
     try:
         with LcedaRunner() as runner:
             runner.open_headless(proj_eprj3)

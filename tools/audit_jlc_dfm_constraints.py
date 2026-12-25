@@ -374,11 +374,25 @@ def main(argv: list[str] | None = None) -> int:
         attrs_by_parent = {
             a.get("parentId"): a for _, a in pcb.iter_type("ATTR") if a.get("key") == "Designator"
         }
+        # These board-level marks must survive omission of library silkscreen.
+        marks = [b for _, b in pcb.iter_type("POLY") if b.get("layerId") == 3]
+        for name, path in {
+            "U1 pin 1": ["CIRCLE", 3.2, -12.495, 0.12],
+            "DACT1 cathode": [9.36, -24.15, "L", 9.36, -25.25],
+            "J2 pin 1": [19.93, -23.48, "L", 20.18, -23.25, 19.93, -23.02],
+        }.items():
+            if not any(
+                [v if isinstance(v, str) else round(v * MIL_TO_MM, 3) for v in m["path"]] == path
+                and round(m["width"] * MIL_TO_MM, 3) == 0.24
+                for m in marks
+            ):
+                findings.append(f"Missing or changed top silk mark: {name}")
         visible_silk_boxes: list[tuple[str, tuple[float, float, float, float]]] = []
         for ref, comp in sorted(comps.items()):
             a = attrs_by_parent.get(comp["id"])
             if not a or not a.get("valueVisible"):
                 continue
+            findings.append(f"Minimal silkscreen requires hidden Designator '{ref}'")
             if ref in NON_ASSEMBLY_REFS:
                 findings.append(f"Non-assembly Designator '{ref}' must be hidden (valueVisible=false)")
                 continue

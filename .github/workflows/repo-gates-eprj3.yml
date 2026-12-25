@@ -62,6 +62,7 @@ jobs:
           python3 tools/audit_native_official_lib.py \
             --allow-u1-official-ep-2p1mm \
             --allow-custom-footprints=L1,J1,H3,H4,H5 \
+            --allow-h4-h5-npth-zero-ring \
             --allow-j2-layer12-locating-cutouts
           python3 tools/audit_gerber_drills.py --self-test
           python3 tools/audit_body_envelope.py

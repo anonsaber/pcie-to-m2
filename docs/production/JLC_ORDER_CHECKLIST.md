@@ -1,5 +1,11 @@
 # JLCPCB Order Parameter Checklist & First-Article Bring-Up Criteria
 
+## Route B minimal silkscreen preview (2026-12-25)
+
+Use `python3 tools/lceda_verify.py --check-drills --minimal-silk --export-gerber /tmp/route-b-minimal.zip` for this preview. EasyEDA Pro omits library outlines from this export. Board graphics identify U1 pin 1 (dot), DACT1 cathode (bar) and J2 pin 1 (chevron). Component designators remain in the assembly data. The default export and native one-click order do not receive this object selection. Do not reuse the previous checkout or assume the EDA coupon applies to a separate Gerber upload.
+
+JLC China PCB DFM on the ENIG preview (SHA-256 `e10e42b40d9284853f631285d2b6a0dbd5f30a4365bd6db7f42c7b6cf4339cf7`) displayed zero silk-to-pad, silk-to-hole and silk-width findings. The eight zero rings correspond to H4 and H5 on four layers. CI requires `--allow-h4-h5-npth-zero-ring` for those two unplated mounting holes. The online report retains the eight flags and 192 ring warnings. This review does not establish factory acceptance.
+
 **Order SSoT (2026-12-23)**: Only the native EasyEDA Pro redraw (`PCIe_to_M2_native/`) may be promoted and ordered as a native build **after all open audit blockers close**. `unsupport-legacy/PCIe_to_M2_readonly_baseline/` is an **unmaintained archive** (migrated from KiCad 10) and is **prohibited for native ordering**. Standard order stackup is `JLC04161H-3313` with free `+/-20%` impedance control. The owner has prior successful use of this pair, and JLC approved Route B order `Y14` with the pair and EDA coupon; no vendor clarification is required to use this established order standard. Route A customer-panel coupon eligibility remains **OPEN** because the published coupon scope is single-board shipment (`J1` edge limits SMT rails; `J2` `C601195` 69-pad fine pitch is the primary Route B hand-soldering risk). **Do not include this file inside any CAM/DFM upload ZIP.** Page defaults, coupons, price, or lead time must never override electrical or mechanical constraints.
 
 ## EasyEDA Pro order entry

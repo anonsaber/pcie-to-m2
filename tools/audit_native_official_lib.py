@@ -58,6 +58,8 @@ CUSTOM_FOOTPRINTS = {
     "H5": ("M3_NPTH_3p4mm_Native_FP", 1, False, 3.40),
 }
 
+ZERO_RING_NPTH_MM = {"H4": (92.0, 8.0), "H5": (92.0, 20.0)}
+
 J2_EXPECTED_LOCATING_SLOTS = [
     ((26.85, 24.00), 1.10),
     ((26.85, 4.00), 1.60),
@@ -100,6 +102,11 @@ def main(argv: list[str] | None = None) -> int:
         "--allow-j2-layer12-locating-cutouts",
         action="store_true",
         help="Explicitly authorize J2 official built-in Layer-12 (MULTI) locating cutouts instead of HOLE pads",
+    )
+    ap.add_argument(
+        "--allow-h4-h5-npth-zero-ring",
+        action="store_true",
+        help="Allow only the two drawing-defined 3.40 mm unplated mounting holes with zero ring",
     )
     args = ap.parse_args(argv)
     board_path = args.board.resolve()
@@ -158,6 +165,29 @@ def main(argv: list[str] | None = None) -> int:
                     f"{ref}: drill mismatch plated={p.get('plated')} drill={drill:.3f} mm "
                     f"(expected plated={exp_plated}, {exp_drill:.2f} mm)"
                 )
+
+    if not args.allow_h4_h5_npth_zero_ring:
+        findings.append("H4/H5 zero rings require --allow-h4-h5-npth-zero-ring")
+    for ref, comp in comps.items():
+        fp = fps[comp["attrs"]["Footprint"]]
+        for _, pad in fp.iter_type("PAD"):
+            hole = pad.get("hole") or {}
+            land = pad.get("defaultPad") or {}
+            if ref not in ZERO_RING_NPTH_MM:
+                if hole and any(land.get(k, 0) <= hole.get(k, 0) for k in ("width", "height")):
+                    findings.append(f"{ref}.{pad.get('num')}: unexpected zero or negative ring")
+                continue
+            xy = _world_xy_mm(comp, pad["centerX"], pad["centerY"])
+            if not (
+                math.dist(xy, ZERO_RING_NPTH_MM[ref]) <= 0.001
+                and pad.get("plated") is False and pad.get("layerId") == 12
+                and hole.get("holeType") == "ROUND" and land.get("padType") == "ELLIPSE"
+                and not pad.get("specialPad") and not pad.get("padOffsetX") and not pad.get("padOffsetY")
+                and not pad_nets.get((comp["id"], str(pad["num"])))
+                and all(land.get(k) == hole.get(k) and abs(hole.get(k, 0) * MIL_TO_MM - 3.4) <= 0.001
+                        for k in ("width", "height"))
+            ):
+                findings.append(f"{ref}: expected centered 3.40 mm zero-ring NPTH at {ZERO_RING_NPTH_MM[ref]}")
 
     # 3. Verify J2 official Layer-12 built-in locating cutouts (require explicit authorization)
     if "J2" in comps:
@@ -261,6 +291,7 @@ def main(argv: list[str] | None = None) -> int:
     active = [
         "--allow-u1-official-ep-2p1mm",
         f"--allow-custom-footprints={','.join(sorted(allowed_custom))}",
+        "--allow-h4-h5-npth-zero-ring",
         "--allow-j2-layer12-locating-cutouts",
     ]
     print(f"Active design exceptions: {active}")

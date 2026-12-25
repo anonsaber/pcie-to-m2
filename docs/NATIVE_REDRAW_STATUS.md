@@ -7,7 +7,7 @@ The owner authorized a from-scratch JLC EDA (EasyEDA Pro 4.1.128) redraw. Both *
 All 19 active CI gates target `PCIe_to_M2_native/` by default (with explicit `--allow-*` flags for every authorized design exception; `--native` removed in PR #26):
 
 - **PASS**:
-  - `tools/audit_native_official_lib.py --allow-u1-official-ep-2p1mm --allow-custom-footprints=L1,J1,H3,H4,H5 --allow-j2-layer12-locating-cutouts`: **PASS** (`20/20` official footprints, `5/5` custom native footprints, `J2` Layer-12 cutouts `Ø1.10/Ø1.60 mm`, `U1` `2.100 × 2.100 mm` EP + 4 external GND vias, `0` pad-net drift).
+  - `tools/audit_native_official_lib.py --allow-u1-official-ep-2p1mm --allow-custom-footprints=L1,J1,H3,H4,H5 --allow-h4-h5-npth-zero-ring --allow-j2-layer12-locating-cutouts`: **PASS** (`20/20` official footprints, `5/5` custom native footprints, `J2` Layer-12 cutouts `Ø1.10/Ø1.60 mm`, `U1` `2.100 × 2.100 mm` EP + 4 external GND vias, `0` pad-net drift).
   - `tools/audit_body_envelope.py`: **PASS** (`21/21` SMD footprints verified via `Top Assembly` / `L48` / `Courtyard`, `0` overlaps, `0` tight clearances).
   - `tools/audit_high_speed_lengths.py` & `tools/audit_document_drift.py`: **PASS** (`9/9` PCIe pairs matched, max intra-pair skew **`0.000062 mm` <= `0.001 mm`**).
   - `tools/audit_j1_dummy_no_copper.py --allow-x8-dummy-x4-elec`: **PASS** (`64` active x4 pads, 4-layer dummy keepout, `0` copper in dummy area; `6/6` `PROHIBIT` `REGION`s).
